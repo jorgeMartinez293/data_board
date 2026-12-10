@@ -1,0 +1,30 @@
+[project]
+name = "data-board"
+version = "0.1.0"
+description = "Fase 1: visor de gráficos animados a partir de una spec JSON"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.6",
+    "polars>=1.0",
+    "pywebview>=5.0",
+    "httpx>=0.29.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[project.scripts]
+data-board = "data_board.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["data_board*"]
+
+[tool.setuptools.package-data]
+data_board = ["web/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

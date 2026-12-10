@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Data board</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #191919; overflow: hidden;
+               font-family: -apple-system, "Segoe UI", Inter, sans-serif; }
+  #chart { position: absolute; inset: 0; }
+  #error { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  #error .box { max-width: 640px; padding: 24px 28px; border-radius: 12px;
+                background: #2a1d1d; border: 1px solid #eb6263; color: #efefef; }
+  #error h2 { margin: 0 0 12px; font-size: 16px; color: #eb6263; }
+  #error pre { margin: 0; white-space: pre-wrap; font: 13px/1.5 ui-monospace, Menlo, monospace; }
+  #hint { position: absolute; right: 14px; bottom: 10px; font-size: 11px; color: #9c9c9c;
+          opacity: .55; user-select: none; }
+</style>
+</head>
+<body>
+  <div id="chart"></div>
+  <div id="error"><div class="box"><h2></h2><pre></pre></div></div>
+  <div id="hint">R = repetir animación</div>
+  <script src="echarts.min.js"></script>
+  <script src="chart.js"></script>
+</body>
+</html>

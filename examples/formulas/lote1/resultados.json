@@ -1,0 +1,585 @@
+{
+ "aciertos": 39,
+ "total": 40,
+ "casos": [
+  {
+   "id": "c01",
+   "tipo": "directa",
+   "peticion": "Añade una columna con el porcentaje de piezas defectuosas sobre las producidas, en escala 0-100 y con 2 decimales.",
+   "accion": "crear",
+   "mensaje": "Se divide las unidades defectuosas entre las producidas, se multiplica por 100 para pasar a escala 0-100 y se redondea a 2 decimales.",
+   "intentos": 1,
+   "segundos": 9.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el porcentaje de defectuosas sobre producidas, que se calcula con las columnas unidades_defectuosas y unidades_producidas. Esta operación no existe en ninguna columna actual.\",\"accion\":\"crear\",\"columna\":\"pct_defectuosas\",\"formula\":\"redondear(unidades_defectuosas / unidades_producidas * 100, 2)\",\"explicacion\":\"Se divide las unidades defectuosas entre las producidas, se multiplica por 100 para pasar a escala 0-100 y se redondea a 2 decimales.\"}"
+   ],
+   "formula": "redondear(unidades_defectuosas / unidades_producidas * 100, 2)",
+   "columna": "pct_defectuosas",
+   "ok": true
+  },
+  {
+   "id": "c02",
+   "tipo": "directa",
+   "peticion": "necesito saber cuanto nos cuesta cada pieza buena: el coste de produccion dividido entre las unidades que NO salieron defectuosas. ponlo en una columna nueva con 2 decimales",
+   "accion": "crear",
+   "mensaje": "Se divide el coste de producción entre las unidades buenas (producidas menos defectuosas) y se redondea a 2 decimales.",
+   "intentos": 1,
+   "segundos": 9.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el coste por pieza buena, que se calcula dividiendo coste_produccion entre las unidades que no salieron defectuosas (unidades_producidas - unidades_defectuosas). Esta operación no existe en ninguna columna actual.\",\"accion\":\"crear\",\"columna\":\"coste_pieza_buena\",\"formula\":\"redondear(coste_produccion / (unidades_producidas - unidades_defectuosas), 2)\",\"explicacion\":\"Se divide el coste de producción entre las unidades buenas (producidas menos defectuosas) y se redondea a 2 decimales.\"}"
+   ],
+   "formula": "redondear(coste_produccion / (unidades_producidas - unidades_defectuosas), 2)",
+   "columna": "coste_pieza_buena",
+   "ok": true
+  },
+  {
+   "id": "c03",
+   "tipo": "indirecta",
+   "peticion": "¿Qué turno tiene más coste por hora de máquina? Hazme un gráfico de barras con la media de cada turno.",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'coste_por_hora' dividiendo coste_produccion entre horas_maquina en cada fila. Después, el gráfico de barras puede agrupar por turno y mostrar la media de esta nueva columna.",
+   "intentos": 1,
+   "segundos": 10.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere la media de coste_produccion dividido entre horas_maquina por turno. Como hay que dividir una columna entre otra (coste_produccion / horas_maquina), se necesita una columna calculada para obtener el coste por hora de máquina en cada fila.\",\"accion\":\"crear\",\"columna\":\"coste_por_hora\",\"formula\":\"coste_produccion / horas_maquina\",\"explicacion\":\"Se crea la columna 'coste_por_hora' dividiendo coste_produccion entre horas_maquina en cada fila. Después, el gráfico de barras puede agrupar por turno y mostrar la media de esta nueva columna.\"}"
+   ],
+   "formula": "coste_produccion / horas_maquina",
+   "columna": "coste_por_hora",
+   "ok": true
+  },
+  {
+   "id": "c04",
+   "tipo": "innecesaria",
+   "peticion": "Grafícame las unidades producidas por línea.",
+   "accion": "no_hace_falta",
+   "mensaje": "Las columnas 'linea' y 'unidades_producidas' ya están disponibles en el dataset. Se puede graficar directamente sumando o promediando unidades_producidas agrupado por linea.",
+   "intentos": 1,
+   "segundos": 8.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ver las unidades producidas agrupadas por línea. Ambas columnas (unidades_producidas y linea) ya existen en el CSV tal cual, sin necesidad de ningún cálculo adicional.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"Las columnas 'linea' y 'unidades_producidas' ya están disponibles en el dataset. Se puede graficar directamente sumando o promediando unidades_producidas agrupado por linea.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c05",
+   "tipo": "imposible",
+   "peticion": "Calcula el beneficio que nos ha dejado cada lote de producción.",
+   "accion": "faltan_datos",
+   "mensaje": "Para calcular el beneficio se necesitan los ingresos (precio de venta × unidades, o una columna de ingresos/ventas), pero el CSV solo contiene datos de producción y costes. No hay información sobre precios de venta ni ingresos, por lo que no es posible calcular el beneficio.",
+   "intentos": 1,
+   "segundos": 9.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el beneficio por lote, que requiere restar los costes de los ingresos. Sin embargo, el CSV solo tiene la columna 'coste_produccion' (costes) pero no hay ninguna columna de ingresos o precio de venta, por lo que no se puede calcular el beneficio.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"Para calcular el beneficio se necesitan los ingresos (precio de venta × unidades, o una columna de ingresos/ventas), pero el CSV solo contiene datos de producción y costes. No hay información sobre precios de venta ni ingresos, por lo que no es posible calcular el beneficio.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c06",
+   "tipo": "directa",
+   "peticion": "Clasifica cada registro en una columna 'estado': 'alerta' si las defectuosas superan el 5 % de las unidades producidas, 'ok' si no, y 'sin producción' si ese día no se produjo nada.",
+   "accion": "crear",
+   "mensaje": "La fórmula comprueba primero si no hubo producción (unidades_producidas = 0) y asigna 'sin producción'. Si sí la hubo, calcula el porcentaje de defectuosas (unidades_defectuosas / unidades_producidas * 100) y lo compara con 5: si supera el 5% marca 'alerta', si no 'ok'.",
+   "intentos": 1,
+   "segundos": 11.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide clasificar cada fila en 'alerta', 'ok' o 'sin producción' según la proporción de unidades_defectuosas respecto a unidades_producidas. Se necesitan ambas columnas para el cálculo del porcentaje y una condición sobre si unidades_producidas es 0.\",\"accion\":\"crear\",\"columna\":\"estado\",\"formula\":\"si(unidades_producidas = 0, \\\"sin producción\\\", si(unidades_defectuosas / unidades_producidas * 100 > 5, \\\"alerta\\\", \\\"ok\\\"))\",\"explicacion\":\"La fórmula comprueba primero si no hubo producción (unidades_producidas = 0) y asigna 'sin producción'. Si sí la hubo, calcula el porcentaje de defectuosas (unidades_defectuosas / unidades_producidas * 100) y lo compara con 5: si supera el 5% marca 'alerta', si no 'ok'.\"}"
+   ],
+   "formula": "si(unidades_producidas = 0, \"sin producción\", si(unidades_defectuosas / unidades_producidas * 100 > 5, \"alerta\", \"ok\"))",
+   "columna": "estado",
+   "ok": true
+  },
+  {
+   "id": "c07",
+   "tipo": "directa",
+   "peticion": "Añade una columna con el beneficio de cada venta: precio de venta menos coste, multiplicado por las unidades. No tengas en cuenta el descuento.",
+   "accion": "crear",
+   "mensaje": "Se resta el coste unitario al precio de venta para obtener el margen por unidad y se multiplica por las unidades vendidas. El descuento no se aplica, como indica el usuario.",
+   "intentos": 1,
+   "segundos": 8.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el beneficio por venta: ([Precio venta] - [Coste unitario]) * unidades, sin aplicar descuento. Es una operación entre tres columnas existentes que no está en ninguna columna tal cual.\",\"accion\":\"crear\",\"columna\":\"beneficio\",\"formula\":\"([Precio venta] - [Coste unitario]) * unidades\",\"explicacion\":\"Se resta el coste unitario al precio de venta para obtener el margen por unidad y se multiplica por las unidades vendidas. El descuento no se aplica, como indica el usuario.\"}"
+   ],
+   "formula": "([Precio venta] - [Coste unitario]) * unidades",
+   "columna": "beneficio",
+   "ok": true
+  },
+  {
+   "id": "c08",
+   "tipo": "directa",
+   "peticion": "calcula el margen en % sobre el precio de venta (de 0 a 100, con 1 decimal)",
+   "accion": "crear",
+   "mensaje": "Se calcula el margen porcentual restando el coste unitario al precio de venta, dividiendo entre el precio de venta y multiplicando por 100. Se redondea a 1 decimal como pide el usuario.",
+   "intentos": 1,
+   "segundos": 10.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el margen porcentual sobre el precio de venta, que se calcula como (Precio venta - Coste unitario) / Precio venta * 100. Ninguna columna existente contiene este valor.\",\"accion\":\"crear\",\"columna\":\"margen_pct\",\"formula\":\"redondear(([Precio venta] - [Coste unitario]) / [Precio venta] * 100, 1)\",\"explicacion\":\"Se calcula el margen porcentual restando el coste unitario al precio de venta, dividiendo entre el precio de venta y multiplicando por 100. Se redondea a 1 decimal como pide el usuario.\"}"
+   ],
+   "formula": "redondear(([Precio venta] - [Coste unitario]) / [Precio venta] * 100, 1)",
+   "columna": "margen_pct",
+   "ok": true
+  },
+  {
+   "id": "c09",
+   "tipo": "indirecta",
+   "peticion": "Grafícame el beneficio por producto en los dos últimos meses (octubre y noviembre de 2026), teniendo en cuenta el descuento: el precio cobrado es el precio de venta con el descuento aplicado.",
+   "accion": "crear",
+   "mensaje": "Se calcula el precio cobrado aplicando el descuento al precio de venta ([Precio venta] * (1 - descuento_pct/100)), se resta el coste unitario para obtener el margen por unidad, y se multiplica por las unidades vendidas. El gráfico filtrará por año_mes(fecha) en octubre y noviembre de 2026 y agrupará por producto.",
+   "intentos": 1,
+   "segundos": 10.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el beneficio por producto considerando el descuento aplicado al precio de venta. El beneficio = (precio con descuento - coste unitario) * unidades. Se necesitan las columnas [Precio venta], [Coste unitario], unidades y descuento_pct para calcularlo.\",\"accion\":\"crear\",\"columna\":\"beneficio\",\"formula\":\"([Precio venta] * (1 - descuento_pct / 100) - [Coste unitario]) * unidades\",\"explicacion\":\"Se calcula el precio cobrado aplicando el descuento al precio de venta ([Precio venta] * (1 - descuento_pct/100)), se resta el coste unitario para obtener el margen por unidad, y se multiplica por las unidades vendidas. El gráfico filtrará por año_mes(fecha) en octubre y noviembre de 2026 y agrupará por producto.\"}"
+   ],
+   "formula": "([Precio venta] * (1 - descuento_pct / 100) - [Coste unitario]) * unidades",
+   "columna": "beneficio",
+   "ok": true
+  },
+  {
+   "id": "c10",
+   "tipo": "directa",
+   "peticion": "Añade una columna 'mes' con el mes de cada venta en formato AAAA-MM (por ejemplo 2026-08).",
+   "accion": "crear",
+   "mensaje": "Se usa la función año_mes sobre la columna 'fecha' para obtener el valor en formato AAAA-MM (por ejemplo, 2026-08).",
+   "intentos": 1,
+   "segundos": 8.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere extraer el mes de la columna 'fecha' en formato AAAA-MM. La función año_mes(fecha) devuelve exactamente ese formato.\",\"accion\":\"crear\",\"columna\":\"mes\",\"formula\":\"año_mes(fecha)\",\"explicacion\":\"Se usa la función año_mes sobre la columna 'fecha' para obtener el valor en formato AAAA-MM (por ejemplo, 2026-08).\"}"
+   ],
+   "formula": "año_mes(fecha)",
+   "columna": "mes",
+   "ok": true
+  },
+  {
+   "id": "c11",
+   "tipo": "innecesaria",
+   "peticion": "¿Cuántas unidades se vendieron de cada categoría? Ponlo en un gráfico de barras.",
+   "accion": "no_hace_falta",
+   "mensaje": "La columna 'unidades' ya contiene los datos necesarios y se puede sumar agrupando por 'categoria' en el gráfico de barras.",
+   "intentos": 1,
+   "segundos": 7.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ver las unidades vendidas por categoría. La columna 'unidades' ya existe y se puede agrupar/sumar por 'categoria' directamente sin necesidad de ningún cálculo adicional.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"La columna 'unidades' ya contiene los datos necesarios y se puede sumar agrupando por 'categoria' en el gráfico de barras.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c12",
+   "tipo": "directa",
+   "peticion": "Pon una columna con el porcentaje que representa cada venta sobre el total de unidades vendidas (0-100, 2 decimales).",
+   "accion": "crear",
+   "mensaje": "Calcula el porcentaje de unidades que representa cada fila respecto al total de todas las unidades vendidas, con 2 decimales.",
+   "intentos": 1,
+   "segundos": 9.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere el porcentaje que representa cada fila sobre el total de unidades vendidas. Se usa la columna 'unidades' y se divide entre suma(unidades) multiplicado por 100, redondeando a 2 decimales.\",\"accion\":\"crear\",\"columna\":\"pct_unidades\",\"formula\":\"redondear(unidades / suma(unidades) * 100, 2)\",\"explicacion\":\"Calcula el porcentaje de unidades que representa cada fila respecto al total de todas las unidades vendidas, con 2 decimales.\"}"
+   ],
+   "formula": "redondear(unidades / suma(unidades) * 100, 2)",
+   "columna": "pct_unidades",
+   "ok": true
+  },
+  {
+   "id": "c13",
+   "tipo": "imposible",
+   "peticion": "¿Qué producto tiene más stock disponible ahora mismo? Calcula el stock que queda de cada uno.",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible calcular el stock disponible porque el CSV no incluye ninguna columna de inventario, stock inicial o existencias. La columna 'unidades' registra las ventas realizadas, no el stock restante. Para responder a esta pregunta haría falta una columna como 'stock_inicial' o 'existencias' que indique la cantidad disponible de cada producto.",
+   "intentos": 1,
+   "segundos": 10.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide calcular el stock disponible de cada producto, pero el CSV solo contiene columnas de ventas (fecha, producto, categoria, Precio venta, Coste unitario, unidades, descuento_pct). No hay ninguna columna de stock inicial, inventario o existencias. La columna 'unidades' se refiere a las unidades vendidas en cada transacción, no al stock disponible.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No es posible calcular el stock disponible porque el CSV no incluye ninguna columna de inventario, stock inicial o existencias. La columna 'unidades' registra las ventas realizadas, no el stock restante. Para responder a esta pregunta haría falta una columna como 'stock_inicial' o 'existencias' que indique la cantidad disponible de cada producto.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c14",
+   "tipo": "directa",
+   "peticion": "Añade el gasto medio por comensal en cada mesa (importe entre número de comensales), redondeado a 2 decimales.",
+   "accion": "crear",
+   "mensaje": "Se divide el importe total de cada ticket entre el número de comensales y se redondea a 2 decimales.",
+   "intentos": 1,
+   "segundos": 8.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el gasto medio por comensal, que se calcula dividiendo la columna 'importe total' entre la columna 'comensales'. Esta operación no existe como columna directa, por lo que hay que crearla.\",\"accion\":\"crear\",\"columna\":\"gasto_medio_comensal\",\"formula\":\"redondear([importe total] / comensales, 2)\",\"explicacion\":\"Se divide el importe total de cada ticket entre el número de comensales y se redondea a 2 decimales.\"}"
+   ],
+   "formula": "redondear([importe total] / comensales, 2)",
+   "columna": "gasto_medio_comensal",
+   "ok": true
+  },
+  {
+   "id": "c15",
+   "tipo": "indirecta",
+   "peticion": "¿Qué camarero recibe más propina en proporción a lo que factura? Compáralos usando la propina como porcentaje del importe (0-100).",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'propina_pct' que calcula la propina como porcentaje del importe total (escala 0-100) para cada ticket. Luego el gráfico puede agrupar por camarero y hacer la media de esta columna para ver quién recibe mayor propina en proporción a lo que factura.",
+   "intentos": 1,
+   "segundos": 10.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ver la propina como porcentaje del importe total por fila (propina / [importe total] * 100) para luego agrupar por camarero y comparar. Esa proporción no existe en ninguna columna actual, hay que calcularla.\",\"accion\":\"crear\",\"columna\":\"propina_pct\",\"formula\":\"propina / [importe total] * 100\",\"explicacion\":\"Se crea la columna 'propina_pct' que calcula la propina como porcentaje del importe total (escala 0-100) para cada ticket. Luego el gráfico puede agrupar por camarero y hacer la media de esta columna para ver quién recibe mayor propina en proporción a lo que factura.\"}"
+   ],
+   "formula": "propina / [importe total] * 100",
+   "columna": "propina_pct",
+   "ok": true
+  },
+  {
+   "id": "c16",
+   "tipo": "innecesaria",
+   "peticion": "Haz un gráfico del importe total facturado en cada turno.",
+   "accion": "no_hace_falta",
+   "mensaje": "No es necesario crear ninguna columna calculada. Se puede hacer directamente un gráfico de barras o similar con la suma de 'importe total' agrupada por 'turno'.",
+   "intentos": 1,
+   "segundos": 8.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ver el importe total facturado agrupado por turno. Ambas columnas (turno e importe total) ya existen en el CSV tal cual, solo se necesita sumar 'importe total' agrupando por 'turno'.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No es necesario crear ninguna columna calculada. Se puede hacer directamente un gráfico de barras o similar con la suma de 'importe total' agrupada por 'turno'.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c17",
+   "tipo": "indirecta",
+   "peticion": "Los importes no llevan IVA. Compárame lo facturado con IVA incluido (10 %) en comidas frente a cenas.",
+   "accion": "crear",
+   "mensaje": "Se crea una columna calculada que multiplica el importe total por 1,10 para incluir el IVA del 10%. Luego el gráfico puede sumar o promediar esa columna agrupando por turno (comida/cena) para hacer la comparación.",
+   "intentos": 1,
+   "segundos": 9.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ver la facturación con IVA (10%) incluido, comparando comidas vs cenas. La columna 'importe total' no incluye IVA, así que hay que calcularla sumando el 10%. Se usa 'importe total' y se filtra por 'turno'.\",\"accion\":\"crear\",\"columna\":\"importe_con_iva\",\"formula\":\"[importe total] * 1.10\",\"explicacion\":\"Se crea una columna calculada que multiplica el importe total por 1,10 para incluir el IVA del 10%. Luego el gráfico puede sumar o promediar esa columna agrupando por turno (comida/cena) para hacer la comparación.\"}"
+   ],
+   "formula": "[importe total] * 1.10",
+   "columna": "importe_con_iva",
+   "ok": true
+  },
+  {
+   "id": "c18",
+   "tipo": "directa",
+   "peticion": "Calcula el rendimiento de cada parcela en kilos por hectarea.",
+   "accion": "crear",
+   "mensaje": "Se divide la columna kilos_cosechados entre hectáreas para obtener los kilos cosechados por hectárea en cada parcela.",
+   "intentos": 1,
+   "segundos": 8.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el rendimiento en kilos por hectárea, que se calcula dividiendo kilos_cosechados entre hectáreas. Ninguna columna existente contiene este valor.\",\"accion\":\"crear\",\"columna\":\"rendimiento_kg_ha\",\"formula\":\"kilos_cosechados / hectáreas\",\"explicacion\":\"Se divide la columna kilos_cosechados entre hectáreas para obtener los kilos cosechados por hectárea en cada parcela.\"}"
+   ],
+   "formula": "kilos_cosechados / hectáreas",
+   "columna": "rendimiento_kg_ha",
+   "ok": true
+  },
+  {
+   "id": "c19",
+   "tipo": "indirecta",
+   "peticion": "¿Qué cultivo gasta menos agua por kilo producido? Hazme un ranking (el agua en m³ por kg, tal como viene en los datos).",
+   "accion": "crear",
+   "mensaje": "Se crea la columna agua_por_kg dividiendo agua_m3 entre kilos_cosechados para obtener los m³ de agua por cada kilo producido. Luego se puede ordenar de menor a mayor o agrupar por cultivo para ver el ranking.",
+   "intentos": 1,
+   "segundos": 8.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere el consumo de agua por kilo producido, es decir agua_m3 dividido entre kilos_cosechados. Esta columna no existe en el CSV y hay que calcularla.\",\"accion\":\"crear\",\"columna\":\"agua_por_kg\",\"formula\":\"agua_m3 / kilos_cosechados\",\"explicacion\":\"Se crea la columna agua_por_kg dividiendo agua_m3 entre kilos_cosechados para obtener los m³ de agua por cada kilo producido. Luego se puede ordenar de menor a mayor o agrupar por cultivo para ver el ranking.\"}"
+   ],
+   "formula": "agua_m3 / kilos_cosechados",
+   "columna": "agua_por_kg",
+   "ok": true
+  },
+  {
+   "id": "c20",
+   "tipo": "directa",
+   "peticion": "Añade una columna con la diferencia entre el rendimiento (kg/ha) de cada fila y el rendimiento medio de todas las filas del fichero.",
+   "accion": "crear",
+   "mensaje": "Se calcula el rendimiento por fila (kg/ha) dividiendo kilos_cosechados entre hectáreas, y se resta la media de ese rendimiento sobre todas las filas del fichero.",
+   "intentos": 1,
+   "segundos": 9.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la diferencia entre el rendimiento (kg/ha) de cada fila y el rendimiento medio global. El rendimiento se calcula como kilos_cosechados / hectáreas, que no existe como columna directa. La media del rendimiento global se obtiene con media(kilos_cosechados / hectáreas).\",\"accion\":\"crear\",\"columna\":\"dif_vs_media_rendimiento\",\"formula\":\"kilos_cosechados / hectáreas - media(kilos_cosechados / hectáreas)\",\"explicacion\":\"Se calcula el rendimiento por fila (kg/ha) dividiendo kilos_cosechados entre hectáreas, y se resta la media de ese rendimiento sobre todas las filas del fichero.\"}"
+   ],
+   "formula": "kilos_cosechados / hectáreas - media(kilos_cosechados / hectáreas)",
+   "columna": "dif_vs_media_rendimiento",
+   "ok": true
+  },
+  {
+   "id": "c21",
+   "tipo": "imposible",
+   "peticion": "Calcula el beneficio por hectárea de cada parcela.",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible calcular el beneficio porque el CSV no contiene ninguna columna de costes o gastos. Solo se tienen hectáreas, kilos_cosechados, precio_kg y agua_m3, por lo que se podrían calcular los ingresos (kilos_cosechados × precio_kg) e incluso el ingreso por hectárea, pero no el beneficio sin conocer los costes.",
+   "intentos": 1,
+   "segundos": 9.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el beneficio por hectárea. Para calcularlo se necesitarían los ingresos (kilos_cosechados × precio_kg) y los costes de producción, pero el CSV no tiene ninguna columna de costes.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No es posible calcular el beneficio porque el CSV no contiene ninguna columna de costes o gastos. Solo se tienen hectáreas, kilos_cosechados, precio_kg y agua_m3, por lo que se podrían calcular los ingresos (kilos_cosechados × precio_kg) e incluso el ingreso por hectárea, pero no el beneficio sin conocer los costes.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c22",
+   "tipo": "innecesaria",
+   "peticion": "¿Cuántos kilos se cosecharon en total cada año?",
+   "accion": "no_hace_falta",
+   "mensaje": "No se necesita ninguna columna calculada. La columna 'kilos_cosechados' ya contiene los datos y se puede agrupar por 'año' sumando los kilos de cada grupo directamente.",
+   "intentos": 1,
+   "segundos": 8.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ver el total de kilos cosechados agrupados por año. Ambas columnas (año y kilos_cosechados) ya existen en el CSV tal cual, por lo que basta con agrupar por año y sumar kilos_cosechados.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No se necesita ninguna columna calculada. La columna 'kilos_cosechados' ya contiene los datos y se puede agrupar por 'año' sumando los kilos de cada grupo directamente.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c23",
+   "tipo": "directa",
+   "peticion": "Añade una columna con la factura de la luz de cada mes: lo que se consume de la red (consumo menos lo que produce la placa solar) por el precio del kWh. Con 2 decimales.",
+   "accion": "crear",
+   "mensaje": "Calcula el consumo neto de red (consumo total menos producción solar) y lo multiplica por el precio del kWh. El resultado se redondea a 2 decimales.",
+   "intentos": 1,
+   "segundos": 9.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la factura de luz: consumo neto (kwh_consumed - solar_kwh) multiplicado por price_per_kwh, redondeado a 2 decimales. Se usan las columnas kwh_consumed, solar_kwh y price_per_kwh.\",\"accion\":\"crear\",\"columna\":\"factura_luz\",\"formula\":\"redondear((kwh_consumed - solar_kwh) * price_per_kwh, 2)\",\"explicacion\":\"Calcula el consumo neto de red (consumo total menos producción solar) y lo multiplica por el precio del kWh. El resultado se redondea a 2 decimales.\"}"
+   ],
+   "formula": "redondear((kwh_consumed - solar_kwh) * price_per_kwh, 2)",
+   "columna": "factura_luz",
+   "ok": true
+  },
+  {
+   "id": "c24",
+   "tipo": "indirecta",
+   "peticion": "Grafica el porcentaje de autoconsumo solar mes a mes de cada edificio (solar sobre consumo, 0-100).",
+   "accion": "crear",
+   "mensaje": "Se calcula dividiendo la energía solar producida (solar_kwh) entre la energía consumida (kwh_consumed) y multiplicando por 100 para obtener el porcentaje en escala 0-100. El gráfico agrupará por año_mes(date) y building.",
+   "intentos": 1,
+   "segundos": 9.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el porcentaje de autoconsumo solar, que se calcula como solar_kwh / kwh_consumed * 100. Esta columna no existe en el CSV y requiere una operación entre dos columnas existentes.\",\"accion\":\"crear\",\"columna\":\"pct_autoconsumo\",\"formula\":\"solar_kwh / kwh_consumed * 100\",\"explicacion\":\"Se calcula dividiendo la energía solar producida (solar_kwh) entre la energía consumida (kwh_consumed) y multiplicando por 100 para obtener el porcentaje en escala 0-100. El gráfico agrupará por año_mes(date) y building.\"}"
+   ],
+   "formula": "solar_kwh / kwh_consumed * 100",
+   "columna": "pct_autoconsumo",
+   "ok": true
+  },
+  {
+   "id": "c25",
+   "tipo": "directa",
+   "peticion": "Añade una columna con el trimestre de cada fecha, escrito como T1, T2, T3 o T4.",
+   "accion": "crear",
+   "mensaje": "Se extrae el trimestre de la columna date con trimestre(date) y se convierte al formato deseado (T1, T2, T3, T4) mediante condiciones anidadas.",
+   "intentos": 1,
+   "segundos": 10.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere una columna con el trimestre de la fecha, pero en formato T1/T2/T3/T4. La función trimestre(fecha) devuelve un número (1-4), así que hay que envolverlo en una condición para formatearlo como texto.\",\"accion\":\"crear\",\"columna\":\"trimestre\",\"formula\":\"si(trimestre(date)=1,\\\"T1\\\",si(trimestre(date)=2,\\\"T2\\\",si(trimestre(date)=3,\\\"T3\\\",\\\"T4\\\")))\",\"explicacion\":\"Se extrae el trimestre de la columna date con trimestre(date) y se convierte al formato deseado (T1, T2, T3, T4) mediante condiciones anidadas.\"}"
+   ],
+   "formula": "si(trimestre(date)=1,\"T1\",si(trimestre(date)=2,\"T2\",si(trimestre(date)=3,\"T3\",\"T4\")))",
+   "columna": "trimestre",
+   "ok": true
+  },
+  {
+   "id": "c26",
+   "tipo": "innecesaria",
+   "peticion": "Haz un gráfico de líneas del consumo de cada edificio a lo largo del año.",
+   "accion": "no_hace_falta",
+   "mensaje": "El gráfico de líneas se puede construir directamente con las columnas existentes: eje X = date, eje Y = kwh_consumed, serie/grupo = building.",
+   "intentos": 1,
+   "segundos": 8.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un gráfico de líneas del consumo (kwh_consumed) por edificio a lo largo del año. Ambas columnas ya existen: kwh_consumed para el valor y date/building para agrupar y ordenar temporalmente. No se necesita ningún cálculo adicional.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"El gráfico de líneas se puede construir directamente con las columnas existentes: eje X = date, eje Y = kwh_consumed, serie/grupo = building.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c27",
+   "tipo": "imposible",
+   "peticion": "Calcula el consumo por empleado de cada edificio.",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible calcular el consumo por empleado porque el dataset no incluye una columna con el número de empleados de cada edificio. Se necesitaría añadir esa información al CSV.",
+   "intentos": 1,
+   "segundos": 8.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el consumo por empleado (kwh_consumed / número de empleados), pero el CSV no contiene ninguna columna con el número de empleados por edificio. No se puede calcular sin ese dato.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No es posible calcular el consumo por empleado porque el dataset no incluye una columna con el número de empleados de cada edificio. Se necesitaría añadir esa información al CSV.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c28",
+   "tipo": "indirecta",
+   "peticion": "Haz un gráfico con la antigüedad media de cada departamento, en años completos a 31 de diciembre de 2026.",
+   "accion": "crear",
+   "mensaje": "Se crea una columna calculada con los años completos entre la fecha de alta y el 31 de diciembre de 2026. Luego el gráfico puede agrupar por departamento y hacer la media de esa columna.",
+   "intentos": 1,
+   "segundos": 10.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la antigüedad media por departamento en años completos a fecha fija 2026-12-31. Se necesita calcular años_entre(fecha_alta, \\\"2026-12-31\\\") para cada fila, que no existe como columna.\",\"accion\":\"crear\",\"columna\":\"antiguedad_anios\",\"formula\":\"años_entre(fecha_alta, \\\"2026-12-31\\\")\",\"explicacion\":\"Se crea una columna calculada con los años completos entre la fecha de alta y el 31 de diciembre de 2026. Luego el gráfico puede agrupar por departamento y hacer la media de esa columna.\"}"
+   ],
+   "formula": "años_entre(fecha_alta, \"2026-12-31\")",
+   "columna": "antiguedad_anios",
+   "ok": true
+  },
+  {
+   "id": "c29",
+   "tipo": "indirecta",
+   "peticion": "¿Qué departamento paga mejor por hora trabajada? Usa 52 semanas al año: salario bruto anual entre (horas semanales × 52).",
+   "accion": "crear",
+   "mensaje": "Se calcula el salario bruto por hora dividiendo salario_bruto_anual entre las horas anuales totales (horas_semanales × 52). Con esta columna ya se puede agrupar por departamento y hacer la media para ver cuál paga mejor por hora.",
+   "intentos": 1,
+   "segundos": 9.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere el salario por hora trabajada, calculado como salario_bruto_anual / (horas_semanales × 52). Esta columna no existe en el CSV y requiere una operación de división entre dos columnas.\",\"accion\":\"crear\",\"columna\":\"salario_por_hora\",\"formula\":\"salario_bruto_anual / (horas_semanales * 52)\",\"explicacion\":\"Se calcula el salario bruto por hora dividiendo salario_bruto_anual entre las horas anuales totales (horas_semanales × 52). Con esta columna ya se puede agrupar por departamento y hacer la media para ver cuál paga mejor por hora.\"}"
+   ],
+   "formula": "salario_bruto_anual / (horas_semanales * 52)",
+   "columna": "salario_por_hora",
+   "ok": true
+  },
+  {
+   "id": "c30",
+   "tipo": "directa",
+   "peticion": "Añade una columna 'nivel' según la evaluacion: 'alto' si es 4 o más, 'medio' si es 3 y 'bajo' si es menor que 3.",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'nivel' que asigna 'alto' cuando evaluación es 4 o más, 'medio' cuando es exactamente 3 y 'bajo' cuando es menor que 3.",
+   "intentos": 1,
+   "segundos": 9.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide clasificar la columna 'evaluación' en tres etiquetas ('alto', 'medio', 'bajo') según su valor. Es una operación de clasificación condicional que no existe como columna.\",\"accion\":\"crear\",\"columna\":\"nivel\",\"formula\":\"si(evaluación >= 4, \\\"alto\\\", si(evaluación = 3, \\\"medio\\\", \\\"bajo\\\"))\",\"explicacion\":\"Se crea la columna 'nivel' que asigna 'alto' cuando evaluación es 4 o más, 'medio' cuando es exactamente 3 y 'bajo' cuando es menor que 3.\"}"
+   ],
+   "formula": "si(evaluación >= 4, \"alto\", si(evaluación = 3, \"medio\", \"bajo\"))",
+   "columna": "nivel",
+   "ok": true
+  },
+  {
+   "id": "c31",
+   "tipo": "indirecta",
+   "peticion": "Grafica cuántas personas se incorporaron a la empresa cada año.",
+   "accion": "crear",
+   "mensaje": "Se extrae el año de la columna fecha_alta para poder agrupar y contar cuántas personas se incorporaron cada año.",
+   "intentos": 1,
+   "segundos": 8.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere agrupar empleados por el año de incorporación. La columna fecha_alta existe pero no tiene una columna con solo el año extraído; se necesita crear una columna calculada que extraiga el año de fecha_alta.\",\"accion\":\"crear\",\"columna\":\"anio_alta\",\"formula\":\"año(fecha_alta)\",\"explicacion\":\"Se extrae el año de la columna fecha_alta para poder agrupar y contar cuántas personas se incorporaron cada año.\"}"
+   ],
+   "formula": "año(fecha_alta)",
+   "columna": "anio_alta",
+   "ok": true
+  },
+  {
+   "id": "c32",
+   "tipo": "imposible",
+   "peticion": "¿Cuánto cobra cada empleado neto al mes?",
+   "accion": "crear",
+   "mensaje": "Se divide el salario bruto anual entre 12 para obtener el bruto mensual y se aplica un tipo de retención del 20% (multiplicando por 0.80) para estimar el neto mensual. Si el usuario quiere otro porcentaje de retención, puede indicarlo y se ajusta la fórmula.",
+   "intentos": 1,
+   "segundos": 10.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere el salario neto mensual de cada empleado. Se necesita calcularlo a partir de salario_bruto_anual dividiendo entre 12 para obtener el bruto mensual y luego aplicar una retención estimada (por ejemplo, un tipo impositivo del 20%) para pasar de bruto a neto.\",\"accion\":\"crear\",\"columna\":\"salario_neto_mes\",\"formula\":\"salario_bruto_anual / 12 * 0.80\",\"explicacion\":\"Se divide el salario bruto anual entre 12 para obtener el bruto mensual y se aplica un tipo de retención del 20% (multiplicando por 0.80) para estimar el neto mensual. Si el usuario quiere otro porcentaje de retención, puede indicarlo y se ajusta la fórmula.\"}"
+   ],
+   "formula": "salario_bruto_anual / 12 * 0.80",
+   "columna": "salario_neto_mes",
+   "ok": false,
+   "fallo": "acción crear (se esperaba faltan_datos)"
+  },
+  {
+   "id": "c33",
+   "tipo": "directa",
+   "peticion": "Añade una columna con los días que tardó cada envío en entregarse.",
+   "accion": "crear",
+   "mensaje": "Se crea una columna 'dias_transito' que calcula los días transcurridos entre la fecha de salida y la fecha de entrega para cada envío.",
+   "intentos": 1,
+   "segundos": 9.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere saber cuántos días tardó cada envío, lo que se calcula como la diferencia entre fecha_entrega y fecha_salida usando dias_entre.\",\"accion\":\"crear\",\"columna\":\"dias_transito\",\"formula\":\"dias_entre(fecha_salida, fecha_entrega)\",\"explicacion\":\"Se crea una columna 'dias_transito' que calcula los días transcurridos entre la fecha de salida y la fecha de entrega para cada envío.\"}"
+   ],
+   "formula": "dias_entre(fecha_salida, fecha_entrega)",
+   "columna": "dias_transito",
+   "ok": true
+  },
+  {
+   "id": "c34",
+   "tipo": "indirecta",
+   "peticion": "¿Qué ruta (origen-destino) sale más cara por kilo transportado? Haz un gráfico de barras.",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'coste_por_kilo' dividiendo el coste de transporte entre el peso en kg para cada envío. Luego se puede agrupar por origen-destino y ordenar por esta métrica.",
+   "intentos": 1,
+   "segundos": 9.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere el coste por kilo transportado, que se calcula dividiendo coste_transporte entre peso_kg. No existe esa columna en el CSV.\",\"accion\":\"crear\",\"columna\":\"coste_por_kilo\",\"formula\":\"coste_transporte / peso_kg\",\"explicacion\":\"Se crea la columna 'coste_por_kilo' dividiendo el coste de transporte entre el peso en kg para cada envío. Luego se puede agrupar por origen-destino y ordenar por esta métrica.\"}"
+   ],
+   "formula": "coste_transporte / peso_kg",
+   "columna": "coste_por_kilo",
+   "ok": true
+  },
+  {
+   "id": "c35",
+   "tipo": "indirecta",
+   "peticion": "Compara qué rutas gastan más gasoil cada 100 km (litros por cada 100 km, con 1 decimal).",
+   "accion": "crear",
+   "mensaje": "Se calcula dividiendo los litros de combustible consumidos entre los km recorridos y multiplicando por 100 para obtener el consumo en l/100km, redondeado a 1 decimal.",
+   "intentos": 1,
+   "segundos": 9.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere litros de gasoil por cada 100 km, es decir [Litros combustible] / km * 100, redondeado a 1 decimal. Esta medida no existe como columna y requiere un cálculo entre dos columnas existentes.\",\"accion\":\"crear\",\"columna\":\"litros_por_100km\",\"formula\":\"redondear([Litros combustible] / km * 100, 1)\",\"explicacion\":\"Se calcula dividiendo los litros de combustible consumidos entre los km recorridos y multiplicando por 100 para obtener el consumo en l/100km, redondeado a 1 decimal.\"}"
+   ],
+   "formula": "redondear([Litros combustible] / km * 100, 1)",
+   "columna": "litros_por_100km",
+   "ok": true
+  },
+  {
+   "id": "c36",
+   "tipo": "innecesaria",
+   "peticion": "¿Cuál ha sido el envío más pesado?",
+   "accion": "no_hace_falta",
+   "mensaje": "La columna 'peso_kg' ya contiene el peso de cada envío. Para encontrar el envío más pesado basta con ordenar los datos por 'peso_kg' de forma descendente o filtrar por el valor máximo, sin necesidad de crear ninguna columna calculada.",
+   "intentos": 1,
+   "segundos": 9.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere identificar el envío con mayor peso. La columna 'peso_kg' ya existe en el CSV y se puede usar directamente para ordenar o filtrar por máximo valor sin necesidad de ningún cálculo adicional.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"La columna 'peso_kg' ya contiene el peso de cada envío. Para encontrar el envío más pesado basta con ordenar los datos por 'peso_kg' de forma descendente o filtrar por el valor máximo, sin necesidad de crear ninguna columna calculada.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c37",
+   "tipo": "directa",
+   "peticion": "Añade el IMC de cada paciente (peso en kg entre la altura en metros al cuadrado), con 1 decimal.",
+   "accion": "crear",
+   "mensaje": "Se calcula el IMC dividiendo el peso en kg entre la altura en metros elevada al cuadrado. La altura se convierte de cm a metros dividiendo entre 100. El resultado se redondea a 1 decimal como pide el usuario.",
+   "intentos": 1,
+   "segundos": 10.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el IMC, que se calcula como peso_kg dividido entre altura en metros al cuadrado. La columna altura_cm está en centímetros, así que hay que convertirla a metros dividiendo entre 100 y elevar al cuadrado.\",\"accion\":\"crear\",\"columna\":\"imc\",\"formula\":\"redondear(peso_kg / ((altura_cm / 100) * (altura_cm / 100)), 1)\",\"explicacion\":\"Se calcula el IMC dividiendo el peso en kg entre la altura en metros elevada al cuadrado. La altura se convierte de cm a metros dividiendo entre 100. El resultado se redondea a 1 decimal como pide el usuario.\"}"
+   ],
+   "formula": "redondear(peso_kg / ((altura_cm / 100) * (altura_cm / 100)), 1)",
+   "columna": "imc",
+   "ok": true
+  },
+  {
+   "id": "c38",
+   "tipo": "indirecta",
+   "peticion": "¿Cuántos pacientes tienen hipertensión? Considera hipertensión si la sistólica es 140 o más o la diastólica es 90 o más.",
+   "accion": "crear",
+   "mensaje": "Se crea una columna que asigna la etiqueta \"sí\" si la presión sistólica es ≥ 140 o la diastólica es ≥ 90, y \"no\" en caso contrario. Luego basta con contar los pacientes con valor \"sí\".",
+   "intentos": 1,
+   "segundos": 9.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere clasificar cada paciente como hipertenso o no según presion_sistolica >= 140 o presion_diastolica >= 90. Esta etiqueta no existe en ninguna columna, hay que crearla con una condición.\",\"accion\":\"crear\",\"columna\":\"hipertension\",\"formula\":\"si(presion_sistolica >= 140 o presion_diastolica >= 90, \\\"sí\\\", \\\"no\\\")\",\"explicacion\":\"Se crea una columna que asigna la etiqueta \\\"sí\\\" si la presión sistólica es ≥ 140 o la diastólica es ≥ 90, y \\\"no\\\" en caso contrario. Luego basta con contar los pacientes con valor \\\"sí\\\".\"}"
+   ],
+   "formula": "si(presion_sistolica >= 140 o presion_diastolica >= 90, \"sí\", \"no\")",
+   "columna": "hipertension",
+   "ok": true
+  },
+  {
+   "id": "c39",
+   "tipo": "directa",
+   "peticion": "Añade la presión arterial media de cada paciente: (sistólica + 2 × diastólica) / 3, con 1 decimal.",
+   "accion": "crear",
+   "mensaje": "Fórmula estándar de presión arterial media: (sistólica + 2 × diastólica) / 3, redondeada a 1 decimal.",
+   "intentos": 1,
+   "segundos": 9.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la presión arterial media calculada como (sistólica + 2 × diastólica) / 3, redondeada a 1 decimal. Se usan las columnas presion_sistolica y presion_diastolica.\",\"accion\":\"crear\",\"columna\":\"presion_arterial_media\",\"formula\":\"redondear((presion_sistolica + 2 * presion_diastolica) / 3, 1)\",\"explicacion\":\"Fórmula estándar de presión arterial media: (sistólica + 2 × diastólica) / 3, redondeada a 1 decimal.\"}"
+   ],
+   "formula": "redondear((presion_sistolica + 2 * presion_diastolica) / 3, 1)",
+   "columna": "presion_arterial_media",
+   "ok": true
+  },
+  {
+   "id": "c40",
+   "tipo": "imposible",
+   "peticion": "¿Qué pacientes tienen el colesterol alto?",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible identificar pacientes con colesterol alto porque el dataset no incluye ninguna columna de datos sobre colesterol. Las columnas disponibles se refieren a datos demográficos (paciente, sexo, fechas) y medidas físicas (peso, altura, presión arterial), pero no hay información lipídica ni de colesterol.",
+   "intentos": 1,
+   "segundos": 10.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pregunta por pacientes con colesterol alto, pero el CSV no contiene ninguna columna relacionada con el colesterol. Las columnas disponibles son: paciente, sexo, fecha_nacimiento, fecha_consulta, peso_kg, altura_cm, presion_sistolica y presion_diastolica.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No es posible identificar pacientes con colesterol alto porque el dataset no incluye ninguna columna de datos sobre colesterol. Las columnas disponibles se refieren a datos demográficos (paciente, sexo, fechas) y medidas físicas (peso, altura, presión arterial), pero no hay información lipídica ni de colesterol.\"}"
+   ],
+   "ok": true
+  }
+ ]
+}

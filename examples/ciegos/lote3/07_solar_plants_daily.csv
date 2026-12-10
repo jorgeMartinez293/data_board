@@ -1,0 +1,181 @@
+date,plant_id,plant_name,region,capacity_MW,energy,irradiance_kWh_m2,availability_pct,performance_ratio,status
+2024-06-01,PV-AND-01,La Solana I,Andalucía,50,352.0 MWh,8.24,99.4,#VALUE!,operational
+2024-06-01,PV-AND-02,Campiña Sur,Andalucía,30,160.3 MWh,7.10,97.4,0.753,operational
+2024-06-01,PV-EXT-01,Vegas Altas,Extremadura,100,640.9 MWh,8.09,99.9,0.793,operational
+2024-06-01,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,289.7 MWh,8.10,99.5,0.795,operational
+2024-06-01,PV-CLM-02,La Mancha Solar,Castilla-La Mancha,20,121.5 MWh,7.67,97.7,0.792,operational
+2024-06-01,PV-MUR-01,Altiplano,Región de Murcia,25,130100kWh,6.65,100.0,#DIV/0!,operational
+2024-06-02,PV-AND-01,La Solana I,Andalucía,50,331.2 MWh,8.06,97.4,#N/A,operational
+2024-06-02,PV-AND-02,Campiña Sur,Andalucía,30,"164,100 kWh",7.08,97.5,0.773,operational
+2024-06-02,PV-EXT-01,Vegas Altas,Extremadura,100,604.8 MWh,7.27,97.2,0.832,operational
+2024-06-02,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,280.3 MWh,7.51,98.2,0.829,operational
+2024-06-02,PV-CLM-02,La Mancha Solar,Castilla-La Mancha,20,0.0 MWh,6.94,0.0,0.000,grid curtailment
+2024-06-02,PV-MUR-01,Altiplano,Región de Murcia,25,129.8 MWh,6.58,97.7,0.789,operational
+2024-06-03,PV-AND-01,La Solana I,Andalucía,50,298.6 MWh,7.44,97.4,0.802,operational
+2024-06-03,PV-AND-02,Campiña Sur,Andalucía,30,190500 kWh,8.25,98.6,0.770,operational
+2024-06-03,PV-EXT-01,Vegas Altas,Extremadura,100,541.3 MWh,7.09,98.3,0.763,operational
+2024-06-03,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,294.5 MWh,8.08,98.9,0.810,operational
+2024-06-03,PV-CLM-02,La Mancha Solar,Castilla-La Mancha,20,0.0 MWh,7.27,0.0,0.000,maintenance
+2024-06-03,PV-MUR-01,Altiplano,Región de Murcia,25,136.4 MWh,6.78,97.9,0.805,operational
+2024-06-04,PV-AND-01,La Solana I,Andalucía,50,0.0 MWh,6.55,0.0,0.000,grid curtailment
+2024-06-04,PV-AND-02,Campiña Sur,ANDALUCÍA,30,183.7 MWh,7.31,97.8,0.838,operational
+2024-06-04,PV-EXT-01,Vegas Altas,Extremadura,100,534.3 MWh,6.45,98.1,0.829,operational
+2024-06-04,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,269.8 MWh,7.02,99.9,0.854,operational
+2024-06-04,PV-CLM-02,La Mancha Solar,Castilla-La Mancha,20,113.4 MWh,6.80,99.1,0.834,operational
+2024-06-04,PV-MUR-01,Altiplano,Región de Murcia,25,128.6 MWh,6.66,97.3,0.773,operational
+2024-06-05,PV-AND-01,La Solana I,Andalucía,50,309.7 MWh,7.46,99.3,0.830,operational
+2024-06-05,PV-AND-02,Campiña Sur,Andalucía,30,189.6 MWh,8.01,98.7,0.789,operational
+2024-06-05,PV-EXT-01,Vegas Altas,Extremadura,100,683.8 MWh,8.21,99.3,0.833,operational
+2024-06-05,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,279600 kWh,7.99,97.2,0.777,operational
+2024-06-05,PV-CLM-02,La Mancha Solar,Castilla-La Mancha,20,121.3 MWh,7.82,99.9,0.775,operational
+2024-06-05,PV-MUR-01,Altiplano,Región de Murcia,25,139.7 MWh,6.76,97.1,0.827,operational
+2024-06-06,PV-AND-01,La Solana I,Andalucía,50,298.5 MWh,7.39,98.3,0.808,operational
+2024-06-06,PV-AND-02,Campiña Sur,Andalucia,30,159.0 MWh,6.55,97.3,0.810,operational
+2024-06-06,PV-EXT-01,Vegas Altas,Extremadura,100,645.7 MWh,7.98,99.0,0.810,operational
+2024-06-06,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,275600 kWh,7.99,97.8,0.767,operational
+2024-06-06,PV-CLM-02,La Mancha Solar,Castilla-La Mancha,20,114.3 MWh,6.84,99.1,0.835,operational
+2024-06-06,PV-MUR-01,Altiplano,Región de Murcia,25,144.5 MWh,6.93,98.7,0.834,operational
+2024-06-07,PV-AND-01,La Solana I,Andalucía,50,295.7 MWh,7.41,98.4,0.798,operational
+2024-06-07,PV-AND-02,Campiña Sur,Andalucía,30,171.8 MWh,7.33,97.1,#DIV/0!,operational
+2024-06-07,PV-EXT-01,Vegas Altas,Extremadura ,100,588.6 MWh,6.99,99.2,0.843,operational
+2024-06-07,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,"272,400 kWh",7.51,98.0,0.806,operational
+2024-06-07,PV-CLM-02,La Mancha Solar,Castilla La Mancha,20,129.0 MWh,7.89,99.9,0.818,operational
+2024-06-07,PV-MUR-01,Altiplano,Región de Murcia,25,155.0 MWh,7.92,97.8,0.783,operational
+2024-06-08,PV-AND-01,La Solana I,Andalucía,50,329.7 MWh,7.92,97.2,0.832,operational
+2024-06-08,PV-AND-02,Campiña Sur,Andalucía,30,168.0 MWh,6.72,97.1,0.833,operational
+2024-06-08,PV-EXT-01,Vegas Altas,Extremadura,100,609.8 MWh,7.75,98.3,0.787,operational
+2024-06-08,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,256300 kWh,7.37,99.4,0.773,operational
+2024-06-08,PV-CLM-02,La Mancha Solar,Castilla-La Mancha,20,125.7 MWh,7.58,97.1,0.829,operational
+2024-06-08,PV-MUR-01,Altiplano,Región de Murcia,25,163.8 MWh,7.76,98.3,0.844,operational
+2024-06-09,PV-AND-01,La Solana I,Andalucía,50,254.1 MWh,6.66,97.4,0.763,operational
+2024-06-09,PV-AND-02,Campiña Sur,Andalucía,30,163.5 MWh,7.08,97.5,0.770,operational
+2024-06-09,PV-EXT-01,Vegas Altas,Extremadura,100,667.7 MWh,8.18,97.5,0.816,operational
+2024-06-09,PV-CLM-01,Llanos de Almagro,Castilla La Mancha,45,279.5 MWh,8.02,98.0,0.774,operational
+2024-06-09,PV-CLM-02,La Mancha Solar,Castilla-La Mancha,20,108.9 MWh,6.78,98.6,0.803,operational
+2024-06-09,PV-MUR-01,Altiplano,Región de Murcia,25,153.2 MWh,7.62,99.8,0.805,operational
+2024-06-10,PV-AND-01,La Solana I,Andalucía,50,274.9 MWh,6.72,98.2,0.818,operational
+2024-06-10,PV-AND-02,Campiña Sur,Andalucía,30,"173,300 kWh",7.47,97.4,0.774,operational
+2024-06-10,PV-EXT-01,Vegas Altas,Extremadura,100,577.4 MWh,7.06,99.3,0.818,operational
+2024-06-10,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,255.2 MWh,7.14,98.7,0.794,operational
+2024-06-10,PV-CLM-02,La Mancha Solar,Castilla-La Mancha,20,112.1 MWh,7.03,97.2,0.797,operational
+2024-06-10,PV-MUR-01,Altiplano,Región de Murcia,25,158.0 MWh,8.28,98.8,0.763,operational
+2024-06-11,PV-AND-01,La Solana I,Andalucia,50,264.4 MWh,6.41,99.4,0.825,operational
+2024-06-11,PV-AND-02,Campiña Sur,Andalucía,30,"168,000 kWh",6.75,99.8,0.830,operational
+2024-06-11,PV-EXT-01,Vegas Altas,EXTREMADURA,100,565.8 MWh,7.21,99.4,0.784,operational
+2024-06-11,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,240.0 MWh,6.84,98.5,0.779,operational
+2024-06-11,PV-CLM-02,La Mancha Solar,Castilla-La Mancha,20,116.4 MWh,7.25,97.4,0.802,operational
+2024-06-11,PV-MUR-01,Altiplano,Región de Murcia,25,132.3 MWh,6.80,98.5,0.778,operational
+2024-06-12,PV-AND-01,La Solana I,Andalucía,50,"259,300 kWh",6.59,97.6,0.786,operational
+2024-06-12,PV-AND-02,Campiña Sur,Andalucía,30,183.8 MWh,7.89,99.4,0.777,operational
+2024-06-12,PV-EXT-01,Vegas Altas,EXTREMADURA,100,612.9 MWh,7.75,97.0,0.791,operational
+2024-06-12,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,262.5 MWh,7.43,97.7,0.785,operational
+2024-06-12,PV-CLM-02,La Mancha Solar,Castilla-La Mancha,20,118.0 MWh,7.17,99.3,0.823,operational
+2024-06-12,PV-MUR-01,Altiplano,Región de Murcia,25,171.9 MWh,8.21,98.0,0.837,operational
+2024-06-13,PV-AND-01,La Solana I,Andalucía,50,275.7 MWh,6.65,97.7,0.829,operational
+2024-06-13,PV-AND-02,Campiña Sur,Andalucía,30,149.6 MWh,6.62,97.1,0.754,operational
+2024-06-13,PV-EXT-01,Vegas Altas,Extremadura,100,580.2 MWh,7.20,98.6,0.806,operational
+2024-06-13,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,299300 kWh,8.10,99.9,0.821,operational
+2024-06-13,PV-CLM-02,La Mancha Solar,Castilla-La Mancha,20,104.1 MWh,6.69,97.4,0.778,operational
+2024-06-13,PV-MUR-01,Altiplano,Región de Murcia,25,142.4 MWh,7.30,98.2,0.780,operational
+2024-06-14,PV-AND-01,La Solana I,Andalucía,50,294.9 MWh,7.24,97.7,0.815,operational
+2024-06-14,PV-AND-02,Campiña Sur,Andalucía,30,185.1 MWh,7.95,99.7,0.776,operational
+2024-06-14,PV-EXT-01,Vegas Altas,Extremadura,100,604800 kWh,7.35,97.2,0.823,operational
+2024-06-14,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,258.3 MWh,7.43,97.4,0.773,operational
+2024-06-14,PV-CLM-02,La Mancha Solar,Castilla-la Mancha,20,"117,900 kWh",7.04,99.6,0.838,operational
+2024-06-14,PV-MUR-01,Altiplano,Murcia,25,137800 kWh,7.22,98.1,0.763,operational
+2024-06-15,PV-AND-01,La Solana I,Andalucía,50,293900kWh,6.97,99.4,0.843,operational
+2024-06-15,PV-AND-02,Campiña Sur,Andalucía,30,188.7 MWh,8.21,98.4,0.766,operational
+2024-06-15,PV-EXT-01,Vegas Altas,Extremadura,100,538.0 MWh,6.92,97.4,0.777,operational
+2024-06-15,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,268700kWh,7.33,98.5,0.814,operational
+2024-06-15,PV-CLM-02,La Mancha Solar,Castilla-La Mancha,20,106.6 MWh,6.83,97.6,0.781,operational
+2024-06-15,PV-MUR-01,Altiplano,Murcia,25,144.2 MWh,7.08,97.6,0.814,operational
+2024-06-16,PV-AND-01,La Solana I,Andalucia,50,293.8 MWh,6.95,99.1,0.845,operational
+2024-06-16,PV-AND-02,Campiña Sur,andalucía ,30,197.4 MWh,7.95,98.4,0.827,operational
+2024-06-16,PV-EXT-01,Vegas Altas,Extremadura,100,558000kWh,6.78,99.1,0.823,operational
+2024-06-16,PV-CLM-01,Llanos de Almagro,C-LM,45,251.1 MWh,6.82,98.3,0.818,operational
+2024-06-16,PV-CLM-02,La Mancha Solar,Castilla-La Mancha,20,127.6 MWh,7.96,97.2,0.801,operational
+2024-06-16,PV-MUR-01,Altiplano,Región de Murcia,25,130.1 MWh,6.68,99.8,0.780,operational
+2024-06-17,PV-AND-01,La Solana I,Andalucía,50,304.6 MWh,7.66,99.0,0.796,operational
+2024-06-17,PV-AND-02,Campiña Sur,Andalucía,30,204.7 MWh,8.18,99.1,0.834,operational
+2024-06-17,PV-EXT-01,Vegas Altas,Extremadura,100,583.0 MWh,7.01,97.4,0.832,operational
+2024-06-17,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,250.5 MWh,6.82,97.3,0.816,operational
+2024-06-17,PV-CLM-02,La Mancha Solar,Castilla-La Mancha,20,124.3 MWh,7.66,97.8,0.811,operational
+2024-06-17,PV-MUR-01,Altiplano,Región de Murcia,25,134.9 MWh,6.97,99.6,0.774,operational
+2024-06-18,PV-AND-01,La Solana I,Andalucía,50,297.6 MWh,7.29,97.1,0.817,operational
+2024-06-18,PV-AND-02,Campiña Sur,ANDALUCÍA,30,210.8 MWh,8.29,99.3,#DIV/0!,operational
+2024-06-18,PV-EXT-01,Vegas Altas,Extremadura,100,589.8 MWh,7.66,104.5,0.770,operational
+2024-06-18,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,304.4 MWh,8.09,98.3,0.836,operational
+2024-06-18,PV-CLM-02,La Mancha Solar,Castilla-la Mancha,20,110.2 MWh,6.95,97.6,0.793,operational
+2024-06-18,PV-MUR-01,Altiplano,Región de Murcia,25,164.4 MWh,8.29,99.6,0.794,operational
+2024-06-19,PV-AND-01,La Solana I,Andalucía,50,303.0 MWh,7.64,98.3,0.794,operational
+2024-06-19,PV-AND-02,Campiña Sur,Andalucía,30,179.9 MWh,7.61,97.2,0.788,operational
+2024-06-19,PV-EXT-01,Vegas Altas,Extremadura,100,617200kWh,7.65,99.2,0.806,operational
+2024-06-19,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,313700kWh,8.19,99.6,0.851,operational
+2024-06-19,PV-CLM-02,La Mancha Solar,Castilla-La Mancha,20,101.9 MWh,6.63,97.7,0.769,operational
+2024-06-19,PV-MUR-01,Altiplano,Región de Murcia,25,0.0 MWh,7.20,0.0,0.000,grid curtailment
+2024-06-20,PV-AND-01,La Solana I,Andalucía,50,321.9 MWh,8.08,98.4,0.796,operational
+2024-06-20,PV-AND-02,Campiña Sur,Andalucía,30,0.0 MWh,8.15,0.0,0.000,grid curtailment
+2024-06-20,PV-EXT-01,Vegas Altas,Extremadura,100,535.3 MWh,6.48,98.1,0.826,operational
+2024-06-20,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,285.9 MWh,8.00,99.0,0.794,operational
+2024-06-20,PV-CLM-02,La Mancha Solar,Castilla-La Mancha,20,106.3 MWh,6.53,97.5,0.814,operational
+2024-06-20,PV-MUR-01,Altiplano,Region de Murcia,25,157.1 MWh,7.68,99.7,0.818,operational
+2024-06-21,PV-AND-01,La Solana I,Andalucía,50,293.9 MWh,6.98,99.4,0.842,operational
+2024-06-21,PV-AND-02,Campiña Sur,Andalucía,30,169.8 MWh,7.22,98.2,0.784,operational
+2024-06-21,PV-EXT-01,Vegas Altas,Extremadura,100,575.2 MWh,6.97,98.9,0.825,operational
+2024-06-21,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,251.7 MWh,7.35,98.5,0.761,operational
+2024-06-21,PV-CLM-02,La Mancha Solar,Castilla La Mancha,20,114.9 MWh,7.18,98.1,#N/A,operational
+2024-06-21,PV-MUR-01,Altiplano,Región de Murcia,25,161.6 MWh,8.26,98.8,0.783,operational
+2024-06-22,PV-AND-01,La Solana I,Andalucía,50,294.1 MWh,6.98,98.1,0.843,operational
+2024-06-22,PV-AND-02,Campiña Sur,Andalucia,30,164.3 MWh,6.76,99.5,0.810,operational
+2024-06-22,PV-EXT-01,Vegas Altas,Extremadura,100,580.0 MWh,7.27,98.2,0.798,operational
+2024-06-22,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,250.5 MWh,7.14,99.2,0.780,operational
+2024-06-22,PV-CLM-02,La Mancha Solar,Castilla-La Mancha,20,111.6 MWh,7.16,99.0,0.780,operational
+2024-06-22,PV-MUR-01,Altiplano,Región de Murcia,25,145.5 MWh,7.25,99.0,#VALUE!,operational
+2024-06-23,PV-AND-01,La Solana I,Andalucía,50,306600 kWh,7.57,98.8,0.810,operational
+2024-06-23,PV-AND-02,Campiña Sur,Andalucía,30,172.7 MWh,7.67,97.2,0.751,operational
+2024-06-23,PV-EXT-01,Vegas Altas,Extremadura,100,568.0 MWh,6.91,97.3,0.822,operational
+2024-06-23,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,"299,800 kWh",8.13,97.6,#VALUE!,operational
+2024-06-23,PV-CLM-02,La Mancha Solar,Castilla-La Mancha,20,"108,400 kWh",6.85,98.8,0.791,operational
+2024-06-23,PV-MUR-01,Altiplano,Región de Murcia,25,145.5 MWh,7.00,101.3,0.831,operational
+2024-06-24,PV-AND-01,La Solana I,Andalucía,50,0.0 MWh,7.62,0.0,0.000,grid curtailment
+2024-06-24,PV-AND-02,Campiña Sur,Andalucía,30,177.1 MWh,6.89,99.7,0.856,operational
+2024-06-24,PV-EXT-01,Vegas Altas,Extremadura,100,600.3 MWh,7.59,99.4,0.791,operational
+2024-06-24,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,251.6 MWh,6.77,99.4,0.826,operational
+2024-06-24,PV-CLM-02,La Mancha Solar,Castilla-La Mancha,20,110.7 MWh,6.52,99.4,0.850,operational
+2024-06-24,PV-MUR-01,Altiplano,Región de Murcia,25,155.6 MWh,8.07,97.8,0.771,operational
+2024-06-25,PV-AND-01,La Solana I,andalucía ,50,"328,800 kWh",8.30,97.9,#REF!,operational
+2024-06-25,PV-AND-02,Campiña Sur,Andalucía,30,198.2 MWh,8.19,98.3,0.807,operational
+2024-06-25,PV-EXT-01,Vegas Altas,Extremadura,100,562.5 MWh,6.81,99.9,0.826,operational
+2024-06-25,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,275.3 MWh,7.43,99.9,0.824,operational
+2024-06-25,PV-CLM-02,La Mancha Solar,C-LM,20,118.7 MWh,7.73,112.0,0.768,operational
+2024-06-25,PV-MUR-01,Altiplano,Región de Murcia,25,137900kWh,7.11,99.2,0.776,operational
+2024-06-26,PV-AND-01,La Solana I,Andalucía,50,303.4 MWh,7.83,98.5,0.775,operational
+2024-06-26,PV-AND-02,Campiña Sur,Andalucía,30,"170,000 kWh",6.71,99.3,0.844,operational
+2024-06-26,PV-EXT-01,Vegas Altas,Extremadura,100,637.6 MWh,8.10,98.2,0.787,operational
+2024-06-26,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,227.7 MWh,6.44,99.2,0.785,operational
+2024-06-26,PV-CLM-02,La Mancha Solar,Castilla-La Mancha,20,124.7 MWh,7.82,98.6,#DIV/0!,operational
+2024-06-26,PV-MUR-01,Altiplano,Región de Murcia,25,163.7 MWh,7.90,98.9,0.829,operational
+2024-06-27,PV-AND-01,La Solana I,Andalucía,50,255.8 MWh,6.42,97.8,0.797,operational
+2024-06-27,PV-AND-02,Campiña Sur,Andalucía,30,"164,800 kWh",6.85,99.4,0.802,operational
+2024-06-27,PV-EXT-01,Vegas Altas,Extremadura,100,553700 kWh,7.30,97.8,0.759,operational
+2024-06-27,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,245.7 MWh,6.77,97.3,0.806,operational
+2024-06-27,PV-CLM-02,La Mancha Solar,Castilla-La Mancha,20,124700 kWh,7.42,101.3,0.840,operational
+2024-06-27,PV-MUR-01,Altiplano,Región de Murcia,25,124.4 MWh,6.46,99.7,0.770,operational
+2024-06-28,PV-AND-01,La Solana I,Andalucía,50,260.3 MWh,6.65,99.0,0.783,operational
+2024-06-28,PV-AND-02,Campiña Sur,Andalucía,30,203.0 MWh,8.17,98.9,0.828,operational
+2024-06-28,PV-EXT-01,Vegas Altas,Extremadura,100,629.6 MWh,8.07,99.4,0.781,operational
+2024-06-28,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,271.5 MWh,7.81,99.2,0.772,operational
+2024-06-28,PV-CLM-02,La Mancha Solar,Castilla-La Mancha,20,109300 kWh,7.24,98.0,0.755,operational
+2024-06-28,PV-MUR-01,Altiplano,Región de Murcia,25,130.5 MWh,6.41,97.9,0.814,operational
+2024-06-29,PV-AND-01,La Solana I,Andalucía,50,325.2 MWh,8.29,98.1,0.785,operational
+2024-06-29,PV-AND-02,Campiña Sur,Andalucía,30,192.1 MWh,7.73,99.3,0.829,operational
+2024-06-29,PV-EXT-01,Vegas Altas,Extremadura,100,644.3 MWh,7.61,99.4,0.846,operational
+2024-06-29,PV-CLM-01,Llanos de Almagro,Castilla-La Mancha,45,247500kWh,6.70,98.7,0.821,operational
+2024-06-29,PV-CLM-02,La Mancha Solar,Castilla-La Mancha,20,125.7 MWh,8.16,97.5,0.771,operational
+2024-06-29,PV-MUR-01,Altiplano,Región de Murcia,25,136.8 MWh,6.58,99.5,0.832,operational
+2024-06-30,PV-AND-01,La Solana I,Andalucía,50,303.4 MWh,7.41,97.6,0.819,operational
+2024-06-30,PV-AND-02,Campiña Sur,Andalucía,30,203.5 MWh,8.28,97.3,0.819,operational
+2024-06-30,PV-EXT-01,Vegas Altas,Extremadura,100,535.9 MWh,6.68,99.7,0.803,operational
+2024-06-30,PV-CLM-01,Llanos de Almagro,Castilla La Mancha,45,251.5 MWh,6.66,98.6,0.839,operational
+2024-06-30,PV-CLM-02,La Mancha Solar,Castilla-La Mancha,20,126.7 MWh,8.07,98.5,0.785,operational
+2024-06-30,PV-MUR-01,Altiplano,Región de Murcia,25,144.3 MWh,7.63,97.3,0.756,operational

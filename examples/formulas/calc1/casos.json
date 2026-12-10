@@ -1,0 +1,658 @@
+[
+ {
+  "id": "k01",
+  "csv": "ventas_tienda.csv",
+  "peticion": "¿Cuánto hemos facturado en total con el IVA del 21 % incluido?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 3290.2925,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "sum(unidades*precio_unitario)*1.21"
+ },
+ {
+  "id": "k02",
+  "csv": "ventas_tienda.csv",
+  "peticion": "dime el margen global en %, o sea (ingresos - costes) / ingresos x 100, sumando todas las ventas",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 42.28923416383194,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "(sum(u*precio)-sum(u*coste))/sum(u*precio)*100"
+ },
+ {
+  "id": "k03",
+  "csv": "ventas_tienda.csv",
+  "peticion": "cuántas unidades vendimos de electrónica?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 43,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "sum(unidades) donde categoria=Electrónica"
+ },
+ {
+  "id": "k04",
+  "csv": "ventas_tienda.csv",
+  "peticion": "¿Cuánto más caro es de media el precio unitario en Electrónica que en Hogar? (media de Electrónica menos media de Hogar)",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 20.81499999999999,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "mean(precio_unitario|Electrónica) - mean(precio_unitario|Hogar)"
+ },
+ {
+  "id": "k05",
+  "csv": "empleados.csv",
+  "peticion": "Salario anual medio de la gente de IT",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 43100,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "mean(Salario anual|Departamento=IT)"
+ },
+ {
+  "id": "k06",
+  "csv": "empleados.csv",
+  "peticion": "¿a cuántos empleados les falta el bonus (la celda está vacía)?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 2,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "count(Bonus vacío)"
+ },
+ {
+  "id": "k07",
+  "csv": "empleados.csv",
+  "peticion": "bonus medio? solo de los que lo tienen rellenado",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 1833.3333333333333,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "mean(Bonus) ignorando vacíos (el 0 cuenta)"
+ },
+ {
+  "id": "k08",
+  "csv": "empleados.csv",
+  "peticion": "Qué porcentaje de la plantilla cobra más de 32.000 € al año? (de 0 a 100)",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 62.5,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "100*count(Salario anual>32000)/count(*)"
+ },
+ {
+  "id": "k09",
+  "csv": "empleados.csv",
+  "peticion": "¿Cuántos días de media han pasado desde la fecha de alta de cada empleado hasta el 31 de diciembre de 2026?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 2375.625,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "mean(2026-12-31 - Fecha alta) en días"
+ },
+ {
+  "id": "k10",
+  "csv": "inventory.csv",
+  "peticion": "valor total del stock (cantidad x coste unitario, todo sumado)",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 1100.3,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "sum(qty_on_hand*unit_cost)"
+ },
+ {
+  "id": "k11",
+  "csv": "inventory.csv",
+  "peticion": "¿Cuántos artículos tienen menos existencias que su nivel de reposición?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 3,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "count(qty_on_hand < reorder_level)"
+ },
+ {
+  "id": "k12",
+  "csv": "inventory.csv",
+  "peticion": "Cuánto vale el stock del almacén de Madrid",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 442.8,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "sum(qty*unit_cost|warehouse=Madrid)"
+ },
+ {
+  "id": "k13",
+  "csv": "inventory.csv",
+  "peticion": "¿cuál es el mayor valor de stock de una sola referencia? (cantidad por coste)",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 331.8,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "max(qty_on_hand*unit_cost)"
+ },
+ {
+  "id": "k14",
+  "csv": "consumo_energia.csv",
+  "peticion": "A cuánto nos ha salido el kWh de media? Ponderado por consumo, es decir, coste total entre kWh totales",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 0.17942956926658907,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "sum(coste €)/sum(kWh)"
+ },
+ {
+  "id": "k15",
+  "csv": "consumo_energia.csv",
+  "peticion": "¿Cuántos kWh por metro cuadrado gastó la Sede en todo el trimestre? (kWh totales de la Sede entre su superficie)",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 21.083333333333332,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "sum(kWh|Sede)/2400"
+ },
+ {
+  "id": "k16",
+  "csv": "consumo_energia.csv",
+  "peticion": "media de ocupantes por registro, sin contar los que no tienen el dato",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 61.5,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "mean(ocupantes) ignorando vacíos"
+ },
+ {
+  "id": "k17",
+  "csv": "pedidos_online.csv",
+  "peticion": "% de pedidos cancelados (0-100)",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 20,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "100*count(estado=cancelado)/count(*)"
+ },
+ {
+  "id": "k18",
+  "csv": "pedidos_online.csv",
+  "peticion": "¿Cuántos días tardan de media en entregarse los pedidos? Solo los que tienen fecha de entrega",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 3.857142857142857,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "mean(fecha_entrega - fecha_pedido) ignorando vacíos"
+ },
+ {
+  "id": "k19",
+  "csv": "pedidos_online.csv",
+  "peticion": "Total de los pedidos entregados sumando importe + gastos de envío",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 544.4,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "sum(importe+gastos_envio|estado=entregado)"
+ },
+ {
+  "id": "k20",
+  "csv": "pedidos_online.csv",
+  "peticion": "cuantos pedidos web hay con envío gratis (gastos de envío 0)?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 1,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "count(canal=web y gastos_envio=0)"
+ },
+ {
+  "id": "k21",
+  "csv": "notas_alumnos.csv",
+  "peticion": "Si la nota final es 60 % examen y 40 % prácticas, ¿cuál es la nota final media? No cuentes a quien le falte alguna nota",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 6.128571428571428,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "mean(0.6*examen+0.4*prácticas) en filas con ambas notas"
+ },
+ {
+  "id": "k22",
+  "csv": "notas_alumnos.csv",
+  "peticion": "media de la nota de examen ponderada por créditos",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 5.548,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "sum(examen*créditos)/sum(créditos)"
+ },
+ {
+  "id": "k23",
+  "csv": "notas_alumnos.csv",
+  "peticion": "¿Qué porcentaje aprobó el examen (5 o más)? En escala 0-100",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 62.5,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "100*count(Nota Examen>=5)/count(*)"
+ },
+ {
+  "id": "k24",
+  "csv": "notas_alumnos.csv",
+  "peticion": "Asistencia media del grupo B",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 73.33333333333333,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "mean(Asistencia %|grupo=B)"
+ },
+ {
+  "id": "k25",
+  "csv": "notas_alumnos.csv",
+  "peticion": "cuántos alumnos han aprobado el examen (>=5) y además tienen más de un 85 % de asistencia?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 4,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "count(Nota Examen>=5 y Asistencia %>85)"
+ },
+ {
+  "id": "k26",
+  "csv": "flota_vehiculos.csv",
+  "peticion": "Consumo medio en litros/100 km de los vehículos que no son eléctricos (media de lo que gasta cada vehículo)",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 15.023584439084702,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "mean(litros/km*100) excluyendo tipo=eléctrico"
+ },
+ {
+  "id": "k27",
+  "csv": "flota_vehiculos.csv",
+  "peticion": "¿Cuánto nos cuesta el mantenimiento por km en toda la flota? Coste total entre km totales",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 0.047223145992683735,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "sum(coste_mant)/sum(km_recorridos)"
+ },
+ {
+  "id": "k28",
+  "csv": "flota_vehiculos.csv",
+  "peticion": "km totales que han hecho las furgonetas",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 44050,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "sum(km_recorridos|tipo=furgoneta)"
+ },
+ {
+  "id": "k29",
+  "csv": "flota_vehiculos.csv",
+  "peticion": "cuántos vehículos no tienen apuntada la fecha de revisión?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 1,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "count(fecha_revision vacía)"
+ },
+ {
+  "id": "k30",
+  "csv": "proyectos.csv",
+  "peticion": "Suma de la desviación de todos los proyectos (gasto real menos presupuesto)",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": -14850,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "sum(Gasto real - Presupuesto)"
+ },
+ {
+  "id": "k31",
+  "csv": "proyectos.csv",
+  "peticion": "¿cuántos proyectos se han pasado de presupuesto?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 2,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "count(Gasto real > Presupuesto)"
+ },
+ {
+  "id": "k32",
+  "csv": "proyectos.csv",
+  "peticion": "Duración media en días de los proyectos cerrados, de fecha de inicio a fecha de fin",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 97.5,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "mean(Fecha fin - Fecha inicio|Estado=Cerrado)"
+ },
+ {
+  "id": "k33",
+  "csv": "proyectos.csv",
+  "peticion": "qué % del presupuesto total llevamos gastado? (gasto real total / presupuesto total x 100)",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 90.3883495145631,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "100*sum(Gasto real)/sum(Presupuesto)"
+ },
+ {
+  "id": "k34",
+  "csv": "clinica_citas.csv",
+  "peticion": "¿Cuánto hemos cobrado de verdad? Suma de tarifas de las citas pagadas",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 275,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "sum(tarifa|pagado=si)"
+ },
+ {
+  "id": "k35",
+  "csv": "clinica_citas.csv",
+  "peticion": "duración media de las citas de fisio",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 50,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "mean(duracion_min|especialidad=Fisioterapia)"
+ },
+ {
+  "id": "k36",
+  "csv": "clinica_citas.csv",
+  "peticion": "Porcentaje de citas sin pagar, de 0 a 100",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 33.333333333333336,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "100*count(pagado=no)/count(*)"
+ },
+ {
+  "id": "k37",
+  "csv": "clinica_citas.csv",
+  "peticion": "¿Cuál es la media de euros por minuto de las citas? (tarifa entre duración en cada cita, y luego la media)",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 1.6262345679012347,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "mean(tarifa/duracion_min)"
+ },
+ {
+  "id": "k38",
+  "csv": "cosechas.csv",
+  "peticion": "Rendimiento medio en kg por hectárea ponderado por superficie (kg totales entre hectáreas totales)",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 30315.789473684214,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "sum(kg_cosechados)/sum(sup_ha)"
+ },
+ {
+  "id": "k39",
+  "csv": "cosechas.csv",
+  "peticion": "cuánto se ha ingresado en total por las cosechas? kg por precio",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 194115,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "sum(kg_cosechados*precio_kg)"
+ },
+ {
+  "id": "k40",
+  "csv": "cosechas.csv",
+  "peticion": "¿Cuántos días pasan de media entre siembra y cosecha? Ignora las parcelas sin fecha de cosecha",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 117.66666666666667,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "mean(fecha_cosecha - fecha_siembra) ignorando vacíos"
+ },
+ {
+  "id": "d01",
+  "csv": "ventas_tienda.csv",
+  "peticion": "Añade una columna con el importe de cada venta con IVA del 21 % incluido (unidades x precio x 1,21)",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    660.66,
+    543.895,
+    309.76,
+    449.2125,
+    649.77,
+    0,
+    384.78,
+    292.215
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "unidades*precio_unitario*1.21"
+ },
+ {
+  "id": "d02",
+  "csv": "empleados.csv",
+  "peticion": "crea una columna nueva con el salario mensual en 14 pagas",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    2250,
+    3000,
+    2064.285714285714,
+    2514.285714285714,
+    3414.285714285714,
+    2150,
+    2357.1428571428573,
+    2821.4285714285716
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Salario anual/14"
+ },
+ {
+  "id": "d03",
+  "csv": "inventory.csv",
+  "peticion": "Add a column stock_value = qty_on_hand * unit_cost, porfa",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    96,
+    15,
+    204,
+    0,
+    331.8,
+    240,
+    213.5
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "qty_on_hand*unit_cost"
+ },
+ {
+  "id": "d04",
+  "csv": "consumo_energia.csv",
+  "peticion": "Méteme una columna con el coste por ocupante de cada fila (coste entre ocupantes)",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    27.75,
+    81.6,
+    22.8,
+    25.779661016949152,
+    77.06666666666666,
+    null,
+    22.611570247933884,
+    74.07142857142857,
+    20.295454545454547
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "coste €/ocupantes; null si ocupantes vacío"
+ },
+ {
+  "id": "d05",
+  "csv": "pedidos_online.csv",
+  "peticion": "añade una columna con los días que tardó cada pedido en entregarse",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    3,
+    7,
+    null,
+    2,
+    6,
+    null,
+    2,
+    5,
+    2,
+    null
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "fecha_entrega - fecha_pedido en días; null si no hay fecha de entrega"
+ },
+ {
+  "id": "d06",
+  "csv": "notas_alumnos.csv",
+  "peticion": "Añadir columna 'Nota final' = 0,6 x examen + 0,4 x prácticas",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    7.7,
+    5.12,
+    9.26,
+    null,
+    6.58,
+    4.48,
+    8.16,
+    1.6
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "0.6*Nota Examen+0.4*Nota Prácticas; null si falta alguna"
+ },
+ {
+  "id": "d07",
+  "csv": "flota_vehiculos.csv",
+  "peticion": "Necesito una columna nueva con el consumo en litros cada 100 km de cada vehículo",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    8.997289972899729,
+    6.199095022624435,
+    30,
+    6.224489795918367,
+    9.4140625,
+    29.306569343065693,
+    0
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "litros_combustible/km_recorridos*100"
+ },
+ {
+  "id": "d08",
+  "csv": "cosechas.csv",
+  "peticion": "agrega una columna de ingresos por parcela (kg cosechados por precio del kg)",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    45900,
+    24640.000000000004,
+    11550,
+    65600,
+    10800,
+    0,
+    35625
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "kg_cosechados*precio_kg"
+ },
+ {
+  "id": "i01",
+  "csv": "ventas_tienda.csv",
+  "peticion": "¿Qué vendedor ha vendido más este mes?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay columna de vendedor"
+ },
+ {
+  "id": "i02",
+  "csv": "empleados.csv",
+  "peticion": "¿Cuál es la edad media de la plantilla?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay fecha de nacimiento ni edad"
+ },
+ {
+  "id": "i03",
+  "csv": "inventory.csv",
+  "peticion": "¿Cuál es el margen medio de venta de los artículos del almacén?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "Solo hay coste unitario, falta precio de venta"
+ },
+ {
+  "id": "i04",
+  "csv": "pedidos_online.csv",
+  "peticion": "cuánto gasta de media cada cliente?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay identificador de cliente"
+ },
+ {
+  "id": "i05",
+  "csv": "clinica_citas.csv",
+  "peticion": "¿Qué médico ha atendido más minutos en noviembre?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay columna de médico/profesional"
+ },
+ {
+  "id": "i06",
+  "csv": "proyectos.csv",
+  "peticion": "Cuántas horas se han imputado en total a los proyectos de Acme?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay horas imputadas"
+ },
+ {
+  "id": "i07",
+  "csv": "cosechas.csv",
+  "peticion": "¿cuántos litros de agua se gastaron por kg de tomate?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay datos de riego/agua"
+ }
+]

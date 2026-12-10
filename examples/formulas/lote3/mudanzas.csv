@@ -1,0 +1,8 @@
+Servicio,Origen,Destino,Distancia (km),Volumen m3,Operarios,Horas,Tarifa €/h operario,Combustible €,Peajes €,Importe facturado
+M-101,Madrid,Toledo,72,18,3,6,22,45.30,8.20,980
+M-102,Valencia,Valencia,0,9,2,4,22,6.10,0,390
+M-103,Sevilla,Málaga,206,32,4,9,24,128.75,0,2150
+M-104,Bilbao,Santander,100,14,2,5,22,61.20,11.40,640
+M-105,Zaragoza,Barcelona,306,40,5,11,25,190.00,34.85,3400
+M-106,Murcia,Alicante,83,6,2,3,22,48.90,0,310
+M-107,Granada,Granada,0,25,3,7,24,7.50,0,1050

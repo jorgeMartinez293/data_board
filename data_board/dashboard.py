@@ -1,0 +1,931 @@
+"""Ventana del tablero: chat con el modelo + varios gráficos a la vez, con varios CSV abiertos.
+
+``DashboardApi`` es el objeto que pywebview expone a JavaScript
+(``window.pywebview.api.<método>``). Cada método público es una "llamada
+remota" desde la página; los que empiezan por ``_`` son internos y no se
+exponen. pywebview ejecuta cada llamada en su propio hilo, así que un
+``send`` que tarda segundos (el LLM) no congela la ventana.
+
+Cada CSV abierto es un *espacio de trabajo* (ver ``workspaces.py``): una copia interna del fichero, su tablero, su
+chat y el historial del agente, guardados en disco. La barra superior cambia entre ellos; todos los métodos de
+gráficos/chat actúan sobre el espacio ACTIVO.
+
+Un mensaje del usuario son hasta DOS llamadas desde JS, para que el gráfico se vea
+antes de que termine el análisis:
+
+    send(texto, chart_id?) -> [PLAN]     gráficos nuevos (+ si hay que analizar)
+    answer()               -> [ANALISIS] la respuesta con datos, en streaming
+
+Mientras tanto JS pregunta cada ~200 ms a ``get_progress()`` qué está haciendo el agente
+(leer el CSV, crear un gráfico, analizar...) para mostrar el orbe y la frase correspondientes.
+"""
+
+from __future__ import annotations
+
+import base64
+import shutil
+import datetime as dt
+import json
+import math
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from dataclasses import asdict, dataclass, field
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+import polars as pl
+
+from .agent import AgentReply, ChartAgent, table_digest
+from .board import LAYOUTS, MAX_ON_BOARD, SIZES, Board
+from .builder import build_payload
+from .cleaning import apply_fixes, is_copy, propose_fixes, write_copy
+from .data import DataError, prepare
+from .spec import chart_key
+from .llm import LLMCancelled, LLMClient, LLMError
+from .mock import MockLLM
+from .pipeline import WEB_DIR
+from .profile import Dataset, load_dataset, suggestions as static_suggestions
+from .settings import Settings
+from .workspaces import WorkspaceMeta, WorkspaceStore
+
+DATA_TYPES = ("Datos (*.csv;*.tsv;*.txt;*.parquet)", "Todos los ficheros (*.*)")
+DATA_SUFFIXES = {".csv", ".tsv", ".txt", ".parquet"}
+MAX_ROWS_PAGE = 1000  # vista «Datos»: filas por petición como mucho
+CHART_DATA_ROWS = 500  # «Ver datos del gráfico»
+
+# Qué hace el agente -> frase y orbe (thinkingorbs.com). JS solo pinta lo que le llega.
+PHASES: dict[str, dict[str, Any]] = {
+    "read": {"label": "Leyendo el CSV", "orb": {"state": "searching"}},
+    "wait": {"label": "Esperando al modelo", "orb": {"state": "waiting"}},
+    "clean": {"label": "Revisando el CSV", "orb": {"state": "searching"}},  # mismo orbe que "leer el CSV"
+    "suggest": {"label": "Preparando propuestas", "orb": {"state": "background", "variant": "spiral"}},
+    "prefill": {"label": "Leyendo la petición", "orb": {"state": "idle"}},
+    "plan": {"label": "Creando el gráfico", "orb": {"state": "working"}},
+    "fix": {"label": "Corrigiendo el gráfico", "orb": {"state": "retrying"}},
+    "analyze": {"label": "Analizando los datos", "orb": {"state": "compacting", "variant": "squeeze"}},
+    "write": {"label": "Redactando la respuesta", "orb": {"state": "reasoning"}},
+    "think": {"label": "Pensando", "orb": {"state": "reasoning", "variant": "twins"}},
+    "prune": {"label": "Eligiendo los 6 principales", "orb": {"state": "compacting", "variant": "fuse"}},
+    "test": {"label": "Probando la conexión", "orb": {"state": "searching", "variant": "lighthouse"}},
+}
+
+
+def _err(title: str, detail: str) -> dict:
+    return {"ok": False, "error": {"title": title, "detail": detail}}
+
+
+def _cell(v: Any) -> Any:
+    """Valor de polars -> JSON (fechas en ISO, NaN/inf como null)."""
+    if isinstance(v, float):
+        return None if math.isnan(v) or math.isinf(v) else v
+    if isinstance(v, (dt.date, dt.datetime, dt.time)):
+        return v.isoformat()
+    if isinstance(v, dt.timedelta):
+        return v.total_seconds()
+    if isinstance(v, Decimal):
+        return float(v)
+    if isinstance(v, (list, dict, bytes)):
+        return str(v)
+    return v
+
+
+def _table(df: pl.DataFrame) -> dict:
+    return {"columns": df.columns, "rows": [[_cell(v) for v in row] for row in df.iter_rows()]}
+
+
+# Historial del agente (contexto para el modelo). agent.py lo guarda en ``_history``; si algún día expone
+# ``export_history``/``load_history`` se usan esas.
+def _get_history(agent: ChartAgent) -> list[dict]:
+    f = getattr(agent, "export_history", None)
+    return list(f()) if callable(f) else list(getattr(agent, "_history", []))
+
+
+def _set_history(agent: ChartAgent, history: list[dict]) -> None:
+    f = getattr(agent, "load_history", None)
+    if callable(f):
+        f(history)
+    else:
+        agent._history = [m for m in history if isinstance(m, dict) and "role" in m and "content" in m][-12:]
+
+
+@dataclass
+class _Workspace:
+    """Un CSV abierto, en memoria. El dataset (y los payloads del tablero) se cargan la primera vez que se activa."""
+
+    meta: WorkspaceMeta
+    agent: ChartAgent
+    board: Board = field(default_factory=Board)
+    dataset: Dataset | None = None
+    original: Dataset | None = None  # el fichero tal cual llegó (para la vista «Datos» sin limpiar)
+    chat: list[dict] = field(default_factory=list)
+    lost: list[str] = field(default_factory=list)  # gráficos guardados que ya no se pudieron reconstruir
+    loaded: bool = False
+
+    @property
+    def id(self) -> str:
+        return self.meta.id
+
+
+class DashboardApi:
+    def __init__(self, settings: Settings | None = None, mock: bool = False, dataset_path: str | None = None,
+                 home: Path | None = None):
+        self._settings = settings or Settings.load()
+        self._mock = mock
+        self._store = WorkspaceStore(home)
+        self._open: dict[str, _Workspace] = {}  # en el orden de la barra
+        self._active: str | None = None
+        self._window = None
+        self._llm_lock = threading.Lock()  # el servidor atiende de uno en uno: hacemos cola nosotros
+        self._io_lock = threading.RLock()  # abrir/cerrar/guardar espacios
+        self._sending = False
+        self._phase: str | None = None
+        self._partial = ""
+        self._pending: tuple[_Workspace, str, AgentReply] | None = None  # plan a la espera de su [ANALISIS]
+        self._cancel = threading.Event()  # «parar»: lo comparte el cliente LLM (corta la petición en curso)
+        self._rebuild_llm()
+        self._restore()
+        if dataset_path:
+            self._open_path(dataset_path)
+
+    # ----------------------------------------------------------- internos
+    def _rebuild_llm(self) -> None:
+        self._llm = MockLLM() if self._mock else LLMClient(self._settings)
+        self._llm.cancel_event = self._cancel
+        for ws in getattr(self, "_open", {}).values():  # mismo historial, cliente nuevo
+            ws.agent.llm = self._llm
+            ws.agent.max_retries = self._settings.max_retries
+
+    def _new_agent(self) -> ChartAgent:
+        return ChartAgent(self._llm, max_retries=self._settings.max_retries)
+
+    def _set_phase(self, phase: str | None) -> None:
+        self._phase = phase
+        if phase in ("analyze", None):
+            self._partial = ""
+
+    def _acquire_llm(self) -> None:
+        if not self._llm_lock.acquire(blocking=False):
+            self._set_phase("wait")
+            self._llm_lock.acquire()
+
+    @property
+    def _ws(self) -> _Workspace | None:
+        return self._open.get(self._active) if self._active else None
+
+    # Compatibilidad: el resto del código (y los tests) hablan de "el dataset" y "el tablero" del espacio activo.
+    @property
+    def _dataset(self) -> Dataset | None:
+        return self._ws.dataset if self._ws else None
+
+    @property
+    def _board(self) -> Board:
+        return self._ws.board if self._ws else Board()
+
+    # ------------------------------------------------- espacios: disco <-> memoria
+    def _restore(self) -> None:
+        idx = self._store.index()
+        for ws_id in idx["open"]:
+            meta = self._store.meta(ws_id)
+            if meta:
+                self._open[ws_id] = _Workspace(meta, self._new_agent())
+        self._active = idx["active"]
+        if self._ws and self._ensure_loaded(self._ws):
+            self._active = None  # el fichero interno falta o está roto: se queda en la barra, sin activar
+
+    def _ensure_loaded(self, ws: _Workspace) -> dict | None:
+        """Carga el dataset del espacio, su tablero (recalculando payloads), chat e historial. Devuelve error o None."""
+        if ws.loaded:
+            return None
+        path = self._store.data_path(ws.meta)
+        try:
+            ws.dataset = load_dataset(path)
+        except (DataError, OSError) as exc:
+            return _err("No se pudo abrir el fichero", str(exc))
+        except Exception as exc:  # noqa: BLE001
+            return _err(type(exc).__name__, str(exc))
+        ds = ws.dataset
+        ws.board, ws.lost = Board.from_dict(self._store.load_part(ws.id, "board", {}),
+                                            lambda spec: build_payload(spec, prepare(spec, ds.df)))
+        ws.chat = self._store.load_part(ws.id, "chat", [])
+        _set_history(ws.agent, self._store.load_part(ws.id, "history", []))
+        ws.meta.rows, ws.meta.columns = ds.n_rows, len(ds.columns)
+        ws.loaded = True
+        return None
+
+    def _save(self, ws: _Workspace | None, parts: tuple[str, ...] = ("board", "chat", "history", "meta")) -> None:
+        if ws is None or not ws.loaded:
+            return
+        with self._io_lock:
+            if "board" in parts:
+                self._store.save_part(ws.id, "board", ws.board.to_dict())
+                ws.meta.charts = len(ws.board.charts)
+            if "chat" in parts:
+                self._store.save_part(ws.id, "chat", ws.chat)
+            if "history" in parts:
+                self._store.save_part(ws.id, "history", _get_history(ws.agent))
+            self._store.save_meta(ws.meta)
+
+    def _save_index(self) -> None:
+        self._store.save_index(list(self._open), self._active)
+
+    def _activate(self, ws_id: str) -> dict | None:
+        ws = self._open[ws_id]
+        err = self._ensure_loaded(ws)
+        if err:
+            return err
+        self._active = ws_id
+        ws.meta.opened = time.time()
+        self._store.save_meta(ws.meta)
+        self._save_index()
+        return None
+
+    def _open_path(self, path: str) -> dict:
+        """Abre un fichero: si ya está abierto lo activa; si se abrió antes y no ha cambiado, recupera su espacio
+        (gráficos y chat); si no, crea un espacio nuevo con una copia del fichero."""
+        with self._io_lock:
+            src = Path(path).expanduser()
+            meta = self._store.find(src)
+            created = False
+            if meta is None:
+                try:
+                    meta = self._store.create(src)
+                except OSError as exc:
+                    return _err("No se pudo abrir el fichero", str(exc))
+                created = True
+            was_open = meta.id in self._open
+            if not was_open:
+                self._open[meta.id] = _Workspace(meta, self._new_agent())
+            err = self._activate(meta.id)
+            if err:
+                if not was_open:
+                    self._open.pop(meta.id, None)
+                if created:
+                    self._store.delete(meta.id)
+                if self._active not in self._open:
+                    self._active = next(reversed(self._open), None)
+                self._save_index()
+                return err
+            self._save(self._ws)
+            return {"ok": True, "reopened": not created, **self.get_state()}
+
+    def _dataset_info(self) -> dict | None:
+        ws = self._ws
+        ds = ws.dataset if ws else None
+        if not ds:
+            return None
+        return {"name": ds.name, "rows": ds.n_rows, "delimiter": ds.source.delimiter, "decimal": ds.source.decimal,
+                "columns": [{"name": c.name, "kind": c.kind} for c in ds.columns],
+                "suggestions": ws.meta.suggestions or static_suggestions(ds),
+                "workspace": ws.id, "original": ws.meta.original, "cleaned": ws.meta.cleaned}
+
+    def _ws_info(self, ws: _Workspace) -> dict:
+        m = ws.meta
+        return {"id": m.id, "name": m.name, "original": m.original, "rows": m.rows, "columns": m.columns,
+                "charts": len(ws.board.charts) if ws.loaded else m.charts, "cleaned": m.cleaned,
+                "active": m.id == self._active, "opened": m.opened}
+
+    # -- chat guardado
+    def _log(self, ws: _Workspace, role: str, text: str, kind: str, **extra) -> dict:
+        n = int(ws.chat[-1]["id"][1:]) + 1 if ws.chat else 1
+        entry = {"id": f"m{n}", "role": role, "kind": kind, "text": text, "ts": time.time(),
+                 **{k: v for k, v in extra.items() if v not in (None, [], "")}}
+        ws.chat.append(entry)
+        return entry
+
+    # ------------------------------------------------------ API para JS
+    def get_state(self) -> dict:
+        s = self._settings
+        ws = self._ws
+        return {"dataset": self._dataset_info(), "board": self._board.state(), "mock": self._mock,
+                "model": self._llm.model() if self._mock else (s.model or "(autodetectar)"), "base_url": s.base_url,
+                "phases": PHASES, "payloads": {c.id: c.payload for c in self._board.charts},
+                "workspaces": [self._ws_info(w) for w in self._open.values()], "active": self._active,
+                "chat": ws.chat if ws else [], "lost": ws.lost if ws else [], "busy": self._sending}
+
+    def get_progress(self) -> dict:
+        ph = self._phase
+        return {"phase": ph, "partial": self._partial, **({"label": PHASES[ph]["label"], "orb": PHASES[ph]["orb"]} if ph else {})}
+
+    def pick_file(self) -> dict:
+        if self._window is None:
+            return {"ok": False, "cancelled": True}
+        import webview
+
+        kind = webview.FileDialog.OPEN if hasattr(webview, "FileDialog") else webview.OPEN_DIALOG
+        picked = self._window.create_file_dialog(kind, file_types=DATA_TYPES)
+        if not picked:
+            return {"ok": False, "cancelled": True}
+        return {"ok": True, "path": picked[0] if isinstance(picked, (list, tuple)) else picked}
+
+    # -- varios CSV
+    def open_dataset(self, path: str) -> dict:
+        """Abre un CSV como espacio (o vuelve al suyo). Devuelve el estado completo del espacio activo."""
+        self._set_phase("read")
+        t0 = time.perf_counter()
+        try:
+            return self._open_path(path)
+        finally:
+            self._set_phase(None)
+            self._load_s = time.perf_counter() - t0
+
+    def load_dataset(self, path: str) -> dict:
+        """Nombre antiguo (el que usa JS hoy): igual que open_dataset."""
+        return self.open_dataset(path)
+
+    def list_workspaces(self) -> dict:
+        """Abiertos (barra) y recientes (cerrados que siguen en disco, para reabrirlos con su chat)."""
+        recent = [m for m in self._store.all() if m.id not in self._open]
+        return {"open": [self._ws_info(w) for w in self._open.values()], "active": self._active,
+                "recent": [{"id": m.id, "name": m.name, "original": m.original, "rows": m.rows, "charts": m.charts,
+                            "opened": m.opened, "cleaned": m.cleaned} for m in recent]}
+
+    def switch_workspace(self, ws_id: str) -> dict:
+        """Cambia al CSV ``ws_id`` (abierto o reciente). Devuelve el estado completo (tablero, payloads, chat)."""
+        with self._io_lock:
+            reopened = ws_id not in self._open
+            if reopened:
+                meta = self._store.meta(ws_id)
+                if meta is None:
+                    return _err("No encontrado", "Ese fichero ya no está guardado.")
+                self._open[ws_id] = _Workspace(meta, self._new_agent())  # reabrir uno reciente
+            err = self._activate(ws_id)
+            if err:
+                if reopened:
+                    self._open.pop(ws_id, None)
+                return err
+            return {"ok": True, **self.get_state()}
+
+    def close_workspace(self, ws_id: str) -> dict:
+        """Lo quita de la barra (sigue en «recientes» con su chat y gráficos). Si era el activo, pasa al de al lado."""
+        with self._io_lock:
+            ws = self._open.get(ws_id)
+            if ws is None:
+                return {"ok": True, **self.get_state()}
+            if self._pending and self._pending[0] is ws:
+                return _err("Estoy ocupado", "Espera a que termine la respuesta sobre este fichero.")
+            self._save(ws)
+            pos = list(self._open).index(ws_id)
+            del self._open[ws_id]
+            if self._active == ws_id:
+                rest = list(self._open)
+                self._active = None
+                for cand in rest[pos:] + rest[:pos][::-1]:  # el de la derecha; si no, el de la izquierda
+                    if not self._activate(cand):
+                        break
+            self._save_index()
+            return {"ok": True, **self.get_state()}
+
+    def delete_workspace(self, ws_id: str) -> dict:
+        """Borra del disco la copia, el chat y los gráficos de un fichero (no toca el original). Irreversible."""
+        with self._io_lock:
+            if ws_id in self._open:
+                res = self.close_workspace(ws_id)
+                if not res.get("ok"):
+                    return res
+            self._store.delete(ws_id)
+            return {"ok": True, **self.get_state()}
+
+    def move_workspace(self, ws_id: str, to: int) -> dict:
+        """Reordena la barra. ``to`` empieza en 1."""
+        with self._io_lock:
+            if ws_id in self._open:
+                ids = [i for i in self._open if i != ws_id]
+                ids.insert(max(0, min(len(ids), int(to) - 1)), ws_id)
+                self._open = {i: self._open[i] for i in ids}
+                self._save_index()
+            return {"ok": True, "workspaces": [self._ws_info(w) for w in self._open.values()]}
+
+    # -- vista «Datos»
+    def get_rows(self, offset: int = 0, limit: int = 200, sort: str | None = None, desc: bool = False,
+                 search: str | None = None, original: bool = False) -> dict:
+        """Una página de la tabla del CSV activo. ``original``: el fichero tal cual llegó (sin la limpieza).
+        ``search``: texto que aparezca en cualquier columna (sin distinguir mayúsculas). ``row_numbers``: fila del
+        fichero (desde 1), para que coincida con lo que dicen los avisos de limpieza."""
+        ws = self._ws
+        if ws is None or ws.dataset is None:
+            return _err("Falta el dataset", "Abre primero un CSV.")
+        ds = ws.dataset
+        if original and ws.meta.cleaned:
+            if ws.original is None:
+                try:
+                    ws.original = load_dataset(self._store.original_copy(ws.meta))
+                except Exception as exc:  # noqa: BLE001
+                    return _err("No se pudo leer el original", str(exc))
+            ds = ws.original
+        df = ds.df.with_row_index("__fila", offset=1)
+        cols = [{"name": c.name, "kind": c.kind} for c in ds.columns]
+        if search and search.strip():
+            q = search.strip().lower()
+            df = df.filter(pl.any_horizontal([
+                pl.col(c).cast(pl.Utf8, strict=False).str.to_lowercase().str.contains(q, literal=True).fill_null(False)
+                for c in ds.df.columns]))
+        if sort and sort in ds.df.columns:
+            df = df.sort(sort, descending=bool(desc), nulls_last=True)
+        offset, limit = max(0, int(offset)), max(1, min(MAX_ROWS_PAGE, int(limit)))
+        page = df.slice(offset, limit)
+        t = _table(page.drop("__fila"))
+        return {"ok": True, "columns": cols, "rows": t["rows"], "row_numbers": page["__fila"].to_list(),
+                "offset": offset, "total": df.height, "n_rows": ds.n_rows, "original": ds is not ws.dataset,
+                "cleaned": ws.meta.cleaned, "sort": sort, "desc": bool(desc), "search": search or ""}
+
+    # -- menú ⋯ de la tarjeta
+    def get_chart_data(self, chart_id: str) -> dict:
+        """La tabla que dibuja el gráfico (ya agregada/filtrada), como mucho 500 filas."""
+        item = self._board.get(chart_id)
+        if item is None or self._dataset is None:
+            return _err("No encontrado", f"No hay ningún gráfico {chart_id}.")
+        try:
+            df = prepare(item.spec, self._dataset.df)
+        except Exception as exc:  # noqa: BLE001
+            return _err("No se pudieron calcular los datos", str(exc))
+        t = _table(df.head(CHART_DATA_ROWS))
+        return {"ok": True, "id": chart_id, "title": item.title, **t, "total": df.height,
+                "truncated": df.height > CHART_DATA_ROWS}
+
+    def get_chart_spec(self, chart_id: str) -> dict:
+        item = self._board.get(chart_id)
+        if item is None:
+            return _err("No encontrado", f"No hay ningún gráfico {chart_id}.")
+        spec = item.spec.model_dump(mode="json", exclude_none=True)
+        return {"ok": True, "id": chart_id, "title": item.title, "spec": spec,
+                "json": json.dumps(spec, ensure_ascii=False, indent=2)}
+
+    def copy_image(self, data_url: str) -> dict:
+        """Copia un PNG (``chart.getDataURL({type:'png'})`` de ECharts) al portapapeles del sistema."""
+        try:
+            png = base64.b64decode(data_url.split(",", 1)[-1])
+        except Exception as exc:  # noqa: BLE001
+            return _err("Imagen no válida", str(exc))
+        if not png.startswith(b"\x89PNG"):
+            return _err("Imagen no válida", "Se esperaba un PNG.")
+        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
+            f.write(png)
+            tmp = f.name
+        try:
+            if sys.platform == "darwin":
+                cmd = ["osascript", "-e", f'set the clipboard to (read (POSIX file "{tmp}") as «class PNGf»)']
+            elif sys.platform.startswith("linux"):
+                cmd = ["xclip", "-selection", "clipboard", "-t", "image/png", "-i", tmp]
+            else:
+                cmd = ["powershell", "-NoProfile", "-Command",
+                       "Add-Type -AssemblyName System.Windows.Forms; Add-Type -AssemblyName System.Drawing; "
+                       f"[Windows.Forms.Clipboard]::SetImage([Drawing.Image]::FromFile('{tmp}'))"]
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
+            if r.returncode != 0:
+                return _err("No se pudo copiar", (r.stderr or "").strip() or "El sistema rechazó la imagen.")
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            return _err("No se pudo copiar", str(exc))
+        finally:
+            Path(tmp).unlink(missing_ok=True)
+        return {"ok": True}
+
+    def save_image(self, data_url: str, name: str = "grafico.png") -> dict:
+        """Guarda el PNG donde elija el usuario (diálogo «Guardar»)."""
+        if self._window is None:
+            return {"ok": False, "cancelled": True}
+        import webview
+
+        kind = webview.FileDialog.SAVE if hasattr(webview, "FileDialog") else webview.SAVE_DIALOG
+        picked = self._window.create_file_dialog(kind, save_filename=name if name.endswith(".png") else name + ".png")
+        if not picked:
+            return {"ok": False, "cancelled": True}
+        out = picked[0] if isinstance(picked, (list, tuple)) else picked
+        try:
+            Path(out).write_bytes(base64.b64decode(data_url.split(",", 1)[-1]))
+        except Exception as exc:  # noqa: BLE001
+            return _err("No se pudo guardar", str(exc))
+        return {"ok": True, "path": str(out)}
+
+    # -- parar
+    def cancel(self) -> dict:
+        """Botón de parar: corta la petición en curso al modelo (plan, análisis, propuestas o limpieza). La llamada
+        que estaba esperando (send/answer/...) vuelve con ``cancelled: true``; en el chat queda lo escrito hasta
+        ese momento, marcado con ``cancelled``. Si el modelo aún está leyendo el prompt, el corte llega en cuanto
+        el servidor empieza a responder."""
+        busy = self._sending or self._phase is not None or self._llm_lock.locked()
+        if busy:
+            self._llm.abort()
+        return {"ok": True, "cancelled": busy}
+
+    def _start(self) -> None:
+        """Al empezar algo nuevo que pidió el usuario, se olvida un «parar» anterior."""
+        self._cancel.clear()
+
+    # -- guardar
+    def save_dataset(self) -> dict:
+        """Archivo > Guardar (⌘S): guarda la copia de trabajo (limpia) donde elija el usuario. Por defecto
+        «<nombre>.limpio.csv» junto al original. La extensión elegida manda: .tsv con tabuladores, .parquet,
+        si no CSV."""
+        ws = self._ws
+        if ws is None or ws.dataset is None:
+            return _err("Falta el dataset", "Abre primero un CSV.")
+        if self._window is None:
+            return {"ok": False, "cancelled": True}
+        import webview
+
+        orig = Path(ws.meta.original)
+        stem = orig.name[: -len(orig.suffix)] if orig.suffix else orig.name
+        kind = webview.FileDialog.SAVE if hasattr(webview, "FileDialog") else webview.SAVE_DIALOG
+        picked = self._window.create_file_dialog(kind, directory=str(orig.parent) if orig.parent.is_dir() else "",
+                                                 save_filename=f"{stem}.limpio.csv")
+        if not picked:
+            return {"ok": False, "cancelled": True}
+        return self._save_dataset_to(picked[0] if isinstance(picked, (list, tuple)) else picked)
+
+    def _save_dataset_to(self, out: str | Path) -> dict:
+        ws = self._ws
+        out = Path(out)
+        try:
+            suffix = out.suffix.lower()
+            if suffix == ".tsv":
+                ws.dataset.df.write_csv(out, separator="\t")
+            elif suffix == ".parquet":
+                ws.dataset.df.write_parquet(out)
+            elif ws.meta.cleaned or suffix != ".csv":
+                ws.dataset.df.write_csv(out, quote_style="non_numeric")
+            else:  # sin limpiar y a .csv: el fichero tal cual llegó
+                shutil.copyfile(self._store.data_path(ws.meta), out)
+        except Exception as exc:  # noqa: BLE001
+            return _err("No se pudo guardar", str(exc))
+        return {"ok": True, "path": str(out), "name": out.name}
+
+    def _menu(self, action: str) -> None:
+        """Menú nativo de la ventana: avisa a la página con ``databoard:menu`` (detail.action) y JS hace lo mismo
+        que con el atajo de teclado (p. ej. save -> api.save_dataset())."""
+        if self._window is not None:
+            self._window.evaluate_js(
+                f"window.dispatchEvent(new CustomEvent('databoard:menu', {{detail: {json.dumps({'action': action})}}}))")
+
+    # -- chat
+    def new_conversation(self) -> dict:
+        """Empieza un chat nuevo en el CSV activo: el modelo olvida la conversación (los gráficos se quedan).
+        La anterior se archiva en disco (carpeta chats/ del espacio), no se borra."""
+        ws = self._ws
+        if ws is None:
+            return _err("Falta el dataset", "Abre primero un CSV.")
+        if self._sending:
+            return _err("Estoy ocupado", "Espera a que termine la respuesta.")
+        self._store.archive_chat(ws.id, ws.chat, _get_history(ws.agent))
+        ws.chat = []
+        ws.agent.reset()
+        self._save(ws, ("chat", "history", "meta"))
+        return {"ok": True, "chat": []}
+
+    def get_chat(self) -> dict:
+        ws = self._ws
+        return {"ok": True, "chat": ws.chat if ws else [], "workspace": self._active}
+
+    # -- limpieza y propuestas
+    def clean_dataset(self) -> dict:
+        """Tras abrir un CSV: el código propone arreglos, el modelo aprueba los que tienen sentido y se aplican sobre
+        una COPIA (``<nombre>.limpio.csv`` dentro del espacio), que pasa a ser el dataset. El original no se toca."""
+        ws = self._ws
+        ds = ws.dataset if ws else None
+        if ds is None or ws.meta.cleaned or is_copy(ds.source.path):
+            return {"ok": True, "changed": False}
+        fixes = propose_fixes(ds)
+        if not fixes:
+            return {"ok": True, "changed": False}
+        self._start()
+        self._acquire_llm()
+        try:
+            self._set_phase("clean")
+            approved, message, st = ws.agent.review_fixes(ds, fixes, self._set_phase)
+        finally:
+            self._set_phase(None)
+            self._llm_lock.release()
+        if self._cancel.is_set():
+            return {"ok": True, "changed": False, "cancelled": True}
+        chosen = [f for f in fixes if f.id in approved]
+        if not chosen:
+            return {"ok": True, "changed": False}
+        try:
+            path = write_copy(ds.source.path, apply_fixes(ds.df, chosen))
+            clean = load_dataset(path)
+        except Exception as exc:  # noqa: BLE001 - si la copia falla, se sigue con el original
+            return {"ok": True, "changed": False, "error": str(exc)}
+        if ws.dataset is not ds:  # mientras tanto se recargó
+            return {"ok": True, "changed": False}
+        # Sin recargar el espacio: no se borra el historial ni un análisis pendiente si el usuario ya escribió algo.
+        ws.dataset, ws.original = clean, ds
+        try:
+            ws.meta.data_file = str(Path(path).resolve().relative_to(self._store.dir(ws.id).resolve()))
+        except ValueError:
+            ws.meta.data_file = str(path)
+        ws.meta.cleaned, ws.meta.rows, ws.meta.columns = True, clean.n_rows, len(clean.columns)
+        entry = self._log(ws, "assistant", message, "clean", stats=st.stats())
+        self._save(ws)
+        return {"ok": True, "changed": True, "message": message, "copy": str(path),
+                "dataset": self._dataset_info() if ws is self._ws else None, "workspace": ws.id,
+                "entry": entry, "stats": st.stats()}
+
+    def get_suggestions(self) -> dict:
+        """Propuestas hechas por el modelo para este CSV (también calienta la caché del prompt)."""
+        ws = self._ws
+        if ws is None or ws.dataset is None:
+            return {"ok": False}
+        if ws.meta.suggestions:
+            return {"ok": True, "suggestions": ws.meta.suggestions, "stats": None}
+        self._start()
+        self._acquire_llm()
+        try:
+            self._set_phase("suggest")
+            items, st = ws.agent.suggest(ws.dataset, self._set_phase)
+        except LLMError as exc:
+            return {"ok": False, "error": {"title": exc.title, "detail": exc.detail}}
+        finally:
+            self._set_phase(None)
+            self._llm_lock.release()
+        if self._cancel.is_set():  # las de reserva no se guardan: la próxima vez se piden al modelo
+            return {"ok": True, "suggestions": items, "stats": None, "cancelled": True}
+        ws.meta.suggestions = items
+        self._store.save_meta(ws.meta)
+        return {"ok": True, "suggestions": items, "stats": st.stats()}
+
+    def next_suggestions(self) -> dict:
+        """Tras cada turno: 2 propuestas nuevas, la siguiente pregunta razonable en el contexto de la conversación."""
+        ws = self._ws
+        if ws is None or ws.dataset is None:
+            return {"ok": False}
+        if self._cancel.is_set():  # tras «parar» no se piden propuestas nuevas
+            return {"ok": False, "cancelled": True}
+        self._acquire_llm()
+        try:
+            self._set_phase("suggest")
+            items, st = ws.agent.suggest(ws.dataset, self._set_phase, followup=True)
+        except LLMError as exc:
+            return {"ok": False, "error": {"title": exc.title, "detail": exc.detail}}
+        finally:
+            self._set_phase(None)
+            self._llm_lock.release()
+        if self._cancel.is_set():
+            return {"ok": False, "cancelled": True}
+        return {"ok": True, "suggestions": items, "stats": st.stats()}
+
+    # -- mensaje del usuario
+    def send(self, text: str, chart_id: str | None = None) -> dict:
+        """[PLAN]: crea los gráficos. Si el usuario hizo una pregunta, ``analyze`` es true y JS llama a answer().
+        ``chart_id``: «Preguntar sobre este gráfico»: el modelo recibe ese gráfico como contexto y su tabla de datos
+        llega al análisis (la respuesta siempre se analiza)."""
+        text = (text or "").strip()
+        if not text:
+            return _err("Mensaje vacío", "Escribe qué quieres ver.")
+        ws = self._ws
+        if ws is None or ws.dataset is None:
+            return _err("Falta el dataset", "Abre primero un CSV con el botón «Abrir CSV».")
+        if self._sending:
+            return _err("Estoy ocupado", "Aún estoy respondiendo a tu mensaje anterior.")
+        board, ds = ws.board, ws.dataset
+        cited = board.get(chart_id) if chart_id else None
+        if chart_id and cited is None:
+            return _err("No encontrado", "Ese gráfico ya no está en el tablero.")
+        self._sending = True
+        self._start()
+        keep_busy = False  # si hay análisis pendiente seguimos "ocupados" hasta que termine answer()
+        user = self._log(ws, "user", text, "message", chart={"id": cited.id, "title": cited.title} if cited else None)
+        prompt = text
+        if cited:
+            prompt = f"{text}\n(Pregunta sobre el gráfico {cited.id} «{cited.title}», que ya está en pantalla.)"
+        try:
+            self._acquire_llm()
+            try:
+                self._set_phase("plan")
+                reply = ws.agent.ask(prompt, ds, board.summary(), self._set_phase, board.ids())
+            except LLMCancelled:
+                entry = self._log(ws, "assistant", "", "plan", cancelled=True)
+                self._save(ws, ("chat", "meta"))
+                return {"ok": False, "cancelled": True, "message": "", "workspace": ws.id, "user": user, "entry": entry}
+            except LLMError as exc:
+                self._log(ws, "assistant", exc.detail, "error", title=exc.title)
+                self._save(ws, ("chat", "meta"))
+                return {"ok": False, "error": {"title": exc.title, "detail": exc.detail}, "can_configure": True,
+                        "workspace": ws.id, "user": user}
+            finally:
+                self._llm_lock.release()
+                self._set_phase(None)
+            if cited:  # la tabla del gráfico citado, primero, para que el análisis hable de ESE gráfico
+                try:
+                    reply.tables.insert(0, table_digest(cited.spec, prepare(cited.spec, ds.df)))
+                except Exception:  # noqa: BLE001
+                    pass
+                reply.analyze = True
+            notes = board.apply_actions(reply.actions)  # primero lo que ya había en pantalla
+            existing = {chart_key(c.spec): c for c in board.charts}
+            candidates, shown_now = [], []
+            for i, (spec, payload) in enumerate(reply.charts):
+                dup = existing.get(chart_key(spec))
+                if dup is not None:  # ya está en pantalla: no se repite, se destaca ese
+                    shown_now.append(dup)
+                    notes.append(f"«{dup.title}» ya estaba en pantalla.")
+                else:
+                    candidates.append((i, spec, payload))
+            added = []
+            for i, spec, payload in candidates:
+                item = board.add(spec, payload)
+                panel = reply.panels[i] if i < len(reply.panels) else None
+                if panel in SIZES or panel == "xl":
+                    board.set_size(item.id, panel)
+                shown_now.append(item)
+                added.append((item, payload))
+                notes.append(f"Creado «{item.title}».")
+            if len(board.charts) > MAX_ON_BOARD:   # no caben: el modelo elige los 6 principales
+                notes += self._choose_main(ws, text)
+                added = [(it, p) for it, p in added if board.get(it.id)]
+                shown_now = [it for it in shown_now if board.get(it.id)]
+            # Red de seguridad: en una pregunta, si el modelo no tocó el tablero, destacamos lo que responde.
+            if reply.analyze and shown_now and not reply.actions and not any(reply.panels):
+                top = shown_now[0]
+                if top.size not in ("l", "w"):
+                    board.set_size(top.id, "l")
+                board.move(top.id, 1)
+            new = [{**item.meta(), "payload": payload} for item, payload in added]
+            if new:
+                board.show_charts()  # si se estaba viendo la tabla, vuelve a los gráficos
+                if board.layout == "tabs":
+                    board.set_active(new[0]["id"])
+            needs_text = reply.analyze or reply.brief     # brief: el modelo redacta una frase corta tras mostrar los gráficos
+            self._pending = (ws, text, reply) if needs_text else None
+            keep_busy = needs_text
+            entry = self._log(ws, "assistant", reply.message, "plan", notes=notes, errors=reply.errors,
+                              stats=None if needs_text else reply.stats())
+            self._save(ws)
+            return {"ok": True, "message": reply.message, "new": new, "errors": reply.errors, "notes": notes,
+                    "analyze": needs_text, "stats": reply.stats(), "board": board.state(), "workspace": ws.id,
+                    "user": user, "entry": entry}
+        finally:
+            if not keep_busy:
+                self._sending = False
+
+    def _choose_main(self, ws: _Workspace, text: str) -> list[str]:
+        """Más de 6 gráficos: pregunta al modelo cuáles se quedan (los fijados siempre) y quita el resto."""
+        b = ws.board
+        ids = b.ids()
+        self._acquire_llm()
+        try:
+            keep = ws.agent.pick_main(ws.dataset, text, b.summary(), ids, [c.id for c in b.charts if c.pinned],
+                                      MAX_ON_BOARD, self._set_phase)
+        except LLMError:
+            keep = [c.id for c in b.charts if c.pinned] + [i for i in reversed(ids)]
+            keep = keep[:MAX_ON_BOARD]
+        finally:
+            self._set_phase(None)
+            self._llm_lock.release()
+        return [f"«{t}»: quitado (el modelo eligió los {MAX_ON_BOARD} principales)." for t in b.keep_only(keep)]
+
+    def answer(self) -> dict:
+        """[ANALISIS]: la respuesta con datos a la pregunta del usuario, en streaming (ver get_progress().partial)."""
+        pending, self._pending = self._pending, None
+        if pending is None:
+            self._sending = False
+            return _err("Nada que analizar", "No hay ninguna pregunta pendiente.")
+        ws, text, plan = pending
+        if self._cancel.is_set():  # «parar» entre el plan y el análisis
+            self._sending = False
+            entry = self._log(ws, "assistant", "", "analysis", cancelled=True)
+            self._save(ws, ("chat", "meta"))
+            return {"ok": False, "cancelled": True, "message": "", "workspace": ws.id, "entry": entry}
+        try:
+            self._acquire_llm()
+            try:
+                self._set_phase("analyze")
+                out = ws.agent.analyze(text, ws.dataset, plan, self._set_phase, self._on_partial)
+            except LLMCancelled as exc:
+                partial = exc.partial or self._partial
+                entry = self._log(ws, "assistant", partial, "analysis", cancelled=True, stats=plan.stats())
+                self._save(ws, ("chat", "meta"))
+                return {"ok": False, "cancelled": True, "message": partial, "workspace": ws.id, "entry": entry}
+            except LLMError as exc:
+                self._log(ws, "assistant", exc.detail, "error", title=exc.title)
+                self._save(ws, ("chat", "meta"))
+                return {"ok": False, "error": {"title": exc.title, "detail": exc.detail}, "can_configure": True,
+                        "workspace": ws.id}
+            finally:
+                self._llm_lock.release()
+                self._set_phase(None)
+            plan.merge(out)
+            extra = {}
+            if plan.brief and ws.chat and ws.chat[-1].get("kind") == "plan":   # una sola burbuja: la frase corta lleva las notas
+                prev = ws.chat.pop()
+                extra = {k: prev[k] for k in ("notes", "errors") if k in prev}
+            entry = self._log(ws, "assistant", out.message, "analysis", stats=plan.stats(), **extra)
+            self._save(ws, ("chat", "history", "meta"))
+            return {"ok": True, "message": out.message, "stats": plan.stats(), "workspace": ws.id, "entry": entry}
+        finally:
+            self._sending = False
+
+    def _on_partial(self, text: str) -> None:
+        self._partial = text
+
+    # -- tablero (espacio activo)
+    def _board_changed(self) -> dict:
+        self._save(self._ws, ("board", "meta"))
+        return {"board": self._board.state()}
+
+    def set_layout(self, layout: str) -> dict:
+        """``grid`` | ``tabs`` | ``data`` (la tabla del CSV)."""
+        if layout in LAYOUTS:
+            self._board.set_layout(layout)
+        return self._board_changed()
+
+    def set_active(self, chart_id: str) -> dict:
+        self._board.set_active(chart_id)
+        return self._board_changed()
+
+    def remove_chart(self, chart_id: str) -> dict:
+        self._board.remove(chart_id)
+        return self._board_changed()
+
+    def clear_board(self) -> dict:
+        self._board.clear(keep_pinned=True)
+        return self._board_changed()
+
+    def cycle_size(self, chart_id: str) -> dict:
+        self._board.cycle_size(chart_id)
+        return self._board_changed()
+
+    def preview_size(self, chart_id: str, size: str, at: list[int] | None = None) -> dict:
+        """Mientras se arrastra un borde: dónde quedaría cada gráfico con ese tamaño (no cambia nada)."""
+        return {"ok": True, "places": self._board.preview(chart_id, size, at)}
+
+    def set_size(self, chart_id: str, size: str | None = None, at: list[int] | None = None) -> dict:
+        """Tamaño por nombre (ver board.SIZES; xl=pantalla completa; null=automático), para el menú ⋯ y para
+        arrastrar un borde. ``at`` = [columna, fila] donde la silueta dejó el gráfico (opcional)."""
+        if size is None or size in SIZES or size == "xl":
+            self._board.set_size(chart_id, size, at)
+        return self._board_changed()
+
+    def set_pinned(self, chart_id: str, pinned: bool) -> dict:
+        self._board.set_pinned(chart_id, bool(pinned))
+        return self._board_changed()
+
+    def set_focus(self, chart_id: str | None = None) -> dict:
+        self._board.set_focus(chart_id or None)
+        return self._board_changed()
+
+    def move_chart(self, chart_id: str, to: int) -> dict:
+        self._board.move(chart_id, int(to))
+        return self._board_changed()
+
+    # ---------------------------------------------------------- ajustes
+    def get_settings(self) -> dict:
+        return asdict(self._settings)
+
+    def save_settings(self, data: dict) -> dict:
+        self._settings.update(data)
+        self._settings.save()
+        self._rebuild_llm()
+        for ws in self._open.values():  # otro modelo: sus propuestas pueden ser otras
+            ws.meta.suggestions = None
+            self._store.save_meta(ws.meta)
+        return {"ok": True, "settings": self.get_settings()}
+
+    def test_connection(self, data: dict) -> dict:
+        probe = Settings(**{**self.get_settings()}).update(data)
+        t0 = time.perf_counter()
+        try:
+            info = (MockLLM() if self._mock else LLMClient(probe)).test()
+        except LLMError as exc:
+            return _err(exc.title, exc.detail)
+        return {"ok": True, "models": info["models"], "seconds": time.perf_counter() - t0}
+
+    # ------------------------------------------------- arrastrar un fichero
+    def _on_drop(self, event: dict) -> None:
+        """Handler de pywebview (evento ``drop`` del documento). Avisa a JS con ``databoard:drop``; JS decide
+        (normalmente llama a open_dataset con la ruta y sigue el flujo de siempre)."""
+        files = (event.get("dataTransfer") or {}).get("files") or []
+        paths = [f.get("pywebviewFullPath") for f in files if f.get("pywebviewFullPath")]
+        ok = [p for p in paths if Path(p).suffix.lower() in DATA_SUFFIXES]
+        detail = {"paths": ok, "rejected": [Path(p).name for p in paths if p not in ok]}
+        if self._window is not None:
+            self._window.evaluate_js(
+                f"window.dispatchEvent(new CustomEvent('databoard:drop', {{detail: {json.dumps(detail)}}}))")
+
+    def _bind_drop(self) -> None:
+        try:
+            from webview.dom import DOMEventHandler
+
+            doc = self._window.dom.document
+            doc.events.dragover += DOMEventHandler(lambda _e: None, prevent_default=True)
+            doc.events.drop += DOMEventHandler(self._on_drop, prevent_default=True, stop_propagation=True)
+        except Exception:  # noqa: BLE001 - sin arrastrar, la app sigue funcionando con «Abrir CSV»
+            pass
+
+
+def run_dashboard(settings: Settings, mock: bool = False, dataset: str | None = None, debug: bool = False) -> None:
+    import webview
+
+    api = DashboardApi(settings, mock=mock, dataset_path=dataset)
+    api._window = webview.create_window(
+        "Data board", url=str(WEB_DIR / "dashboard.html"), js_api=api,
+        width=1500, height=900, min_size=(900, 560), background_color="#141414",
+    )
+    api._window.events.loaded += api._bind_drop
+    from webview.menu import Menu, MenuAction
+
+    menu = [Menu("Archivo", [MenuAction("Abrir…", lambda: api._menu("open")),
+                             MenuAction("Guardar…", lambda: api._menu("save"))])]
+    webview.start(debug=debug, menu=menu)

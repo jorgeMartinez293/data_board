@@ -1,0 +1,586 @@
+"""El "agente": de una frase del usuario a gráficos validados, y de ahí a una respuesta con datos.
+
+Tres tareas, todas con el MISMO mensaje de sistema (guía + perfil del dataset). Eso es clave para la
+velocidad en Strata: leer el prompt cuesta ~300 tok/s y su caché reutiliza el prefijo común, así que
+la primera petición paga el prompt entero y las demás solo lo nuevo.
+
+  [PLAN]        frase -> {"charts": [plantilla...], "analyze": bool, "message": "..."}   (JSON forzado)
+                Cada gráfico se expande (template.to_draft), se valida con pydantic y se ejecuta de verdad.
+                Si falla, el error exacto vuelve al modelo: reintento solo de los fallidos.
+  [ANALISIS]    si el usuario hizo una PREGUNTA ("¿cuál es el producto más vendido?"): se pasan al modelo
+                las tablas YA calculadas de los gráficos y redacta la respuesta en texto (en streaming).
+  [PROPUESTAS]  2 peticiones de ejemplo pensadas para este CSV.
+
+Nada aquí importa pywebview: se puede testear con un servidor falso.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import time
+from dataclasses import dataclass, field
+from typing import Callable
+
+import polars as pl
+from pydantic import ValidationError
+
+from .builder import build_payload
+from .data import DataError, prepare
+from .llm import LLMError, extract_json
+from .profile import Dataset, profile_text, suggestions as static_suggestions
+from .facts import chart_facts
+from .queries import MAX_QUERIES, run_queries
+from .repair import repair
+from .spec import ChartSpec, chart_key
+from .template import MAX_CHARTS, response_schema, suggestions_schema, to_draft
+
+TABLE_ROWS = 30
+
+GUIDE = """Eres el asistente de gráficos de Data board. Cada mensaje del usuario empieza con una etiqueta de tarea.
+[PLAN] Responde SOLO con JSON {"charts":[...],"actions":[...],"queries":[...],"analyze":bool} (actions y queries solo si hacen falta).
+- charts: de 0 a 4 gráficos NUEVOS (no repitas los del tablero). Cada uno rellena esta plantilla (omite lo que no uses; \
+las columnas son las del dataset, con su nombre exacto):
+{"type": bar|line|area|scatter|pie|histogram, "title": "...", "x": columna, "y": columna numérica, \
+"group": columna categórica, "size": numérica (solo scatter), "agg": sum|mean|median|count|min|max, \
+"bucket": day|week|month|quarter|year (cuando x es fecha), "sort": x|-x|y|-y, "limit": n, "bins": n (histogram), \
+"stacked": bool, "horizontal": bool, "donut": bool, "smooth": bool, "panel": s|m|w|l|xl, "filters": [{"col","op","value"}]}
+- Elige: comparar categorías -> bar (agg + sort "-y" + limit si hay muchas); evolución -> line/area con x fecha y bucket; \
+relación entre dos numéricas -> scatter; reparto (<=7 porciones) -> pie; distribución -> histogram (solo x). Títulos cortos y SIEMPRE en español \
+(«Media de importe por producto», nunca «mean de…»). No repitas un gráfico que ya esté en el TABLERO.
+- actions: gestionan lo que YA está en pantalla (ids del TABLERO ACTUAL): {"op":"size","id":"c2","size":s|m|w|l|xl} \
+(s pequeño, m mediano, w fila completa, l grande: mitad del tablero, xl pantalla completa), {"op":"move","id":"c1","to":1}, \
+remove, pin/unpin (fijar), focus/unfocus (pantalla completa), {"op":"layout","layout":"grid|tabs"}, reset (tamaños \
+automáticos), clear. El tablero es una rejilla fija de 3 columnas × 2 filas: MÁXIMO 6 gráficos a la vez, sin scroll. \
+TÚ decides cuáles se ven: si hace falta sitio, quita (remove) los que ya no importen; los nuevos pueden ir pequeños (s). \
+HAZLO TÚ SOLO, sin que te lo pidan: el tablero debe mostrar lo que comentas. Si la respuesta está en un gráfico que \
+ya existe, NO lo repitas: destácalo (size l/xl y move to 1). Si creas uno nuevo que responde la pregunta, dale \
+"panel":"l" y reduce (s) o quita los que no vienen al caso. Quita lo que ya no aporta. "panel" da tamaño a un gráfico nuevo.
+- Si algo se puede mostrar en un gráfico, HAZ el gráfico (aunque el dato ya esté en otro: mejor uno que lo muestre directo).
+- queries: SOLO para cifras que no caben en un gráfico (media, desviación, cuantiles, correlación, nulos, filas de ejemplo), \
+calculadas sobre TODOS los datos (nunca ves filas): {"op":"describe","col"}, {"op":"corr","cols":[..]}, {"op":"missing"}, \
+{"op":"quantiles","col"}, {"op":"sample","n"}, {"op":"quality"} (revisión de errores del CSV: tipos, erratas, \
+duplicados, atípicos), {"op":"unique"} (valores distintos por columna). Llegan al [ANALISIS]. (top y agg se convierten \
+en gráfico automáticamente.) Nulos o valores distintos POR COLUMNA: pide missing / unique (el programa dibuja el gráfico), \
+no lo dibujes con una columna de datos.
+- missing: si la pregunta necesita una columna o magnitud que NO existe en el dataset, escribe aquí qué falta (una \
+frase). Comprueba las columnas; no sustituyas una magnitud por otra parecida ni dibujes un gráfico sustituto. Si no falta nada, omítelo.
+- analyze: true si el usuario pide información, una explicación, una cifra, una conclusión o hace una pregunta (aunque \
+la formule como orden: "dame más información de…", "cuéntame…"); entonces haz el gráfico que lo muestra (la respuesta \
+se redacta después con los datos). false si solo pide ver o gestionar gráficos.
+Ejemplo: {"charts":[{"type":"bar","title":"Importe por región","x":"region","y":"importe","agg":"sum","sort":"-y"}],\
+"analyze":false}
+[ANALISIS] Recibes la pregunta y las tablas ya calculadas de los gráficos. Responde en español, en texto normal \
+(NO JSON), 1-3 frases directas con las cifras clave. No inventes datos que no estén en las tablas. \
+Si hay una línea «FALTAN DATOS», empieza diciendo con claridad que no se puede responder porque falta eso, y solo \
+después, si procede, ofrece lo más cercano que SÍ hay, dejando claro que NO es lo mismo (no lo presentes como la respuesta). \
+Las líneas «Cifras clave» ya están calculadas: úsalas tal cual, no hagas cuentas.
+[LIMPIEZA] Recibes arreglos propuestos para el CSV ("id [tipo] descripción"). Responde SOLO con JSON \
+{"approve":["f1",...],"message":"..."}: aprueba los que corrigen errores reales y rechaza los que cambiarían datos \
+legítimos (dos categorías parecidas que de verdad son distintas, códigos que deben seguir siendo texto, valores \
+extremos que pueden ser reales). message: MÍNIMO, una línea por arreglo aprobado con el formato «columna: motivo» \
+(máx. 8 palabras por línea, líneas separadas por \\n), contando lo que SE HIZO, sin introducción, sin despedida y sin \
+mencionar la copia. Ejemplos: «precio: texto pasado a número», «region: Norte/norte unificados», «fila 523: eliminada \
+(repetida de la 17)» (si el arreglo no es de una columna, di QUÉ filas y, en las repetidas, de CUÁL son copia, con los números que trae el arreglo; nunca «todas las columnas»). \
+Si no apruebas nada, message vacío.
+[RESPUESTA] Recibes la petición del usuario y lo que ya se ha hecho (HECHO). Responde en español, en texto normal \
+(NO JSON), UNA frase corta y natural (máx. 20 palabras) que confirme lo hecho con tus palabras, como lo diría una \
+persona. Sin cifras ni análisis, sin repetir el título entre comillas salvo que haga falta, sin «Listo:» ni «Hecho.».
+[TABLERO] Hay más gráficos de los que caben (6). Responde SOLO con JSON {"keep":["c1",...]} con los ids de los que \
+mejor muestran lo que se está comentando ahora (los fijados se conservan siempre). Prefiere lo reciente y relevante.
+[PROPUESTAS] Responde SOLO con JSON {"suggestions":["...","..."]}: 2 peticiones cortas (máx. 9 palabras) y distintas \
+entre sí (p. ej. un gráfico y una PREGUNTA con respuesta concreta), usando columnas reales de este dataset.
+"""
+
+
+_ASK = re.compile(r"^\W*(d[aá]me|d[aá]nos|d[eé]jame|cu[eé]ntame|h[aá]blame|expl[ií]came|ind[ií]came|se[ñn][aá]lame|enum[eé]ra|calcula|halla|encuentra|busca|informaci[oó]n|datos|y qu[eé]|y cu[aá]l|qu[eé]|cu[aá]l(es)?|cu[aá]nt[oa]s?|c[oó]mo|por qu[eé]|qui[eé]n(es)?|d[oó]nde|cu[aá]ndo|en qu[eé]|hay|existe|es |son |dime|cu[eé]ntame|explica|resume|analiza|interpreta|compara|puedes (decir|ver|sacar|contar)|se puede (decir|sacar))", re.I)
+_CHART = re.compile(r"gr[aá]fic|diagrama|plot|dibuj|muestra|mu[eé]strame|ens[eé][ñn]a|haz|hazme|crea|genera|pon(me)?\b|"
+                    r"ampl[ií]|agrand|reduc|encoge|quita|elimina|borra|mueve|muev|fija|desfija|coloca|ordena|distribu|pesta[ñn]as|rejilla|"
+                    r"m[aá]s (grande|peque)|pantalla completa|c[eé]ntrate|limpia", re.I)
+
+
+def is_question(text: str) -> bool:
+    """¿Pregunta sobre los datos (hay que analizar y responder) o petición de dibujar? El modelo a veces
+    marca analyze=false en preguntas abiertas ("¿qué puedes decirme de estos datos?"): esta red de seguridad lo corrige."""
+    t = text.strip()
+    if _CHART.search(t):
+        return False
+    return "?" in t or bool(_ASK.match(t))
+
+
+AGG_ES = {"sum": "Suma", "mean": "Media", "median": "Mediana", "count": "Recuento", "min": "Mínimo", "max": "Máximo"}
+
+
+def queries_to_charts(queries: list[dict], ds: Dataset) -> tuple[list[dict], list[dict]]:
+    """Si un dato se puede mostrar en un gráfico, se muestra: ``top`` y ``agg`` pasan a ser plantillas de barras.
+    Devuelve (gráficos nuevos, consultas que se quedan: las que no son dibujables)."""
+    charts, keep = [], []
+    names = {c.name: c for c in ds.columns}
+    for q in queries:
+        op, by, col = q.get("op"), q.get("by"), q.get("col")
+        n = q.get("n") or 10
+        if op == "top" and col in names:
+            charts.append({"type": "bar", "title": f"{col}: más frecuentes", "x": col, "agg": "count", "sort": "-y", "limit": n})
+        elif op == "agg" and by in names:
+            num = col in names and names[col].kind == "numeric"
+            agg = q.get("agg") or ("sum" if num else "count")
+            t = {"type": "bar", "x": by, "agg": agg if num else "count", "sort": "-y", "limit": n,
+                 "title": f"{AGG_ES.get(agg, agg)} de {col} por {by}" if num else f"Registros por {by}"}
+            if num:
+                t["y"] = col
+            charts.append(t)
+        else:
+            keep.append(q)
+    return charts, keep
+
+
+_STAT_WORDS = {
+    "describe": re.compile(r"\b(media|medias|promedio|mediana|desviacion|varianza|dispersion|estadistic\w*|tipica)\b"),
+    "quantiles": re.compile(r"\b(percentil\w*|cuantil\w*|cuartil\w*)\b"),
+    "corr": re.compile(r"\b(correlacion\w*|correlad\w*|correlacionan)\b"),
+    "missing": re.compile(r"\b(nulos?|vacios?|faltan(tes)?|missing|huecos)\b"),
+    "unique": re.compile(r"\b(cardinalidad|valores (distintos|unicos|diferentes)|(distintos|unicos) por columna)\b"),
+    "quality": re.compile(r"\b(errores|error|fallos?|erratas?|typos?|calidad|inconsistenc\w*|duplicad\w*|atipic\w*|"
+                          r"outliers?|sucios?|mal escrit\w*)\b"),
+}
+
+
+def _plain(text: str) -> str:
+    """minúsculas sin acentos, '_' como espacio: para buscar palabras y nombres de columna en la petición."""
+    import unicodedata
+
+    t = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[_\W]+", " ", t)
+
+
+def mentioned_columns(text: str, ds: Dataset) -> list[str]:
+    """Columnas del dataset nombradas en la petición (como palabra entera; 'precio_unitario' == 'precio unitario')."""
+    plain = f" {_plain(text)} "
+    out = []
+    for c in ds.columns:
+        key = _plain(c.name).strip()
+        if len(key) >= 3 and f" {key} " in plain:
+            out.append(c.name)
+    return out
+
+
+def auto_queries(text: str, ds: Dataset) -> list[dict]:
+    """Consultas que la petición pide EXPLÍCITAMENTE ("¿cuál es la media de importe?", "¿hay erratas en el csv?").
+    No dependen de que el modelo se acuerde de pedirlas: se calculan siempre. Solo en preguntas (nunca cuando el
+    usuario pide dibujar o gestionar el tablero), para no forzar un análisis que no se ha pedido."""
+    plain = _plain(text)
+    hits = {op for op, rx in _STAT_WORDS.items() if rx.search(plain)}
+    if _CHART.search(text):   # pide dibujar: solo las propiedades del dataset (el programa las dibuja él mismo)
+        hits &= {"missing", "unique"}
+    elif not (is_question(text) or "quality" in hits):
+        return []
+    if not hits:
+        return []
+    num = set(ds.by_kind("numeric"))
+    cols = mentioned_columns(text, ds)
+    ncols = [c for c in cols if c in num]
+    out: list[dict] = []
+    if "quality" in hits:
+        out.append({"op": "quality"})
+    if "missing" in hits:
+        out.append({"op": "missing"})
+    if "unique" in hits:
+        out.append({"op": "unique"})
+    if "describe" in hits:
+        out += [{"op": "describe", "col": c} for c in cols[:3]] or [{"op": "describe"}]
+    if "quantiles" in hits:
+        out += [{"op": "quantiles", "col": c} for c in ncols[:2]]
+    if "corr" in hits:
+        out.append({"op": "corr", "cols": ncols} if len(ncols) >= 2 else {"op": "corr"})
+    return out
+
+
+def merge_queries(first: list[dict], second: list[dict]) -> list[dict]:
+    """Une consultas sin repetir (las deterministas primero) y respeta el máximo por turno."""
+    seen, out = set(), []
+    for q in [*first, *second]:
+        key = (q.get("op"), q.get("col"), q.get("by"), q.get("agg"), tuple(q.get("cols") or ()))
+        if key not in seen:
+            seen.add(key)
+            out.append(q)
+    return out[:MAX_QUERIES]
+
+
+def system_prompt(ds: Dataset) -> str:
+    """Idéntico para las tres tareas y estable entre turnos: así se reutiliza la caché del prompt."""
+    return f"{GUIDE}\nDATASET CARGADO\n{profile_text(ds)}"
+
+
+# ------------------------------------------------------------------ resultado
+@dataclass
+class AgentReply:
+    message: str
+    charts: list[tuple[ChartSpec, dict]] = field(default_factory=list)  # (spec, payload) válidos
+    errors: list[str] = field(default_factory=list)  # gráficos descartados tras los reintentos
+    analyze: bool = False  # el usuario hizo una pregunta: falta la respuesta con datos
+    brief: bool = False  # petición de ver/gestionar: el modelo redacta UNA frase corta (sin análisis de datos)
+    missing: str = ""  # lo que la pregunta necesita y el dataset no tiene (lo dice el modelo en [PLAN])
+    tables: list[str] = field(default_factory=list)  # tablas (texto) de los gráficos y consultas, para el análisis
+    actions: list[dict] = field(default_factory=list)  # acciones sobre el tablero que pidió el modelo
+    queries: list[dict] = field(default_factory=list)
+    panels: list[str | None] = field(default_factory=list)  # tamaño pedido para cada gráfico nuevo (alineado con charts)
+    templates: list[dict] = field(default_factory=list)  # plantillas que sí funcionaron
+    repairs: list[str] = field(default_factory=list)  # arreglos deterministas (repair.py) que evitaron un reintento
+    attempts: int = 1
+    build_s: float = 0.0
+    total_s: float = 0.0
+    llm_s: float = 0.0
+    prompt_s: float = 0.0  # lectura del prompt (hasta el primer token)
+    gen_s: float = 0.0  # generación pura
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    reasoning_tokens: int = 0
+
+    def add(self, res) -> None:
+        self.llm_s += res.seconds
+        self.prompt_s += res.prompt_s or 0
+        self.gen_s += res.gen_s or 0
+        self.prompt_tokens += res.prompt_tokens or 0
+        self.completion_tokens += res.completion_tokens or 0
+        self.reasoning_tokens += res.reasoning_tokens or 0
+
+    def merge(self, other: "AgentReply") -> None:
+        """Suma los tiempos/tokens de otra llamada (el análisis) a este turno."""
+        for f in ("llm_s", "prompt_s", "gen_s", "prompt_tokens", "completion_tokens", "reasoning_tokens", "build_s", "total_s"):
+            setattr(self, f, getattr(self, f) + getattr(other, f))
+
+    def stats(self) -> dict:
+        return {"total_s": self.total_s, "llm_s": self.llm_s, "build_s": self.build_s, "attempts": self.attempts,
+                "prompt_s": self.prompt_s, "gen_s": self.gen_s, "prompt_tokens": self.prompt_tokens,
+                "completion_tokens": self.completion_tokens, "reasoning_tokens": self.reasoning_tokens,
+                "prompt_tps": self.prompt_tokens / self.prompt_s if self.prompt_s and self.prompt_tokens else None,
+                "gen_tps": self.completion_tokens / self.gen_s if self.gen_s and self.completion_tokens else None}
+
+
+def table_digest(spec: ChartSpec, df: pl.DataFrame) -> str:
+    """La tabla que dibuja un gráfico, en CSV corto, para que el modelo pueda leer los números."""
+    body = df.head(TABLE_ROWS).write_csv(float_precision=2).strip()
+    more = f"\n... ({df.height} filas en total)" if df.height > TABLE_ROWS else ""
+    facts = chart_facts(spec, df)
+    return f"## {spec.title or spec.type}\n{body}{more}" + (f"\n{facts}" if facts else "")
+
+
+# --------------------------------------------------------------------- agente
+class ChartAgent:
+    def __init__(self, llm, max_retries: int = 2):
+        self.llm = llm
+        self.max_retries = max_retries
+        self._history: list[dict] = []  # pares user/assistant recientes
+
+    def reset(self) -> None:
+        self._history.clear()
+
+    def export_history(self) -> list[dict]:
+        """Copia del historial (para guardarlo en disco)."""
+        return [dict(m) for m in self._history]
+
+    def load_history(self, items: list[dict]) -> None:
+        """Restaura un historial guardado: solo mensajes válidos (rol user/assistant, texto), los últimos 12."""
+        ok = [{"role": m["role"], "content": m["content"]} for m in (items or [])
+              if isinstance(m, dict) and m.get("role") in ("user", "assistant") and isinstance(m.get("content"), str)]
+        self._history[:] = ok[-12:]
+
+    # -- validación + construcción de UN gráfico
+    @staticmethod
+    def _build(template: dict, dataset: Dataset) -> tuple[ChartSpec, dict, pl.DataFrame]:
+        spec = ChartSpec.model_validate({**to_draft(template, dataset), "source": dataset.source.model_dump(), "version": 1})
+        df = prepare(spec, dataset.df)  # usa el DataFrame ya cargado: no relee el fichero
+        return spec, build_payload(spec, df), df
+
+    def _profile_charts(self, reply: "AgentReply", dataset: Dataset) -> None:
+        """Propiedades del dataset (nulos / valores distintos por columna) se DIBUJAN con el perfil, no con una columna
+        de datos: el modelo suele confundirlas (p. ej. «nulos por columna» agrupado por la columna «producto»)."""
+        for op, view, title, noun in (("missing", "nulos", "Nulos por columna", "nulo"),
+                                      ("unique", "distintos", "Valores distintos por columna", "distint")):
+            if not any(q.get("op") == op for q in reply.queries):
+                continue
+            if view == "nulos" and not dataset.df.null_count().sum_horizontal().item():
+                continue                               # sin nulos no hay nada que dibujar: lo dice el texto
+            tpl = {"type": "bar", "title": title, "view": view, "x": "columna", "y": view, "sort": "-y", "limit": 30}
+            try:
+                spec, payload, df = self._build(tpl, dataset)
+            except (ValidationError, DataError, ValueError):
+                continue
+            # un gráfico del modelo con ese tema (p. ej. «Nulos por tipo de producto») queda sustituido por este
+            n = len(reply.charts)
+            keep = [i for i, (s, _) in enumerate(reply.charts) if noun not in (s.title or "").lower()]
+            for lst in (reply.charts, reply.templates, reply.panels, reply.tables):
+                if len(lst) == n:                      # listas alineadas con los gráficos
+                    lst[:] = [lst[i] for i in keep]
+            if chart_key(spec) not in {chart_key(s) for s, _ in reply.charts}:
+                reply.charts.append((spec, payload))
+                reply.templates.append(tpl)
+                reply.panels.append(None)
+                reply.tables.append(table_digest(spec, df))
+
+    @staticmethod
+    def _error_text(exc: Exception) -> str:
+        if isinstance(exc, ValidationError):
+            msg = "; ".join(f"{'.'.join(map(str, e['loc'])) or '(raíz)'}: {e['msg']}" for e in exc.errors())
+        else:
+            msg = str(exc)
+        return msg.replace("encoding.", "").replace("transform.", "")  # el modelo usa la plantilla plana
+
+    # ------------------------------------------------------------------ [PLAN]
+    def ask(self, text: str, dataset: Dataset, board_summary: list[str] | None = None,
+            progress: Callable[[str], None] | None = None, board_ids: list[str] | None = None) -> AgentReply:
+        t_all = time.perf_counter()
+        progress = progress or (lambda _p: None)
+        board = "\n".join(board_summary or []) or "(vacío)"
+        messages = [{"role": "system", "content": system_prompt(dataset)}, *self._history,
+                    {"role": "user", "content": f"[PLAN] TABLERO ACTUAL:\n{board}\nPETICIÓN: {text}"}]
+
+        reply = AgentReply(message="")
+        pending_errors: list[str] = []
+        seen: set[str] = set()
+        schema = response_schema(dataset, board_ids)  # columnas reales como enum: no puede inventar nombres
+
+        for attempt in range(1, self.max_retries + 2):
+            # Hasta el primer token el modelo solo está leyendo el prompt (prefill): no es "crear el gráfico" aún.
+            progress("prefill" if attempt == 1 else "fix")
+            work = "plan" if attempt == 1 else "fix"
+            res = self.llm.chat(messages, schema, context={"kind": "plan", "dataset": dataset, "text": text, "messages": messages},
+                                on_first=lambda kind, w=work: progress("think" if kind == "reasoning" else w))
+            reply.add(res)
+            reply.attempts = attempt
+            try:
+                obj = extract_json(res.content)
+            except LLMError as exc:
+                if attempt > self.max_retries:
+                    raise
+                messages += [{"role": "assistant", "content": res.content},
+                             {"role": "user", "content": f"[PLAN] Tu respuesta no era JSON válido ({exc.detail[:200]}). Devuelve solo el objeto JSON."}]
+                continue
+
+            reply.message = reply.message or str(obj.get("message") or "").strip()  # si el servidor no fuerza el esquema
+            reply.analyze = reply.analyze or bool(obj.get("analyze")) or is_question(text)
+            if attempt == 1:
+                reply.missing = str(obj.get("missing") or "").strip()
+                reply.analyze = reply.analyze or bool(reply.missing)   # hay que explicarlo con palabras
+            if attempt == 1:  # en los reintentos solo se corrigen gráficos: acciones y consultas no se repiten
+                reply.actions = [a for a in (obj.get("actions") or []) if isinstance(a, dict)][:6]
+                reply.queries = [q for q in (obj.get("queries") or []) if isinstance(q, dict)][:4]
+            failed: list[tuple[dict, str]] = []
+            t_b = time.perf_counter()
+            tpls = list(obj.get("charts") or [])
+            if attempt == 1:  # top/agg se pueden dibujar: se hacen gráfico y dejan de ser consulta
+                extra, reply.queries = queries_to_charts(reply.queries, dataset)
+                tpls += extra
+            for tpl in tpls[:MAX_CHARTS]:
+                try:
+                    spec, payload, df = self._build(tpl, dataset)
+                except (ValidationError, DataError, ValueError) as exc:
+                    # Antes de gastar otra llamada al modelo: ¿tiene un arreglo mecánico? (repair.py)
+                    fixed, notes = repair(tpl, dataset)
+                    try:
+                        if not notes:
+                            raise exc
+                        spec, payload, df = self._build(fixed, dataset)
+                    except (ValidationError, DataError, ValueError):
+                        failed.append((tpl, self._error_text(exc)))
+                        continue
+                    tpl = fixed
+                    reply.repairs += notes
+                key = chart_key(spec)
+                if key not in seen:  # en un reintento el modelo puede repetir los que ya estaban bien
+                    seen.add(key)
+                    reply.charts.append((spec, payload))
+                    reply.templates.append(tpl)
+                    reply.panels.append(tpl.get("panel") if isinstance(tpl, dict) else None)
+                    reply.tables.append(table_digest(spec, df))
+            reply.build_s += time.perf_counter() - t_b
+
+            if not failed:
+                pending_errors = []
+                break
+            pending_errors = [f"«{(d.get('title') or d.get('type')) if isinstance(d, dict) else 'gráfico'}»: {e}" for d, e in failed]
+            if attempt > self.max_retries:
+                break
+            fix = "\n".join(f"- {e}" for e in pending_errors)
+            messages += [{"role": "assistant", "content": res.content},
+                         {"role": "user", "content": "[PLAN] Estos gráficos fallaron al validarse:\n" + fix +
+                          "\nDevuelve el mismo JSON con SOLO los gráficos corregidos. Usa solo columnas del dataset."}]
+
+        reply.queries = merge_queries(auto_queries(text, dataset), reply.queries)
+        self._profile_charts(reply, dataset)
+        if reply.queries:  # resúmenes sobre todos los datos -> al [ANALISIS] (de ahí que se fuerce el análisis)
+            reply.tables += run_queries(dataset, reply.queries)
+            reply.analyze = True
+        if not reply.analyze and not reply.message:
+            reply.message = _local_message(reply)           # respaldo; la frase real la redacta el modelo en analyze()
+            reply.brief = bool((reply.charts or reply.actions) and not pending_errors)
+        reply.errors = pending_errors
+        reply.total_s = time.perf_counter() - t_all
+        self._remember(text, reply)
+        return reply
+
+    # -------------------------------------------------------------- [ANALISIS]
+    def analyze(self, text: str, dataset: Dataset, plan: AgentReply,
+                progress: Callable[[str], None] | None = None,
+                on_text: Callable[[str], None] | None = None) -> AgentReply:
+        """Segunda llamada: con las tablas calculadas, redacta la respuesta a la pregunta."""
+        progress = progress or (lambda _p: None)
+        t0 = time.perf_counter()
+        if plan.brief and not plan.analyze:
+            return self._say(text, dataset, plan, progress, on_text)
+        data = "\n\n".join(plan.tables) or "(sin gráficos: responde con el perfil del dataset)"
+        if plan.missing:
+            data = f"FALTAN DATOS: {plan.missing}\n\n{data}"
+        messages = [{"role": "system", "content": system_prompt(dataset)}, *self._history,
+                    {"role": "user", "content": f"[ANALISIS] Pregunta: {text}\n\nTABLAS:\n{data}"}]
+        progress("analyze")
+        res = self.llm.chat(messages, None, context={"kind": "analyze", "dataset": dataset, "text": text, "plan": plan},
+                            on_text=on_text, on_first=lambda kind: progress("think" if kind == "reasoning" else "write"))
+        out = AgentReply(message="", analyze=True)
+        out.add(res)
+        out.message = _plain_answer(res.content)
+        out.total_s = time.perf_counter() - t0
+        # la respuesta queda en el historial (sin las tablas), para que las siguientes preguntas tengan contexto
+        self._history += [{"role": "user", "content": f"[ANALISIS] Pregunta: {text}"},
+                          {"role": "assistant", "content": out.message}]
+        del self._history[:-12]
+        return out
+
+    def _say(self, text: str, dataset: Dataset, plan: AgentReply, progress: Callable[[str], None],
+             on_text: Callable[[str], None] | None) -> AgentReply:
+        """[RESPUESTA]: una frase corta y natural que confirma lo que se ha hecho. Si el modelo falla, el aviso local."""
+        t0 = time.perf_counter()
+        done = []
+        if plan.charts:
+            done.append("gráficos creados: " + ", ".join(f"«{s.title or s.type}»" for s, _ in plan.charts))
+        if plan.actions:
+            done.append("cambios en el tablero: " + ", ".join(str(a.get("op")) for a in plan.actions))
+        messages = [{"role": "system", "content": system_prompt(dataset)}, *self._history,
+                    {"role": "user", "content": f"[RESPUESTA] Petición: {text}\nHECHO: " + "; ".join(done)}]
+        progress("write")
+        out = AgentReply(message=plan.message, analyze=True)
+        try:
+            res = self.llm.chat(messages, None, context={"kind": "say", "dataset": dataset, "text": text, "plan": plan},
+                                on_text=on_text)
+            out.add(res)
+            said = _plain_answer(res.content).strip()
+            if said:
+                out.message = said
+                self._history += [{"role": "user", "content": f"[RESPUESTA] Petición: {text}"},
+                                  {"role": "assistant", "content": said}]
+                del self._history[:-12]
+        except LLMError:
+            pass                                             # se queda el aviso local: no vale la pena un error
+        out.total_s = time.perf_counter() - t0
+        return out
+
+    # ---------------------------------------------------------------- [TABLERO]
+    def pick_main(self, dataset: Dataset, text: str, lines: list[str], ids: list[str], pinned: list[str], keep_n: int,
+                  progress: Callable[[str], None] | None = None) -> list[str]:
+        """Hay más gráficos que huecos: el MODELO elige cuáles se quedan (los fijados siempre). Si falla, se queda
+        con los más recientes. Devuelve los ids a conservar, como mucho ``keep_n``."""
+        progress = progress or (lambda _p: None)
+        progress("prune")
+        schema = {"type": "object", "properties": {"keep": {"type": "array", "minItems": 1, "maxItems": keep_n,
+                                                            "items": {"type": "string", "enum": ids}}},
+                  "required": ["keep"], "additionalProperties": False}
+        messages = [{"role": "system", "content": system_prompt(dataset)}, *self._history,
+                    {"role": "user", "content": f"[TABLERO] Caben {keep_n}. PETICIÓN: {text}\nGRÁFICOS:\n" + "\n".join(lines)}]
+        try:
+            res = self.llm.chat(messages, schema, context={"kind": "prune", "dataset": dataset, "ids": ids})
+            chosen = [i for i in extract_json(res.content).get("keep", []) if i in ids]
+        except LLMError:
+            chosen = []
+        keep = [i for i in ids if i in pinned]                       # fijados primero, siempre
+        keep += [i for i in chosen if i not in keep]
+        keep += [i for i in reversed(ids) if i not in keep]          # si el modelo eligió pocos: los más recientes
+        return keep[:max(keep_n, len(pinned))] if len(pinned) >= keep_n else keep[:keep_n]
+
+    # ------------------------------------------------------------ [PROPUESTAS]
+    def suggest(self, dataset: Dataset, progress: Callable[[str], None] | None = None,
+                followup: bool = False) -> tuple[list[str], AgentReply]:
+        """2 peticiones de ejemplo hechas por el modelo para ESTE csv. Si falla, las deterministas."""
+        progress = progress or (lambda _p: None)
+        # Al abrir el CSV, hasta el primer token solo está leyendo el prompt: orbe de lectura. Tras cada turno el
+        # prompt ya está en caché: directamente "preparando propuestas".
+        progress("suggest" if followup else "read")
+        t0 = time.perf_counter()
+        if followup:  # tras cada turno: la siguiente pregunta razonable según lo que ya se ha hablado
+            messages = [{"role": "system", "content": system_prompt(dataset)}, *self._history,
+                        {"role": "user", "content": "[PROPUESTAS] Propón lo siguiente que tendría sentido preguntar tras esta conversación "
+                                                    "(profundizar, comparar, buscar la causa o mirar otra dimensión), sin repetir lo ya preguntado."}]
+        else:
+            messages = [{"role": "system", "content": system_prompt(dataset)}, {"role": "user", "content": "[PROPUESTAS]"}]
+        stats = AgentReply(message="")
+        try:
+            res = self.llm.chat(messages, suggestions_schema(), context={"kind": "suggest", "dataset": dataset},
+                                on_first=lambda _k: progress("suggest"))
+            stats.add(res)
+            items = [str(s).strip() for s in extract_json(res.content).get("suggestions", []) if str(s).strip()]
+        except LLMError:
+            items = []
+        stats.total_s = time.perf_counter() - t0
+        return (items[:2] or static_suggestions(dataset)), stats
+
+    # -------------------------------------------------------------- [LIMPIEZA]
+    def review_fixes(self, dataset: Dataset, fixes: list, progress: Callable[[str], None] | None = None
+                     ) -> tuple[list[str], str, AgentReply]:
+        """El modelo aprueba (o no) los arreglos que propone cleaning.py. Si algo falla, no se aprueba nada:
+        sin el visto bueno del modelo el CSV se queda como está."""
+        progress = progress or (lambda _p: None)
+        progress("clean")
+        t0 = time.perf_counter()
+        ids = [f.id for f in fixes]
+        listing = "\n".join(f.line() for f in fixes)
+        messages = [{"role": "system", "content": system_prompt(dataset)},
+                    {"role": "user", "content": f"[LIMPIEZA] Arreglos propuestos:\n{listing}"}]
+        schema = {"type": "object", "properties": {
+            "approve": {"type": "array", "items": {"type": "string", "enum": ids}},
+            "message": {"type": "string", "maxLength": 240}},
+            "required": ["approve", "message"], "additionalProperties": False}
+        stats = AgentReply(message="")
+        try:
+            res = self.llm.chat(messages, schema, context={"kind": "clean", "dataset": dataset, "fixes": fixes})
+            stats.add(res)
+            obj = extract_json(res.content)
+        except LLMError:
+            return [], "", stats
+        approved = [i for i in (obj.get("approve") or []) if i in ids]
+        message = str(obj.get("message") or "").strip() if approved else ""
+        stats.total_s = time.perf_counter() - t0
+        return approved, message, stats
+
+    def _remember(self, text: str, reply: AgentReply) -> None:
+        # Historial compacto: la petición y las plantillas que funcionaron (cortas).
+        obj: dict = {"charts": reply.templates, "analyze": reply.analyze}
+        if reply.actions:
+            obj["actions"] = reply.actions
+        if reply.queries:
+            obj["queries"] = reply.queries
+        asst = json.dumps(obj, ensure_ascii=False)
+        self._history += [{"role": "user", "content": f"[PLAN] PETICIÓN: {text}"}, {"role": "assistant", "content": asst}]
+        del self._history[:-12]
+
+
+def _local_message(reply: AgentReply) -> str:
+    """Aviso corto que compone el programa (el modelo no lo genera: ahorra segundos de generación)."""
+    if not reply.charts:
+        if reply.actions or reply.queries:
+            return "Hecho."
+        return "No he podido generar ese gráfico." if reply.errors or reply.templates == [] else "Hecho."
+    titles = [f"«{s.title or s.type}»" for s, _ in reply.charts]
+    listed = titles[0] if len(titles) == 1 else ", ".join(titles[:-1]) + " y " + titles[-1]
+    return f"Listo: {listed}."
+
+
+def _plain_answer(content: str) -> str:
+    """La respuesta de análisis debe ser texto; si el modelo devolvió igualmente un JSON con "message", lo desenvolvemos."""
+    text = content.strip()
+    if text.startswith("{"):
+        try:
+            obj = extract_json(text)
+            if isinstance(obj.get("message"), str) and obj["message"].strip():
+                return obj["message"].strip()
+        except LLMError:
+            pass
+    return text

@@ -1,0 +1,8 @@
+member,plan,monthly_fee,days_used,hours_booked,meeting_room_h,room_rate,start_date,end_date
+Ana López,full-time,220,21,168,6,15,2025-02-01,
+Bruno Sáez,part-time,140,10,60,2,15,2025-09-15,2027-03-14
+Carla Ortiz,flex,90,0,0,0,15,2026-06-01,2026-11-30
+David Ramos,full-time,220,19,150,12,15,2024-11-01,
+Elena Pardo,part-time,140,12,84,0,15,2026-01-10,2026-07-09
+Fran Núñez,flex,90,4,22,3,15,2026-03-01,
+Gema Torres,full-time,200,22,176,8,12,2023-05-20,2026-12-01

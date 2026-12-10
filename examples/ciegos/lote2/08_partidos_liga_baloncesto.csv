@@ -1,0 +1,91 @@
+match_id,jornada,fecha,local,visitante,puntos_local,puntos_visitante,asistencia,arbitro_principal
+1,1,2023-10-01,Real Madrid,Bilbao Basket,66,76,5512,Benjamín Jiménez
+2,1,2023-09-30,FC Barcelona,UCAM Murcia,80,89,12990,Emilio Pérez
+3,1,2023-10-01,Unicaja,Lenovo Tenerife,88,94,13312,Antonio Conde
+4,1,2023-09-30,Valencia Basket,Joventut Badalona,88,95,9490,Jordi Aliaga
+5,1,2023-10-01,Baskonia,Gran Canaria,88,104,3809,Emilio Pérez
+6,2,2023-10-07,Real Madrid,UCAM Murcia,97,90,9253,Antonio Conde
+7,2,2023-10-07,Bilbao Basket,Lenovo Tenerife,94,78,3852,Jordi Aliaga
+8,2,2023-10-08,FC Barcelona,Joventut Badalona,72,98,5571,Jordi Aliaga
+9,2,2023-10-08,Unicaja,Gran Canaria,84,94,9026,Daniel Hierrezuelo
+10,2,2023-10-07,Valencia Basket,Baskonia,92,83,14255,Carlos Peruga
+11,3,2023-10-15,Real Madrid,Lenovo Tenerife,75,73,5835,Jordi Aliaga
+12,3,2023-10-14,UCAM Murcia,Joventut Badalona,66,97,12504,Carlos Peruga
+13,3,2023-10-15,Bilbao Basket,Gran Canaria,97,68,13036,Carlos Peruga
+14,3,2023-10-14,FC Barcelona,Baskonia,64,69,8231,Jordi Aliaga
+15,3,2023-10-15,Unicaja,Valencia Basket,67,91,7864,Carlos Peruga
+16,4,2023-10-22,Real Madrid,Joventut Badalona,90,64,7718,Daniel Hierrezuelo
+17,4,2023-10-21,Lenovo Tenerife,Gran Canaria,103,77,13735,Emilio Pérez
+18,4,2023-10-21,UCAM Murcia,Baskonia,89,75,12974,Carlos Peruga
+19,4,2023-10-22,Bilbao Basket,Valencia Basket,78,81,9606,Carlos Peruga
+20,4,2023-10-21,FC Barcelona,Unicaja,106,103,8695,Emilio Pérez
+21,5,2023-10-28,Real Madrid,Gran Canaria,87,73,12762,Daniel Hierrezuelo
+22,5,2023-10-29,Joventut Badalona,Baskonia,99,75,4209,Carlos Peruga
+23,5,2023-10-29,Lenovo Tenerife,Valencia Basket,71,85,11586,Jordi Aliaga
+24,5,2023-10-28,UCAM Murcia,Unicaja,94,74,12916,Benjamín Jiménez
+25,5,2023-10-29,Bilbao Basket,FC Barcelona,80,68,5125,Jordi Aliaga
+26,6,2023-11-05,Real Madrid,Baskonia,97,89,13633,Daniel Hierrezuelo
+27,6,2023-11-05,Gran Canaria,Valencia Basket,95,98,13138,Antonio Conde
+28,6,2023-11-05,Joventut Badalona,Unicaja,67,92,5001,Antonio Conde
+29,6,2023-11-04,Lenovo Tenerife,FC Barcelona,84,71,13297,Antonio Conde
+30,6,2023-11-05,UCAM Murcia,Bilbao Basket,84,76,7953,Carlos Peruga
+31,7,2023-11-12,Real Madrid,Valencia Basket,91,74,8092,Emilio Pérez
+32,7,2023-11-12,Baskonia,Unicaja,100,103,4875,Emilio Pérez
+33,7,2023-11-11,Gran Canaria,FC Barcelona,77,91,9966,Benjamín Jiménez
+34,7,2023-11-11,Joventut Badalona,Bilbao Basket,97,77,7993,Antonio Conde
+35,7,2023-11-12,Lenovo Tenerife,UCAM Murcia,89,99,10340,Emilio Pérez
+36,8,2023-11-18,Real Madrid,Unicaja,102,88,4636,Daniel Hierrezuelo
+37,8,2023-11-19,Valencia Basket,FC Barcelona,79,89,4907,Daniel Hierrezuelo
+38,8,2023-11-19,Baskonia,Bilbao Basket,86,68,6678,Daniel Hierrezuelo
+39,8,2023-11-18,Gran Canaria,UCAM Murcia,70,100,12070,Carlos Peruga
+40,8,2023-11-18,Joventut Badalona,Lenovo Tenerife,73,75,13134,Jordi Aliaga
+41,9,2023-11-26,Real Madrid,FC Barcelona,102,104,4335,Carlos Peruga
+42,9,2023-11-25,Unicaja,Bilbao Basket,76,94,11888,Antonio Conde
+43,9,2023-11-26,Valencia Basket,UCAM Murcia,83,104,11671,Antonio Conde
+44,9,2023-11-25,Baskonia,Lenovo Tenerife,81,84,8543,Benjamín Jiménez
+45,9,2023-11-25,Gran Canaria,Joventut Badalona,95,75,6050,Carlos Peruga
+46,10,2023-12-03,Bilbao Basket,Real Madrid,90,101,4906,Antonio Conde
+47,10,2023-12-03,UCAM Murcia,FC Barcelona,81,96,7873,Carlos Peruga
+48,10,2023-12-02,Lenovo Tenerife,Unicaja,71,84,5265,Carlos Peruga
+49,10,2023-12-03,Joventut Badalona,Valencia Basket,78,86,14123,Emilio Pérez
+50,10,2023-12-02,Gran Canaria,Baskonia,68,80,5673,Emilio Pérez
+51,11,2023-12-10,UCAM Murcia,Real Madrid,84,91,12516,Daniel Hierrezuelo
+52,11,2023-12-09,Lenovo Tenerife,Bilbao Basket,87,89,3566,Carlos Peruga
+53,11,2023-12-09,Joventut Badalona,FC Barcelona,87,99,11152,Benjamín Jiménez
+54,11,2023-12-09,Gran Canaria,Unicaja,101,92,8008,Emilio Pérez
+55,11,2023-12-09,Baskonia,Valencia Basket,74,102,6558,Emilio Pérez
+56,12,2023-12-16,Lenovo Tenerife,Real Madrid,88,64,14209,Daniel Hierrezuelo
+57,12,2023-12-17,Joventut Badalona,UCAM Murcia,100,83,11645,Emilio Pérez
+58,12,2023-12-16,Gran Canaria,Bilbao Basket,96,72,8237,Daniel Hierrezuelo
+59,12,2023-12-17,Baskonia,FC Barcelona,66,94,8007,Jordi Aliaga
+60,12,2023-12-16,Valencia Basket,Unicaja,67,92,7477,Jordi Aliaga
+61,13,2023-12-24,Joventut Badalona,Real Madrid,95,81,12889,Jordi Aliaga
+62,13,2023-12-24,Gran Canaria,Lenovo Tenerife,89,81,7359,Carlos Peruga
+63,13,2023-12-23,Baskonia,UCAM Murcia,96,81,9261,Benjamín Jiménez
+64,13,2023-12-24,Valencia Basket,Bilbao Basket,69,90,12128,Jordi Aliaga
+65,13,2023-12-24,Unicaja,FC Barcelona,64,103,11310,Benjamín Jiménez
+66,14,2023-12-30,Gran Canaria,Real Madrid,86,70,12130,Benjamín Jiménez
+67,14,2023-12-30,Baskonia,Joventut Badalona,75,66,10703,Daniel Hierrezuelo
+68,14,2023-12-30,Valencia Basket,Lenovo Tenerife,69,75,4297,Daniel Hierrezuelo
+69,14,2023-12-30,Unicaja,UCAM Murcia,69,90,11090,Jordi Aliaga
+70,14,2023-12-30,FC Barcelona,Bilbao Basket,72,88,11998,Emilio Pérez
+71,15,2024-01-06,Baskonia,Real Madrid,67,84,4781,Benjamín Jiménez
+72,15,2024-01-07,Valencia Basket,Gran Canaria,85,100,5794,Antonio Conde
+73,15,2024-01-07,Unicaja,Joventut Badalona,89,100,3832,Antonio Conde
+74,15,2024-01-06,FC Barcelona,Lenovo Tenerife,92,99,5402,Daniel Hierrezuelo
+75,15,2024-01-07,Bilbao Basket,UCAM Murcia,101,100,10683,Emilio Pérez
+76,16,2024-01-13,Valencia Basket,Real Madrid,71,98,11023,Daniel Hierrezuelo
+77,16,2024-01-14,Unicaja,Baskonia,93,84,7938,Jordi Aliaga
+78,16,2024-01-13,FC Barcelona,Gran Canaria,101,86,13100,Antonio Conde
+79,16,2024-01-13,Bilbao Basket,Joventut Badalona,78,103,4978,Benjamín Jiménez
+80,16,2024-01-14,UCAM Murcia,Lenovo Tenerife,93,83,6335,Emilio Pérez
+81,17,2024-01-20,Unicaja,Real Madrid,88,77,8560,Benjamín Jiménez
+82,17,2024-01-20,FC Barcelona,Valencia Basket,70,103,9495,Carlos Peruga
+83,17,2024-01-20,Bilbao Basket,Baskonia,71,93,13211,Antonio Conde
+84,17,2024-01-20,UCAM Murcia,Gran Canaria,73,67,5447,Jordi Aliaga
+85,17,2024-01-21,Lenovo Tenerife,Joventut Badalona,102,103,14435,Emilio Pérez
+86,18,2024-01-27,FC Barcelona,Real Madrid,82,103,12343,Benjamín Jiménez
+87,18,2024-01-28,Bilbao Basket,Unicaja,81,87,10734,Daniel Hierrezuelo
+88,18,2024-01-27,UCAM Murcia,Valencia Basket,97,93,3835,Antonio Conde
+89,18,2024-01-27,Lenovo Tenerife,Baskonia,66,69,5108,Jordi Aliaga
+90,18,2024-01-28,Joventut Badalona,Gran Canaria,83,66,4457,Daniel Hierrezuelo

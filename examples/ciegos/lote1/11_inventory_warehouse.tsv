@@ -1,0 +1,71 @@
+sku	barcode_ean	description	category	qty_on_hand	reorder_point	active	last_count_date
+WH-2000	8478778932879	Pallet wrap film 500mm	Packaging	812	20	Yes	2024-09-12
+WH-2003	8421809679290	Cardboard box 40x30x30	Packaging	851	20	1	2024-10-04
+WH-2006	8433907579383	Nitrile gloves L (100u)	Safety	655	200	TRUE	2024-09-19
+WH-2009	8417468145384	Hi-vis vest XL	Safety	30	20	TRUE	2024-09-05
+WH-2012	8446100330766	Barcode labels 100x150	Labels	429	50	TRUE	2024-09-05
+WH-2015	8445145061231	Thermal ribbon 110mm	Labels	11	200	TRUE	2024-09-04
+WH-2018	8428378326616	Hand pallet truck wheel	Spare parts	430	20	TRUE	2024-09-14
+WH-2021	8494032699102	Forklift battery 48V	Spare parts	218	100	Y	2024-09-29
+WH-2024	8.4955E+12	Packing tape brown 66m	Packaging	615	100	TRUE	2024-09-24
+WH-2027	8.4298E+12	Safety boots size 43	Safety	255	50	true	2024-09-13
+WH-2030	8483679160110	Stretch hood 1200mm	Packaging	524	50	TRUE	2024-09-17
+WH-2033	8464697482123	Cable ties 300mm (100u)	Consumables	49O	20	TRUE	2024-10-06
+WH-2036	8430146730024	Pallet wrap film 500mm - lot B	Packaging	377	50	TRUE	2024-10-04
+WH-2039	8.4276E+12	Cardboard box 40x30x30 - lot B	Packaging	7l7	20	true	2024-09-20
+WH-2042	8417145211785	Nitrile gloves L (100u) - lot B	Safety	-11	50	TRUE	2024-09-03
+WH-2045	8455171607909	Hi-vis vest XL - lot B	Safety	678	200	true	2024-09-25
+WH-2048	8491111465697	Barcode labels 100x150 - lot B	Labels	451	20	TRUE	2024-09-30
+WH-2051	8.4805E+12	Thermal ribbon 110mm - lot B	Labels	675	100	FALSE	2024-10-02
+WH-2054	8454293825773	Hand pallet truck wheel - lot B	Spare parts	33O	100	true	2024-09-26
+WH-2057	8463363953227	Forklift battery 48V - lot B	Spare parts	-11	20	FALSE	2024-09-03
+WH-2060	8442177436687	Packing tape brown 66m - lot B	Packaging	688	200	TRUE	2024-09-21
+WH-2063	8404904954902	Safety boots size 43 - lot B	Safety	414	50	TRUE	2024-09-30
+WH-2066	8443201718513	Stretch hood 1200mm - lot B	Packaging	204	100	TRUE	2024-10-01
+WH-2069	8407802345888	Cable ties 300mm (100u) - lot B	Consumables	629	200	TRUE	2024-09-11
+WH-2072	8431662773068	Pallet wrap film 500mm - lot C	Packaging	582	100	TRUE	2024-10-03
+WH-2075	8431133614854	Cardboard box 40x30x30 - lot C	Packaging	735	100	TRUE	2024-09-02
+WH-2078	8407586470316	Nitrile gloves L (100u) - lot C	Safety	819	50	TRUE	2024-09-03
+WH-2081	8427288779137	Hi-vis vest XL - lot C	Safety	539	100	TRUE	2024-10-06
+WH-2084	8482888446934	Barcode labels 100x150 - lot C	Labels	871	100	TRUE	2024-09-10
+WH-2087	8.4368E+12	Thermal ribbon 110mm - lot C	Labels	528	20	Y	2024-09-26
+WH-2090	8421876643772	Hand pallet truck wheel - lot C	Spare parts	347	200	yes	2024-09-28
+WH-2093	8413690420032	Forklift battery 48V - lot C	Spare parts	232	100	TRUE	2024-09-01
+WH-2096	8453971791894	Packing tape brown 66m - lot C	Packaging	734	200	TRUE	2024-09-13
+WH-2099	8468928383838	Safety boots size 43 - lot C	Safety	626	50	TRUE	2024-10-08
+WH-2102	8452595333123	Stretch hood 1200mm - lot C	Packaging	135	100	TRUE	2024-09-06
+WH-2105	8466823601395	Cable ties 300mm (100u) - lot C	Consumables	840	20	TRUE	2024-09-24
+WH-2108	8458317100898	Pallet wrap film 500mm - lot D	Packaging	582	50	1	2024-10-01
+WH-2111	8413224190271	Cardboard box 40x30x30 - lot D	Packaging	783	100	Yes	2024-09-07
+WH-2114	8468563950032	Nitrile gloves L (100u) - lot D	Safety	417	100	TRUE	2024-09-30
+WH-2117	8463921805169	Hi-vis vest XL - lot D	Safety	613	100	1	2024-09-13
+WH-2120	8444126258562	Barcode labels 100x150 - lot D	Labels	415	50	TRUE	2024-09-14
+WH-2123	8454710590344	Thermal ribbon 110mm - lot D	Labels	345	200	TRUE	2024-09-14
+WH-2126	8481687316901	Hand pallet truck wheel - lot D	Spare parts	630	50	TRUE	2024-09-07
+WH-2129	8.468E+12	Forklift battery 48V - lot D	Spare parts	563	200	FALSE	2024-10-05
+WH-2132	8491718906267	Packing tape brown 66m - lot D	Packaging	173	20	TRUE	2024-10-02
+WH-2135	8476486945847	Safety boots size 43 - lot D	Safety	670	100	TRUE	2024-09-18
+WH-2138	8.44E+12	Stretch hood 1200mm - lot D	Packaging	766	20	yes	2024-09-26
+WH-2141	8.4514E+12	Cable ties 300mm (100u) - lot D	Consumables	147	20	TRUE	2024-09-16
+WH-2144	8467130582157	Pallet wrap film 500mm - lot E	Packaging	143	200	1	2024-09-27
+WH-2147	8496582423718	Cardboard box 40x30x30 - lot E	Packaging	316	100	true	2024-10-03
+WH-2150	8.4999E+12	Nitrile gloves L (100u) - lot E	Safety	643	20	TRUE	2024-09-04
+WH-2153	8460901384112	Hi-vis vest XL - lot E	Safety	563	100	1	2024-09-16
+WH-2156	8453557211793	Barcode labels 100x150 - lot E	Labels	455	100	TRUE	2024-09-28
+WH-2159	8425295482659	Thermal ribbon 110mm - lot E	Labels	99	100	TRUE	2024-09-30
+WH-2162	8416997740143	Hand pallet truck wheel - lot E	Spare parts	677	20	1	2024-10-09
+WH-2165	8475423555157	Forklift battery 48V - lot E	Spare parts	582	100	TRUE	2024-10-09
+WH-2168	8447536831550	Packing tape brown 66m - lot E	Packaging	372	200	yes	2024-09-26
+WH-2171	8495682992217	Safety boots size 43 - lot E	Safety	875	20	1	2024-09-19
+WH-2174	8408294061984	Stretch hood 1200mm - lot E	Packaging	806	20	TRUE	2024-10-05
+WH-2177	8.4415E+12	Cable ties 300mm (100u) - lot E	Consumables	783	100	TRUE	2024-10-04
+WH-2180	8465552778190	Pallet wrap film 500mm - lot F	Packaging	420	20	true	2024-09-23
+WH-2183	8417808501662	Cardboard box 40x30x30 - lot F	Packaging	251	200	TRUE	2024-09-11
+WH-2186	8453668440741	Nitrile gloves L (100u) - lot F	Safety	310	50	FALSE	2024-09-10
+WH-2189	8470970513253	Hi-vis vest XL - lot F	Safety	602	200	TRUE	2024-09-16
+WH-2192	8437246248874	Barcode labels 100x150 - lot F	Labels	496	100	TRUE	2024-09-26
+WH-2195	8417360326884	Thermal ribbon 110mm - lot F	Labels	806	50	FALSE	2024-09-04
+WH-2198	8475736926252	Hand pallet truck wheel - lot F	Spare parts	265	50	TRUE	2024-10-04
+WH-2201	8494880292032	Forklift battery 48V - lot F	Spare parts	841	20	TRUE	2024-09-09
+WH-2204	8498177198840	Packing tape brown 66m - lot F	Packaging	808	200	TRUE	2024-09-13
+WH-2207	8417308687245	Safety boots size 43 - lot F	Safety	318	20	TRUE	2024-09-26

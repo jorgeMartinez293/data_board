@@ -1,0 +1,145 @@
+"""Genera los 14 CSV del lote 6 (UTF-8, separador coma, punto decimal)."""
+import csv
+from pathlib import Path
+
+DIR = Path(__file__).resolve().parent
+
+DATOS = {
+    "vivero_plantas.csv": [
+        ["codigo", "especie", "macetas_compradas", "coste_unitario_eur", "Precio venta (€)", "macetas vendidas", "altura_cm"],
+        ["V01", "Ficus lyrata", "40", "6.20", "14.90", "35", "85"],
+        ["V02", "Monstera deliciosa", "25", "8.75", "19.50", "25", "60"],
+        ["V03", "Lavandula angustifolia", "120", "1.10", "3.95", "98", "30"],
+        ["V04", "Aloe vera", "60", "2.40", "6.50", "0", "25"],
+        ["V05", "Olea europaea", "15", "22.00", "48.00", "9", "140"],
+        ["V06", "Pilea peperomioides", "50", "3.30", "", "41", "18"],
+    ],
+    "taller_bicis.csv": [
+        ["fecha_entrada", "fecha_entrega", "cliente", "tipo reparación", "horas_mano_obra", "tarifa €/h", "piezas_eur", "total_factura"],
+        ["2026-03-02", "2026-03-04", "Lucía Ferrer", "pinchazo", "0.5", "30", "8.90", "23.90"],
+        ["2026-03-03", "2026-03-10", "Ander Goikoetxea", "transmisión", "2.0", "30", "64.00", "124.00"],
+        ["2026-03-05", "2026-03-06", "Marta Ruiz", "frenos", "1.25", "32", "27.90", "67.90"],
+        ["2026-03-09", "2026-03-16", "Iván Sola", "revisión completa", "3.0", "32", "45.00", "141.00"],
+        ["2026-03-11", "", "Carla Mendes", "rueda", "1.0", "32", "39.00", "71.00"],
+        ["2026-03-12", "2026-03-13", "Pau Vidal", "cadena", "0.75", "35", "18.40", "44.65"],
+        ["2026-03-16", "2026-03-20", "Noa Benítez", "horquilla", "2.5", "35", "111.20", "198.70"],
+    ],
+    "rocodromo_sesiones.csv": [
+        ["date", "check_in", "check_out", "member", "routes_tried", "routes_sent", "max_grade"],
+        ["2026-05-04", "17:30", "19:15", "Irene", "12", "9", "6b"],
+        ["2026-05-04", "18:05", "20:40", "Tomás", "15", "7", "6c+"],
+        ["2026-05-06", "10:00", "11:20", "Irene", "8", "8", "6a+"],
+        ["2026-05-07", "19:45", "21:10", "Bruno", "0", "0", "5c"],
+        ["2026-05-09", "16:50", "19:05", "Tomás", "18", "11", "7a"],
+        ["2026-05-10", "09:15", "10:00", "Sara", "6", "5", "5c"],
+    ],
+    "hornadas_ceramica.csv": [
+        ["Lote", "Pieza", "Peso crudo (g)", "Peso cocido (g)", "temp_horno_C", "h_coccion", "Coste esmalte €", "piezas_rotas", "piezas_horneadas"],
+        ["H-101", "cuenco", "820", "705", "1240", "9.5", "3.20", "1", "12"],
+        ["H-102", "taza", "410", "352", "1240", "9.5", "1.80", "0", "20"],
+        ["H-103", "jarrón", "2150", "1830", "1280", "11.0", "6.40", "2", "5"],
+        ["H-104", "plato llano", "1260", "1090", "1220", "8.0", "2.90", "3", "15"],
+        ["H-105", "tetera", "1580", "", "1280", "11.0", "5.10", "1", "4"],
+        ["H-106", "maceta", "2900", "2490", "1200", "7.5", "0", "0", "8"],
+    ],
+    "huerto_parcelas.csv": [
+        ["parcela", "titular", "ciudad", "largo_m", "ancho_m", "cuota anual (€)", "kg_2025", "kg_2026", "fecha_alta"],
+        ["P1", "Rosa Llamas", "Zaragoza", "6", "4", "60", "175.0", "182.5", "2019-03-15"],
+        ["P2", "Kofi Mensah", "Zaragoza", "8", "5", "85", "271.3", "260.0", "2021-10-02"],
+        ["P3", "Elena Duarte", "Huesca", "5", "5", "55", "88.0", "94.0", "2023-04-20"],
+        ["P4", "Joan Prats", "Huesca", "10", "3", "70", "12.5", "0", "2025-02-11"],
+        ["P5", "Amaia Etxeberria", "Teruel", "7.5", "4", "65", "160.8", "151.2", "2018-06-30"],
+        ["P6", "Yusuf Benali", "Zaragoza", "6", "6", "80", "198.0", "203.4", "2020-09-09"],
+        ["P7", "Clara Ibáñez", "Teruel", "4.5", "4", "45", "110.0", "", "2024-05-27"],
+    ],
+    "conciertos_banda.csv": [
+        ["fecha", "localidad", "aforo", "entradas vendidas", "precio_entrada", "recaudacion_eur", "invitaciones", "nº músicos", "km desde sede"],
+        ["2026-01-18", "Alcoy", "450", "380", "12", "4560", "20", "42", "0"],
+        ["2026-02-22", "Elda", "300", "300", "10", "3000", "0", "40", "38.5"],
+        ["2026-03-19", "Villena", "520", "412", "12", "4944", "35", "45", "33.0"],
+        ["2026-04-26", "Ontinyent", "380", "255", "15", "3825", "10", "41", "28.4"],
+        ["2026-06-07", "Xàtiva", "600", "498", "15", "7470", "40", "46", "52.7"],
+        ["2026-07-12", "Gandia", "800", "611", "18", "10998", "25", "48", "84.2"],
+    ],
+    "refugio_animales.csv": [
+        ["id", "nombre", "especie", "fecha_nac", "fecha ingreso", "fecha adopción", "peso_kg", "coste_vet_eur", "donativo"],
+        ["R-01", "Canela", "perro", "2021-04-10", "2026-01-08", "2026-02-14", "18.4", "145.00", "120"],
+        ["R-02", "Mishi", "gato", "2023-09-01", "2026-02-20", "2026-03-03", "3.9", "88.50", "80"],
+        ["R-03", "Rufo", "perro", "2015-11-23", "2025-12-02", "", "27.0", "310.00", "0"],
+        ["R-04", "Lola", "perro", "2024-02-29", "2026-03-15", "2026-05-02", "9.6", "62.00", "120"],
+        ["R-05", "Nube", "gato", "2019-07-07", "2026-04-01", "2026-04-19", "4.4", "0", "80"],
+        ["R-06", "Thor", "perro", "2018-12-31", "2026-05-10", "2026-08-30", "31.2", "205.75", "150"],
+    ],
+    "trail_carreras.csv": [
+        ["Fecha", "Carrera", "Dist (km)", "D+ (m)", "hora_salida", "hora_llegada", "Posición", "Participantes", "inscripcion_eur"],
+        ["2026-02-08", "Trail Sierra Espuña", "21.5", "1150", "09:00", "11:47", "34", "412", "28"],
+        ["2026-03-15", "Ultra Cazorla", "42.0", "2380", "07:30", "13:12", "51", "268", "55"],
+        ["2026-04-19", "Montes de Toledo", "16.8", "640", "10:00", "11:33", "12", "350", "22"],
+        ["2026-05-24", "Gredos Vertical", "9.2", "1020", "08:15", "09:41", "8", "120", "18"],
+        ["2026-06-21", "Picos Night Trail", "28.3", "1760", "21:00", "00:38", "27", "190", "40"],
+        ["2026-09-13", "Montseny Skyrace", "31.0", "2100", "08:00", "", "", "305", "45"],
+    ],
+    "imprenta_pedidos.csv": [
+        ["pedido", "cliente", "formato", "ejemplares", "págs", "precio_ud", "dto_%", "fecha_pedido", "plazo_dias"],
+        ["IM-2201", "Editorial Brisa", "A5", "500", "96", "3.40", "5", "2026-10-01", "12"],
+        ["IM-2202", "Ayto. Lorca", "A4", "1200", "16", "0.85", "10", "2026-10-03", "7"],
+        ["IM-2203", "Asoc. Vecinal Norte", "A5", "150", "32", "1.90", "0", "2026-10-06", "5"],
+        ["IM-2204", "Librería Oasis", "15x21", "300", "248", "6.75", "8", "2026-10-09", "20"],
+        ["IM-2205", "Colegio San Blas", "A4", "800", "48", "1.45", "", "2026-10-14", "10"],
+        ["IM-2206", "Grupo Teatro Eco", "A6", "2000", "4", "0.12", "0", "2026-10-20", "3"],
+        ["IM-2207", "Editorial Brisa", "A5", "250", "160", "4.95", "5", "2026-10-27", "15"],
+    ],
+    "queseria_lotes.csv": [
+        ["lote", "tipo_leche", "litros leche", "kg_queso", "fecha_cuajado", "dias_curacion", "precio €/kg", "humedad_%"],
+        ["Q-01", "oveja", "420", "71.4", "2026-06-02", "90", "24.50", "38.5"],
+        ["Q-02", "cabra", "300", "39.0", "2026-06-09", "60", "19.80", "42.0"],
+        ["Q-03", "vaca", "650", "68.9", "2026-06-16", "45", "13.20", "45.5"],
+        ["Q-04", "oveja", "380", "", "2026-07-01", "120", "26.00", "36.0"],
+        ["Q-05", "mezcla", "500", "64.5", "2026-07-08", "75", "17.90", "40.2"],
+        ["Q-06", "cabra", "280", "35.3", "2026-07-15", "30", "16.40", "47.8"],
+    ],
+    "kayaks_alquiler.csv": [
+        ["fecha", "hora_inicio", "hora_fin", "embarcación", "plazas", "personas", "tarifa_hora_eur", "fianza_eur"],
+        ["2026-07-03", "10:00", "12:30", "K1 individual", "1", "1", "12", "50"],
+        ["2026-07-03", "11:15", "13:45", "K2 doble", "2", "2", "18", "80"],
+        ["2026-07-04", "09:30", "10:30", "Canoa", "3", "3", "22", "100"],
+        ["2026-07-05", "16:00", "19:00", "K2 doble", "2", "1", "18", "80"],
+        ["2026-07-05", "17:20", "18:05", "Paddle surf", "1", "1", "10", "40"],
+        ["2026-07-06", "10:45", "14:15", "Canoa", "3", "2", "22", "100"],
+        ["2026-07-07", "12:00", "13:30", "K1 individual", "1", "1", "12", "50"],
+    ],
+    "lonja_capturas.csv": [
+        ["fecha", "barco", "especie", "kg", "precio_kg", "cajas", "comision_%", "puerto"],
+        ["2026-11-02", "Nuevo Rosario", "merluza", "312.0", "7.80", "25", "3", "Burela"],
+        ["2026-11-02", "Mar de Fondo", "sardina", "860.0", "1.95", "43", "3", "Burela"],
+        ["2026-11-03", "Nuevo Rosario", "rape", "95.2", "14.60", "8", "3", "Celeiro"],
+        ["2026-11-04", "Hermanos Pazos", "pulpo", "140.0", "9.25", "14", "3", "Celeiro"],
+        ["2026-11-05", "Mar de Fondo", "jurel", "0", "1.40", "0", "3", "Burela"],
+        ["2026-11-06", "Hermanos Pazos", "merluza", "228.4", "8.10", "19", "3", "Burela"],
+    ],
+    "biblioteca_prestamos.csv": [
+        ["socio", "titulo", "autor_nombre", "autor_apellido", "f_prestamo", "f_devolucion", "dias_permitidos", "paginas"],
+        ["S-014", "La casa de los espíritus", "Isabel", "Allende", "2026-09-01", "2026-09-12", "15", "448"],
+        ["S-022", "Patria", "Fernando", "Aramburu", "2026-09-03", "2026-09-30", "21", "648"],
+        ["S-014", "El infinito en un junco", "Irene", "Vallejo", "2026-09-10", "2026-10-02", "21", "452"],
+        ["S-031", "Nada", "Carmen", "Laforet", "2026-09-15", "", "15", "288"],
+        ["S-009", "Los santos inocentes", "Miguel", "Delibes", "2026-09-18", "2026-10-08", "15", "176"],
+        ["S-022", "Temporada de huracanes", "Fernanda", "Melchor", "2026-09-22", "2026-10-01", "15", "224"],
+        ["S-040", "Cien años de soledad", "Gabriel", "García Márquez", "2026-09-25", "2026-10-20", "21", "496"],
+    ],
+    "drones_vuelos.csv": [
+        ["fecha", "piloto", "cliente", "ciudad", "bat_ini_%", "bat_fin_%", "duracion_min", "alt_max_ft", "fotos", "tarifa_cliente_eur"],
+        ["2026-08-03", "Hugo Lería", "Inmobiliaria Duna", "Málaga", "100", "34", "22", "380", "145", "220"],
+        ["2026-08-05", "Hugo Lería", "Ayto. Nerja", "Nerja", "98", "41", "19", "295", "88", "180"],
+        ["2026-08-08", "Sofía Cano", "Bodas Alma", "Ronda", "100", "22", "27", "410", "320", "350"],
+        ["2026-08-12", "Sofía Cano", "Agro Axarquía", "Vélez-Málaga", "95", "95", "0", "0", "0", "90"],
+        ["2026-08-15", "Hugo Lería", "Inmobiliaria Duna", "Marbella", "100", "30", "24", "350", "210", "240"],
+        ["2026-08-19", "Marc Oliva", "Club Náutico", "Estepona", "100", "48", "17", "260", "", "160"],
+    ],
+}
+
+if __name__ == "__main__":
+    for nombre, filas in DATOS.items():
+        with open(DIR / nombre, "w", encoding="utf-8", newline="") as f:
+            csv.writer(f, lineterminator="\n").writerows(filas)
+    print(f"{len(DATOS)} CSV escritos en {DIR}")

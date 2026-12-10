@@ -1,0 +1,7 @@
+Proyecto,Cliente,Presupuesto,Gasto real,Fecha inicio,Fecha fin,Estado
+Web corporativa,Acme,12000,13450,2026-01-10,2026-03-20,Cerrado
+App reservas,Hotel Sol,25000,21800,2026-02-01,2026-06-15,Cerrado
+Migración ERP,Industrias Gómez,60000,48200,2026-03-15,,En curso
+Auditoría seguridad,Banco Norte,18000,18000,2026-04-01,2026-05-10,Cerrado
+Tienda online,Moda Lía,30000,34100,2026-05-05,2026-09-30,Cerrado
+Dashboard ventas,Acme,9500,4100,2026-09-01,,En curso

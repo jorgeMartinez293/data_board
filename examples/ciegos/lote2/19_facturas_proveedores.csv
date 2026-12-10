@@ -1,0 +1,114 @@
+num_factura,fecha_emision,proveedor,cif,concepto,base_imponible,tipo_iva,cuota_iva,total,pagada
+F2024-0001-714,29-oct-2024,Papelería Central SA,A77540714,Archivadores,4446.64,21,933.79,5380.43,No
+F2024-0002-066,01/10/2024,Frutas Hermanos Gil SL,B04517066,Fruta fresca comedor,4063.32,4,162.53,4225.85,Sí
+F2024-0003-826,2024-10-04,Suministros Levante SL,A87301826,Tóner impresoras,661.40,21,138.89,800.29,No
+F2024-0004-528,09/06/2024,Asesoría Fiscal Moreno SLP,ESB82629528,Honorarios asesoría,1431.74,21,300.67,1732.41,No
+F2024-0005-092,14-ago-2024,Transportes Rápidos Ebro SL,B59617092,Portes mensuales,1867.13,21,392.10,2259.23,No
+F2024-0006-714,11/04/2024,Papelería Central SA,A77540714,Papel A4 (cajas),3004.99,21%,631.05,3636.04,Sí
+F2024-0007-528,"April 10, 2024",Asesoría Fiscal Moreno SLP,B82629528,Honorarios asesoría,227.32,21,47.74,275.06,No
+F2024-0008-002,20/04/2024,Formación Activa SL,A40694002,Curso formación bonificada (exento),1028.73,0,0.00,1028.73,Sí
+F2024-0009-762,06/01/2024,Hostelería Norte SL,B63063762,Catering reunión,2337.26,10,233.73,2570.99,Sí
+F2024-0010-002,19/05/2024,Formación Activa SL,A40694002,Curso formación bonificada (exento),925.86,0,0.00,925.86,No
+F2024-0011-002,13/07/2024,Formación Activa SL,A40694002,Curso formación bonificada (exento),3794.60,0,0.00,3794.60,Sí
+F2024-0012-762,22/03/2024,Hostelería Norte SL,B63063762,Catering reunión,3816.52,10,381.65,4198.17,Sí
+F2024-0013-714,25/01/2024,Papelería Central SA,A77540714,Papel A4 (cajas),4377.53,21%,919.28,5296.81,No
+F2024-0014-714,07-abr-2024,Papelería Central SA,A77540714,Archivadores,1469.49,21,308.59,1778.08,No
+F2024-0015-826,20.10.24,Suministros Levante SL,A87301826,Tóner impresoras,2192.36,21,460.40,2652.76,Sí
+F2024-0016-254,09/06/2024,Limpiezas Brillo SL,B47508254,Limpieza oficinas,4422.97,21,928.82,5351.79,Sí
+F2024-0017-714,18/03/2024,Papelería Central SA,A77540714,Papel A4 (cajas),2282.91,21 %,479.41,2762.32,No
+F2024-0018-528,24/09/2024,Asesoría Fiscal Moreno SLP,B82629528,Honorarios asesoría,824.70,21,173.19,1007.89,No
+F2024-0019-826,21/01/2024,Suministros Levante SL,A-87301826,Tóner impresoras,1437.77,21,301.93,1739.70,Sí
+F2024-0020-567,31/07/2024,Tech Solutions GmbH,DE811234567,Licencias software (intracomunitaria),3839.28,0,0.00,3839.28,No
+F2024-0021-762,07/07/2024,Hostelería Norte SL,B63063762,Menús evento,3929.06,10,392.91,4321.97,Sí
+F2024-0022-066,23/07/2024,Frutas Hermanos Gil SL,B04517066,Fruta fresca comedor,138.31,4,5.53,143.84,No
+F2024-0023-567,22/10/2024,Tech Solutions GmbH,DE811234567,Licencias software (intracomunitaria),4495.73,0,0.00,4495.73,No
+F2024-0024-528,2024-01-23,Asesoría Fiscal Moreno SLP,B82629528,Honorarios asesoría,1256.11,21,263.78,1519.89,Sí
+F2024-0025-762,30/04/2024,Hostelería Norte SL,B63063762,Menús evento,2420.89,10,242.09,2662.98,Sí
+F2024-0026-002,15/01/2024,Formación Activa SL,A40694002,Curso formación bonificada (exento),137.26,0,0.00,137.26,No
+F2024-0027-002,18/07/2024,Formación Activa SL,A40694002,Curso formación bonificada (exento),888.48,0,0.00,888.48,No
+F2024-0028-528,09/07/2024,Asesoría Fiscal Moreno SLP,B82629528,Honorarios asesoría,3876.56,21%,814.08,4690.64,Sí
+F2024-0029-714,27/09/2024,Papelería Central SA,A77540714,Archivadores,2378.94,0.21,499.58,2878.52,No
+F2024-0030-567,01/02/2024,Tech Solutions GmbH,DE811234567,Licencias software (intracomunitaria),3197.03,0,0.00,3197.03,No
+F2024-0031-092,21/03/2024,Transportes Rápidos Ebro SL,B59617092,Portes mensuales,3110.89,0.21,653.29,3764.18,Sí
+F2024-0032-826,07/03/2024,Suministros Levante SL,A87301826,Material de oficina,3612.43,21,758.61,4271.04,Sí
+F2024-0033-002,12/07/2024,Formación Activa SL,A40694002,Curso formación bonificada (exento),4078.38,0,0.00,4078.38,Sí
+F2024-0034-762,04/03/2024,Hostelería Norte SL,B63063762,Catering reunión,2114.91,10,211.49,2326.40,No
+F2024-0035-254,22/05/2024,Limpiezas Brillo SL,B47508254,Limpieza oficinas,2370.17,21%,497.74,2867.91,Sí
+F2024-0036-254,28/08/2024,Limpiezas Brillo SL,B47508254,Limpieza oficinas,1468.36,21,308.36,1776.72,No
+F2024-0036-254,28/08/2024,Limpiezas Brillo SL,B47508254,Limpieza oficinas,1468.36,21,308.36,1776.72,No
+F2024-0037-826,02/02/2024,Suministros Levante SL,a87301826,Tóner impresoras,540.07,21,113.41,653.48,No
+F2024-0038-714,06/01/2024,Papelería Central SA,A77540714,Papel A4 (cajas),3722.85,21,781.80,4594.65,No
+F2024-0039-567,01/03/2024,Tech Solutions GmbH,DE811234567,Licencias software (intracomunitaria),4449.89,0,0.00,4449.89,No
+F2024-0040-002,15/06/2024,Formación Activa SL,A40694002,Curso formación bonificada (exento),4660.76,0,0.00,4660.76,Sí
+F2024-0041-254,11/10/2024,Limpiezas Brillo SL,B47508254,Limpieza oficinas,553.19,"21,00",116.17,669.36,No
+F2024-0042-567,30/06/2024,Tech Solutions GmbH,DE811234567,Licencias software (intracomunitaria),1365.10,0,0.00,1365.10,Sí
+F2024-0043-826,11/02/2024,Suministros Levante SL,A 87301826,Material de oficina,1651.16,21,346.74,1997.90,Sí
+F2024-0044-762,15/09/2024,Hostelería Norte SL,B63063762,Catering reunión,305.18,10,30.52,335.70,No
+F2024-0045-714,10/03/2024,Papelería Central SA,A 77540714,Papel A4 (cajas),3284.84,21,689.82,3974.66,Sí
+F2024-0046-826,12/10/2024,Suministros Levante SL,a87301826,Tóner impresoras,4250.28,21,892.56,5142.84,Sí
+F2024-0047-528,"August 12, 2024",Asesoría Fiscal Moreno SLP,B82629528,Honorarios asesoría,2206.97,21,463.46,2670.43,Sí
+F2024-0048-567,23/02/2024,Tech Solutions GmbH,DE811234567,Licencias software (intracomunitaria),3697.90,0,0.00,3697.90,Sí
+F2024-0049-092,2024-09-04,Transportes Rápidos Ebro SL,B59617092,Portes mensuales,1393.50,21,292.63,1686.13,No
+F2024-0050-254,27/08/2024,Limpiezas Brillo SL,B-47508254,Limpieza oficinas,1057.59,21,222.09,1279.68,Sí
+F2024-0051-528,30/04/2024,Asesoría Fiscal Moreno SLP,ESB82629528,Honorarios asesoría,2217.75,21,465.73,2683.48,No
+F2024-0052-002,09/10/2024,Formación Activa SL,A40694002,Curso formación bonificada (exento),4500.76,0,0.00,4500.76,Sí
+F2024-0053-066,08/08/2024,Frutas Hermanos Gil SL,B04517066,Fruta fresca comedor,557.66,4,22.31,579.97,No
+F2024-0054-528,"October 22, 2024",Asesoría Fiscal Moreno SLP,B82629528,Honorarios asesoría,3849.20,21,808.33,4657.53,Sí
+F2024-0055-254,30/07/2024,Limpiezas Brillo SL,b47508254,Limpieza oficinas,3452.20,21,724.96,4177.16,Sí
+F2024-0056-714,04/02/2024,Papelería Central SA,A77540714,Papel A4 (cajas),4623.36,21%,970.91,5594.27,Sí
+F2024-0057-762,27/04/2024,Hostelería Norte SL,B63063762,Catering reunión,1531.72,10,153.17,1684.89,Sí
+F2024-0058-092,24/05/2024,Transportes Rápidos Ebro SL,b59617092,Envío urgente,739.29,21,155.25,894.54,No
+F2024-0059-528,20/04/2024,Asesoría Fiscal Moreno SLP,B82629528,Honorarios asesoría,377.59,"21,00",79.29,456.88,No
+F2024-0060-567,30/05/2024,Tech Solutions GmbH,DE811234567,Licencias software (intracomunitaria),4226.94,0,0.00,4226.94,Sí
+F2024-0061-826,22/03/2024,Suministros Levante SL,A-87301826,Material de oficina,2299.73,21,482.94,2782.67,No
+F2024-0062-066,11/02/2024,Frutas Hermanos Gil SL,B04517066,Fruta fresca comedor,4195.79,4,167.83,4363.62,No
+F2024-0063-066,16/07/2024,Frutas Hermanos Gil SL,B04517066,Fruta fresca comedor,886.61,4,35.46,922.07,Sí
+F2024-0064-092,"September 16, 2024",Transportes Rápidos Ebro SL,B59617092,Portes mensuales,3104.15,21,651.87,3756.02,Sí
+F2024-0065-567,22/04/2024,Tech Solutions GmbH,DE811234567,Licencias software (intracomunitaria),2984.18,0,0.00,2984.18,Sí
+F2024-0066-528,26/05/2024,Asesoría Fiscal Moreno SLP,B82629528,Honorarios asesoría,1677.86,21,352.35,2030.21,Sí
+F2024-0066-528,26/05/2024,Asesoría Fiscal Moreno SLP,B82629528,Honorarios asesoría,1677.86,21,352.35,2030.21,Sí
+F2024-0067-092,23/08/2024,Transportes Rápidos Ebro SL,B-59617092,Envío urgente,2571.65,21,540.05,3111.70,No
+F2024-0068-528,19.10.24,Asesoría Fiscal Moreno SLP,B82629528,Honorarios asesoría,4474.54,21,939.65,5414.19,Sí
+F2024-0069-002,27/08/2024,Formación Activa SL,A40694002,Curso formación bonificada (exento),2459.79,0,0.00,2459.79,Sí
+F2024-0070-528,29/10/2024,Asesoría Fiscal Moreno SLP,B82629528,Honorarios asesoría,934.99,0.21,196.35,1131.34,No
+F2024-0071-002,30/04/2024,Formación Activa SL,A40694002,Curso formación bonificada (exento),1110.65,0,0.00,1110.65,Sí
+F2024-0072-092,2024-09-10,Transportes Rápidos Ebro SL,B59617092,Portes mensuales,3853.79,21,809.30,4663.09,No
+F2024-0073-826,"July 01, 2024",Suministros Levante SL,A87301826,Tóner impresoras,59.59,21,12.51,72.10,Sí
+F2024-0074-066,16/08/2024,Frutas Hermanos Gil SL,B04517066,Fruta fresca comedor,657.24,4,26.29,683.53,Sí
+F2024-0075-762,10/01/2024,Hostelería Norte SL,B63063762,Menús evento,3323.81,10,332.38,3656.19,Sí
+F2024-0076-066,21/10/2024,Frutas Hermanos Gil SL,B04517066,Fruta fresca comedor,363.77,4,14.55,378.32,Sí
+F2024-0077-002,25/03/2024,Formación Activa SL,A40694002,Curso formación bonificada (exento),2101.11,0,0.00,2101.11,Sí
+F2024-0078-567,14/10/2024,Tech Solutions GmbH,DE811234567,Licencias software (intracomunitaria),1358.93,0,0.00,1358.93,Sí
+F2024-0079-092,19/02/2024,Transportes Rápidos Ebro SL,B59617092,Envío urgente,757.92,21 %,159.16,917.08,No
+F2024-0080-092,26/04/2024,Transportes Rápidos Ebro SL,B59617092,Envío urgente,3833.34,"21,00",805.00,4638.34,No
+F2024-0081-762,09/05/2024,Hostelería Norte SL,B63063762,Menús evento,365.77,10,36.58,402.35,No
+F2024-0082-002,22/10/2024,Formación Activa SL,A40694002,Curso formación bonificada (exento),4392.75,0,0.00,4392.75,No
+F2024-0083-762,06/10/2024,Hostelería Norte SL,B63063762,Menús evento,2231.46,10,223.15,2454.61,No
+F2024-0084-762,06/07/2024,Hostelería Norte SL,B63063762,Catering reunión,3712.40,10,371.24,4083.64,Sí
+F2024-0085-066,04/04/2024,Frutas Hermanos Gil SL,B04517066,Fruta fresca comedor,111.43,4,4.46,115.89,Sí
+F2024-0086-528,11.04.24,Asesoría Fiscal Moreno SLP,B82629528,Honorarios asesoría,4718.91,21,990.97,5709.88,Sí
+F2024-0087-714,2024-02-14,Papelería Central SA,A77540714,Archivadores,3128.17,21,656.92,3785.09,No
+F2024-0088-567,14/03/2024,Tech Solutions GmbH,DE811234567,Licencias software (intracomunitaria),662.44,0,0.00,662.44,No
+F2024-0089-528,2024-07-31,Asesoría Fiscal Moreno SLP,B82629528,Honorarios asesoría,3124.22,21,656.09,3780.31,No
+F2024-0090-714,26/07/2024,Papelería Central SA,A77540714,Archivadores,1681.86,"21,00",353.19,2035.05,No
+F2024-0091-528,24.05.24,Asesoría Fiscal Moreno SLP,B82629528,Honorarios asesoría,1099.42,21,230.88,1330.30,No
+F2024-0092-762,19/04/2024,Hostelería Norte SL,B63063762,Catering reunión,253.56,10,25.36,278.92,Sí
+F2024-0093-528,22/03/2024,Asesoría Fiscal Moreno SLP,B82629528,Honorarios asesoría,4373.82,0.21,918.50,5292.32,No
+F2024-0094-254,14/09/2024,Limpiezas Brillo SL,b47508254,Limpieza oficinas,4441.19,21,932.65,5373.84,Sí
+F2024-0095-528,23/03/2024,Asesoría Fiscal Moreno SLP,B82629528,Honorarios asesoría,1473.53,21,309.44,1872.97,No
+F2024-0096-066,22/08/2024,Frutas Hermanos Gil SL,B04517066,Fruta fresca comedor,2201.21,4,88.05,2289.26,Sí
+F2024-0097-092,07/05/2024,Transportes Rápidos Ebro SL,B59617092,Envío urgente,4371.42,21%,918.00,5289.42,No
+F2024-0098-762,19/04/2024,Hostelería Norte SL,B63063762,Menús evento,143.14,10,14.31,157.45,Sí
+F2024-0099-092,"March 30, 2024",Transportes Rápidos Ebro SL,B59617092,Envío urgente,3838.03,21,805.99,4644.02,Sí
+F2024-0100-092,23/03/2024,Transportes Rápidos Ebro SL,B59617092,Portes mensuales,3704.09,"21,00",777.86,4481.95,Sí
+F2024-0101-826,21/10/2024,Suministros Levante SL,a87301826,Tóner impresoras,4390.96,21,922.10,5313.06,No
+F2024-0102-714,19/01/2024,Papelería Central SA,A77540714,Archivadores,1919.52,21,403.10,2322.62,No
+F2024-0102-714,19/01/2024,Papelería Central SA,A77540714,Archivadores,1919.52,21,403.10,2322.62,No
+F2024-0103-528,03/02/2024,Asesoría Fiscal Moreno SLP,B 82629528,Honorarios asesoría,2646.33,21,555.73,3202.06,No
+F2024-0104-762,26/05/2024,Hostelería Norte SL,B63063762,Menús evento,3707.46,10,370.75,4078.21,No
+F2024-0105-762,03/07/2024,Hostelería Norte SL,B63063762,Catering reunión,3084.85,10,308.49,3393.34,Sí
+F2024-0106-826,27.07.24,Suministros Levante SL,A87301826,Material de oficina,296.16,21,62.19,358.35,Sí
+F2024-0107-066,23/05/2024,Frutas Hermanos Gil SL,B04517066,Fruta fresca comedor,2595.28,4,103.81,2699.09,No
+F2024-0108-092,04/04/2024,Transportes Rápidos Ebro SL,B59617092,Envío urgente,2401.38,21%,504.29,2905.67,Sí
+F2024-0109-762,12/02/2024,Hostelería Norte SL,B63063762,Catering reunión,4461.85,10,446.19,4908.04,No
+F2024-0110-567,15/04/2024,Tech Solutions GmbH,DE811234567,Licencias software (intracomunitaria),3081.87,0,0.00,3081.87,No

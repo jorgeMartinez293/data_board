@@ -1,0 +1,26 @@
+{
+  "type": "pie",
+  "title": "¿En qué se va el dinero?",
+  "subtitle": "Gastos del hogar 2025",
+  "source": {
+    "path": "data/gastos_hogar.csv",
+    "decimal": ","
+  },
+  "encoding": {
+    "x": "categoria",
+    "y": "euros"
+  },
+  "transform": {
+    "aggregate": "sum",
+    "sort": "-y"
+  },
+  "style": {
+    "donut": true,
+    "show_labels": true
+  },
+  "animation": {
+    "pie_effect": "pop",
+    "stagger_ms": 140,
+    "easing": "backOut"
+  }
+}

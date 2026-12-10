@@ -1,0 +1,111 @@
+pedido_id,fecha,cliente,direccion,cantidad,precio_unit,total,estado
+PED-880000,2024-10-15 02:56,Óscar Marín,"Calle Alcalá 75, 2ºD",3,119.00,357.00,entregado
+PED-880001,2024-10-30 03:06,Begoña Pérez,"Gran Vía 92, 5ºC",2,2.49,4.98,Enviado
+PED-880002,2024-10-05 02:53,Javier Iglesias,"Avenida de la Constitución 32, 6ºA",2,9.99,19.98,Entregado
+PED-880003,2024-10-05 15:24,Begoña Medina,"Avenida de la Constitución 149, 6ºB",5,9.99,52.45,Enviado
+PED-880004,2024-10-05 23:52,Sara Hernández,"Paseo de Gracia 125, 5ºC",4,5.75,23.00,entregado
+PED-880005,2024-10-23 04:45,Jesús Romero,"Calle Larios 30, 2ºD",1,14.50,14.50,Cancelado
+PED-880006,2024-10-13 00:02,Adrián Ramos,"Avenida Diagonal 112, 7ºA",3,39.00,117.00,Entregado
+PED-880007,2024-10-19 19:07,Iñigo Ortiz,"Avenida Diagonal 69, 8ºA",5,14.50,72.50,cancelado
+PED-880008,2024-10-03 06:44,María Domínguez,"Calle Alcalá 92, 5ºB",3,39.00,117.00,Enviado
+PED-880009,2024-10-28 00:06,Sofía Sánchez,"Paseo de Gracia 80, 1ºA",1,9.99,9.99,Entregado
+PED-880010,2024-10-24 02:51,Sofía Pérez,"Paseo de Gracia 1, 4ºC",2,2.49,4.98,Entregado
+PED-880011,2024-10-18 00:16,Daniel Torres,"Gran Vía 9, 3ºB",6,2.49,14.94,Entregado
+PED-880012,2024-10-22 16:11,Pablo Sanz,Rúa do Vilar 9, 4ºD,3,39.00,117.00,Enviado
+PED-880013,2024-10-21 16:39,Jesús Sánchez,"Calle Real 55, 5ºD",2,9.99,19.98,Entregado
+PED-880014,2024-10-21 13:54,Carmen Sánchez,"Calle San Fernando 109, 7ºB",6,24.95,149.70,Entregado
+PED-880015,2024-10-22 15:36,Javier Martín,"Gran Vía 153, 1ºD",6,14.50,87.00,Entregado
+PED-880016,2024-10-06 13:49,Raquel López,"Calle San Fernando 25, 2ºD",1,119.00,119.00,Pendiente
+PED-880017,2024-10-21 19:08,Manuel García,"Calle Larios 151, 3ºA",1,14.50,14.50,Entregado
+PED-880018,2024-10-01 16:27,Sara Fernández,"Paseo de Gracia 73, 1ºB",1,24.95,27.45,Cancelado
+PED-880019,2024-10-07 13:29,Francisco Gil,"Gran Vía 86, 1ºC",4,24.95,99.80,Entregado
+PED-880020,2024-10-28 17:01,Cristina Marín,"Avenida de la Constitución 113, 6ºD",4,9.99,39.96,Entregado
+PED-880021,2024-10-12 01:32,Cristina Fernández,"Paseo de Gracia 100, 2ºB",6,39.00,234.00,Entregado
+PED-880022,2024-10-20 15:02,Carlos Martínez,"Calle Mayor 8, 4ºC",6,5.75,34.50,Entregado
+PED-880023,2024-10-22 20:36,Manuel Ruiz,"Paseo de Gracia 99, 2ºC",4,119.00,476.00,Entregado
+PED-880024,2024-10-13 20:20,Raquel Ortiz,"Calle Real 157, 8ºB",3,9.99,29.97,entregado
+PED-880025,2024-10-17 22:41,Irene Rodríguez,"Calle Mayor 175, 5ºD",1,5.75,5.75,enviado
+PED-880026,2024-10-19 15:56,Marta Gómez,"Avenida de la Constitución 34, 4ºC",2,5.75,11.50,ENTREGADO
+PED-880027,2024-10-02 00:36,Marta Domínguez,"Gran Vía 86, 7ºA",5,119.00,595.00,Entregado
+PED-880028,2024-10-28 09:13,Marta Gutiérrez,"Calle San Fernando 58, 7ºC",2,9.99,19.98,Entregado
+PED-880029,2024-10-26 00:27,Laura Blanco,Calle San Fernando 62, 1ºB,6,2.49,14.94,Entregado
+PED-880030,2024-10-26 15:50,Cristina Sanz,"Avenida Diagonal 31, 2ºA",2,24.95,49.90,Entregado
+PED-880031,2024-10-06 21:16,Francisco Gómez,"Gran Vía 99, 2ºC",5,39.00,195.00,Pendiente
+PED-880032,2024-10-25 17:07,Sofía Jiménez,"Avenida de la Constitución 162, 6ºA",4,119.00,476.00,Entregado
+PED-880033,2024-10-14 03:11,Antonio Sanz,"Calle San Fernando 27, 6ºB",2,14.50,29.00,Entregado
+PED-880034,2024-10-26 17:47,Manuel Serrano,Paseo de Gracia 143, 7ºB,4,2.49,9.96,Entregado
+PED-880035,2024-10-10 15:28,Elena Muñoz,"Avenida de la Constitución 66, 4ºA",2,14.50,34.00,Entregado
+PED-880036,2024-10-13 21:14,Sofía Pérez,"Paseo de Gracia 173, 5ºA",2,9.99,19.98,Entregado
+PED-880037,2024-10-30 05:21,Miguel Gómez,"Calle Alcalá 47, 1ºD",1,2.49,2.49,Entregado
+PED-880038,2024-10-24 07:02,Pilar Muñoz,"Avenida Diagonal 54, 5ºB",4,14.50,58.00,Entregado
+PED-880039,2024-10-14 13:39,Laura Ortiz,"Calle San Fernando 84, 7ºC",1,39.00,39.00,Entregado
+PED-880040,2024-10-23 20:41,José Torres,"Paseo de Gracia 113, 5ºD",2,14.50,29.00,Cancelado
+PED-880041,2024-10-31 06:29,Begoña García,"Avenida de la Constitución 74, 2ºB",5,14.50,72.50,Enviado
+PED-880042,2024-10-14 02:33,Inés Molina,"Rúa do Vilar 122, 5ºD",3,39.00,117.00,Entregado
+PED-880043,2024-10-22 18:25,David Alonso,"Avenida Diagonal 170, 1ºB",4,2.49,9.96,Cancelado
+PED-880044,2024-10-14 20:08,David Ramírez,"Calle Real 99, 1ºB",5,14.50,72.50,Entregado
+PED-880045,2024-10-11 11:08,Miguel Navarro,"Calle Mayor 28, 2ºA",5,14.50,72.50,Entregado
+PED-880046,2024-10-29 19:07,Antonio Torres,"Calle Larios 159, 7ºA",5,5.75,28.75,Entregado
+PED-880047,2024-10-06 00:17,Antonio Fernández,"Paseo de Gracia 159, 1ºB",6,39.00,234.00,Entregado
+PED-880048,2024-10-13 18:21,Antonio Sanz,"Gran Vía 48, 4ºC",4,2.49,9.96,Pendiente
+PED-880049,2024-10-11 23:39,Inés Hernández,"Paseo de Gracia 132, 3ºD",6,119.00,714.00,Entregado
+PED-880050,2024-10-28 00:31,Marta González,"Gran Vía 127, 3ºB",6,39.00,234.00,Entregado 
+PED-880051,2024-10-02 15:24,Elena Serrano,"Calle Mayor 92, 1ºB",3,9.99,29.97,Entregado
+PED-880052,2024-10-18 17:01,Miguel López,"Gran Vía 155, 8ºD",2,2.49,4.98,Entregado
+PED-880053,2024-10-14 23:48,Begoña Hernández,"Calle San Fernando 97, 7ºB",2,2.49,4.98,Entregado
+PED-880054,2024-10-03 06:50,Ana Gutiérrez,"Calle San Fernando 74, 8ºB",3,119.00,357.00,Cancelado
+PED-880055,2024-10-14 17:08,Laura Ramos,"Gran Vía 31, 6ºA",4,39.00,156.00,Enviado
+PED-880056,2024-10-26 11:22,Alejandro Díaz,"Avenida Diagonal 15, 5ºC",3,39.00,117.00,Entregado
+PED-880057,2024-10-22 19:01,Miguel Iglesias,Avenida Diagonal 23, 2ºD,3,119.00,357.00,Cancelado
+PED-880058,2024-10-05 05:29,María Gutiérrez,"Gran Vía 175, 3ºB",3,2.49,9.97,Entregado
+PED-880059,2024-10-20 03:24,Daniel Ortiz,"Calle San Fernando 103, 5ºD",6,119.00,714.00,Entregado
+PED-880060,2024-10-19 16:59,Francisco Iglesias,"Avenida de la Constitución 60, 7ºB",4,24.95,102.30,Entregado
+PED-880061,2024-10-19 07:11,Nuria Gutiérrez,"Calle Larios 71, 5ºD",4,119.00,476.00,Entregado
+PED-880062,2024-10-03 03:58,Iñigo Ramírez,"Rúa do Vilar 115, 5ºB",6,5.75,34.50,Pendiente
+PED-880063,2024-10-06 19:13,Lucía Sánchez,"Calle Mayor 44, 2ºB",2,9.99,19.98,Entregado
+PED-880064,2024-10-07 01:07,Cristina Núñez,"Paseo de Gracia 10, 8ºC",6,2.49,14.94,cancelado
+PED-880065,2024-10-15 14:34,Pilar Núñez,"Avenida Diagonal 58, 3ºB",2,9.99,19.98,Entregado
+PED-880066,2024-10-14 16:12,Marta Gómez,"Calle Alcalá 131, 4ºD",3,39.00,117.00,Enviado
+PED-880067,2024-10-19 09:10,Nuria Marín,"Avenida de la Constitución 10, 4ºD",6,5.75,34.50,Pendiente
+PED-880068,2024-10-10 06:38,Ana Fernández,"Avenida Diagonal 126, 8ºB",1,119.00,119.00,Entregado
+PED-880069,2024-10-03 09:02,Sara García,"Calle Larios 75, 5ºD",3,119.00,357.00,Entregado
+PED-880070,2024-10-22 12:58,Carmen Rodríguez,"Calle San Fernando 37, 1ºC",2,9.99,19.98,Entregado
+PED-880071,2024-10-28 22:44,David Romero,"Paseo de Gracia 76, 2ºB",1,24.95,24.95,Entregado
+PED-880072,2024-10-04 06:32,Irene Molina,Rúa do Vilar 110, 2ºC,3,5.75,17.25,Enviado
+PED-880073,2024-10-20 04:12,Óscar Torres,"Calle Larios 19, 3ºB",4,9.99,39.96,Entregado 
+PED-880074,2024-10-11 10:27,Antonio Moreno,"Paseo de Gracia 35, 2ºB",5,14.50,72.50,Enviado
+PED-880075,2024-10-19 00:33,Miguel Alonso,"Rúa do Vilar 47, 1ºA",4,14.50,58.00,Entregado
+PED-880076,2024-10-25 10:30,Pilar Pérez,"Gran Vía 6, 6ºB",4,39.00,156.00,Pendiente
+PED-880077,2024-10-24 06:49,David Domínguez,"Paseo de Gracia 133, 7ºA",1,39.00,39.00,Cancelado
+PED-880078,2024-10-15 23:57,Lucía González,"Avenida de la Constitución 26, 4ºB",2,14.50,29.00,Entregado
+PED-880079,2024-10-23 04:57,Paula Navarro,"Rúa do Vilar 113, 2ºD",6,119.00,714.00,Enviado
+PED-880080,2024-10-03 12:59,Manuel Torres,Calle San Fernando 3, 1ºA,1,9.99,9.99,Entregado
+PED-880081,2024-10-21 11:47,Raúl García,"Calle Larios 59, 5ºB",6,14.50,87.00,Pendiente
+PED-880082,2024-10-27 09:30,Irene Álvarez,"Avenida de la Constitución 136, 6ºA",4,2.49,9.96,Pendiente
+PED-880083,2024-10-22 01:41,Sara Sanz,"Calle Larios 150, 4ºC",5,24.95,124.75,Pendiente
+PED-880084,2024-10-08 11:15,Alba Rodríguez,"Gran Vía 100, 2ºA",1,5.75,5.75,Pendiente
+PED-880085,2024-10-22 11:25,Ana Rubio,"Calle Mayor 63, 6ºB",6,9.99,59.94,Entregado 
+PED-880086,2024-10-14 17:06,Cristina Molina,"Calle Real 151, 3ºB",4,5.75,23.00,ENVIADO
+PED-880087,2024-10-12 19:06,Sergio Muñoz,"Avenida Diagonal 176, 8ºD",2,119.00,238.00,Entregado 
+PED-880088,2024-10-06 16:33,Pablo Ortiz,"Calle Larios 167, 4ºB",3,5.75,17.25,Enviado
+PED-880089,2024-10-15 05:43,Adrián Ramos,"Avenida de la Constitución 42, 3ºA",4,14.50,58.00,Enviado
+PED-880090,2024-10-22 01:04,Rafael Ramírez,"Rúa do Vilar 180, 4ºB",1,119.00,119.00,Enviado
+PED-880091,2024-10-23 11:24,Sergio Moreno,"Calle Real 174, 7ºC",5,2.49,12.45,Entregado
+PED-880092,2024-10-08 13:35,Laura Hernández,"Calle Alcalá 89, 7ºA",2,9.99,19.98,Enviado
+PED-880093,2024-10-01 13:35,Elena Pérez,"Calle Alcalá 37, 6ºB",1,2.49,2.49,Enviado
+PED-880094,2024-10-28 17:24,Raúl Blanco,Calle San Fernando 54, 1ºB,4,5.75,23.00,Entregadoo
+PED-880095,2024-10-15 03:59,Lucía Torres,"Calle San Fernando 82, 8ºB",1,9.99,9.99,Entregado
+PED-880096,2024-10-11 14:46,Álvaro Ruiz,"Calle San Fernando 67, 5ºB",1,2.49,2.49,Entregado
+PED-880097,2024-10-17 08:11,Cristina Gil,"Paseo de Gracia 129, 5ºA",3,39.00,117.00,Entregado
+PED-880098,2024-10-08 06:30,Sofía Núñez,"Rúa do Vilar 69, 3ºC",6,5.75,34.50,entregado
+PED-880099,2024-10-17 16:10,Óscar Blanco,"Avenida Diagonal 87, 5ºD",2,9.99,19.98,Entregado
+PED-880100,2024-10-13 06:00,Sara Rubio,"Calle San Fernando 29, 6ºD",5,14.50,72.50,Enviado
+PED-880101,2024-10-20 06:55,José Domínguez,"Gran Vía 87, 2ºD",1,14.50,14.50,Entregado
+PED-880102,2024-10-21 16:02,Nuria Ortiz,"Paseo de Gracia 119, 6ºB",3,39.00,117.00,Pendiente
+PED-880103,2024-10-29 12:03,Miguel Blanco,"Avenida Diagonal 148, 8ºA",6,2.49,14.94,Entregado
+PED-880104,2024-10-14 01:01,Nuria López,"Calle Alcalá 13, 7ºD",6,119.00,714.00,Entregado
+PED-880105,2024-10-21 10:58,Álvaro Álvarez,"Calle San Fernando 109, 1ºC",1,5.75,5.75,ENTREGADO
+PED-880106,2024-10-19 06:58,Inés Hernández,"Paseo de Gracia 95, 5ºC",4,2.49,9.96,Entregado
+PED-880107,2024-10-16 14:36,Manuel Torres,"Paseo de Gracia 27, 1ºC",5,24.95,124.75,Entregado
+PED-880108,2024-10-25 19:19,Marta Iglesias,"Avenida de la Constitución 10, 8ºB",1,5.75,5.75,Entregado
+PED-880109,2024-10-29 23:19,José Fernández,"Avenida de la Constitución 144, 1ºB",4,14.50,58.00,Entregado

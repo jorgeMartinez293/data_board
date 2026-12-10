@@ -1,0 +1,101 @@
+id_cliente,nombre,email,telefono,ciudad,pais,fecha_registro
+CLI5000,Sofía Marín Domínguez,sofia.marin147@outlook.es,+34 605 747 938,Córdoba,ES,2019-01-04
+CLI5001,Iñigo Vázquez Jiménez,inigo.vazquez348@hotmail.com,609-31-85-61,Granada,España,2019-02-08
+CLI5002,Álvaro Moreno Martínez,alvaro.moreno434@outlook.es,616-28-59-82,Granada,España,2022-11-28
+CLI5003,Adrián Jiménez Rubio,adrian.jimenez836@gmail.com,669697796,Madrid,España,2022-01-13
+CLI5004,Daniel Álvarez Domínguez,daniel.alvarez964@yahoo.es,+34 664 143 555,Alicante,España,2021-11-13
+CLI5005,José Ramos Serrano,jose.ramos34@gmail.com,636063918,Valencia,España,2020-03-27
+CLI5006,Jesús González Serrano,jesus.gonzalez284@outlook.es,+34 659 087 535,Palma,España,2020-07-31
+CLI5007,Rocío Muñoz Jiménez,rocio.munoz476@yahoo.es,623390452,Vigo,España,2020-05-09
+CLI5008,Álvaro González Muñoz,alvaro.gonzalez634@gmail.com,0034658820541,Vigo,España,2020-04-15
+CLI5009,Rocío Domínguez Álvarez,rocio.dominguez701@outlook.es,627490458,Valladolid,ES,2022-08-04
+CLI5010,Cristina Alonso Marín,cristina.alonso262@gmail.com,0034600284623,Murcia,España,2020-02-15
+CLI5011,Carmen Iglesias Núñez,carmen.iglesias640@yahoo.es,(606) 691639,Málaga,España,2022-02-14
+CLI5012,Begoña Núñez Jiménez,begona.nunez18@hotmail.com,(600) 168361,Málaga,Espana,2022-12-25
+CLI5013,Alejandro Romero Sanz,alejandro.romero504@gmail.com,+34 638 969 316,Málaga,españa,2020-12-29
+CLI5014,Miguel Martín Martínez,miguel.martin739@yahoo.es,+34 642 652 037,Palma,ES,2022-06-29
+CLI5015,Marta Rodríguez Torres,marta.rodriguez468@hotmail.com,651305543,Murcia,España,2022-11-10
+CLI5016,Paula Marín Martín,paula.marin514@yahoo.es,+34 628 769 837,Vigo,España,2021-07-30
+CLI5017,Carlos Ramírez Sanz,carlos.ramirez716@outlook.es,+34 687 018 945,Valladolid,España,2023-04-10
+CLI5018,Miguel Ortiz Vázquez,miguel.ortiz648@yahoo.es,+34 622 738 247,Murcia,Spain,2019-04-05
+CLI5019,Elena Ramírez Alonso,elena.ramirez399@yahoo.es,(622) 409666,Córdoba,España,2022-06-19
+CLI5020,Raquel RamÃ­rez Ramos,raquel.ramirez505@outlook.es,662234148,GijÃ³n,ESPAÑA,2019-04-19
+CLI5021,Elena Gómez Gutiérrez,elena.gomez854@hotmail.com,+34 608 400 232,Valladolid,ES,2020-02-08
+CLI5022,Cristina Ruiz Gutiérrez,cristina.ruiz560@gmail.com,691578371,Madrid,España,2021-12-16
+CLI5023,Pablo Rubio Ortiz,pablo.rubio651@yahoo.es,+34 675 668 040,Palma,España,2019-11-14
+CLI5024,Laura Serrano Iglesias,laura.serrano416@yahoo.es,612-50-31-61,Madrid,España,2023-07-09
+CLI5025,Carlos Fernández Pérez,carlos.fernandez704@gmail.com,0034693973756,Bilbao,España,2022-08-23
+CLI5026,Paula Gil MartÃ­nez,paula.gil672@yahoo.es,+34 605 241 792,Zaragoza,españa,2022-10-02
+CLI5027,Daniel Moreno Pérez,daniel.moreno495@outlook.es,656-55-96-75,Granada,España,2020-02-03
+CLI5028,Ana Moreno Torres,ana.moreno395@yahoo.es,699-28-74-45,Barcelona,España,2021-05-07
+CLI5029,Rubén Ortiz Ruiz,ruben.ortiz372@hotmail.com,699946545,Granada,España,2020-12-27
+CLI5030,Sara Molina López,sara.molina178@outlook.es,+34 635 959 524,Málaga,España,2020-11-19
+CLI5031,Carmen Marín Torres,carmen.marin664@gmail.com,+34 681 427 142,Palma,España,2023-06-13
+CLI5032,Alejandro López Moreno,alejandro.lopez193@hotmail.com,641392747,Granada,España,2019-09-29
+CLI5033,BegoÃ±a Blanco Molina,begona.blanco399@yahoo.es,+34 643 398 789,Valladolid,Spain,2023-10-06
+CLI5034,Nuria Gil Gutiérrez,nuria.gil140@gmail.com,+34 614 647 286,Málaga,Espana,2022-03-28
+CLI5035,Jesús Serrano Ramírez,jesus.serrano851@gmail.com,620718432,Barcelona,España,2020-03-07
+CLI5036,Sara Ortiz Gutiérrez,sara.ortiz616@gmail.com,632368485,Sevilla,España,2023-05-28
+CLI5037,Daniel Iglesias Sánchez,daniel.iglesias811@hotmail.com,+34 640 887 179,Valencia,ES,2021-11-30
+CLI5038,Sergio Gutiérrez Fernández,sergio.gutierrez506@outlook.es,0034656118878,Gijón,Espana,2023-06-04
+CLI5039,Irene García Rubio,irene.garcia382@outlook.es,620518944,Zaragoza,Spain,2020-03-26
+CLI5040,Sofía Rubio Gil,sofia.rubio537@gmail.com,604-54-51-10,Vigo,España,2019-08-24
+CLI5041,Manuel Martín Gómez,manuel.martin806@hotmail.com,628-53-60-24,Alicante,España,2021-07-27
+CLI5042,Raquel Jiménez Álvarez,raquel.jimenez769@gmail.com,+34 646 632 095,Zaragoza,España,2021-01-03
+CLI5043,Óscar Ortiz Vázquez,oscar.ortiz425@yahoo.es,+34 650 948 898,Zaragoza,España,2019-01-20
+CLI5044,Lucía Rodríguez Navarro,lucia.rodriguez245@hotmail.com,0034611192654,Madrid,España,2023-05-15
+CLI5045,Paula Vázquez Navarro,paula.vazquez346@gmail.com,657-33-91-17,Granada,España,2021-10-07
+CLI5046,Álvaro Hernández Molina,alvaro.hernandez547@outlook.es,653292877,Barcelona,España,2019-11-13
+CLI5047,Sergio Díaz Ruiz,sergio.diaz263@gmail.com,657-78-16-63,Gijón,españa,2019-12-12
+CLI5048,Rubén Martín Martínez,ruben.martin555@hotmail.com,+34 659 203 772,Granada,España,2019-11-23
+CLI5049,Iñigo Iglesias Iglesias,inigo.iglesias236@hotmail.com,672-48-89-38,Córdoba,ES,2023-10-27
+CLI5050,Sofía Martínez Gil,sofia.martinez167@yahoo.es,+34 689 069 078,Sevilla,España,2019-09-15
+CLI5051,Irene Ruiz Rodríguez,irene.ruiz689@gmail.com,601-82-64-83,Palma,ES,2019-07-02
+CLI5052,Álvaro Ruiz Alonso,alvaro.ruiz71@hotmail.com,(660) 502110,Vigo,España,2020-06-28
+CLI5053,Sofía Gutiérrez Domínguez,sofia.gutierrez122@hotmail.com,+34 679 166 545,Barcelona,España,2019-08-11
+CLI5054,Sofía Moreno Navarro,sofia.moreno907@yahoo.es,0034677501160,Sevilla,España,2019-11-20
+CLI5055,Rocío Sanz Gil,rocio.sanz907@outlook.es,611297274,Zaragoza,España,2022-02-02
+CLI5056,Antonio García Hernández,antonio.garcia323@outlook.es,(668) 522162,Alicante,ESPAÑA,2019-06-11
+CLI5057,Begoña García Navarro,begona.garcia474@yahoo.es,651-45-50-15,Sevilla,España,2021-05-17
+CLI5058,Cristina RodrÃ­guez RamÃ­rez,cristina.rodriguez139@hotmail.com,0034690341020,MÃ¡laga,España,2023-06-10
+CLI5059,Rafael Díaz Ruiz,rafael.diaz991@outlook.es,+34 691 118 572,Córdoba,España,2019-10-08
+CLI5060,Raúl Torres Serrano,raul.torres104@hotmail.com,+34 624 710 070,Bilbao,España,2019-04-15
+CLI5061,Miguel García Gutiérrez,miguel.garcia170@outlook.es,661510710,Granada,España,2021-08-24
+CLI5062,Alba GutiÃ©rrez MarÃ­n,alba.gutierrez494@outlook.es,(669) 387623,Madrid,España,2022-04-16
+CLI5063,Raquel Jiménez Moreno,raquel.jimenez831@outlook.es,0034648913229,Valencia,ESPAÑA,2019-02-15
+CLI5064,Irene Serrano Moreno,irene.serrano612@outlook.es,0034662258752,Valencia,España,2021-06-15
+CLI5065,Adrián Sánchez Muñoz,adrian.sanchez808@yahoo.es,669-47-57-61,Alicante,Spain,2022-11-24
+CLI5066,Francisco Marín Pérez,francisco.marin549@gmail.com,623800166,Alicante,España,2021-06-15
+CLI5067,Óscar Blanco Ramos,oscar.blanco45@hotmail.com,0034650361484,Bilbao,España,2021-02-12
+CLI5068,Pablo Díaz Navarro,pablo.diaz251@gmail.com,623797321,Madrid,España,2022-01-12
+CLI5069,Rubén Martín Serrano,ruben.martin811@outlook.es,(651) 869879,Murcia,españa,2022-10-01
+CLI5070,Carlos Martín Romero,carlos.martin831@outlook.es,671-54-03-38,Alicante,España,2021-05-10
+CLI5071,Manuel González Gil,manuel.gonzalez877@gmail.com,684432009,Granada,España,2023-09-05
+CLI5072,Noelia Castro González,noelia.castro706@yahoo.es,610-24-99-97,Valencia,ESPAÑA,2020-01-01
+CLI5073,Nuria Núñez González,nuria.nunez964@gmail.com,0034675563965,Sevilla,Espana,2019-08-28
+CLI5074,Rocío Gómez Gil,rocio.gomez845@yahoo.es,621313296,Zaragoza,España,2019-09-09
+CLI5075,RubÃ©n SÃ¡nchez Romero,ruben.sanchez448@outlook.es,682356362,CÃ³rdoba,España,2022-11-03
+CLI5076,Adrián Muñoz Álvarez,adrian.munoz315@yahoo.es,0034674724283,Valladolid,España,2021-11-27
+CLI5077,Daniel Navarro García,daniel.navarro12@gmail.com,+34 677 257 991,Bilbao,España,2020-09-16
+CLI5078,Álvaro Serrano Gil,alvaro.serrano425@outlook.es,+34 695 557 495,Granada,España,2022-06-10
+CLI5079,Iñigo Ruiz Núñez,inigo.ruiz663@yahoo.es,670588268,Málaga,Espana,2023-05-23
+CLI5080,David Navarro Martínez,david.navarro520@outlook.es,632-49-48-60,Sevilla,España,2019-06-27
+CLI5081,Rocío Álvarez Sánchez,rocio.alvarez218@outlook.es,+34 674 759 381,Alicante,Espana,2022-04-21
+CLI5082,Irene Martínez Jiménez,irene.martinez457@gmail.com,0034667808277,Murcia,ES,2023-11-13
+CLI5083,Paula Muñoz Moreno,paula.munoz747@outlook.es,649-64-99-81,Vigo,España,2023-04-09
+CLI5084,Begoña Torres González,begona.torres941@hotmail.com,(610) 412838,Vigo,España,2022-09-21
+CLI5085,Antonio Castro Moreno,antonio.castro922@yahoo.es,+34 680 406 593,Madrid,ES,2021-11-11
+CLI5086,Sara Navarro González,sara.navarro678@gmail.com,0034656770976,Gijón,Spain,2021-12-05
+CLI5087,Begoña Martín Fernández,begona.martin538@outlook.es,685686258,Alicante,Spain,2020-11-24
+CLI5088,Adrián García Vázquez,adrian.garcia573@hotmail.com,+34 604 843 194,Madrid,España,2019-11-20
+CLI5089,Carmen Marín Medina,carmen.marin71@hotmail.com,646-01-65-99,Zaragoza,España,2022-08-29
+CLI5090,Álvaro Moreno Álvarez,alvaro.moreno739@outlook.es,681-89-65-89,Granada,España,2019-12-11
+CLI5091,Begoña Rodríguez Ortiz,begona.rodriguez795@gmail.com,+34 686 849 105,Barcelona,España,2022-02-27
+CLI5092,Elena Álvarez Rodríguez,elena.alvarez300@hotmail.com,+34 685 846 164,Málaga,españa,2022-08-23
+CLI5093,JesÃºs MartÃ­nez Iglesias,jesus.martinez537@outlook.es,611-05-70-18,Vigo,España,2021-07-03
+CLI5094,AdriÃ¡n Navarro HernÃ¡ndez,adrian.navarro339@gmail.com,0034627275765,Murcia,España,2019-12-20
+CLI5095,Rubén Jiménez Pérez,ruben.jimenez239@gmail.com,+34 656 014 773,Barcelona,España,2023-06-08
+CLI5096,CARMEN MARIN TORRES,carmen.marin664@gmail.com,+34 681 427 142,Palma,España,2023-10-15
+CLI5097,Raquel Jiménez,RAQUEL.JIMENEZ831@OUTLOOK.ES,0034648913229,Valencia,ESPAÑA,2019-07-09
+CLI5098,PAULA MARIN MARTIN,paula.marin514@yahoo.es,+34 628 769 837,Vigo,España,2022-07-01
+CLI5099,Begoña Martín,begona.martin538@outlook.es,685686258,Alicante,Spain,2021-06-12

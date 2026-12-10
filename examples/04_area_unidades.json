@@ -1,0 +1,19 @@
+{
+  "type": "area",
+  "title": "Unidades vendidas por semana",
+  "source": {
+    "path": "data/ventas.csv"
+  },
+  "encoding": {
+    "x": "fecha",
+    "y": "unidades"
+  },
+  "transform": {
+    "time_bucket": "week",
+    "aggregate": "sum"
+  },
+  "style": {
+    "smooth": true,
+    "theme": "dark"
+  }
+}

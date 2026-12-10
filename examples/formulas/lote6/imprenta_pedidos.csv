@@ -1,0 +1,8 @@
+pedido,cliente,formato,ejemplares,págs,precio_ud,dto_%,fecha_pedido,plazo_dias
+IM-2201,Editorial Brisa,A5,500,96,3.40,5,2026-10-01,12
+IM-2202,Ayto. Lorca,A4,1200,16,0.85,10,2026-10-03,7
+IM-2203,Asoc. Vecinal Norte,A5,150,32,1.90,0,2026-10-06,5
+IM-2204,Librería Oasis,15x21,300,248,6.75,8,2026-10-09,20
+IM-2205,Colegio San Blas,A4,800,48,1.45,,2026-10-14,10
+IM-2206,Grupo Teatro Eco,A6,2000,4,0.12,0,2026-10-20,3
+IM-2207,Editorial Brisa,A5,250,160,4.95,5,2026-10-27,15

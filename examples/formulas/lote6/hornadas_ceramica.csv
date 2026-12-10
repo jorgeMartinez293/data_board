@@ -1,0 +1,7 @@
+Lote,Pieza,Peso crudo (g),Peso cocido (g),temp_horno_C,h_coccion,Coste esmalte €,piezas_rotas,piezas_horneadas
+H-101,cuenco,820,705,1240,9.5,3.20,1,12
+H-102,taza,410,352,1240,9.5,1.80,0,20
+H-103,jarrón,2150,1830,1280,11.0,6.40,2,5
+H-104,plato llano,1260,1090,1220,8.0,2.90,3,15
+H-105,tetera,1580,,1280,11.0,5.10,1,4
+H-106,maceta,2900,2490,1200,7.5,0,0,8

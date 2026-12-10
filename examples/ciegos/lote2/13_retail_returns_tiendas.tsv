@@ -1,0 +1,127 @@
+return_id	fecha	tienda	sku	producto	cantidad	importe	motivo	reembolso			
+RT000001	05/04/2024	Lisboa Chiado	223	Chaqueta impermeable	1	89.00 EUR	Talla incorrecta	S			
+RT000002	15/06/2024	Madrid Gran Vía	00070476	Cinturón	1	19,95 €	Producto defectuoso	N			
+RT000003	10/03/2024	Lisboa Chiado	00083553	Bolso piel	3	357.00 EUR	Talla incorrecta	N			
+RT000004	28/02/2024	Online UK	00083553	Bolso piel	1	£101.15	Cambio de opinión	S			
+RT000005	22/01/2024	Barcelona Diagonal	00086539	Camiseta básica algodón	3	€38,97	No coincide con la descripción	S			
+RT000006	11/02/2024	Online US	00031488	Pijama	3	$80.97	Llegó tarde	N			
+RT000007	17/01/2024	Lisboa Chiado	00031488	Pijama	1	24.99 EUR	No coincide con la descripción	N			
+RT000008	18/01/2024	Online ES	55040	Jersey punto	1	29,99	Talla incorrecta	N			
+RT000009	18/03/2024	Madrid Gran Vía	00055040	Jersey punto	1	€29,99	Cambio de opinión 	S			
+RT000010	11/03/2024	Online US	00083553	Bolso piel	1	$128.52	Talla incorrecta	S			
+RT000011	07/03/2024	Online ES	00032021	Vestido lino	1	€49,95	Llegó tarde	S			
+RT000012	08/04/2024	Barcelona Diagonal	223	Chaqueta impermeable	2	178,00 €	No coincide con la descripción	S			
+RT000013	08/01/2024	Barcelona Diagonal	00035795	Vaquero slim	1	39,95 €	No coincide con la descripción	S			
+RT000014	02/01/2024	Online ES	00033429	Zapatillas running	1	69,90 €	Cambio de opinión	S			
+RT000015	02/02/2024	Online ES	00031488	Pijama	1	24,99	Talla incorrecta	S			
+RT000016	24/06/2024	Barcelona Diagonal	00086539	Camiseta básica algodón	1	12,99	Llegó tarde	N			
+RT000017	06/05/2024	Online UK	00070476	Cinturón	2	£33.91	  Llegó tarde	S			
+RT000018	15/03/2024	Barcelona Diagonal	00086539	Camiseta básica algodón	1	12,99	Talla incorrecta	S			
+RT000019	16/04/2024	Online US	00055040	Jersey punto	2	$64.78	No coincide con la descripción	S			
+RT000020	24/05/2024	Madrid Gran Vía	00070476	Cinturón	1	19,95	Producto defectuoso	S			
+RT000021	28/06/2024	Online UK	00055040	Jersey punto	1	£25.49	Cambio de opinión	S			
+RT000022	02/02/2024	Online ES	00070476	Cinturón	1	19,95 €	Cambio de opinión	N			
+RT000023	14/06/2024	Online ES	00032021	Vestido lino	1	49,95	Producto defectuoso	S			
+RT000024	11/03/2024	Madrid Gran Vía	00083553	Bolso piel	1	€119,00	No coincide con la descripción	S			
+RT000025	16/02/2024	Barcelona Diagonal	70476	Cinturón	1	€19,95	No coincide con la descripción	S			
+RT000026	28/05/2024	Madrid Gran Vía	223	Chaqueta impermeable	3	€267,00	Producto defectuoso	S			
+RT000027	29/04/2024	Barcelona Diagonal	00033429	Zapatillas running	1	69,90	No coincide con la descripción	S			
+RT000028	20/05/2024	Lisboa Chiado	35795	Vaquero slim	2	79.90 EUR	Talla incorrecta	S			
+RT000029	11/04/2024	Online UK	00083553	Bolso piel	1	£101.15	  No coincide con la descripción	N			
+RT000030	16/02/2024	Online US	00083553	Bolso piel	1	$128.52	Cambio de opinión	S			
+RT000031	28/01/2024	Online UK	00055040	Jersey punto	3	£76.47	Llegó tarde	N			
+RT000032	03/06/2024	Online ES	00033429	Zapatillas running	1	€69,90	Producto defectuoso	S			
+RT000033	19/02/2024	Online UK	00083553	Bolso piel	1	£101.15	No coincide con la descripción	S			
+											
+RT000034	20/01/2024	Barcelona Diagonal	00033429	Zapatillas running	2	139,80 €	Cambio de opinión	N			
+RT000035	16/04/2024	Online UK	00000223	Chaqueta impermeable	3	£226.95	Producto defectuoso	S			
+RT000036	16/04/2024	Barcelona Diagonal	00031488	Pijama	2	49,98	Producto defectuoso	S			
+RT000037	20/05/2024	Online ES	00055040	Jersey punto	1	29,99	Llegó tarde	S			
+RT000038	15/02/2024	Online ES	00031488	Pijama	1	€24,99	Changed mind	N			
+RT000039	29/03/2024	Online US	00086539	Camiseta básica algodón	1	$14.03	No coincide con la descripción	S			
+RT000040	31/03/2024	Madrid Gran Vía	00033429	Zapatillas running	1	69,90	Producto defectuoso	N			
+RT000041	12/05/2024	Online ES	00070476	Cinturón	1	€19,95	Cambio de opinión	N			
+RT000042	18/01/2024	Lisboa Chiado	00055040	Jersey punto	3	89.97 EUR	Talla incorrecta	N			
+RT000043	10/05/2024	Online UK	35795	Vaquero slim	3	£101.87	Llegó tarde	S			
+RT000044	05/01/2024	Online US	00070476	Cinturón	1	$21.55	  No coincide con la descripción	S			
+RT000045	06/03/2024	Lisboa Chiado	00070476	Cinturón	3	59.85 EUR	Talla incorrecta	S			
+RT000046	06/06/2024	Lisboa Chiado	00000223	Chaqueta impermeable	1	89.00 EUR	No coincide con la descripción	S			
+RT000047	25/04/2024	Barcelona Diagonal	00069689	Sudadera capucha	2	69,90 €	Llegó tarde	S			
+RT000048	04/05/2024	Online UK	00069689	Sudadera capucha	1	£29.71	talla incorrecta	S			
+RT000049	10/04/2024	Online UK	35795	Vaquero slim	1	£33.96	Cambio de opinión	S			
+RT000050	04/01/2024	Online ES	00032021	Vestido lino	1	49,95 €	Not as described	S			
+RT000051	07/06/2024	Online US	00000223	Chaqueta impermeable	1	$96.12	No coincide con la descripción	S			
+RT000052	10/04/2024	Online UK	00086539	Camiseta básica algodón	3	£33.12	No coincide con la descripción	S			
+RT000053	23/03/2024	Barcelona Diagonal	00086539	Camiseta básica algodón	1	12,99 €	No coincide con la descripción	N			
+RT000054	25/06/2024	Online ES	00069689	Sudadera capucha	2	69,90	Producto defectuoso	S			
+RT000055	26/01/2024	Barcelona Diagonal	00055040	Jersey punto	2	59,98 €	Cambio de opinión	S			
+RT000056	28/03/2024	Barcelona Diagonal	00069689	Sudadera capucha	1	34,95 €	  Producto defectuoso	N			
+RT000057	23/05/2024	Online US	32021	Vestido lino	1	$53.95	Talla incorrecta	S			
+RT000058	06/03/2024	Online ES	00086539	Camiseta básica algodón	1	12,99	Producto defectuoso	N			
+RT000059	15/01/2024	Lisboa Chiado	00033429	Zapatillas running	2	139.80 EUR	No coincide con la descripción	N			
+RT000060	09/06/2024	Online ES	00032021	Vestido lino	3	149,85	  Cambio de opinión	S			
+RT000061	30/01/2024	Lisboa Chiado	00000223	Chaqueta impermeable	1	89.00 EUR	Cambio de opinión	N			
+RT000062	25/06/2024	Online ES	00035795	Vaquero slim	1	39,95	Cambio de opinión	S			
+RT000063	24/03/2024	Madrid Gran Vía	00035795	Vaquero slim	2	79,90	Producto defectuoso	S			
+RT000064	18/01/2024	Madrid Gran Vía	00070476	Cinturón	1	€19,95	Cambio de opinión	S			
+											
+RT000065	18/01/2024	Lisboa Chiado	00086539	Camiseta básica algodón	2	25.98 EUR	Producto defectuoso	N			
+RT000066	21/01/2024	Madrid Gran Vía	00000223	Chaqueta impermeable	3	267,00	Arrived late	N			
+RT000067	26/05/2024	Online ES	00032021	Vestido lino	2	99,90	Llegó tarde 	S			
+RT000068	05/04/2024	Online US	00069689	Sudadera capucha	1	$37.75	No coincide con la descripción	N			
+											
+RT000069	04/04/2024	Madrid Gran Vía	00055040	Jersey punto	2	€59,98	CAMBIO DE OPINIÓN	S			
+RT000070	28/01/2024	Online ES	00055040	Jersey punto	1	€29,99	No coincide con la descripción	S			
+RT000071	07/02/2024	Madrid Gran Vía	83553	Bolso piel	1	119,00 €	Producto defectuoso	S			
+RT000072	23/03/2024	Online ES	00033429	Zapatillas running	1	69,90 €	Talla incorrecta	N			
+RT000073	29/05/2024	Lisboa Chiado	00086539	Camiseta básica algodón	1	12.99 EUR	Cambio de opinión	N			
+RT000074	30/04/2024	Online UK	00031488	Pijama	2	£42.48	Llegó tarde	N			
+RT000075	30/06/2024	Online UK	00069689	Sudadera capucha	1	£29.71	  No coincide con la descripción	S			
+RT000076	05/04/2024	Lisboa Chiado	00083553	Bolso piel	1	119.00 EUR	Llegó tarde	S			
+RT000077	23/03/2024	Barcelona Diagonal	31488	Pijama	1	24,99 €	Talla incorrecta	N			
+RT000078	11/06/2024	Madrid Gran Vía	00031488	Pijama	1	€24,99	Producto defectuoso	S			
+											
+RT000079	02/06/2024	Lisboa Chiado	00035795	Vaquero slim	3	119.85 EUR	Producto defectuoso	S			
+RT000080	21/01/2024	Lisboa Chiado	00070476	Cinturón	2	39.90 EUR	Talla incorrecta	S			
+RT000081	29/01/2024	Madrid Gran Vía	00069689	Sudadera capucha	3	104,85 €	Producto defectuoso	N			
+RT000082	18/04/2024	Online ES	00069689	Sudadera capucha	3	€104,85	Talla incorrecta	S			
+RT000083	10/06/2024	Lisboa Chiado	00000223	Chaqueta impermeable	2	178.00 EUR	Not as described	S			
+RT000084	28/02/2024	Barcelona Diagonal	00069689	Sudadera capucha	1	34,95 €	Talla incorrecta	N			
+RT000085	03/02/2024	Madrid Gran Vía	00055040	Jersey punto	2	59,98 €	cambio de opinión	S			
+RT000086	05/06/2024	Online UK	00032021	Vestido lino	1	£42.46	Llegó tarde	S			
+RT000087	26/03/2024	Lisboa Chiado	00055040	Jersey punto	1	29.99 EUR	Producto defectuoso 	N			
+RT000088	25/01/2024	Barcelona Diagonal	00083553	Bolso piel	1	€119,00	Llegó tarde	N			
+RT000089	23/05/2024	Online US	00069689	Sudadera capucha	1	$37.75	Llegó tarde	N			
+RT000090	15/05/2024	Online US	00031488	Pijama	1	$26.99	  Producto defectuoso	N			
+RT000091	14/04/2024	Online ES	00035795	Vaquero slim	1	39,95 €	Talla incorrecta 	N			
+RT000092	03/05/2024	Online ES	00000223	Chaqueta impermeable	2	178,00 €	Producto defectuoso	N			
+RT000093	19/06/2024	Barcelona Diagonal	00086539	Camiseta básica algodón	1	12,99	NO COINCIDE CON LA DESCRIPCIÓN	N			
+RT000094	05/04/2024	Online UK	00070476	Cinturón	1	£16.96	Llegó tarde	S			
+RT000095	24/04/2024	Madrid Gran Vía	00033429	Zapatillas running	1	69,90 €	No coincide con la descripción	N			
+RT000096	26/04/2024	Online ES	83553	Bolso piel	1	119,00 €	Cambio de opinión	S			
+RT000097	06/04/2024	Barcelona Diagonal	00032021	Vestido lino	2	99,90	Producto defectuoso	S			
+RT000098	13/02/2024	Online UK	00069689	Sudadera capucha	2	£59.42	Talla incorrecta	S			
+RT000099	25/05/2024	Online UK	70476	Cinturón	1	£16.96	No coincide con la descripción	N			
+RT000100	03/01/2024	Online US	00070476	Cinturón	1	$21.55	TALLA INCORRECTA	S			
+RT000101	01/05/2024	Online ES	00055040	Jersey punto	3	89,97	Llegó tarde	S			
+RT000102	10/03/2024	Madrid Gran Vía	00086539	Camiseta básica algodón	1	12,99 €	Talla incorrecta	N			
+RT000103	03/03/2024	Barcelona Diagonal	00031488	Pijama	2	€49,98	Producto defectuoso	N			
+RT000104	29/04/2024	Online US	00083553	Bolso piel	1	$128.52	Changed mind	N			
+											
+RT000105	08/04/2024	Online US	70476	Cinturón	3	$64.64	Llegó tarde	N			
+RT000106	02/02/2024	Lisboa Chiado	00033429	Zapatillas running	1	69.90 EUR	Cambio de opinión	N			
+											
+RT000107	17/02/2024	Online US	00000223	Chaqueta impermeable	2	$192.24	No coincide con la descripción	S			
+RT000108	06/02/2024	Lisboa Chiado	00033429	Zapatillas running	3	209.70 EUR	Talla incorrecta	N			
+RT000109	19/06/2024	Lisboa Chiado	00032021	Vestido lino	1	49.95 EUR	No coincide con la descripción	S			
+RT000110	31/03/2024	Madrid Gran Vía	00032021	Vestido lino	3	149,85	NO COINCIDE CON LA DESCRIPCIÓN	N			
+RT000111	02/06/2024	Lisboa Chiado	00083553	Bolso piel	1	119.00 EUR	Llegó tarde	S			
+RT000112	02/01/2024	Barcelona Diagonal	00055040	Jersey punto	3	€89,97	talla incorrecta	S			
+RT000113	28/03/2024	Lisboa Chiado	00069689	Sudadera capucha	1	34.95 EUR	Llegó tarde	S			
+RT000114	13/03/2024	Madrid Gran Vía	00055040	Jersey punto	2	59,98 €	cambio de opinión	S			
+RT000115	18/02/2024	Lisboa Chiado	00086539	Camiseta básica algodón	2	25.98 EUR	Producto defectuoso	S			
+RT000116	29/06/2024	Online ES	00083553	Bolso piel	1	119,00 €	Producto defectuoso	S			
+RT000117	12/04/2024	Online UK	00055040	Jersey punto	1	£25.49	Cambio de opinión	S			
+RT000118	19/01/2024	Online UK	00086539	Camiseta básica algodón	1	£11.04	Talla incorrecta	S			
+RT000119	29/05/2024	Barcelona Diagonal	00033429	Zapatillas running	3	209,70	TALLA INCORRECTA	N			
+RT000120	13/02/2024	Lisboa Chiado	31488	Pijama	3	74.97 EUR	Producto defectuoso	N			

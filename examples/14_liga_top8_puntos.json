@@ -1,0 +1,24 @@
+{
+  "type": "bar",
+  "title": "Top 8 de la liga",
+  "subtitle": "Puntos por equipo",
+  "source": {
+    "path": "data/liga.csv"
+  },
+  "encoding": {
+    "x": "equipo",
+    "y": "puntos"
+  },
+  "transform": {
+    "sort": "-y",
+    "limit": 8
+  },
+  "style": {
+    "orientation": "horizontal",
+    "show_labels": true
+  },
+  "animation": {
+    "stagger_ms": 90,
+    "easing": "backOut"
+  }
+}

@@ -1,0 +1,1059 @@
+[
+ {
+  "id": "c01",
+  "csv": "vivero_plantas.csv",
+  "peticion": "añade una columna con el margen por maceta, o sea lo que la vendo menos lo que me cuesta cada una",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    8.7,
+    10.75,
+    2.85,
+    4.1,
+    26.0,
+    null
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Precio venta (€) - coste_unitario_eur; null si falta el precio"
+ },
+ {
+  "id": "c02",
+  "csv": "vivero_plantas.csv",
+  "peticion": "Necesito saber qué porcentaje de las macetas que compré he vendido ya, en escala 0-100 y redondeado a 1 decimal. Mételo como columna nueva",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    87.5,
+    100.0,
+    81.7,
+    0.0,
+    60.0,
+    82.0
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "round(macetas vendidas / macetas_compradas * 100, 1)"
+ },
+ {
+  "id": "c03",
+  "csv": "vivero_plantas.csv",
+  "peticion": "hazme un gráfico de barras con lo que he ganado con cada especie: lo que ingresé por las macetas vendidas menos lo que me costaron esas mismas macetas vendidas",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    304.5,
+    268.75,
+    279.3,
+    0.0,
+    234.0,
+    null
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "macetas vendidas * (Precio venta - coste_unitario_eur); null si falta el precio"
+ },
+ {
+  "id": "c04",
+  "csv": "vivero_plantas.csv",
+  "peticion": "q planta me ha rotado peor?? ordename las especies por cuantas macetas me quedan todavía sin vender",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    5.0,
+    0.0,
+    22.0,
+    60.0,
+    6.0,
+    9.0
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "macetas_compradas - macetas vendidas"
+ },
+ {
+  "id": "c05",
+  "csv": "vivero_plantas.csv",
+  "peticion": "¿Cuántas macetas compré en total entre todas las especies?",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Suma de macetas_compradas; no hace falta columna nueva"
+ },
+ {
+  "id": "c06",
+  "csv": "taller_bicis.csv",
+  "peticion": "pon una columna con los días que estuvo cada bici en el taller (desde que entró hasta que se entregó)",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    2,
+    7,
+    1,
+    7,
+    null,
+    1,
+    4
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "fecha_entrega - fecha_entrada en días; null si no hay fecha de entrega"
+ },
+ {
+  "id": "c07",
+  "csv": "taller_bicis.csv",
+  "peticion": "necesito el total de cada factura con el IVA del 21% incluido, redondeado a 2 decimales",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    28.92,
+    150.04,
+    82.16,
+    170.61,
+    85.91,
+    54.03,
+    240.43
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "round(total_factura * 1.21, 2)"
+ },
+ {
+  "id": "c08",
+  "csv": "taller_bicis.csv",
+  "peticion": "Quiero un ranking de reparaciones según lo que pesan las piezas en la factura (porcentaje de piezas sobre el total facturado, de 0 a 100)",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    37.23849372,
+    51.61290323,
+    41.089838,
+    31.91489362,
+    54.92957746,
+    41.20940649,
+    55.96376447
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "piezas_eur / total_factura * 100"
+ },
+ {
+  "id": "c09",
+  "csv": "taller_bicis.csv",
+  "peticion": "¿cuánto hemos facturado en total este mes de marzo?",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Suma de total_factura (todas las filas son de marzo); la columna ya existe"
+ },
+ {
+  "id": "c10",
+  "csv": "taller_bicis.csv",
+  "peticion": "calcúlame el beneficio real de cada reparación descontando lo que nos costaron las piezas al proveedor",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay coste de compra de las piezas al proveedor, solo el importe cobrado (piezas_eur)"
+ },
+ {
+  "id": "c11",
+  "csv": "rocodromo_sesiones.csv",
+  "peticion": "añade cuánto duró cada sesión en minutos",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    105,
+    155,
+    80,
+    85,
+    135,
+    45
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "check_out - check_in en minutos"
+ },
+ {
+  "id": "c12",
+  "csv": "rocodromo_sesiones.csv",
+  "peticion": "Columna con el % de éxito de cada sesión (vías encadenadas entre vías intentadas), de 0 a 100 y sin decimales",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    75,
+    47,
+    100,
+    null,
+    61,
+    83
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "round(routes_sent / routes_tried * 100, 0); null si routes_tried = 0"
+ },
+ {
+  "id": "c13",
+  "csv": "rocodromo_sesiones.csv",
+  "peticion": "quiero ver en una gráfica qué día de la semana viene más gente; usa el nombre del día en español y en minúsculas (lunes, martes...)",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    "lunes",
+    "lunes",
+    "miércoles",
+    "jueves",
+    "sábado",
+    "domingo"
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Nombre del día de la semana de date, en español y minúsculas"
+ },
+ {
+  "id": "c14",
+  "csv": "rocodromo_sesiones.csv",
+  "peticion": "compara las sesiones de mañana con las de tarde: cuenta como 'mañana' si entraron antes de las 14:00 y 'tarde' si no, y dime cuál tiene más vías encadenadas",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    "tarde",
+    "tarde",
+    "mañana",
+    "tarde",
+    "tarde",
+    "mañana"
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "'mañana' si check_in < 14:00, si no 'tarde'"
+ },
+ {
+  "id": "c15",
+  "csv": "rocodromo_sesiones.csv",
+  "peticion": "cuantas vías encadenó Tomás sumando todas sus sesiones?",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Filtrar member = Tomás y sumar routes_sent"
+ },
+ {
+  "id": "c16",
+  "csv": "hornadas_ceramica.csv",
+  "peticion": "Calcula la merma de peso en la cocción en porcentaje (0-100) con 1 decimal: lo que se pierde respecto al peso en crudo",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    14.0,
+    14.1,
+    14.9,
+    13.5,
+    null,
+    14.1
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "round((Peso crudo - Peso cocido) / Peso crudo * 100, 1); null si falta el peso cocido"
+ },
+ {
+  "id": "c17",
+  "csv": "hornadas_ceramica.csv",
+  "peticion": "pásame la temperatura del horno a grados Fahrenheit en una columna nueva",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    2264.0,
+    2264.0,
+    2336.0,
+    2228.0,
+    2336.0,
+    2192.0
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "temp_horno_C * 9/5 + 32"
+ },
+ {
+  "id": "c18",
+  "csv": "hornadas_ceramica.csv",
+  "peticion": "en qué lote se rompieron proporcionalmente más piezas? hazme un ranking con el porcentaje de rotas sobre horneadas (0-100)",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    8.333333333,
+    0.0,
+    40.0,
+    20.0,
+    25.0,
+    0.0
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "piezas_rotas / piezas_horneadas * 100"
+ },
+ {
+  "id": "c19",
+  "csv": "hornadas_ceramica.csv",
+  "peticion": "Dame la media de horas de cocción de los lotes que se hicieron a 1280 grados",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Filtrar temp_horno_C = 1280 y promediar h_coccion"
+ },
+ {
+  "id": "c20",
+  "csv": "hornadas_ceramica.csv",
+  "peticion": "¿Cuánto gas consumió cada hornada, en m³?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay ningún dato de consumo de gas"
+ },
+ {
+  "id": "c21",
+  "csv": "huerto_parcelas.csv",
+  "peticion": "Añade una columna con la mejor cosecha de cada parcela, o sea el mayor de los kilos de 2025 y 2026. Si un año está vacío, usa el otro",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    182.5,
+    271.3,
+    94.0,
+    12.5,
+    160.8,
+    203.4,
+    110.0
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "max(kg_2025, kg_2026) ignorando vacíos"
+ },
+ {
+  "id": "c22",
+  "csv": "huerto_parcelas.csv",
+  "peticion": "márcame con sí/no las parcelas que son de Zaragoza y que han sacado más de 200 kg en 2026",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    false,
+    true,
+    false,
+    false,
+    false,
+    true,
+    false
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "ciudad == Zaragoza y kg_2026 > 200 (vacío cuenta como no)"
+ },
+ {
+  "id": "c23",
+  "csv": "huerto_parcelas.csv",
+  "peticion": "cuál es la parcela más productiva? compáralas por kilos cosechados en 2026 por metro cuadrado de parcela",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    7.604166667,
+    6.5,
+    3.76,
+    0.0,
+    5.04,
+    5.65,
+    null
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "kg_2026 / (largo_m * ancho_m); null si kg_2026 vacío"
+ },
+ {
+  "id": "c24",
+  "csv": "huerto_parcelas.csv",
+  "peticion": "Haz un histograma de la antigüedad de los hortelanos: años completos que lleva cada uno desde su alta, contando a fecha 2026-12-10",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    7,
+    5,
+    3,
+    1,
+    8,
+    6,
+    2
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Años cumplidos entre fecha_alta y 2026-12-10"
+ },
+ {
+  "id": "c25",
+  "csv": "huerto_parcelas.csv",
+  "peticion": "¿Cuánto ha subido la cuota de cada parcela respecto al año pasado?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "Solo hay una cuota anual; no hay cuota del año anterior"
+ },
+ {
+  "id": "c26",
+  "csv": "conciertos_banda.csv",
+  "peticion": "añade la ocupación de cada concierto contando entradas vendidas más invitaciones, en % del aforo (0-100) con 2 decimales",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    88.89,
+    100.0,
+    85.96,
+    69.74,
+    89.67,
+    79.5
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "round((entradas vendidas + invitaciones) / aforo * 100, 2)"
+ },
+ {
+  "id": "c27",
+  "csv": "conciertos_banda.csv",
+  "peticion": "Quiero una columna con la recaudación acumulada de la temporada, sumando cada concierto a los anteriores",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    4560.0,
+    7560.0,
+    12504.0,
+    16329.0,
+    23799.0,
+    34797.0
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Suma acumulada de recaudacion_eur en el orden del fichero"
+ },
+ {
+  "id": "c28",
+  "csv": "conciertos_banda.csv",
+  "peticion": "saca un gráfico de cuánto sube o baja la venta de entradas de un concierto al siguiente (diferencia con el concierto anterior)",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    null,
+    -80.0,
+    112.0,
+    -157.0,
+    243.0,
+    113.0
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "entradas vendidas - entradas vendidas de la fila anterior; null en la primera"
+ },
+ {
+  "id": "c29",
+  "csv": "conciertos_banda.csv",
+  "peticion": "en qué conciertos tocaron más de 40 músicos?",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Filtrar nº músicos > 40"
+ },
+ {
+  "id": "c30",
+  "csv": "conciertos_banda.csv",
+  "peticion": "¿cuánto nos gastamos en el autobús para cada concierto?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "Hay km desde sede pero no precio por km ni coste de transporte"
+ },
+ {
+  "id": "c31",
+  "csv": "refugio_animales.csv",
+  "peticion": "añade la edad de cada animal en años cumplidos a día de hoy (2026-12-10)",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    5,
+    3,
+    11,
+    2,
+    7,
+    7
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Años cumplidos entre fecha_nac y 2026-12-10"
+ },
+ {
+  "id": "c32",
+  "csv": "refugio_animales.csv",
+  "peticion": "pon una columna 'saldo' que sea el donativo menos lo que gastamos en el veterinario",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    -25.0,
+    -8.5,
+    -310.0,
+    58.0,
+    80.0,
+    -55.75
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "donativo - coste_vet_eur"
+ },
+ {
+  "id": "c33",
+  "csv": "refugio_animales.csv",
+  "peticion": "¿qué animales estuvieron más tiempo esperando a ser adoptados? ordénalos por los días que pasaron desde que entraron hasta la adopción",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    37,
+    11,
+    null,
+    48,
+    18,
+    112
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "fecha adopción - fecha ingreso en días; null si no hay adopción"
+ },
+ {
+  "id": "c34",
+  "csv": "refugio_animales.csv",
+  "peticion": "Los que pesan más que la media del refugio, ¿gastan más en veterinario? Señala con sí/no cuáles están por encima del peso medio y compáralo",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    true,
+    false,
+    true,
+    false,
+    false,
+    true
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "peso_kg > media de peso_kg de todas las filas"
+ },
+ {
+  "id": "c35",
+  "csv": "refugio_animales.csv",
+  "peticion": "cuántos perros y cuántos gatos han pasado por el refugio?",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Contar filas por especie"
+ },
+ {
+  "id": "c36",
+  "csv": "trail_carreras.csv",
+  "peticion": "Añade mi tiempo de carrera en minutos (de la hora de salida a la de llegada). Ojo que la nocturna acabó pasada la medianoche",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    167,
+    342,
+    93,
+    86,
+    218,
+    null
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "(hora_llegada - hora_salida) en minutos, sumando 24 h si cruza medianoche; null si no hay llegada"
+ },
+ {
+  "id": "c37",
+  "csv": "trail_carreras.csv",
+  "peticion": "columna con el ritmo medio en minutos por km, con 2 decimales",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    7.77,
+    8.14,
+    5.54,
+    9.35,
+    7.7,
+    null
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "round(minutos de carrera / Dist (km), 2); null si no hay llegada"
+ },
+ {
+  "id": "c38",
+  "csv": "trail_carreras.csv",
+  "peticion": "en qué carrera quedé mejor en términos relativos?? comparalas por posición dividida entre participantes en %, 0-100, con 1 decimal",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    8.3,
+    19.0,
+    3.4,
+    6.7,
+    14.2,
+    null
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "round(Posición / Participantes * 100, 1); null si no hay posición"
+ },
+ {
+  "id": "c39",
+  "csv": "trail_carreras.csv",
+  "peticion": "¿Cuánto me he gastado en inscripciones este año?",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Suma de inscripcion_eur"
+ },
+ {
+  "id": "c40",
+  "csv": "trail_carreras.csv",
+  "peticion": "calcula lo que me gasté en gasolina para ir a cada carrera",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay distancias de viaje, consumo ni precio de combustible"
+ },
+ {
+  "id": "c41",
+  "csv": "imprenta_pedidos.csv",
+  "peticion": "pon el importe final de cada pedido con el descuento aplicado (ejemplares × precio por unidad, menos el % de dto). Si el descuento está vacío, tómalo como 0",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    1615.0,
+    918.0,
+    285.0,
+    1863.0,
+    1160.0,
+    240.0,
+    1175.625
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "ejemplares * precio_ud * (1 - dto_%/100), dto vacío = 0"
+ },
+ {
+  "id": "c42",
+  "csv": "imprenta_pedidos.csv",
+  "peticion": "Añade la fecha prevista de entrega: fecha del pedido más los días de plazo",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    "2026-10-13",
+    "2026-10-10",
+    "2026-10-11",
+    "2026-10-29",
+    "2026-10-24",
+    "2026-10-23",
+    "2026-11-11"
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "fecha_pedido + plazo_dias días (AAAA-MM-DD)"
+ },
+ {
+  "id": "c43",
+  "csv": "imprenta_pedidos.csv",
+  "peticion": "que pedidos gastan más papel? ordenalos por el total de páginas impresas de cada pedido",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    48000.0,
+    19200.0,
+    4800.0,
+    74400.0,
+    38400.0,
+    8000.0,
+    40000.0
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "ejemplares * págs"
+ },
+ {
+  "id": "c44",
+  "csv": "imprenta_pedidos.csv",
+  "peticion": "¿Cuántos pedidos nos ha hecho Editorial Brisa y cuántos ejemplares suman entre todos?",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Filtrar cliente = Editorial Brisa, contar filas y sumar ejemplares"
+ },
+ {
+  "id": "c45",
+  "csv": "imprenta_pedidos.csv",
+  "peticion": "calcula cuánto nos cuesta el papel de cada pedido",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay coste del papel ni gramaje/precio por hoja"
+ },
+ {
+  "id": "c46",
+  "csv": "queseria_lotes.csv",
+  "peticion": "añade el rendimiento quesero: kilos de queso por cada 100 litros de leche, con 2 decimales",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    17.0,
+    13.0,
+    10.6,
+    null,
+    12.9,
+    12.61
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "round(kg_queso / litros leche * 100, 2); null si falta kg_queso"
+ },
+ {
+  "id": "c47",
+  "csv": "queseria_lotes.csv",
+  "peticion": "Haz una columna 'curación' con tramos: 'tierno' si tiene menos de 60 días, 'semicurado' de 60 a 89 días y 'curado' a partir de 90",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    "curado",
+    "semicurado",
+    "tierno",
+    "curado",
+    "semicurado",
+    "tierno"
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "tramos de dias_curacion: <60 tierno, 60-89 semicurado, >=90 curado"
+ },
+ {
+  "id": "c48",
+  "csv": "queseria_lotes.csv",
+  "peticion": "gráfico circular de qué parte de la producción es cada lote: % de kilos de queso de cada lote sobre el total de kilos (0-100, 1 decimal). Los lotes sin kilos déjalos fuera",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    25.6,
+    14.0,
+    24.7,
+    null,
+    23.1,
+    12.6
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "round(kg_queso / suma de kg_queso no vacíos * 100, 1); null si vacío"
+ },
+ {
+  "id": "c49",
+  "csv": "queseria_lotes.csv",
+  "peticion": "dime la humedad media de los quesos de cabra",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Filtrar tipo_leche = cabra y promediar humedad_%"
+ },
+ {
+  "id": "c50",
+  "csv": "queseria_lotes.csv",
+  "peticion": "¿Qué lote tiene más materia grasa? Ponme el % de grasa de cada uno",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay dato de grasa (solo humedad)"
+ },
+ {
+  "id": "c51",
+  "csv": "kayaks_alquiler.csv",
+  "peticion": "calcula lo que hay que cobrar en cada alquiler: horas de uso (de inicio a fin) por la tarifa por hora",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    30.0,
+    45.0,
+    22.0,
+    54.0,
+    7.5,
+    77.0,
+    18.0
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "(hora_fin - hora_inicio) en horas * tarifa_hora_eur"
+ },
+ {
+  "id": "c52",
+  "csv": "kayaks_alquiler.csv",
+  "peticion": "añade una columna que diga si la embarcación iba completa (personas igual a plazas): sí o no",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    true,
+    true,
+    true,
+    false,
+    true,
+    false,
+    true
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "personas == plazas"
+ },
+ {
+  "id": "c53",
+  "csv": "kayaks_alquiler.csv",
+  "peticion": "ranking de qué alquiler salió más barato por persona y hora de tarifa (tarifa por hora entre personas)",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    12.0,
+    9.0,
+    7.333333333,
+    18.0,
+    10.0,
+    11.0,
+    12.0
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "tarifa_hora_eur / personas"
+ },
+ {
+  "id": "c54",
+  "csv": "kayaks_alquiler.csv",
+  "peticion": "a qué hora del día empiezan más alquileres? agrúpalos por la hora en punto de inicio (solo el número de la hora: 9, 10, 11...)",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    10,
+    11,
+    9,
+    16,
+    17,
+    10,
+    12
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Parte de horas de hora_inicio como entero"
+ },
+ {
+  "id": "c55",
+  "csv": "kayaks_alquiler.csv",
+  "peticion": "cuántas veces se ha alquilado la canoa?",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Contar filas con embarcación = Canoa"
+ },
+ {
+  "id": "c56",
+  "csv": "lonja_capturas.csv",
+  "peticion": "Quiero el neto que cobra el barco por cada captura: kg por precio menos la comisión de la lonja (que está en %), redondeado a 2 decimales",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    2360.59,
+    1626.69,
+    1348.22,
+    1256.15,
+    0.0,
+    1794.54
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "round(kg * precio_kg * (1 - comision_%/100), 2)"
+ },
+ {
+  "id": "c57",
+  "csv": "lonja_capturas.csv",
+  "peticion": "pon los kilos medios que van en cada caja",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    12.48,
+    20.0,
+    11.9,
+    10.0,
+    null,
+    12.02105263
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "kg / cajas; null si cajas = 0"
+ },
+ {
+  "id": "c58",
+  "csv": "lonja_capturas.csv",
+  "peticion": "compara el precio por kilo de cada captura con la media de todas las filas: quiero ver cuánto se separa cada una de la media, en valor absoluto",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    0.6166666667,
+    5.233333333,
+    7.416666667,
+    2.066666667,
+    5.783333333,
+    0.9166666667
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "abs(precio_kg - media de precio_kg de todas las filas)"
+ },
+ {
+  "id": "c59",
+  "csv": "lonja_capturas.csv",
+  "peticion": "qué día se movió más dinero en la lonja?? quiero el importe bruto (kg x precio) de las capturas sumado por fecha",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    2433.6,
+    1677.0,
+    1389.92,
+    1295.0,
+    0.0,
+    1850.04
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "kg * precio_kg por fila (luego se agrupa por fecha)"
+ },
+ {
+  "id": "c60",
+  "csv": "lonja_capturas.csv",
+  "peticion": "pásame el importe de cada captura a dólares",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay tipo de cambio euro-dólar en los datos"
+ },
+ {
+  "id": "c61",
+  "csv": "biblioteca_prestamos.csv",
+  "peticion": "añade una columna 'autor' con el apellido, una coma y el nombre, así: Allende, Isabel",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    "Allende, Isabel",
+    "Aramburu, Fernando",
+    "Vallejo, Irene",
+    "Laforet, Carmen",
+    "Delibes, Miguel",
+    "Melchor, Fernanda",
+    "García Márquez, Gabriel"
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "autor_apellido + ', ' + autor_nombre"
+ },
+ {
+  "id": "c62",
+  "csv": "biblioteca_prestamos.csv",
+  "peticion": "necesito los días de retraso de cada préstamo: días entre préstamo y devolución menos los días permitidos; si lo devolvió a tiempo pon 0",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    0,
+    6,
+    1,
+    null,
+    5,
+    0,
+    4
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "max(0, (f_devolucion - f_prestamo) - dias_permitidos); null si no hay devolución"
+ },
+ {
+  "id": "c63",
+  "csv": "biblioteca_prestamos.csv",
+  "peticion": "quién lee más rápido? compara los préstamos por páginas leídas por día (páginas entre los días que tuvo el libro, de préstamo a devolución)",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    40.72727273,
+    24.0,
+    20.54545455,
+    null,
+    8.8,
+    24.88888889,
+    19.84
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "paginas / (f_devolucion - f_prestamo en días); null si no hay devolución"
+ },
+ {
+  "id": "c64",
+  "csv": "biblioteca_prestamos.csv",
+  "peticion": "¿cuántos libros se ha llevado el socio S-022?",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Contar filas con socio = S-022"
+ },
+ {
+  "id": "c65",
+  "csv": "biblioteca_prestamos.csv",
+  "peticion": "cuánto tiene que pagar cada socio de multa por los retrasos?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay importe de multa por día de retraso"
+ },
+ {
+  "id": "c66",
+  "csv": "drones_vuelos.csv",
+  "peticion": "pasa la altitud máxima a metros (1 pie = 0,3048 m), con 1 decimal",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    115.8,
+    89.9,
+    125.0,
+    0.0,
+    106.7,
+    79.2
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "round(alt_max_ft * 0.3048, 1)"
+ },
+ {
+  "id": "c67",
+  "csv": "drones_vuelos.csv",
+  "peticion": "añade el consumo de batería por minuto de vuelo: puntos de % de batería gastados dividido entre los minutos",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    3.0,
+    3.0,
+    2.888888889,
+    null,
+    2.916666667,
+    3.058823529
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "(bat_ini_% - bat_fin_%) / duracion_min; null si duracion_min = 0"
+ },
+ {
+  "id": "c68",
+  "csv": "drones_vuelos.csv",
+  "peticion": "qué vuelo nos salió mejor pagado por minuto? ordénalos por euros por minuto volado",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    10.0,
+    9.473684211,
+    12.96296296,
+    null,
+    10.0,
+    9.411764706
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "tarifa_cliente_eur / duracion_min; null si duracion_min = 0"
+ },
+ {
+  "id": "c69",
+  "csv": "drones_vuelos.csv",
+  "peticion": "cuánto le hemos cobrado en total a Inmobiliaria Duna?",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Filtrar cliente = Inmobiliaria Duna y sumar tarifa_cliente_eur"
+ },
+ {
+  "id": "c70",
+  "csv": "drones_vuelos.csv",
+  "peticion": "calcula la distancia que recorrió el dron en cada vuelo, en km",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay velocidad, coordenadas ni distancia"
+ }
+]

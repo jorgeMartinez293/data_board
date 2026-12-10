@@ -1,0 +1,20 @@
+{
+  "type": "bar",
+  "title": "Facturación por región",
+  "subtitle": "Ventas 2025 · suma de importe (€)",
+  "source": {
+    "path": "data/ventas.csv"
+  },
+  "encoding": {
+    "x": "region",
+    "y": "importe"
+  },
+  "transform": {
+    "aggregate": "sum",
+    "sort": "-y"
+  },
+  "style": {
+    "show_labels": true,
+    "y_label": "€"
+  }
+}

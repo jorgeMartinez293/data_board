@@ -1,0 +1,128 @@
+ELECCIONES MUNICIPALES 28 DE MAYO DE 2023
+Resultados por municipio - Provincia de Cáceres (selección)
+Escrutinio al 100%
+
+cod_ine;municipio;censo;votantes;participacion;partido;votos;pct_votos
+10037;Cáceres;73040;41133;56,32;P.S.O.E.;19704;47,90
+10037;Cáceres;73.040;41.133;56,32;PP;14.737;35,83
+10037;Cáceres;73.040;41.133;56,32;VOX;4.294;10,44
+10037;Cáceres;73.040;41.133;56,32;Unidas por Extremadura;2.398;5,83
+10148;Plasencia;32.678;20.000;61,20;PSOE;8.626;43,13
+10148;Plasencia;32.678;20.000;61,20;PP;7.486;37,43
+10148;Plasencia;32678;20000;61,20;VOX;2878;14,39
+10148;Plasencia;32678;20000;61,20;Unidas por Extremadura;1010;5,05
+10131;Navalmoral de la Mata;12.990;8.680;66,82;PSOE;3.638;41,91
+10131;Navalmoral de la Mata;12990;8680;66,82;PP;3116;35,90
+10131;Navalmoral de la Mata;12990;8680;66,82;VOX;1260;14,52
+10131;Navalmoral de la Mata;12.990;8.680;66,82;Unidas por Extremadura;666;7,67
+10195;Trujillo;4208;4525;107,53;PSOE;1743;38,52
+10195;Trujillo;4208;4525;107,53;PP;1741;38,48
+10195;Trujillo;4208;4525;107,53;VOX;590;13,04
+10195;Trujillo;4208;4525;107,53;Unidas por Extremadura;451;9,97
+10067;Coria;9973;6844;68,63;PSOE;2460;35,94
+10067;Coria;9.973;6.844;68,63;PP;3.052;44,59
+10067;Coria;9973;6844;68,63;VOX;596;8,71
+10067;Coria;9973;6844;68,63;Unidas por Extremadura;736;10,75
+10122;Miajadas;7.921;6.211;78,41;PSOE;2.273;36,60
+10122;Miajadas;7921;6211;78,41;PP;2756;44,37
+10122;Miajadas;7921;6211;78,41;VOX;913;14,70
+10122;Miajadas;7921;6211;78,41;Unidas X Extremadura;269;4,33
+10203;Valencia de Alcántara;4351;3359;77,20;PSOE;1265;37,66
+10203;Valencia de Alcántara;4351;3359;77,20;pp;1248;37,15
+10203;Valencia de Alcántara;4.351;3.359;77,20;VOX;496;14,77
+10203;Valencia de Alcántara;4351;3359;77,20;UxE;350;10,42
+10105;Jaraíz de la Vera;5.105;2.929;57,38;PSOE;1.155;39,43
+10105;Jaraíz de la Vera;5105;2929;57,38;PP;1281;43,74
+10105;Jaraíz de la Vera;5.105;2.929;57,38;VOX;335;11,44
+10105;Jaraíz de la Vera;5105;2929;57,38;Unidas por Extremadura;158;5,39
+10128;Moraleja;5642;4402;78,02;PSOE;1934;43,93
+10128;Moraleja;5642;4402;78,02;Partido Popular;1669;37,91
+10128;Moraleja;5.642;4.402;78,02;VOX;625;14,20
+10128;Moraleja;5642;4402;78,02;Unidas por Extremadura;174;3,95
+10021;Arroyo de la Luz;4371;2550;58,34;PSOE;856;33,57
+10021;Arroyo de la Luz;4.371;2.550;58,34;PP;1.101;43,18
+10021;Arroyo de la Luz;4371;2550;58,34;vox;347;13,61
+10021;Arroyo de la Luz;4371;2550;58,34;Unidas por Extremadura;246;9,65
+10184;Talayuela;5266;4125;78,33;PSOE;1629;39,49
+10184;Talayuela;5266;4125;78,33;PP;1549;37,55
+10184;Talayuela;5266;4125;78,33;VOX;432;10,47
+10184;Talayuela;5266;4125;78,33;Unidas por Extremadura;515;12,48
+10114;Malpartida de Cáceres;3270;2261;69,14;PSOE;888;39,27
+10114;Malpartida de Cáceres;3270;2261;69,14;PP;910;40,25
+10114;Malpartida de Cáceres;3270;2261;69,14;VOX;226;10,00
+10114;Malpartida de Cáceres;3.270;2.261;69,14;Unidas por Extremadura;237;10,48
+10111;Logrosán;1527;1026;67,19;Psoe;397;38,69
+10111;Logrosán;1527;1026;67,19;PP;427;41,62
+10111;Logrosán;1527;1026;67,19;VOX;158;15,40
+10111;Logrosán;1527;1026;67,19;Unidas por Extremadura;44;4,29
+10083;Garrovillas de Alconétar;1649;1137;68,95;PSOE;428;37,64
+10083;Garrovillas de Alconétar;1.649;1.137;68,95;PP;488;42,92
+10083;Garrovillas de Alconétar;1649;1137;68,95;VOX;170;14,95
+10083;Garrovillas de Alconétar;1.649;1.137;68,95;Unidas por Extremadura;51;4,49
+10096;Hervás;3.188;2.089;65,53;PSOE;928;44,42
+10096;Hervás;3188;2089;65,53;PP;760;36,38
+10096;Hervás;3188;2089;65,53;VOX;296;14,17
+10096;Hervás;3188;2089;65,53;Unidas X Extremadura;105;5,03
+10091;Guadalupe;1639;1187;72,42;PSOE;472;39,76
+10091;Guadalupe;1639;1187;72,42;PP;523;44,06
+10091;Guadalupe;1639;1187;72,42;VOX;141;11,88
+10091;Guadalupe;1639;1187;72,42;Unidas por Extremadura;51;4,30
+10008;Alcántara;1301;828;63,64;PSOE;327;39,49
+10008;Alcántara;1301;828;63,64;PP;408;49,28
+10008;Alcántara;1301;828;63,64;Vox;53;6,40
+10008;Alcántara;1.301;828;63,64;Unidas por Extremadura;40;4,83
+10049;Casar de Cáceres;3575;2560;71,61;PSOE;947;36,99
+10049;Casar de Cáceres;3575;2560;71,61;PP;1106;43,20
+10049;Casar de Cáceres;3575;2560;71,61;VOX;352;13,75
+10049;Casar de Cáceres;3575;2560;71,61;Unidas X Extremadura;155;6,05
+10106;Jarandilla de la Vera;2358;1850;78,46;Psoe;613;33,14
+10106;Jarandilla de la Vera;2358;1850;78,46;PP;759;41,03
+10106;Jarandilla de la Vera;2358;1850;78,46;VOX;299;16,16
+10106;Jarandilla de la Vera;2358;1850;78,46;Unidas por Extremadura;179;9,68
+10192;Torrejoncillo;2524;1574;62,36;P.S.O.E.;707;44,92
+10192;Torrejoncillo;2524;1574;62,36;PP;701;44,54
+10192;Torrejoncillo;2524;1574;62,36;vox;110;6,99
+10192;Torrejoncillo;2.524;1.574;62,36;Unidas por Extremadura;56;3,56
+10113;Madroñera;2250;1397;62,09;PSOE;515;36,86
+10113;Madroñera;2250;1397;62,09;PP;620;44,38
+10113;Madroñera;2.250;1.397;62,09;VOX;155;11,10
+10113;Madroñera;2250;1397;62,09;UxE;107;7,66
+10126;Montánchez;1.508;1.143;75,80;PSOE;435;38,06
+10126;Montánchez;1.508;1.143;75,80;PP;472;41,29
+10126;Montánchez;1508;1143;75,80;VOX;163;14,26
+10126;Montánchez;1508;1143;75,80;Unidas por Extremadura;73;6,39
+10219;Zarza la Mayor;1.096;819;74,73;PSOE;320;39,07
+10219;Zarza la Mayor;1096;819;74,73;PP;322;39,32
+10219;Zarza la Mayor;1096;819;74,73;VOX;90;10,99
+10219;Zarza la Mayor;1096;819;74,73;UxE;87;10,62
+10035;Brozas;1589;1133;71,30;PSOE;417;36,80
+10035;Brozas;1.589;1.133;71,30;PP;468;41,31
+10035;Brozas;1589;1133;71,30;Vox;148;13,06
+10035;Brozas;1589;1133;71,30;Unidas por Extremadura;100;8,83
+10205;Valverde del Fresno;2010;1524;75,82;PSOE;656;43,04
+10205;Valverde del Fresno;2010;1524;75,82;PP;661;43,37
+10205;Valverde del Fresno;2010;1524;75,82;VOX;116;7,61
+10205;Valverde del Fresno;2010;1524;75,82;Unidas X Extremadura;91;5,97
+10057;Ceclavín;1477;1148;77,73;PSOE;508;44,25
+10057;Ceclavín;1477;1148;77,73;PP;506;44,08
+10057;Ceclavín;1477;1148;77,73;VOX;96;8,36
+10057;Ceclavín;1477;1148;77,73;UxE;38;3,31
+10100;Hoyos;733;484;66,03;PSOE;174;35,95
+10100;Hoyos;733;484;66,03;PP;204;42,15
+10100;Hoyos;733;484;66,03;VOX;59;12,19
+10100;Hoyos;733;484;66,03;UxE;47;9,71
+10162;Ruanes;58;58;100,00;PSOE;18;31,03
+10162;Ruanes;58;58;100,00;PP;40;68,97
+10162;Ruanes;58;58;100,00;VOX;0;0,00
+10162;Ruanes;58;58;100,00;Unidas por Extremadura;0;0,00
+10032;Botija;147;108;73,47;PSOE;45;41,67
+10032;Botija;147;108;73,47;PP;44;40,74
+10032;Botija;147;108;73,47;VOX;7;6,48
+10032;Botija;147;108;73,47;Unidas por Extremadura;12;11,11
+10146;Pescueza;144;90;62,50;PSOE;40;44,44
+10146;Pescueza;144;90;62,50;PP;35;38,89
+10146;Pescueza;144;90;62,50;VOX;10;11,11
+10146;Pescueza;144;90;62,50;Unidas X Extremadura;5;5,56
+
+Fuente: elaboración propia a partir de datos provisionales del escrutinio.
+Nota: porcentajes sobre votantes; no incluye votos nulos ni en blanco.

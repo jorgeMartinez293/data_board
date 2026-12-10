@@ -1,0 +1,22 @@
+{
+  "type": "pie",
+  "title": "Reparto de la facturación por producto",
+  "source": {
+    "path": "data/ventas.csv"
+  },
+  "encoding": {
+    "x": "producto",
+    "y": "importe"
+  },
+  "transform": {
+    "aggregate": "sum",
+    "sort": "-y"
+  },
+  "style": {
+    "donut": true,
+    "show_labels": true
+  },
+  "animation": {
+    "pie_effect": "sweep"
+  }
+}

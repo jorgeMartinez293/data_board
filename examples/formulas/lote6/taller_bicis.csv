@@ -1,0 +1,8 @@
+fecha_entrada,fecha_entrega,cliente,tipo reparación,horas_mano_obra,tarifa €/h,piezas_eur,total_factura
+2026-03-02,2026-03-04,Lucía Ferrer,pinchazo,0.5,30,8.90,23.90
+2026-03-03,2026-03-10,Ander Goikoetxea,transmisión,2.0,30,64.00,124.00
+2026-03-05,2026-03-06,Marta Ruiz,frenos,1.25,32,27.90,67.90
+2026-03-09,2026-03-16,Iván Sola,revisión completa,3.0,32,45.00,141.00
+2026-03-11,,Carla Mendes,rueda,1.0,32,39.00,71.00
+2026-03-12,2026-03-13,Pau Vidal,cadena,0.75,35,18.40,44.65
+2026-03-16,2026-03-20,Noa Benítez,horquilla,2.5,35,111.20,198.70

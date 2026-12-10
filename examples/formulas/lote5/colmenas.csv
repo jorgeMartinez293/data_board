@@ -1,0 +1,7 @@
+colmena,apiario,kg_miel,precio_kg_€,ingreso_total_€,coste_tratamiento,n_cuadros,fecha_ultima_revision
+C-01,Sierra Norte,18.5,9.20,170.20,12.50,10,2026-05-14
+C-02,Sierra Norte,22.0,9.20,202.40,15.00,10,2026-05-20
+C-03,Valle Bajo,0,8.50,0.00,9.80,8,2026-06-02
+C-04,Valle Bajo,14.2,8.50,120.70,11.00,8,2026-04-28
+C-05,Romeral,25.3,10.00,253.00,18.40,12,2026-06-15
+C-06,Romeral,19.8,10.00,198.00,,12,2026-05-30

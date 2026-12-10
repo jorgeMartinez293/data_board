@@ -1,0 +1,24 @@
+{
+  "type": "line",
+  "title": "Temperatura media semanal",
+  "subtitle": "Madrid, Oslo y Sevilla · 2025",
+  "source": {
+    "path": "data/temperaturas.csv"
+  },
+  "encoding": {
+    "x": "fecha",
+    "y": "temp_c",
+    "group": "ciudad"
+  },
+  "transform": {
+    "time_bucket": "week",
+    "aggregate": "mean"
+  },
+  "style": {
+    "smooth": true,
+    "y_label": "°C"
+  },
+  "animation": {
+    "duration_ms": 900
+  }
+}

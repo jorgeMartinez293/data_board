@@ -1,0 +1,11 @@
+id_pedido,fecha_pedido,fecha_entrega,importe,gastos_envio,estado,canal
+P-001,2026-03-01,2026-03-04,58.40,4.95,entregado,web
+P-002,2026-03-02,2026-03-09,120.00,0,entregado,app
+P-003,2026-03-03,,35.90,4.95,cancelado,web
+P-004,2026-03-05,2026-03-07,210.50,0,entregado,web
+P-005,2026-03-06,2026-03-12,74.25,4.95,entregado,marketplace
+P-006,2026-03-08,,99.00,0,en tránsito,app
+P-007,2026-03-09,2026-03-11,15.60,3.50,entregado,app
+P-008,2026-03-10,2026-03-15,142.80,0,devuelto,marketplace
+P-009,2026-03-12,2026-03-14,47.30,4.95,entregado,web
+P-010,2026-03-13,,63.00,4.95,cancelado,marketplace

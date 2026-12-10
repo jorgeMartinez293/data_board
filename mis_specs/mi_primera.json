@@ -1,0 +1,18 @@
+{
+  "type": "bar",
+  "title": "Mi primer gráfico",
+  "source": {
+    "path": "../examples/data/ventas.csv"
+  },
+  "encoding": {
+    "x": "producto",
+    "y": "unidades"
+  },
+  "transform": {
+    "aggregate": "sum",
+    "sort": "-y"
+  },
+  "style": {
+    "show_labels": true
+  }
+}

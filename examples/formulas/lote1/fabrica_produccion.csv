@@ -1,0 +1,21 @@
+fecha,linea,turno,producto,unidades_producidas,unidades_defectuosas,coste_produccion,horas_maquina
+2026-10-01,L1,mañana,tornillo M8,2109,33,917.45,5.8
+2026-10-01,L2,noche,bisagra,1257,40,1798.84,7.0
+2026-10-02,L3,tarde,soporte acero,1916,27,2350.34,5.1
+2026-10-02,L1,mañana,tornillo M8,991,60,719.19,6.8
+2026-10-03,L2,noche,bisagra,1949,55,2733.33,7.1
+2026-10-03,L3,tarde,soporte acero,1659,61,1706.93,5.8
+2026-10-04,L1,mañana,tornillo M8,813,45,1119.82,6.0
+2026-10-04,L2,noche,bisagra,0,0,310.0,0
+2026-10-05,L3,tarde,soporte acero,989,102,529.51,7.5
+2026-10-05,L1,mañana,tornillo M8,2036,72,3115.04,7.2
+2026-10-06,L2,noche,bisagra,1898,36,3344.96,6.1
+2026-10-06,L3,tarde,soporte acero,1930,80,3013.05,6.9
+2026-10-07,L1,mañana,tornillo M8,1540,152,1030.57,5.2
+2026-10-07,L2,noche,bisagra,2154,63,3192.86,
+2026-10-08,L3,tarde,soporte acero,1276,30,1189.46,6.4
+2026-10-08,L1,mañana,tornillo M8,1547,46,1420.54,5.6
+2026-10-09,L2,noche,bisagra,1346,23,1686.25,5.5
+2026-10-09,L3,tarde,soporte acero,2293,67,1441.75,6.1
+2026-10-10,L1,mañana,tornillo M8,2110,147,1492.74,6.0
+2026-10-10,L2,noche,bisagra,2373,19,1710.14,5.1

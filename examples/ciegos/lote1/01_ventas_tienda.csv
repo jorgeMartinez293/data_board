@@ -1,0 +1,121 @@
+fecha;tienda;producto;unidades;precio_unitario;importe
+01/02/2024;Madrid-Centro;Leche entera 1L;2;0,95;1,90
+01/02/2024;Valencia-Ruzafa;Jamón ibérico loncheado 100g;35;7,80;273,00
+01/02/2024;Madrid-Centro;"Televisor LED 55""";2;529,00;1.058,00
+01/02/2024;Madrid-Centro;Pan de molde integral;57;1,65;94,05
+01/02/2024;Bilbao-Indautxu;Detergente líquido 3L;40;9,95;398,00
+01/02/2024;Sevilla-Nervión;Agua mineral 6x1.5L;47;2,70;126,90
+02/02/2024;Valencia-Ruzafa; Cafetera express	;3;189,90;569,70
+02/02/2024;Madrid-Centro;Aceite de oliva virgen extra 5L;6;38,90;233,40
+02/02/2024;Madrid-Centro;Jamón ibérico loncheado 100g;17;7,80;132,60
+03/02/2024;Valencia-Ruzafa;Cafetera express	;1;189,90;189,90
+03/02/2024;Valencia-Ruzafa;Queso manchego curado 1kg;36;18,50;666,00
+03/02/2024;Madrid-Centro;"Televisor LED 55""";1;529,00;529,00 €
+03/02/2024;Sevilla-Nervión;Aceite de oliva virgen extra 5L;59;38,90;2.295,10
+03/02/2024;Sevilla-Nervión;Cafetera express;1;189,90;189,90
+03/02/2024;Valencia-Ruzafa;Pan de molde integral;43;1,65;70,95
+04/02/2024;Bilbao-Indautxu;Leche entera 1L;20;0,95;19,00
+04/02/2024;Valencia-Ruzafa;Agua mineral 6x1.5L;58;2,70;156,60 €
+05/02/2024;Madrid-Centro;Queso manchego curado 1kg;55;18,50;1.017,50 €
+05/02/2024;Madrid-Centro;Jamón ibérico loncheado 100g;57;7,80;444,60
+05/02/2024;Madrid-Centro;Queso manchego curado 1kg;36;18,50;666,00
+05/02/2024;Madrid-Centro;Jamón ibérico loncheado 100g;10;7,80;78,00
+06/02/2024;Sevilla-Nervión;Agua mineral 6x1.5L;8;2,70;21,60
+06/02/2024;Valencia-Ruzafa;Agua mineral 6x1.5L;34;2,70;91,80 €
+06/02/2024;Madrid-Centro;Queso manchego curado 1kg;33;18,50;610,50
+06/02/2024;Valencia-Ruzafa;Café molido 250g   ;59;3,45;203,55
+06/02/2024;Valencia-Ruzafa;Aceite de oliva virgen extra 5L;29;38,90;1.128,10
+06/02/2024;Sevilla-Nervión;Café molido 250g;10;3,45;34,50
+06/02/2024;Valencia-Ruzafa;Agua mineral 6x1.5L;28;2,70;75,60
+07/02/2024;Bilbao-Indautxu;Queso manchego curado 1kg;44;18,50;814,00
+07/02/2024;Bilbao-Indautxu;Jamón ibérico loncheado 100g;51;7,80;€397,80
+07/02/2024;Madrid-Centro;Detergente líquido 3L;3;9,95;29,85
+07/02/2024;Bilbao-Indautxu; Queso manchego curado 1kg	;50;18,50;925,00
+08/02/2024;Bilbao-Indautxu;Jamón ibérico loncheado 100g;49;7,80;382,20
+08/02/2024;Valencia-Ruzafa;Agua mineral 6x1.5L;8;2,70;21,60 €
+08/02/2024;Madrid-Centro;Pan de molde integral   ;42;1,65;69,30
+08/02/2024;Sevilla-Nervión;Detergente líquido 3L;6;9,95;€59,70
+08/02/2024;Madrid-Centro;"Televisor LED 55""";3;529,00;1.587,00
+08/02/2024;Madrid-Centro;Detergente líquido 3L;7;9,95;69,65
+08/02/2024;Valencia-Ruzafa;Jamón ibérico loncheado 100g;2;7,80;15,60
+09/02/2024;Bilbao-Indautxu;Aceite de oliva virgen extra 5L;32;38,90;1.244,80
+09/02/2024;Sevilla-Nervión;Detergente líquido 3L;39;9,95;388,05
+10/02/2024;Madrid-Centro;Leche entera 1L;27;0,95;25,65
+10/02/2024;Bilbao-Indautxu;  Queso manchego curado 1kg   ;38;18,50;703,00
+10/02/2024;Madrid-Centro;Aceite de oliva virgen extra 5L;55;38,90;2.139,50
+10/02/2024;Valencia-Ruzafa;Agua mineral 6x1.5L;48;2,70;129,60
+10/02/2024;Valencia-Ruzafa;Leche entera 1L;11;0,95;10,45
+10/02/2024;Bilbao-Indautxu;Jamón ibérico loncheado 100g;56;7,80;436,80
+10/02/2024;Madrid-Centro;Queso manchego curado 1kg;35;18,50;647,50
+10/02/2024;Bilbao-Indautxu;Detergente líquido 3L;32;9,95;318,40
+10/02/2024;Sevilla-Nervión;Aceite de oliva virgen extra 5L;46;38,90;1.789,40
+11/02/2024;Sevilla-Nervión;"Televisor LED 55""";2;529,00;1.058,00 €
+11/02/2024;Sevilla-Nervión;"Televisor LED 55""";2;529,00;1.058,00 €
+11/02/2024;Madrid-Centro;Leche entera 1L;27;0,95;25,65
+11/02/2024;Bilbao-Indautxu;Aceite de oliva virgen extra 5L;40;38,90;1.556,00
+11/02/2024;Sevilla-Nervión;Café molido 250g;21;3,45;72,45
+12/02/2024;Valencia-Ruzafa;Agua mineral 6x1.5L;5;2,70;13,50
+12/02/2024;Madrid-Centro;Detergente líquido 3L	;22;9,95;218,90
+13/02/2024;Madrid-Centro;Jamón ibérico loncheado 100g;28;7,80;218,40
+13/02/2024;Sevilla-Nervión;Pan de molde integral;23;1,65;37,95
+13/02/2024;Valencia-Ruzafa;Pan de molde integral;52;1,65;85,80
+13/02/2024;Sevilla-Nervión;Queso manchego curado 1kg;52;18,50;962,00
+13/02/2024;Madrid-Centro;Jamón ibérico loncheado 100g;23;7,80;179,40
+13/02/2024;Valencia-Ruzafa;Café molido 250g;54;3,45;€186,30
+13/02/2024;Madrid-Centro;Aceite de oliva virgen extra 5L;18;38,90;700,20
+13/02/2024;Sevilla-Nervión;Detergente líquido 3L;11;9,95;109,45
+14/02/2024;Madrid-Centro;Queso manchego curado 1kg;49;18,50;906,50
+14/02/2024;Sevilla-Nervión;Café molido 250g;24;3,45;82,80
+14/02/2024;Sevilla-Nervión;Detergente líquido 3L;1;9,95;9,95
+14/02/2024;Valencia-Ruzafa;Queso manchego curado 1kg;17;18,50;314,50
+14/02/2024;Sevilla-Nervión;"Televisor LED 55""";3;529,00;1.587,00
+15/02/2024;Madrid-Centro;Agua mineral 6x1.5L;43;2,70;116,10
+15/02/2024;Valencia-Ruzafa;Queso manchego curado 1kg;2;18,50;37,00
+15/02/2024;Sevilla-Nervión;Leche entera 1L;49;0,95;46,55 €
+15/02/2024;Bilbao-Indautxu;Detergente líquido 3L;32;9,95;318,40
+15/02/2024;Madrid-Centro;Agua mineral 6x1.5L;7;2,70;18,90 €
+15/02/2024;Bilbao-Indautxu;"Televisor LED 55""";3;529,00;1.587,00 €
+16/02/2024;Madrid-Centro;"Televisor LED 55""";2;529,00;1.058,00
+16/02/2024;Bilbao-Indautxu;Leche entera 1L;58;0,95;55,10
+16/02/2024;Sevilla-Nervión;Pan de molde integral;15;1,65;24,75 €
+16/02/2024;Bilbao-Indautxu; Jamón ibérico loncheado 100g ;48;7,80;374,40
+16/02/2024;Bilbao-Indautxu;Leche entera 1L;51;0,95;48,45
+17/02/2024;Bilbao-Indautxu;Jamón ibérico loncheado 100g;49;7,80;382,20
+17/02/2024;Sevilla-Nervión;Jamón ibérico loncheado 100g;20;7,80;156,00
+17/02/2024;Bilbao-Indautxu;"Televisor LED 55""";3;529,00;1.587,00
+17/02/2024;Bilbao-Indautxu;Pan de molde integral;14;1,65;23,10
+17/02/2024;Sevilla-Nervión;"Televisor LED 55""";4;529,00;2.116,00
+18/02/2024;Bilbao-Indautxu;Jamón ibérico loncheado 100g;41;7,80;319,80
+18/02/2024;Bilbao-Indautxu;Detergente líquido 3L;59;9,95;587,05
+18/02/2024;Valencia-Ruzafa;Jamón ibérico loncheado 100g;20;7,80;156,00
+18/02/2024;Madrid-Centro;Cafetera express;4;189,90;759,60
+19/02/2024;Sevilla-Nervión;Aceite de oliva virgen extra 5L;58;38,90;2.256,20
+19/02/2024;Madrid-Centro;Cafetera express;4;189,90;759,60
+19/02/2024;Bilbao-Indautxu;Jamón ibérico loncheado 100g;58;7,80;452,40
+19/02/2024;Madrid-Centro;Jamón ibérico loncheado 100g;32;7,80;249,60
+19/02/2024;Sevilla-Nervión;Aceite de oliva virgen extra 5L;18;38,90;700,20
+19/02/2024;Sevilla-Nervión;Leche entera 1L;4;0,95;3,80
+20/02/2024;Valencia-Ruzafa;"Televisor LED 55""   ";1;529,00;529,00
+20/02/2024;Sevilla-Nervión;Cafetera express;1;189,90;189,90
+21/02/2024;Valencia-Ruzafa;Café molido 250g;11;3,45;37,95
+21/02/2024;Valencia-Ruzafa;Café molido 250g;36;3,45;124,20
+22/02/2024;Sevilla-Nervión;Agua mineral 6x1.5L;42;2,70;113,40
+22/02/2024;Sevilla-Nervión;"Televisor LED 55""";1;529,00;529,00
+22/02/2024;Bilbao-Indautxu;"Televisor LED 55""";3;529,00;1.587,00
+22/02/2024;Bilbao-Indautxu;Aceite de oliva virgen extra 5L;54;38,90;2.100,60
+22/02/2024;Madrid-Centro;Jamón ibérico loncheado 100g;11;7,80;85,80
+22/02/2024;Valencia-Ruzafa;Detergente líquido 3L;17;9,95;169,15
+22/02/2024;Sevilla-Nervión;Cafetera express;4;189,90;759,60 €
+23/02/2024;Valencia-Ruzafa;Cafetera express;3;189,90;569,70
+23/02/2024;Madrid-Centro;Cafetera express;3;189,90;569,70
+24/02/2024;Bilbao-Indautxu;Pan de molde integral;60;1,65;99,00
+24/02/2024;Madrid-Centro;Leche entera 1L;31;0,95;29,45
+24/02/2024;Bilbao-Indautxu;Café molido 250g;29;3,45;100,05
+24/02/2024;Valencia-Ruzafa;  Leche entera 1L	;6;0,95;5,70
+24/02/2024;Madrid-Centro; Aceite de oliva virgen extra 5L ;2;38,90;77,80
+25/02/2024;Madrid-Centro;Pan de molde integral;16;1,65;26,40
+25/02/2024;Valencia-Ruzafa;Detergente líquido 3L;53;9,95;527,35
+27/02/2024;Madrid-Centro;  Agua mineral 6x1.5L   ;1;2,70;2,70
+28/02/2024;Sevilla-Nervión;Aceite de oliva virgen extra 5L;52;38,90;2.022,80
+28/02/2024;Valencia-Ruzafa;Detergente líquido 3L;52;9,95;517,40
+28/02/2024;Sevilla-Nervión;Café molido 250g;7;3,45;24,15

@@ -1,0 +1,91 @@
+id_empleado,nombre,apellidos,nombre_completo,email,departamento,salario_anual,pais,fecha_alta
+001583,Rafael,Ramos Gómez,Rafael Ramos Gómez,Rramos91@empresa-ejemplo.es ,Recursos Humanos,23500,España,2009-11-28
+000249,Álvaro,Díaz Gil,Álvaro Díaz Gil,adiaz59@empresa-ejemplo.es,Ventas,52000,España,2018-03-01
+000734,Alba,Hernández Gil,Alba Hernández Gil,ahernandez63@empresa-ejemplo.es,Marketing,35500 €,España,2008-06-12
+003106,Sara,Ramírez Castro,Sara Ramírez Castro,sramirez93@empresa-ejemplo.es,IT,28000,España,2022-11-13
+000883,Manuel,Ramos Ramos,Manuel Ramos Ramos,mramos85@empresa-ejemplo.es,Recursos Humanos,24500,España,2015-08-04
+004764,Raúl,Marín Díaz,Raúl Marín Díaz,rmarin19@empresa-ejemplo.es,Logística,59.500 EUR,España,2009-06-11
+004743,Raúl,Hernández Martín,Raúl Hernández Martín,rhernandez59@empresa-ejemplo.es,Ventas,67500,España,2021-02-08
+001106,Irene,Domínguez Serrano,Irene Domínguez Serrano,idominguez21@empresa-ejemplo.es,Finanzas,69500,España,2021-06-26
+001620,Nuria,Ortiz Rubio,Nuria Ortiz Rubio,nortiz40@empresa-ejemplo.es,Logística,30500,España,2015-12-24
+004465,Sara,López Rubio,Sara López Rubio,slopez29@empresa-ejemplo.es,Finanzas,43.000 EUR,España,2013-06-20
+000276,Raquel,Moreno Romero,Raquel Moreno Romero,rmoreno55@empresa-ejemplo.es,IT,37000,España,2016-06-14
+001362,Marta,Gil Pérez,Marta Gil Pérez,MGIL85@EMPRESA-EJEMPLO.ES,Recursos Humanos,75.500 EUR,España,2008-07-28
+003117,Alejandro,Pérez García,Alejandro Pérez García,aperez44@empresa-ejemplo.es,Logística,74500,España,2011-10-25
+004621,Paula,Gómez Ramírez,Paula Gómez Ramírez,pgomez58@empresa-ejemplo.es,Finanzas,"47.000,00 €",España,2017-05-16
+000699,Alejandro,Sánchez González,Alejandro Sánchez González,asanchez85@empresa-ejemplo.es,Logística,27500,España,2019-09-07
+001217,Lucía,Rubio Ortiz,Lucía Rubio Ortiz,lrubio78@empresa-ejemplo.es,Finanzas,25000,España,2012-04-02
+000990,Miguel,Ramos Núñez,Miguel Ramos Núñez,mramos96@empresa-ejemplo.es,IT,40000,España,2015-11-19
+000497,María,Ortiz Díaz,María Ortiz Díaz,mortiz80@empresa-ejemplo.es,Recursos Humanos,23000,España,2021-01-03
+000991,Miguel,Serrano Blanco,Miguel Serrano Blanco,mserrano11@empresa-ejemplo.es,Recursos Humanos,33500,España,2021-07-30
+001000,Rocío,Martín Ramos,Rocío Martín Ramos,Rmartin14@empresa-ejemplo.es ,Marketing,58000,España,2018-02-25
+003861,Iñigo,Rubio Martínez,Iñigo Rubio Martínez,irubio73@empresa-ejemplo.es,Ventas,46000,España,2016-02-03
+003656,Antonio,Hernández Rodríguez,Antonio Hernández Rodríguez,Ahernandez15@empresa-ejemplo.es ,Marketing,27500,España,2012-09-26
+003543,Óscar,Fernández Vázquez,Óscar Fernández Vázquez,ofernandez68@empresa-ejemplo.es,Logística,26500,España,2021-06-17
+004307,Álvaro,Moreno Navarro,Álvaro Moreno Navarro,amoreno50@empresa-ejemplo.es,Marketing,68500,España,2019-08-29
+000655,José,Alonso Alonso,José Alonso Alonso,jalonso96@empresa-ejemplo.es,Recursos Humanos,41500,España,2017-01-13
+003025,Ana,Iglesias Ramírez,Ana Iglesias Ramírez,aiglesias95@empresa-ejemplo.es,Logística,75000,España,2015-03-13
+001604,Nuria,Alonso Sánchez,Nuria Alonso Sánchez,nalonso63@empresa-ejemplo.es,Logística,44500,España,2016-06-28
+003142,Cristina,Alonso Gil,Cristina Alonso Gil,CALONSO88@EMPRESA-EJEMPLO.ES,Marketing,54500,España,2023-06-28
+003503,Noelia,Medina Vázquez,Noelia Medina Vázquez,nmedina26@empresa-ejemplo.es,Logística,52000,España,2019-11-12
+004082,Jesús,Jiménez López,Jesús Jiménez López,jjimenez94@empresa-ejemplo.es,Ventas,76.000 EUR,España,2014-01-28
+002246,Óscar,Romero Alonso,Óscar Romero Alonso,oromero65@empresa-ejemplo.es,Marketing,38000,España,2014-03-21
+002032,Paula,Vázquez Muñoz,Paula Vázquez Muñoz,pvazquez65@empresa-ejemplo.es,Recursos Humanos,68500,España,2018-04-09
+003015,Óscar,Marín Hernández,Óscar Marín Hernández,omarin64@empresa-ejemplo.es,Finanzas,70500,España,2010-05-16
+000370,Ana,Jiménez Núñez,Ana Jiménez Núñez,ajimenez18@empresa-ejemplo.es,Recursos Humanos,22000,España,2021-09-08
+003767,Ana,Sánchez Molina,Ana Sánchez Molina,asanchez86@empresa-ejemplo.es,Finanzas,39000,España,2020-09-11
+002621,Óscar,Domínguez López,Óscar Domínguez López,odominguez5@empresa-ejemplo.es,Recursos Humanos,74000,España,2009-11-18
+004914,Ana,Moreno González,Ana Moreno González,amoreno41@empresa-ejemplo.es,Marketing,35000 €,España,2014-08-26
+000934,Raquel,López Marín,Raquel López Marín,rlopez93@empresa-ejemplo.es,Ventas,60000,España,2015-10-22
+001219,Javier,Álvarez Ramos,Javier Álvarez Ramos,jalvarez56@empresa-ejemplo.es,Finanzas,67500,España,2009-06-17
+002761,Manuel,Alonso Ruiz,Manuel Alonso Ruiz,malonso96@empresa-ejemplo.es,Finanzas,33.500 EUR,España,2010-06-12
+004584,Adrián,Ruiz Jiménez,Adrián Ruiz Jiménez,ARUIZ82@EMPRESA-EJEMPLO.ES,Recursos Humanos,41500,España,2014-08-16
+001127,Laura,Núñez Martínez,Laura Núñez Martínez,lnunez96@empresa-ejemplo.es,IT,29000,España,2013-01-20
+001107,Sergio,Ruiz Jiménez,Sergio Ruiz Jiménez, sruiz98@empresa-ejemplo.es,Marketing,EUR 49000,España,2009-05-13
+003577,Alba,Alonso Ramírez,Alba Alonso Ramírez,aalonso75@empresa-ejemplo.es,Marketing,64500,España,2016-05-05
+002530,Nuria,Marín Ruiz,Nuria Marín Ruiz,nmarin35@empresa-ejemplo.es,Recursos Humanos,64500,España,2018-09-03
+004194,Rocío,Rubio Sanz,Rocío Rubio Sanz,rrubio38@empresa-ejemplo.es,Logística,72500,España,2012-11-16
+001018,Lucía,Ortiz Castro,Lucía Ortiz Castro,Lortiz38@empresa-ejemplo.es ,Finanzas,46.000 EUR,España,2008-09-19
+003073,Sara,Alonso Domínguez,Sara Alonso Domínguez,salonso90@empresa-ejemplo.es,Recursos Humanos,22500,España,2021-12-08
+004751,Manuel,Ruiz Blanco,Manuel Ruiz Blanco,mruiz17@empresa-ejemplo.es,Logística,70000,España,2017-07-17
+004926,Rafael,Rubio González,Rafael Rubio González,rrubio92@empresa-ejemplo.es,IT,EUR 62500,España,2016-04-08
+001391,Miguel,Sánchez Castro,Miguel Sánchez Castro,msanchez83@empresa-ejemplo.es,IT,36000,España,2018-09-11
+000317,Nuria,Serrano Vázquez,Nuria Serrano Vázquez,nserrano95@empresa-ejemplo.es,Marketing,30000,España,2022-11-14
+004178,Carmen,González Moreno,Carmen González Moreno,cgonzalez47@empresa-ejemplo.es,Ventas,51500,España,2016-03-20
+000187,Alejandro,Gómez Romero,Alejandro Gómez Romero,Agomez57@empresa-ejemplo.es ,Logística,68000,España,2014-06-15
+003303,Pilar,Alonso Alonso,Pilar Alonso Alonso,palonso64@empresa-ejemplo.es,Marketing,49500,España,2022-09-22
+001113,Raúl,Blanco Torres,Raúl Blanco Torres,rblanco75@empresa-ejemplo.es,IT,68.000 EUR,España,2010-06-05
+003143,Nuria,Castro Núñez,Nuria Castro Núñez,ncastro27@empresa-ejemplo.es,Marketing,55500 €,España,2019-09-26
+000725,David,Rubio González,David Rubio González,drubio71@empresa-ejemplo.es,IT,71500,España,2022-12-02
+001617,David,Gil Álvarez,David Gil Álvarez,dgil15@empresa-ejemplo.es,Ventas,21500,España,2008-10-26
+000045,Miguel,Navarro Fernández,Miguel Navarro Fernández,mnavarro95@empresa-ejemplo.es,Logística,22000,España,2010-11-15
+001749,Elena,García González,Elena García González,egarcia43@empresa-ejemplo.es,Ventas,41000,España,2010-02-04
+004186,José,Sánchez Marín,José Sánchez Marín,jsanchez26@empresa-ejemplo.es,Finanzas,51.500 EUR,España,2017-06-15
+001196,Sara,Martín López,Sara Martín López,smartin85@empresa-ejemplo.es,Marketing,66000,España,2022-11-30
+002073,Noelia,Serrano Rodríguez,Noelia Serrano Rodríguez,nserrano53@empresa-ejemplo.es,Recursos Humanos,"65.000,00 €",España,2022-11-18
+002582,Alejandro,López Ortiz,Alejandro López Ortiz,ALOPEZ90@EMPRESA-EJEMPLO.ES,Finanzas,31000,España,2013-01-21
+004279,Elena,Álvarez Gutiérrez,Elena Álvarez Gutiérrez,ealvarez36@empresa-ejemplo.es,Ventas,59500,España,2008-06-25
+004050,Daniel,Hernández Pérez,Daniel Hernández Pérez,DHERNANDEZ20@EMPRESA-EJEMPLO.ES,Recursos Humanos,66500,España,2015-01-20
+004502,Sergio,Domínguez Rubio,Sergio Domínguez Rubio,sdominguez88@empresa-ejemplo.es,Logística,52500,España,2018-05-21
+003842,Noelia,Gómez Jiménez,Noelia Gómez Jiménez,ngomez13@empresa-ejemplo.es,IT,35000,España,2019-08-20
+003487,Adrián,Muñoz Moreno,Adrián Muñoz Moreno,amunoz93@empresa-ejemplo.es,Recursos Humanos,64000,España,2021-05-25
+000591,Lucía,Núñez Romero,Lucía Núñez Romero,lnunez57@empresa-ejemplo.es,Recursos Humanos,41500,España,2020-10-24
+002581,Óscar,Gil Fernández,Óscar Gil Fernández,OGIL52@EMPRESA-EJEMPLO.ES,Finanzas,43500 €,España,2014-12-17
+004904,Pablo,Blanco Ramírez,Pablo Blanco Ramírez,pblanco2@empresa-ejemplo.es,Logística,52000,España,2015-08-01
+002613,José,García Rubio,José García Rubio,jgarcia48@empresa-ejemplo.es,Logística,66000,España,2018-11-09
+000448,Óscar,Ruiz Pérez,Óscar Ruiz Pérez,oruiz57@empresa-ejemplo.es,Logística,38500 €,España,2009-10-28
+000491,Daniel,Muñoz López,Daniel Muñoz López,dmunoz43@empresa-ejemplo.es,Marketing,43000,España,2016-08-17
+002252,Rocío,Jiménez Ortiz,Rocío Jiménez Ortiz,rjimenez81@empresa-ejemplo.es,Ventas,24500,España,2018-09-16
+004164,Adrián,Rodríguez Rubio,Adrián Rodríguez Rubio,arodriguez84@empresa-ejemplo.es,Logística,46500,España,2018-01-24
+004181,Marta,Pérez Núñez,Marta Pérez Núñez,mperez90@empresa-ejemplo.es,Marketing,31500,España,2015-05-24
+000947,Alba,Sanz Gil,Alba Sanz Gil,asanz58@empresa-ejemplo.es,IT,56000 €,España,2012-02-05
+000458,Rafael,Domínguez Marín,Rafael Domínguez Marín,rdominguez87@empresa-ejemplo.es,IT,46500,España,2021-08-10
+003591,Carlos,Iglesias Castro,Carlos Iglesias Castro,ciglesias37@empresa-ejemplo.es,Ventas,65500,España,2012-04-04
+001487,Manuel,Alonso López,Manuel Alonso López,malonso51@empresa-ejemplo.es,Finanzas,27000,España,2020-04-08
+004658,Javier,Ortiz Navarro,Javier Ortiz Navarro,jortiz31@empresa-ejemplo.es,Ventas,"66.000,00 €",España,2012-05-01
+002854,Pablo,Fernández Marín,Pablo Fernández Marín,pfernandez40@empresa-ejemplo.es,Logística,28500,España,2019-10-27
+000774,Alba,González Medina,Alba González Medina,agonzalez57@empresa-ejemplo.es,IT,67500,España,2016-04-03
+003986,Laura,Sánchez Hernández,Laura Sánchez Hernández,lsanchez55@empresa-ejemplo.es,Finanzas,"57.000,00 €",España,2018-02-04
+003193,José,Domínguez Gómez,José Domínguez Gómez,jdominguez58@empresa-ejemplo.es,Logística,42000,España,2023-01-11
+003852,Noelia,Pérez Ramos,Noelia Pérez Ramos,nperez87@empresa-ejemplo.es,Recursos Humanos,61500,España,2017-05-16
+001648,Javier,Muñoz Blanco,Javier Muñoz Blanco,jmunoz36@empresa-ejemplo.es,Marketing,59500,España,2020-07-28

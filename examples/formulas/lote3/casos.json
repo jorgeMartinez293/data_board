@@ -1,0 +1,953 @@
+[
+  {
+    "id": "c01",
+    "csv": "vivero.csv",
+    "peticion": "Oye, añádeme una columna con lo que gano en cada planta, o sea el precio de venta menos lo que me costó comprarla.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        17.4,
+        3.15,
+        27.0,
+        6.1,
+        23.25,
+        2.3,
+        12.05,
+        3.9
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "precio_venta − precio_compra"
+  },
+  {
+    "id": "c02",
+    "csv": "vivero.csv",
+    "peticion": "necesito una col nueva con los dias q pasan entre la siembra y la venta de cada planta. las q no se han vendido dejalas en blanco",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        388,
+        125,
+        null,
+        202,
+        773,
+        73,
+        422,
+        199
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "días entre fecha_siembra y fecha_venta; vacío si no hay fecha_venta"
+  },
+  {
+    "id": "c03",
+    "csv": "vivero.csv",
+    "peticion": "¿Qué plantas me han dejado más pasta en total? Hazme un ranking por beneficio total (lo que gano por unidad multiplicado por las unidades vendidas).",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        243.6,
+        378.0,
+        0.0,
+        396.5,
+        511.5,
+        483.0,
+        373.55,
+        187.2
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "(precio_venta − precio_compra) × uds_vendidas; se ordena de mayor a menor"
+  },
+  {
+    "id": "c04",
+    "csv": "vivero.csv",
+    "peticion": "cuántas plantas hemos vendido en total sumando todas las variedades?",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "suma de uds_vendidas (columna existente)"
+  },
+  {
+    "id": "c05",
+    "csv": "vivero.csv",
+    "peticion": "Quiero saber qué especie me da más beneficio por metro cuadrado de invernadero que ocupa.",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay columna de superficie ocupada"
+  },
+  {
+    "id": "c06",
+    "csv": "bodega.csv",
+    "peticion": "Calcula qué porcentaje de lo embotellado se ha vendido de cada vino (de 0 a 100, con un decimal). Si no hay dato de ventas, déjalo vacío.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        81.7,
+        95.6,
+        94.7,
+        0.0,
+        70.0,
+        86.7,
+        null
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Botellas vendidas / Botellas producidas × 100, 1 decimal; vacío si no hay vendidas"
+  },
+  {
+    "id": "c07",
+    "csv": "bodega.csv",
+    "peticion": "Los PVP llevan el 21% de IVA incluido. Ponme en una columna nueva el precio sin IVA, redondeado a 2 decimales.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        7.02,
+        11.57,
+        5.7,
+        5.95,
+        23.14,
+        12.81,
+        14.88
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "PVP (€) / 1.21, 2 decimales"
+  },
+  {
+    "id": "c08",
+    "csv": "bodega.csv",
+    "peticion": "Quiero un gráfico de barras con el beneficio bruto de cada vino: lo ingresado por las botellas vendidas a PVP menos el coste de TODAS las botellas producidas. Si falta el dato de vendidas, ese vino sin valor.",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        44900.0,
+        69100.0,
+        66480.0,
+        -14400.0,
+        29400.0,
+        36600.0,
+        null
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Botellas vendidas × PVP − Botellas producidas × Coste por botella; vacío si falta vendidas"
+  },
+  {
+    "id": "c09",
+    "csv": "bodega.csv",
+    "peticion": "¿Cuántos vinos tengo de cada tipo de crianza? Clasifícalos como 'Joven' (0 meses en barrica), 'Crianza' (de 1 a 12 meses) y 'Larga crianza' (más de 12 meses) y cuéntalos.",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        "Crianza",
+        "Larga crianza",
+        "Joven",
+        "Joven",
+        "Larga crianza",
+        "Joven",
+        "Crianza"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "etiqueta por Barrica (meses): 0 → Joven, 1-12 → Crianza, >12 → Larga crianza"
+  },
+  {
+    "id": "c10",
+    "csv": "bodega.csv",
+    "peticion": "¿cuál es la graduación media de mis vinos?",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "media de Grado (% vol)"
+  },
+  {
+    "id": "c11",
+    "csv": "bodega.csv",
+    "peticion": "Ordena los vinos por la nota que les han puesto los críticos, de mejor a peor.",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay columna de puntuación de críticos"
+  },
+  {
+    "id": "c12",
+    "csv": "autoescuela.csv",
+    "peticion": "Pásame una tabla con cuánto ha pagado cada alumno en total, porfa.",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "imp_total ya existe"
+  },
+  {
+    "id": "c13",
+    "csv": "autoescuela.csv",
+    "peticion": "Crea una columna con los días que han pasado desde que cada alumno se matriculó hasta el examen práctico. Si aún no se ha examinado, la dejas vacía.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        67,
+        103,
+        null,
+        130,
+        82,
+        99,
+        null
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "fecha_examen − fecha_alta en días; vacío si no hay fecha_examen"
+  },
+  {
+    "id": "c14",
+    "csv": "autoescuela.csv",
+    "peticion": "añade el mes en que se dio de alta cada alumno, escrito con letras y en minúsculas (enero, febrero...)",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        "enero",
+        "noviembre",
+        "febrero",
+        "septiembre",
+        "marzo",
+        "abril",
+        "mayo"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "nombre del mes de fecha_alta en español, minúsculas"
+  },
+  {
+    "id": "c15",
+    "csv": "autoescuela.csv",
+    "peticion": "Quiero comparar alumnos: ¿a quién le ha salido más cara cada clase práctica contando todo lo pagado (matrícula y tasas incluidas)? Gráfico con el total pagado entre el número de clases, a 2 decimales.",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        45.56,
+        41.76,
+        47.84,
+        37.38,
+        53.27,
+        47.46,
+        69.26
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "imp_total / clases_pract, 2 decimales"
+  },
+  {
+    "id": "c16",
+    "csv": "autoescuela.csv",
+    "peticion": "¿Qué % de alumnos aprueba a la primera? Cuenta como 'a la primera' a quien tiene exactamente 1 intento.",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "true si intentos == 1 (luego se calcula el % de true)"
+  },
+  {
+    "id": "c17",
+    "csv": "autoescuela.csv",
+    "peticion": "qué profesor tiene mejor tasa de aprobados??",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay columna de profesor"
+  },
+  {
+    "id": "c18",
+    "csv": "veterinaria.csv",
+    "peticion": "Necesito el importe final de cada visita: consulta más medicación, aplicándole el descuento (dto_% es un porcentaje, 10 = 10%). Si el descuento está en blanco, sin descuento. Redondea a 2 decimales.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        57.24,
+        52.3,
+        77.9,
+        39.66,
+        61.54,
+        40.0,
+        47.8,
+        53.37
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "(imp_consulta + imp_medicacion) × (1 − dto_%/100), dto vacío = 0, 2 decimales"
+  },
+  {
+    "id": "c19",
+    "csv": "veterinaria.csv",
+    "peticion": "Añade la edad de cada animal en años cumplidos el día de su consulta.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        7,
+        5,
+        11,
+        3,
+        5,
+        9,
+        4,
+        2
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "años cumplidos entre fecha_nacimiento y fecha_consulta"
+  },
+  {
+    "id": "c20",
+    "csv": "veterinaria.csv",
+    "peticion": "Hazme un gráfico de tarta con lo que pesa cada paciente en el gasto total de medicación: el porcentaje de su medicación sobre la suma de toda la medicación, de 0 a 100 con 1 decimal.",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        15.2,
+        10.1,
+        27.0,
+        5.5,
+        22.4,
+        0.0,
+        8.0,
+        11.7
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "imp_medicacion / suma(imp_medicacion) × 100, 1 decimal"
+  },
+  {
+    "id": "c21",
+    "csv": "veterinaria.csv",
+    "peticion": "¿cuántos perros han pasado por consulta?",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "contar filas con especie = perro"
+  },
+  {
+    "id": "c22",
+    "csv": "veterinaria.csv",
+    "peticion": "¿Qué veterinario ha atendido más consultas este mes?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay columna de veterinario"
+  },
+  {
+    "id": "c23",
+    "csv": "coworking.csv",
+    "peticion": "Quiero ver cuánto le sale a cada miembro cada día que viene: la cuota mensual entre los días usados, a 2 decimales. Si no ha venido ningún día, vacío.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        10.48,
+        14.0,
+        null,
+        11.58,
+        11.67,
+        22.5,
+        9.09
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "monthly_fee / days_used, 2 decimales; vacío si days_used = 0"
+  },
+  {
+    "id": "c24",
+    "csv": "coworking.csv",
+    "peticion": "Añade una columna 'activo' (sí/no): sí si no tiene fecha de baja o si su baja es posterior al 2026-12-01.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "true si end_date vacío o end_date > 2026-12-01"
+  },
+  {
+    "id": "c25",
+    "csv": "coworking.csv",
+    "peticion": "¿Quién exprime más el puesto? Ordena a los socios por horas reservadas por día de uso, con 1 decimal; los que no han venido, sin valor.",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        8.0,
+        6.0,
+        null,
+        7.9,
+        7.0,
+        5.5,
+        8.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "hours_booked / days_used, 1 decimal; vacío si days_used = 0"
+  },
+  {
+    "id": "c26",
+    "csv": "coworking.csv",
+    "peticion": "dime la cuota media según el tipo de plan",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "media de monthly_fee agrupando por plan"
+  },
+  {
+    "id": "c27",
+    "csv": "mudanzas.csv",
+    "peticion": "columna nueva: euros facturados por km recorrido, con 2 decimales. Las mudanzas dentro de la misma ciudad (0 km) déjalas vacías.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        13.61,
+        null,
+        10.44,
+        6.4,
+        11.11,
+        3.73,
+        null
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Importe facturado / Distancia (km), 2 decimales; vacío si 0 km"
+  },
+  {
+    "id": "c28",
+    "csv": "mudanzas.csv",
+    "peticion": "Pasa la distancia a millas con 1 decimal (1 milla = 1,609344 km).",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        44.7,
+        0.0,
+        128.0,
+        62.1,
+        190.1,
+        51.6,
+        0.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Distancia (km) / 1.609344, 1 decimal"
+  },
+  {
+    "id": "c29",
+    "csv": "mudanzas.csv",
+    "peticion": "Hazme un ranking de servicios por margen: lo facturado menos el coste (operarios × horas × tarifa por hora, más combustible y peajes).",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        530.5,
+        207.9,
+        1157.25,
+        347.4,
+        1800.15,
+        129.1,
+        538.5
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Importe facturado − (Operarios × Horas × Tarifa + Combustible + Peajes)"
+  },
+  {
+    "id": "c30",
+    "csv": "mudanzas.csv",
+    "peticion": "¿Cuántas mudanzas pequeñas, medianas y grandes hemos hecho? Pequeña: menos de 10 m3; mediana: de 10 a 25 m3 ambos incluidos; grande: más de 25 m3. Usa esas etiquetas tal cual: 'pequeña', 'mediana', 'grande'.",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        "mediana",
+        "pequeña",
+        "grande",
+        "mediana",
+        "grande",
+        "pequeña",
+        "mediana"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "tramo de Volumen m3: <10 pequeña, 10-25 mediana, >25 grande"
+  },
+  {
+    "id": "c31",
+    "csv": "mudanzas.csv",
+    "peticion": "¿cuál es la distancia media que recorremos por servicio?",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "media de Distancia (km)"
+  },
+  {
+    "id": "c32",
+    "csv": "mudanzas.csv",
+    "peticion": "¿Cuántos días pasan de media desde que nos piden presupuesto hasta que hacemos la mudanza?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay fechas en el CSV"
+  },
+  {
+    "id": "c33",
+    "csv": "apicultura.csv",
+    "peticion": "Saca una columna con los kilos de miel por cada kilo de cera de cada colmena, a 2 decimales. Si la cera falta o es 0, déjalo vacío.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        23.75,
+        20.67,
+        null,
+        24.89,
+        null,
+        19.56,
+        20.86
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "kg_miel / kg_cera, 2 decimales; vacío si kg_cera vacío o 0"
+  },
+  {
+    "id": "c34",
+    "csv": "apicultura.csv",
+    "peticion": "Necesito una columna 'estado' que ponga 'alerta' si el % de abejas muertas es 8 o más y 'ok' en otro caso. Si no hay dato de mortalidad, cuéntalo como 0.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        "ok",
+        "ok",
+        "alerta",
+        "ok",
+        "alerta",
+        "ok",
+        "alerta"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "'alerta' si abejas_muertas_pct (vacío = 0) >= 8, si no 'ok'"
+  },
+  {
+    "id": "c35",
+    "csv": "apicultura.csv",
+    "peticion": "¿Qué colmenas están por encima o por debajo de la media de producción de miel? Quiero ver para cada una la diferencia en kg entre su miel y la media de todas las colmenas.",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        6.8571428571,
+        9.3571428571,
+        -21.6428571429,
+        0.7571428571,
+        -1.8428571429,
+        13.5571428571,
+        -7.0428571429
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "kg_miel − media(kg_miel) de todas las colmenas"
+  },
+  {
+    "id": "c36",
+    "csv": "apicultura.csv",
+    "peticion": "kilos de miel totales por apiario",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "suma de kg_miel agrupando por apiario"
+  },
+  {
+    "id": "c37",
+    "csv": "cine.csv",
+    "peticion": "¿a qué hora acaba cada sesión? ponlo en una columna en formato HH:MM de 24 h (si pasa de medianoche, la hora del día siguiente)",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        "19:14",
+        "21:59",
+        "18:11",
+        "01:21",
+        "13:32",
+        "21:17",
+        "23:58",
+        "20:28"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "hora_inicio + dur_min, formato HH:MM módulo 24 h"
+  },
+  {
+    "id": "c38",
+    "csv": "cine.csv",
+    "peticion": "Añade el día de la semana de cada pase, en español y en minúsculas (lunes, martes...).",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        "viernes",
+        "viernes",
+        "sábado",
+        "sábado",
+        "domingo",
+        "domingo",
+        "lunes",
+        "martes"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "día de la semana de fecha, en español y minúsculas"
+  },
+  {
+    "id": "c39",
+    "csv": "cine.csv",
+    "peticion": "Compara cada sesión con lo normal: las entradas vendidas de la sesión divididas entre la media de entradas vendidas de todas las sesiones, con 2 decimales.",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        1.65,
+        1.91,
+        0.69,
+        0.0,
+        0.95,
+        0.44,
+        1.05,
+        1.3
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "entradas vendidas / media(entradas vendidas), 2 decimales"
+  },
+  {
+    "id": "c40",
+    "csv": "cine.csv",
+    "peticion": "Cuánto ha recaudado cada peli en total?",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "suma de recaudación agrupando por película"
+  },
+  {
+    "id": "c41",
+    "csv": "cine.csv",
+    "peticion": "¿Qué porcentaje de espectadores compró palomitas en cada sesión?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay datos de ventas de bar"
+  },
+  {
+    "id": "c42",
+    "csv": "lavanderia.csv",
+    "peticion": "Calcula el importe de cada pedido: kilos por tarifa más prendas planchadas por precio de planchado; si es express súmale un 20% al total. Redondea a 2 decimales.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        156.0,
+        23.06,
+        66.74,
+        24.5,
+        88.3,
+        86.96,
+        20.75
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "(kg ropa × tarifa €/kg + planchado (uds) × precio planchado/ud) × 1.2 si express = sí; 2 decimales"
+  },
+  {
+    "id": "c43",
+    "csv": "lavanderia.csv",
+    "peticion": "cuántos días tardó cada cliente en venir a recoger su ropa? columna nueva, y si no ha recogido aún, vacía",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        2,
+        1,
+        3,
+        null,
+        2,
+        1,
+        7
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "fecha recogida − fecha entrega en días; vacío si no hay recogida"
+  },
+  {
+    "id": "c44",
+    "csv": "lavanderia.csv",
+    "peticion": "¿Qué clientes traen la ropa más pesada? Ordénalos por el peso medio por prenda en gramos, sin decimales.",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        327,
+        344,
+        336,
+        364,
+        298,
+        280,
+        389
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "kg ropa / prendas × 1000, 0 decimales"
+  },
+  {
+    "id": "c45",
+    "csv": "lavanderia.csv",
+    "peticion": "¿cuántos pedidos van con retraso? Para mí hay retraso si tardaron más de 3 días en recogerlo o si todavía no lo han recogido.",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "true si (fecha recogida − fecha entrega) > 3 días o fecha recogida vacía"
+  },
+  {
+    "id": "c46",
+    "csv": "lavanderia.csv",
+    "peticion": "¿cuántos pedidos express hemos tenido?",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "contar filas con express = sí"
+  },
+  {
+    "id": "c47",
+    "csv": "eventos.csv",
+    "peticion": "Pon en una columna el trimestre de cada evento como T1, T2, T3 o T4.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        "T2",
+        "T4",
+        "T2",
+        "T1",
+        "T3",
+        "T3",
+        "T4"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "trimestre de fecha con formato 'T1'..'T4'"
+  },
+  {
+    "id": "c48",
+    "csv": "eventos.csv",
+    "peticion": "Calcula mi comisión por evento: el coste real es asistentes × catering por persona + alquiler de sala + decoración, y me llevo un 8% de ese coste si hubo más de 100 asistentes y un 5% si no. Redondeado a 2 decimales.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        1117.6,
+        225.52,
+        164.1,
+        1052.8,
+        27.5,
+        1613.12,
+        55.5
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "coste real × 0.08 si asistentes > 100, si no × 0.05; 2 decimales"
+  },
+  {
+    "id": "c49",
+    "csv": "eventos.csv",
+    "peticion": "¿Qué eventos se salieron del presupuesto y por cuánto? Quiero la desviación en %: (coste real − presupuesto) / presupuesto × 100, siendo el coste real asistentes × catering pp + alquiler + decoración. Con 1 decimal.",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        -6.9,
+        -9.8,
+        2.6,
+        -6.0,
+        -72.5,
+        0.8,
+        -20.7
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "(coste real − presupuesto) / presupuesto × 100, 1 decimal"
+  },
+  {
+    "id": "c50",
+    "csv": "eventos.csv",
+    "peticion": "Saca un gráfico del coste por asistente de cada evento (coste real, o sea asistentes × catering pp + alquiler + decoración, entre asistentes), 2 decimales; si no fue nadie, sin valor.",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        101.23,
+        63.53,
+        51.28,
+        53.71,
+        null,
+        107.83,
+        33.64
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "coste real / asistentes, 2 decimales; vacío si asistentes = 0"
+  },
+  {
+    "id": "c51",
+    "csv": "eventos.csv",
+    "peticion": "Media de satisfacción por tipo de evento",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "media de satisfaccion agrupando por tipo"
+  },
+  {
+    "id": "c52",
+    "csv": "eventos.csv",
+    "peticion": "¿cuántas horas duró cada evento?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay horas de inicio ni de fin"
+  },
+  {
+    "id": "c53",
+    "csv": "placas_solares.csv",
+    "peticion": "Calcula lo que le costó de verdad a cada cliente: coste de instalación menos la subvención. Si la subvención está vacía, cuenta 0.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        4600.0,
+        6250.0,
+        3400.0,
+        6900.0,
+        4700.0,
+        5400.0,
+        4300.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "coste instalación (€) − subvención (€), subvención vacía = 0"
+  },
+  {
+    "id": "c54",
+    "csv": "placas_solares.csv",
+    "peticion": "Ponme el % de autoabastecimiento: producción anual entre consumo anual × 100, con tope 100 (si produce más de lo que consume, 100). Con 1 decimal.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        100.0,
+        100.0,
+        75.1,
+        100.0,
+        80.7,
+        100.0,
+        0.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "min(producción / consumo × 100, 100), 1 decimal"
+  },
+  {
+    "id": "c55",
+    "csv": "placas_solares.csv",
+    "peticion": "¿Qué instalación se amortiza antes? Calcula los años de amortización = (coste − subvención, vacía = 0) / ahorro anual, con ahorro anual = el menor entre producción y consumo × 0,18 €/kWh. 1 decimal; si el ahorro es 0, vacío.",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        4.9,
+        3.9,
+        6.1,
+        3.9,
+        7.2,
+        4.1,
+        null
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "(coste − subvención) / (min(producción, consumo) × 0.18), 1 decimal; vacío si ahorro 0"
+  },
+  {
+    "id": "c56",
+    "csv": "residencia.csv",
+    "peticion": "añade la edad de cada residente en años cumplidos a fecha 2026-12-01",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        88,
+        85,
+        91,
+        82,
+        93,
+        80,
+        87
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "años cumplidos entre Fecha nacimiento y 2026-12-01"
+  },
+  {
+    "id": "c57",
+    "csv": "residencia.csv",
+    "peticion": "Columna con lo que queda pendiente de cubrir de la cuota: cuota mensual menos pensión, menos aportación familiar, menos ayuda a la dependencia. Lo que esté vacío cuéntalo como 0.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        70.0,
+        0.0,
+        0.0,
+        60.0,
+        190.0,
+        50.0,
+        70.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Cuota mensual − Pensión − Aportación familia − Ayuda dependencia (vacíos = 0)"
+  },
+  {
+    "id": "c58",
+    "csv": "residencia.csv",
+    "peticion": "¿Quién lleva más tiempo con nosotros? Ranking por años de estancia desde la fecha de ingreso hasta el 2026-12-01, calculados como días / 365.25, con 1 decimal.",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        5.2,
+        3.8,
+        7.4,
+        1.2,
+        8.7,
+        0.4,
+        6.1
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "(2026-12-01 − Fecha ingreso) en días / 365.25, 1 decimal"
+  },
+  {
+    "id": "c59",
+    "csv": "residencia.csv",
+    "peticion": "Compara qué parte de la cuota pone la familia: aportación familiar / cuota × 100 (escala 0-100), 1 decimal. Si la aportación está vacía, sin valor.",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        21.6,
+        21.7,
+        40.7,
+        null,
+        30.4,
+        0.0,
+        16.2
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Aportación familia / Cuota mensual × 100, 1 decimal; vacío si aportación vacía"
+  },
+  {
+    "id": "c60",
+    "csv": "residencia.csv",
+    "peticion": "¿qué residente toma más medicamentos al día?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay datos de medicación"
+  }
+]

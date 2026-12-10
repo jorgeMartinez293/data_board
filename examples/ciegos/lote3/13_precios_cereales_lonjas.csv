@@ -1,0 +1,241 @@
+,semana,fecha_inicio,lonja,producto,precio,unidad,variacion
+0,S01,2024-01-01,Lonja de Segovia,Trigo blando,228.60,€/t,
+1,S01,2024-01-01,Lonja de Segovia,Trigo duro,298.81,€/t,
+2,S01,2024-01-01,Lonja de Segovia,Cebada pienso,202.54,€/t,
+3,S01,2024-01-01,Lonja de Segovia,Maíz,207.51,€/t,
+4,S01,2024-01-01,Lonja de Albacete,Trigo blando,229.44,€/t,
+5,S01,2024-01-01,Lonja de Albacete,Trigo duro,299.60,€/t,
+6,S01,1 ene. 2024,Lonja de Albacete,Cebada pienso,199.73,€/t,
+7,S01,2024-01-01,Lonja de Albacete,Maíz,219.33,€/t,
+8,S01,2024-01-01,Lonja del Ebro,Trigo blando,234.23,€/t,
+9,S01,2024-01-01,Lonja del Ebro,Trigo duro,298.49,€/t,
+10,S01,01/01/2024,Lonja del Ebro,Cebada pienso,202.43,€/t,
+11,S01,2024-01-01,Lonja del Ebro,Maíz,214.03,€/t,
+12,S01,2024-01-01,Lonja de Salamanca,Trigo blando,227.20,€/t,
+13,S01,2024-01-01,Lonja de Salamanca,Trigo duro,303.86,€/t,
+14,S01,2024-01-01,Lonja de Salamanca,Cebada pienso,205.81,€/t,
+15,S01,2024-01-01,Lonja de Salamanca,Maíz,214.23,€/t,
+16,S01,2024-01-01,Lonja de Córdoba,Trigo blando,226.29,€/t,
+17,S01,1 ene. 2024,Lonja de Córdoba,Trigo duro,306.04,€/t,
+18,S01,2024-01-01,Lonja de Córdoba,Cebada pienso,201.71,€/t,
+19,S01,2024-01-01,Lonja de Córdoba,Maíz,206.99,€/t,
+20,S02,2024-01-08,Lonja de Segovia,Trigo blando,226.09,€/t,-2.51
+21,S02,2024-01-08,Lonja de Segovia,Trigo duro,299.32,€/t,+0.51
+22,S02,2024-01-08,Lonja de Segovia,Cebada pienso,199.16,€/t,-3.38
+23,S02,8 ene. 2024,Lonja de Segovia,Maíz,208.49,€/t,+0.98
+24,S02,08-ene-24,Lonja de Albacete,Trigo blando,225.75,€/t,-3.69
+25,S02,2024-01-08,Lonja de Albacete,Trigo duro,296.02,€/t,-3.58
+26,S02,2024-01-08,Lonja de Albacete,Cebada pienso,197.31,€/t,-2.42
+27,S02,2024-01-08,Lonja de Albacete,Maíz,223.96,€/t,+4.63
+28,S02,2024-01-08,Lonja del Ebro,Trigo blando,235.95,€/t,+1.72
+29,S02,2024-01-08,Lonja del Ebro,Trigo duro,299.73,€/t,=F31-F11
+30,S02,2024-01-08,Lonja del Ebro,Cebada pienso,199.26,€/t,=F32-F12
+31,S02,08-ene-24,Lonja del Ebro,Maíz,212.06,€/t,-1.97
+32,S02,2024-01-08,Lonja de Salamanca,Trigo blando,232.89,€/t,+5.70
+33,S02,2024-01-08,Lonja de Salamanca,Trigo duro,307.55,€/t,+3.69
+34,S02,2024-01-08,Lonja de Salamanca,Cebada pienso,206.64,€/t,+0.84
+35,S02,08/01/2024,Lonja de Salamanca,Maíz,219.79,€/t,+5.56
+36,S02,2024-01-08,Lonja de Córdoba,Trigo blando,223.09,€/t,-3.20
+37,S02,2024-01-08,Lonja de Córdoba,Trigo duro,301.99,€/t,-4.05
+38,S02,2024-01-08,Lonja de Córdoba,Cebada pienso,199.35,€/t,-2.36
+39,S02,2024-01-08,Lonja de Córdoba,Maíz,213.12,€/t,+6.13
+40,S03,2024-01-15,Lonja de Segovia,Trigo blando,229.99,€/t,+3.90
+41,S03,2024-01-15,Lonja de Segovia,Trigo duro,298.56,€/t,-0.76
+42,S03,2024-01-15,Lonja de Segovia,Cebada pienso,198.56,€/t,-0.60
+43,S03,2024-01-15,Lonja de Segovia,Maíz,211.78,€/t,+3.29
+44,S03,2024-01-15,Lonja de Albacete,Trigo blando,225.36,€/t,-0.39
+45,S03,2024-01-15,Lonja de Albacete,Trigo duro,292.12,€/t,-3.90
+46,S03,2024-01-15,Lonja de Albacete,Cebada pienso,197.21,€/t,-0.10
+47,S03,2024-01-15,Lonja de Albacete,Maíz,0.2238,€/kg,-0.0001
+48,S03,15-ene-24,Lonja del Ebro,Trigo blando,233.41,€/t,-2.54
+49,S03,2024-01-15,Lonja del Ebro,Trigo duro,298.75,€/t,-0.98
+50,S03,15/01/2024,Lonja del Ebro,Cebada pienso,196.70,€/t,-2.56
+51,S03,2024-01-15,Lonja del Ebro,Maíz,212.22,€/t,+0.16
+52,S03,2024-01-15,Lonja de Salamanca,Trigo blando,229.79,€/t,-3.11
+53,S03,2024-01-15,Lonja de Salamanca,Trigo duro,304.00,€/t,-3.55
+54,S03,2024-01-15,Lonja de Salamanca,Cebada pienso,204.81,€/t,-1.83
+55,S03,2024-01-15,Lonja de Salamanca,Maíz,217.56,€/t,-2.23
+56,S03,2024-01-15,Lonja de Córdoba,Trigo blando,226.04,€/t,+2.95
+57,S03,2024-01-15,Lonja de Córdoba,Trigo duro,303.95,€/t,+1.95
+58,S03,2024-01-15,Lonja de Córdoba,Cebada pienso,198.47,€/t,-0.88
+59,S03,2024-01-15,Lonja de Córdoba,Maíz,213.51,€/t,+0.39
+60,S04,2024-01-22,Lonja de Segovia,Trigo blando,227.37,€/t,-2.62
+61,S04,2024-01-22,Lonja de Segovia,Trigo duro,296.99,€/t,-1.57
+62,S04,2024-01-22,Lonja de Segovia,Cebada pienso,0.1996,€/kg,+0.0011
+63,S04,2024-01-22,Lonja de Segovia,Maíz,210.08,€/t,-1.70
+64,S04,2024-01-22,Lonja de Albacete,Trigo blando,225.08,€/t,-0.28
+65,S04,2024-01-22,Lonja de Albacete,Trigo duro,287.44,€/t,-4.68
+66,S04,2024-01-22,Lonja de Albacete,Cebada pienso,197.55,€/t,+0.34
+67,S04,2024-01-22,Lonja de Albacete,Maíz,219.57,€/t,-4.27
+68,S04,2024-01-22,Lonja del Ebro,Trigo blando,229.71,€/t,=F70-F50
+69,S04,2024-01-22,Lonja del Ebro,Trigo duro,295.07,€/t,-3.68
+70,S04,2024-01-22,Lonja del Ebro,Cebada pienso,195.91,€/t,-0.79
+71,S04,2024-01-22,Lonja del Ebro,Maíz,208.63,€/t,-3.60
+72,S04,2024-01-22,Lonja de Salamanca,Trigo blando,226.95,€/t,-2.83
+73,S04,22-ene-24,Lonja de Salamanca,Trigo duro,301.56,€/t,-2.44
+74,S04,22/01/2024,Lonja de Salamanca,Cebada pienso,204.77,€/t,-0.05
+75,S04,2024-01-22,Lonja de Salamanca,Maíz,212.25,€/t,-5.31
+76,S04,2024-01-22,Lonja de Córdoba,Trigo blando,223.50,€/t,-2.54
+77,S04,2024-01-22,Lonja de Córdoba,Trigo duro,303.84,€/t,-0.11
+78,S04,2024-01-22,Lonja de Córdoba,Cebada pienso,196.53,€/t,-1.94
+79,S04,22 ene. 2024,Lonja de Córdoba,Maíz,214.70,€/t,+1.19
+80,S05,29-ene-24,Lonja de Segovia,Trigo blando,227.05,€/t,-0.32
+81,S05,2024-01-29,Lonja de Segovia,Trigo duro,297.78,€/t,+0.79
+82,S05,2024-01-29,Lonja de Segovia,Cebada pienso,0.1972,€/kg,-0.0025
+83,S05,2024-01-29,Lonja de Segovia,Maíz,206.51,€/t,-3.56
+84,S05,2024-01-29,Lonja de Albacete,Trigo blando,222.76,€/t,-2.31
+85,S05,2024-01-29,Lonja de Albacete,Trigo duro,0.2890,€/kg,+0.0016
+86,S05,2024-01-29,Lonja de Albacete,Cebada pienso,198.15,€/t,=F88-F68
+87,S05,2024-01-29,Lonja de Albacete,Maíz,224.46,€/t,+4.89
+88,S05,2024-01-29,Lonja del Ebro,Trigo blando,228.17,€/t,-1.53
+89,S05,2024-01-29,Lonja del Ebro,Trigo duro,295.63,€/t,+0.56
+90,S05,2024-01-29,Lonja del Ebro,Cebada pienso,197.49,€/t,+1.58
+91,S05,2024-01-29,Lonja del Ebro,Maíz,211.30,€/t,+2.67
+92,S05,2024-01-29,Lonja de Salamanca,Trigo blando,232.08,€/t,+5.12
+93,S05,29-ene-24,Lonja de Salamanca,Trigo duro,297.06,€/t,-4.50
+94,S05,2024-01-29,Lonja de Salamanca,Cebada pienso,0.1992,€/kg,-0.0055
+95,S05,2024-01-29,Lonja de Salamanca,Maíz,210.80,€/t,-1.44
+96,S05,2024-01-29,Lonja de Córdoba,Trigo blando,222.96,€/t,-0.54
+97,S05,2024-01-29,Lonja de Córdoba,Trigo duro,298.00,€/t,-5.85
+98,S05,2024-01-29,Lonja de Córdoba,Cebada pienso,194.38,€/t,-2.15
+99,S05,2024-01-29,Lonja de Córdoba,Maíz,213.57,€/t,-1.13
+100,S06,2024-02-05,Lonja de Segovia,Trigo blando,227.37,€/t,+0.32
+101,S06,2024-02-05,Lonja de Segovia,Trigo duro,301.23,€/t,+3.45
+102,S06,2024-02-05,Lonja de Segovia,Cebada pienso,198.54,€/t,+1.34
+103,S06,2024-02-05,Lonja de Segovia,Maíz,204.84,€/t,-1.67
+104,S06,2024-02-05,Lonja de Albacete,Trigo blando,219.76,€/t,-3.00
+105,S06,2024-02-05,Lonja de Albacete,Trigo duro,290.32,€/t,+1.30
+106,S06,2024-02-05,Lonja de Albacete,Cebada pienso,199.70,€/t,+1.55
+107,S06,2024-02-05,Lonja de Albacete,Maíz,226.68,€/t,+2.22
+108,S06,2024-02-05,Lonja del Ebro,Trigo blando,230.05,€/t,+1.87
+109,S06,2024-02-05,Lonja del Ebro,Trigo duro,296.50,€/t,+0.87
+110,S06,2024-02-05,Lonja del Ebro,Cebada pienso,197.72,€/t,+0.23
+111,S06,2024-02-05,Lonja del Ebro,Maíz,202.73,€/t,-8.57
+112,S06,2024-02-05,Lonja de Salamanca,Trigo blando,227.65,€/t,-4.42
+113,S06,2024-02-05,Lonja de Salamanca,Trigo duro,300.06,€/t,+3.00
+114,S06,05-feb-24,Lonja de Salamanca,Cebada pienso,194.32,€/t,-4.92
+115,S06,05/02/2024,Lonja de Salamanca,Maíz,0.2085,€/kg,-0.0023
+116,S06,2024-02-05,Lonja de Córdoba,Trigo blando,222.80,€/t,-0.17
+117,S06,5 feb. 2024,Lonja de Córdoba,Trigo duro,297.42,€/t,-0.58
+118,S06,2024-02-05,Lonja de Córdoba,Cebada pienso,194.50,€/t,+0.12
+119,S06,2024-02-05,Lonja de Córdoba,Maíz,208.52,€/t,-5.05
+120,S07,2024-02-12,Lonja de Segovia,Trigo blando,223.35,€/t,-4.02
+121,S07,2024-02-12,Lonja de Segovia,Trigo duro,299.94,€/t,-1.28
+122,S07,2024-02-12,Lonja de Segovia,Cebada pienso,193.15,€/t,-5.39
+123,S07,2024-02-12,Lonja de Segovia,Maíz,203.38,€/t,-1.46
+124,S07,12 feb. 2024,Lonja de Albacete,Trigo blando,219.02,€/t,-0.75
+125,S07,2024-02-12,Lonja de Albacete,Trigo duro,288.09,€/t,-2.23
+126,S07,12-feb-24,Lonja de Albacete,Cebada pienso,0.1976,€/kg,-0.0021
+127,S07,2024-02-12,Lonja de Albacete,Maíz,226.31,€/t,-0.38
+128,S07,2024-02-12,Lonja del Ebro,Trigo blando,231.27,€/t,+1.22
+129,S07,2024-02-12,Lonja del Ebro,Trigo duro,292.54,€/t,-3.96
+130,S07,2024-02-12,Lonja del Ebro,Cebada pienso,204.92,€/t,+7.19
+131,S07,2024-02-12,Lonja del Ebro,Maíz,207.42,€/t,+4.69
+132,S07,12 feb. 2024,Lonja de Salamanca,Trigo blando,223.53,€/t,-4.12
+133,S07,12-feb-24,Lonja de Salamanca,Trigo duro,0.303,€/t,+2.95
+134,S07,2024-02-12,Lonja de Salamanca,Cebada pienso,0.1947,€/kg,+0.0003
+135,S07,2024-02-12,Lonja de Salamanca,Maíz,204.94,€/t,-3.59
+136,S07,2024-02-12,Lonja de Córdoba,Trigo blando,217.49,€/t,-5.30
+137,S07,2024-02-12,Lonja de Córdoba,Trigo duro,0.2977,€/kg,+0.0003
+138,S07,2024-02-12,Lonja de Córdoba,Cebada pienso,195.60,€/t,+1.11
+139,S07,2024-02-12,Lonja de Córdoba,Maíz,209.04,€/t,+0.52
+140,S08,2024-02-19,Lonja de Segovia,Trigo blando,225.63,€/t,+2.29
+141,S08,19/02/2024,Lonja de Segovia,Trigo duro,299.14,€/t,-0.80
+142,S08,19-feb-24,Lonja de Segovia,Cebada pienso,188.49,€/t,=F144-F124
+143,S08,2024-02-19,Lonja de Segovia,Maíz,0.2067,€/kg,+0.0033
+144,S08,2024-02-19,Lonja de Albacete,Trigo blando,218.82,€/t,-0.20
+145,S08,2024-02-19,Lonja de Albacete,Trigo duro,290.73,€/t,+2.64
+146,S08,2024-02-19,Lonja de Albacete,Cebada pienso,197.57,€/t,+0.01
+147,S08,2024-02-19,Lonja de Albacete,Maíz,224.93,€/t,-1.38
+148,S08,2024-02-19,Lonja del Ebro,Trigo blando,232.70,€/t,+1.43
+149,S08,19/02/2024,Lonja del Ebro,Trigo duro,288.20,€/t,-4.34
+150,S08,2024-02-19,Lonja del Ebro,Cebada pienso,204.98,€/t,+0.06
+151,S08,2024-02-19,Lonja del Ebro,Maíz,211.20,€/t,+3.77
+152,S08,2024-02-19,Lonja de Salamanca,Trigo blando,223.61,€/t,+0.08
+153,S08,2024-02-19,Lonja de Salamanca,Trigo duro,301.52,€/t,-1.50
+154,S08,2024-02-19,Lonja de Salamanca,Cebada pienso,195.11,€/t,+0.46
+155,S08,2024-02-19,Lonja de Salamanca,Maíz,199.36,€/t,-5.58
+156,S08,2024-02-19,Lonja de Córdoba,Trigo blando,217.80,€/t,+0.31
+157,S08,2024-02-19,Lonja de Córdoba,Trigo duro,297.16,€/t,-0.52
+158,S08,19 feb. 2024,Lonja de Córdoba,Cebada pienso,193.98,€/t,-1.63
+159,S08,2024-02-19,Lonja de Córdoba,Maíz,205.09,€/t,-3.95
+160,S09,2024-02-26,Lonja de Segovia,Trigo blando,224.62,€/t,-1.02
+161,S09,2024-02-26,Lonja de Segovia,Trigo duro,297.30,€/t,-1.84
+162,S09,2024-02-26,Lonja de Segovia,Cebada pienso,186.51,€/t,-1.98
+163,S09,2024-02-26,Lonja de Segovia,Maíz,202.17,€/t,-4.55
+164,S09,2024-02-26,Lonja de Albacete,Trigo blando,219.86,€/t,+1.04
+165,S09,2024-02-26,Lonja de Albacete,Trigo duro,0.292,€/t,+1.49
+166,S09,2024-02-26,Lonja de Albacete,Cebada pienso,192.84,€/t,-4.72
+167,S09,2024-02-26,Lonja de Albacete,Maíz,221.74,€/t,=F169-F149
+168,S09,2024-02-26,Lonja del Ebro,Trigo blando,236.70,€/t,+4.00
+169,S09,2024-02-26,Lonja del Ebro,Trigo duro,287.58,€/t,-0.62
+170,S09,2024-02-26,Lonja del Ebro,Cebada pienso,211.96,€/t,+6.98
+171,S09,2024-02-26,Lonja del Ebro,Maíz,0.2138,€/kg,+0.0027
+172,S09,2024-02-26,Lonja de Salamanca,Trigo blando,0.226,€/t,+2.05
+173,S09,2024-02-26,Lonja de Salamanca,Trigo duro,301.93,€/t,+0.41
+174,S09,2024-02-26,Lonja de Salamanca,Cebada pienso,192.81,€/t,-2.30
+175,S09,2024-02-26,Lonja de Salamanca,Maíz,196.66,€/t,-2.70
+176,S09,26 feb. 2024,Lonja de Córdoba,Trigo blando,211.97,€/t,-5.82
+177,S09,2024-02-26,Lonja de Córdoba,Trigo duro,295.05,€/t,-2.10
+178,S09,2024-02-26,Lonja de Córdoba,Cebada pienso,198.69,€/t,+4.72
+179,S09,2024-02-26,Lonja de Córdoba,Maíz,200.30,€/t,-4.78
+180,S10,2024-03-04,Lonja de Segovia,Trigo blando,226.08,€/t,+1.46
+181,S10,04-mar-24,Lonja de Segovia,Trigo duro,298.75,€/t,=F183-F163
+182,S10,04/03/2024,Lonja de Segovia,Cebada pienso,186.10,€/t,-0.41
+183,S10,2024-03-04,Lonja de Segovia,Maíz,201.31,€/t,-0.86
+184,S10,2024-03-04,Lonja de Albacete,Trigo blando,217.47,€/t,-2.38
+185,S10,2024-03-04,Lonja de Albacete,Trigo duro,293.40,€/t,+1.19
+186,S10,04/03/2024,Lonja de Albacete,Cebada pienso,186.59,€/t,-6.26
+187,S10,2024-03-04,Lonja de Albacete,Maíz,221.81,€/t,+0.06
+188,S10,4 mar. 2024,Lonja del Ebro,Trigo blando,236.82,€/t,+0.12
+189,S10,2024-03-04,Lonja del Ebro,Trigo duro,285.33,€/t,-2.25
+190,S10,2024-03-04,Lonja del Ebro,Cebada pienso,212.84,€/t,+0.88
+191,S10,2024-03-04,Lonja del Ebro,Maíz,212.25,€/t,-1.60
+192,S10,2024-03-04,Lonja de Salamanca,Trigo blando,222.58,€/t,-3.08
+193,S10,2024-03-04,Lonja de Salamanca,Trigo duro,0.3010,€/kg,-0.0009
+194,S10,04/03/2024,Lonja de Salamanca,Cebada pienso,192.66,€/t,-0.15
+195,S10,04-mar-24,Lonja de Salamanca,Maíz,193.26,€/t,-3.40
+196,S10,2024-03-04,Lonja de Córdoba,Trigo blando,212.32,€/t,+0.35
+197,S10,2024-03-04,Lonja de Córdoba,Trigo duro,294.69,€/t,-0.36
+198,S10,2024-03-04,Lonja de Córdoba,Cebada pienso,200.71,€/t,+2.01
+199,S10,2024-03-04,Lonja de Córdoba,Maíz,196.25,€/t,-4.05
+200,S11,2024-03-11,Lonja de Segovia,Trigo blando,0.2273,€/kg,+0.0012
+201,S11,2024-03-11,Lonja de Segovia,Trigo duro,0.2947,€/kg,-0.0041
+202,S11,2024-03-11,Lonja de Segovia,Cebada pienso,186.20,€/t,+0.10
+203,S11,2024-03-11,Lonja de Segovia,Maíz,197.38,€/t,-3.93
+204,S11,2024-03-11,Lonja de Albacete,Trigo blando,217.70,€/t,+0.23
+205,S11,2024-03-11,Lonja de Albacete,Trigo duro,293.85,€/t,+0.45
+206,S11,11/03/2024,Lonja de Albacete,Cebada pienso,186.20,€/t,-0.38
+207,S11,2024-03-11,Lonja de Albacete,Maíz,219.71,€/t,-2.10
+208,S11,2024-03-11,Lonja del Ebro,Trigo blando,233.85,€/t,-2.97
+209,S11,2024-03-11,Lonja del Ebro,Trigo duro,284.92,€/t,-0.41
+210,S11,2024-03-11,Lonja del Ebro,Cebada pienso,212.78,€/t,-0.06
+211,S11,2024-03-11,Lonja del Ebro,Maíz,209.50,€/t,-2.75
+212,S11,2024-03-11,Lonja de Salamanca,Trigo blando,222.61,€/t,+0.03
+213,S11,2024-03-11,Lonja de Salamanca,Trigo duro,303.19,€/t,+2.18
+214,S11,2024-03-11,Lonja de Salamanca,Cebada pienso,188.99,€/t,-3.66
+215,S11,2024-03-11,Lonja de Salamanca,Maíz,192.67,€/t,-0.60
+216,S11,2024-03-11,Lonja de Córdoba,Trigo blando,208.09,€/t,-4.24
+217,S11,11/03/2024,Lonja de Córdoba,Trigo duro,292.43,€/t,-2.26
+218,S11,2024-03-11,Lonja de Córdoba,Cebada pienso,0.198,€/t,-2.99
+219,S11,11 mar. 2024,Lonja de Córdoba,Maíz,194.95,€/t,-1.30
+220,S12,2024-03-18,Lonja de Segovia,Trigo blando,230.43,€/t,+3.14
+221,S12,2024-03-18,Lonja de Segovia,Trigo duro,294.41,€/t,-0.28
+222,S12,18 mar. 2024,Lonja de Segovia,Cebada pienso,183.61,€/t,-2.59
+223,S12,2024-03-18,Lonja de Segovia,Maíz,198.30,€/t,+0.92
+224,S12,2024-03-18,Lonja de Albacete,Trigo blando,217.18,€/t,-0.52
+225,S12,2024-03-18,Lonja de Albacete,Trigo duro,293.25,€/t,-0.60
+226,S12,18/03/2024,Lonja de Albacete,Cebada pienso,185.58,€/t,-0.63
+227,S12,2024-03-18,Lonja de Albacete,Maíz,216.81,€/t,-2.90
+228,S12,2024-03-18,Lonja del Ebro,Trigo blando,235.96,€/t,+2.11
+229,S12,2024-03-18,Lonja del Ebro,Trigo duro,283.39,€/t,-1.53
+230,S12,2024-03-18,Lonja del Ebro,Cebada pienso,0.214,€/t,+1.07
+231,S12,2024-03-18,Lonja del Ebro,Maíz,207.54,€/t,-1.96
+232,S12,2024-03-18,Lonja de Salamanca,Trigo blando,0.2196,€/kg,-0.0031
+233,S12,2024-03-18,Lonja de Salamanca,Trigo duro,301.30,€/t,-1.88
+234,S12,18-mar-24,Lonja de Salamanca,Cebada pienso,194.98,€/t,+5.99
+235,S12,18-mar-24,Lonja de Salamanca,Maíz,190.64,€/t,-2.02
+236,S12,2024-03-18,Lonja de Córdoba,Trigo blando,209.57,€/t,+1.48
+237,S12,18/03/2024,Lonja de Córdoba,Trigo duro,290.50,€/t,-1.93
+238,S12,2024-03-18,Lonja de Córdoba,Cebada pienso,198.86,€/t,+1.14
+239,S12,2024-03-18,Lonja de Córdoba,Maíz,193.31,€/t,=F241-F221

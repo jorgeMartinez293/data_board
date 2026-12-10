@@ -1,0 +1,173 @@
+inspection_id,fecha_inspeccion,establecimiento,calle,numero,distrito,tipo,puntuacion,resultado,inspector
+INSP-2024-1000,26/11/2024,Marisquería O Grove,Plaza del Mercado,73,Chamberí,Cafetería,82,Favorable,INS-06
+INSP-2024-1001,27/4/24,Casa Lucio,C/ de Toledo,101,Chamberí,Bar-Restaurante,77,Favorable con condiciones,INS-05
+INSP-2024-1002,28/01/2024,Burger Lab,C/ San Bernardo,95,Retiro,Restaurante,59,Desfavorable,INS-06
+INSP-2024-1003,25/11/2024,Taberna La Bola,Avda. de la Constitución,14B,Centro,Bar,78,Favorable con condiciones,INS-04
+INSP-2024-1004,15/05/2024,Asador Donostiarra,Plaza del Mercado,88,Retiro,Cafetería,76,Favorable con condiciones,INS-09
+INSP-2024-1005,07/08/2024,Sushi Kyoto,C/ Mayor,109B,Arganzuela,Comida para llevar,86,Favorable,INS-08
+INSP-2024-1006,29/05/2024,Sushi Kyoto,Ronda de Atocha,s/n,Salamanca,Restaurante,73,Favorable con condiciones,INS-09
+INSP-2024-1007,06/09/2024,Asador Donostiarra,Ronda de Atocha,78,Salamanca,Comida para llevar,100,Fav.,INS-08
+INSP-2024-1008,5/2/24,Taquería La Lupita,Plaza del Mercado,14B,Chamberí,Bar,55,Desfavorable,INS-11
+INSP-2024-1009,01/08/2024,"Horno de Asar Segoviano, S.L.",C/ de Toledo,137,Retiro,Restaurante,74,Favorable con condiciones,INS-11
+INSP-2024-1010,01/06/2024,Hamburguesería Route 66,Plaza del Mercado,94,Salamanca,Comida para llevar,75,Favorable con condiciones,INS-01
+INSP-2024-1011,06/06/2024,Bar Manolo,Avda. de la Constitución,127,Salamanca,Bar-Restaurante,90,Favorable,INS-06
+INSP-2024-1012,26/03/2024,Cafetería Nebraska,Plaza del Mercado,67B,Retiro,Comida para llevar,89,Favorable,INS-12
+INSP-2024-1013,21/08/2024,Casa Lucio,Avda. de la Constitución,49B,Chamberí,Comida para llevar,60,FAVORABLE CON CONDICIONES,INS-05
+INSP-2024-1014,19/1/24,Freiduría Los Claveles,Avda. de la Constitución,69,Centro,Bar-Restaurante,64,Favorable con condiciones,INS-01
+INSP-2024-1015,27/07/2024,Café Comercial,C/ Mayor,86,Retiro,Restaurante,56,Desfavorable,INS-05
+INSP-2024-1016,31/08/2024,Pizzería Bella Napoli,Ronda de Atocha,135,Centro,Bar-Restaurante,82,Favorable,INS-03
+INSP-2024-1017,15/11/2024,Hamburguesería Route 66,C/ de Toledo,25,Arganzuela,Restaurante,58,Desfavorable,INS-04
+INSP-2024-1018,28/06/2024,Taberna La Bola,C/ Mayor,89,Retiro,Restaurante,73,Favorable con condiciones,INS-01
+INSP-2024-1019,30/06/2024,Cafetería Nebraska,C/ Mayor,62B,Arganzuela,Bar-Restaurante,71,Favorable c/condiciones,INS-12
+INSP-2024-1020,17/02/2024,Burger Lab,C/ Mayor,81B,Centro,Bar,73,Favorable con condiciones,INS-05
+INSP-2024-1021,28/08/2024,"Horno de Asar Segoviano, S.L.",C/ San Bernardo,111,Tetuán,Bar-Restaurante,65,Favorable con condiciones,INS-01
+INSP-2024-1022,16/03/2024,El Rincón Gallego,Avda. de la Constitución,14,Retiro,Comida para llevar,80,Pass,INS-12
+INSP-2024-1023,01/03/2024,Marisquería O Grove,C/ de Toledo,126,Chamberí,Comida para llevar,94,Favorable,INS-08
+INSP-2024-1024,21/10/2024,"Horno de Asar Segoviano, S.L.",C/ de Toledo,86,Retiro,Bar-Restaurante,76,Favorable con condiciones,INS-06
+INSP-2024-1025,23/01/2024,La Mallorquina,C/ Mayor,66,Tetuán,Restaurante,63,Favorable con condiciones,INS-03
+INSP-2024-1026,15/03/2024,Pollos Asados Paco,Ronda de Atocha,79,Salamanca,Bar-Restaurante,80,Favorable,INS-01
+INSP-2024-1027,12/09/2024,Bar El Tigre,Ronda de Atocha,69B,Centro,Cafetería,90,Favorable,INS-02
+INSP-2024-1028,09/03/2024,Burger Lab, S.L.,Ronda de Atocha,75,Retiro,Bar-Restaurante,60,Favorable con condiciones,INS-03
+INSP-2024-1029,03/11/2024,Asador Donostiarra,C/ Mayor,73,Centro,Bar-Restaurante,90,Favorable,INS-09
+INSP-2024-1030,04/08/2024,Pollos Asados Paco,Plaza del Mercado,27,Chamberí,Cafetería,74,Favorable con condiciones,INS-11
+INSP-2024-1031,08/01/2024,Bar Manolo,Avda. de la Constitución,12,Arganzuela,Comida para llevar,84,Favorable,INS-03
+INSP-2024-1032,25/02/2024,Taquería La Lupita,C/ San Bernardo,106,Arganzuela,Bar,75,Favorable con condiciones,INS-01
+INSP-2024-1033,2024-11-11,"Bodegas Rías, S.A.",Ronda de Atocha,80,Tetuán,Bar-Restaurante,62,Favorable con condiciones,INS-03
+INSP-2024-1034,01/05/2024,Churrería San Ginés,C/ de Toledo,87,Centro,Cafetería,87,Favorable,INS-05
+INSP-2024-1035,16/01/2024,Freiduría Los Claveles,Plaza del Mercado,42B,Retiro,Restaurante,64,Favorable c/condiciones,INS-08
+INSP-2024-1036,14/02/2024,Freiduría Los Claveles,C/ Mayor,49,Chamberí,Cafetería,84,Favorable,INS-10
+INSP-2024-1037,28/10/2024,Freiduría Los Claveles,Ronda de Atocha,21B,Arganzuela,Bar-Restaurante,77,Favorable con condiciones,INS-01
+INSP-2024-1038,05/10/2024,Bodegas Rosell,Avda. de la Constitución,56B,Chamberí,Comida para llevar,92,Fav.,INS-12
+INSP-2024-1039,24/03/2024,Mesón del Champiñón,Ronda de Atocha,s/n,Salamanca,Comida para llevar,100,favorable,INS-02
+INSP-2024-1040,30/08/2024,El Rincón Gallego,C/ Mayor,135B,Arganzuela,Comida para llevar,87,Favorable,INS-12
+INSP-2024-1041,15/2/24,Burger Lab,Plaza del Mercado,8,Chamberí,Cafetería,55,Desfavorable,INS-11
+INSP-2024-1042,29/11/2024,Café Comercial,Avda. de la Constitución,64B,Tetuán,Bar,70,Favorable con condiciones,INS-12
+INSP-2024-1043,04/10/2024,Casa Lucio,C/ San Bernardo,102,Chamberí,Restaurante,65,Favorable con condiciones,INS-01
+INSP-2024-1044,15/06/2024,Vinoteca Garnacha,Ronda de Atocha,6,Arganzuela,Cafetería,95,Favorable,INS-11
+INSP-2024-1045,01/10/2024,Taquería La Lupita,C/ Mayor,30,Tetuán,Cafetería,100,Favorable,INS-08
+INSP-2024-1046,17/09/2024,Bodegas Rosell,C/ de Toledo,85B,Chamberí,Comida para llevar,65,Favorable con condiciones,INS-02
+INSP-2024-1047,07/02/2024,Casa Lucio,Plaza del Mercado,39,Tetuán,Bar,50,Desfavorable,INS-09
+INSP-2024-1048,16.04.24,Pizzería Bella Napoli,C/ San Bernardo,s/n,Salamanca,Bar-Restaurante,61,Conditional pass,INS-08
+INSP-2024-1049,06/08/2024,Bodegas Rosell,Ronda de Atocha,84B,Tetuán,Restaurante,81,Favorable,INS-08
+INSP-2024-1050,17/06/2024,Arrocería La Barraca, S.L.,C/ Mayor,23B,Arganzuela,Comida para llevar,74,Favorable con condiciones,INS-10
+INSP-2024-1051,01/05/2024,Bar El Tigre,C/ de Toledo,84B,Retiro,Bar,76,Favorable con condiciones,INS-07
+INSP-2024-1052,14/08/2024,Bar El Tigre,C/ Mayor,23,Centro,Bar-Restaurante,86,Favorable,INS-06
+INSP-2024-1053,2024-11-13,Bodegas Rosell,Ronda de Atocha,69B,Centro,Bar-Restaurante,89,Favorable,INS-12
+INSP-2024-1054,02/05/2024,Mesón del Champiñón,C/ Mayor,101,Retiro,Restaurante,82,Fav.,INS-04
+INSP-2024-1055,18/01/2024,Casa Lucio,C/ Mayor,33,Tetuán,Restaurante,89,Favorable,INS-11
+inspection_id,fecha_inspeccion,establecimiento,calle,numero,distrito,tipo,puntuacion,resultado,inspector
+INSP-2024-1056,11/01/2024,Pollos Asados Paco,Plaza del Mercado,42B,Chamberí,Comida para llevar,86,Favorable,INS-06
+INSP-2024-1057,01/04/2024,Casa Lucio,C/ San Bernardo,33B,Chamberí,Comida para llevar,79,Favorable con condiciones,INS-04
+INSP-2024-1058,01/11/2024,Sushi Kyoto,Plaza del Mercado,115,Tetuán,Bar-Restaurante,54,DESFAVORABLE,INS-04
+INSP-2024-1059,23/01/2024,La Tasca de Juan,C/ Mayor,102,Centro,Bar,79,Favorable c/condiciones,INS-04
+INSP-2024-1060,17/01/2024,Bar Manolo,Avda. de la Constitución,4,Salamanca,Cafetería,72,Favorable con condiciones,INS-04
+INSP-2024-1061,15/11/2024,Pollos Asados Paco,Avda. de la Constitución,24,Chamberí,Bar,90,Favorable,INS-07
+INSP-2024-1062,23/08/2024,Taquería La Lupita,C/ Mayor,110B,Centro,Bar-Restaurante,88,Favorable,INS-08
+INSP-2024-1063,29/09/2024,Arrocería La Barraca,C/ San Bernardo,24,Chamberí,Cafetería,83,Favorable,INS-10
+INSP-2024-1064,20/10/2024,Burger Lab,C/ Mayor,58,Arganzuela,Bar,74,Favorable con condiciones,INS-06
+INSP-2024-1065,08/09/2024,Cafetería Nebraska,Plaza del Mercado,80,Salamanca,Cafetería,71,Favorable c/condiciones,INS-07
+INSP-2024-1066,30/10/2024,El Rincón Gallego,Plaza del Mercado,14,Tetuán,Cafetería,71,Favorable con condiciones,INS-12
+INSP-2024-1067,01/04/2024,Churrería San Ginés,Plaza del Mercado,10,Tetuán,Restaurante,79,Favorable con condiciones,INS-09
+INSP-2024-1068,18/09/2024,Freiduría Los Claveles,Ronda de Atocha,124,Retiro,Comida para llevar,89,Favorable,INS-09
+INSP-2024-1069,17/06/2024,Bar Manolo,C/ Mayor,13,Centro,Comida para llevar,84,Favorable,INS-08
+INSP-2024-1070,03/11/2024,Mesón del Champiñón,Ronda de Atocha,16,Centro,Cafetería,88,Favorable,INS-06
+INSP-2024-1071,08/11/2024,Café Comercial,Avda. de la Constitución,134,Arganzuela,Comida para llevar,93,Favorable,INS-01
+INSP-2024-1072,29/10/2024,Café Comercial,C/ de Toledo,48,Chamberí,Cafetería,78,Favorable con condiciones,INS-03
+INSP-2024-1073,18/05/2024,Bar El Tigre,Ronda de Atocha,25,Salamanca,Restaurante,89,Fav.,INS-06
+INSP-2024-1074,21/01/2024,Bar Manolo,C/ Mayor,103,Centro,Cafetería,62,Favorable con condiciones,INS-07
+INSP-2024-1075,22/06/2024,Pizzería Bella Napoli,C/ de Toledo,107,Tetuán,Bar-Restaurante,56,Desfavorable,INS-06
+INSP-2024-1076,16/05/2024,Hamburguesería Route 66,C/ San Bernardo,31,Tetuán,Comida para llevar,88,Favorable,INS-07
+INSP-2024-1077,15/11/2024,La Tasca de Juan,Avda. de la Constitución,31,Retiro,Comida para llevar,66,Favorable con condiciones,INS-11
+INSP-2024-1078,06/11/2024,Taquería La Lupita,Avda. de la Constitución,52,Tetuán,Bar,79,Favorable con condiciones,INS-05
+INSP-2024-1079,21/11/2024,La Tasca de Juan,Plaza del Mercado,109,Retiro,Bar-Restaurante,75,Favorable con condiciones,INS-12
+INSP-2024-1080,19/10/2024,Café Comercial,C/ Mayor,69,Chamberí,Cafetería,86,Favorable,INS-07
+INSP-2024-1081,13/01/2024,Taberna La Bola,Plaza del Mercado,13,Tetuán,Bar-Restaurante,77,Favorable con condiciones,INS-10
+INSP-2024-1082,30/09/2024,Kebab Istanbul,C/ Mayor,25,Salamanca,Cafetería,80,FAVORABLE,INS-09
+INSP-2024-1083,10/05/2024,Kebab Istanbul,Ronda de Atocha,50,Salamanca,Comida para llevar,53,Desfavorable,INS-08
+INSP-2024-1084,16/10/2024,Vinoteca Garnacha,Plaza del Mercado,1,Arganzuela,Comida para llevar,82,Favorable,INS-10
+INSP-2024-1085,23/09/2024,Taberna La Bola,Ronda de Atocha,91B,Chamberí,Comida para llevar,83,Favorable,INS-02
+INSP-2024-1086,17/06/2024,Café Comercial,Plaza del Mercado,56,Tetuán,Cafetería,82,Fav.,INS-06
+INSP-2024-1087,08/02/2024,Burger Lab,C/ San Bernardo,114B,Salamanca,Bar,71,Favorable con condiciones,INS-11
+INSP-2024-1088,04/09/2024,Hamburguesería Route 66,C/ de Toledo,75,Retiro,Comida para llevar,61,Favorable con condiciones,INS-10
+INSP-2024-1089,31/10/2024,La Tasca de Juan,C/ San Bernardo,11,Salamanca,Cafetería,97,favorable,INS-12
+INSP-2024-1090,02/03/2024,Marisquería O Grove,Ronda de Atocha,127,Chamberí,Cafetería,70,Favorable con condiciones,INS-10
+INSP-2024-1091,30/10/2024,La Mallorquina,Ronda de Atocha,67,Arganzuela,Bar-Restaurante,97,Favorable,INS-07
+INSP-2024-1092,15/10/2024,La Mallorquina,Plaza del Mercado,93,Salamanca,Restaurante,85,Favorable,INS-04
+INSP-2024-1093,24/10/2024,Marisquería O Grove,Ronda de Atocha,76,Chamberí,Restaurante,79,Conditional pass,INS-02
+INSP-2024-1094,2024-10-20,Restaurante Sobrino,Avda. de la Constitución,70,Tetuán,Bar-Restaurante,69,Favorable con condiciones,INS-12
+INSP-2024-1095,03/11/2024,Cafetería Nebraska,Plaza del Mercado,74,Retiro,Restaurante,86,Favorable,INS-09
+INSP-2024-1096,14/05/2024,Casa Lucio,Ronda de Atocha,134,Salamanca,Bar,79,Favorable con condiciones,INS-05
+INSP-2024-1097,18/02/2024,Café Comercial,C/ de Toledo,66,Tetuán,Bar-Restaurante,93,FAVORABLE,INS-11
+INSP-2024-1098,04/09/2024,Asador Donostiarra,Avda. de la Constitución,107,Centro,Restaurante,79,Favorable con condiciones,INS-08
+INSP-2024-1099,08/06/2024,Sushi Kyoto,C/ Mayor,106B,Salamanca,Comida para llevar,87,Favorable,INS-05
+INSP-2024-1100,15/03/2024,Freiduría Los Claveles,C/ Mayor,72B,Arganzuela,Restaurante,90,Favorable,INS-08
+INSP-2024-1101,18/11/2024,Vinoteca Garnacha,Ronda de Atocha,101,Arganzuela,Cafetería,84,Favorable,INS-07
+INSP-2024-1102,07/07/2024,Mesón del Champiñón,C/ San Bernardo,64,Salamanca,Bar-Restaurante,77,Favorable con condiciones,INS-08
+INSP-2024-1103,10/09/2024,Pizzería Bella Napoli,Avda. de la Constitución,103,Retiro,Comida para llevar,68,Fav. cond.,INS-04
+INSP-2024-1104,12/03/2024,Taquería La Lupita,C/ Mayor,74,Tetuán,Bar,90,Favorable,INS-08
+INSP-2024-1105,03/07/2024,Hamburguesería Route 66,C/ San Bernardo,14,Arganzuela,Bar-Restaurante,86,favorable,INS-04
+INSP-2024-1106,21/03/2024,Taberna La Bola, S.L.,Avda. de la Constitución,48B,Tetuán,Restaurante,88,Favorable,INS-05
+INSP-2024-1107,14/02/2024,Pollos Asados Paco,Avda. de la Constitución,70,Chamberí,Bar,95,Favorable,INS-09
+INSP-2024-1108,25/10/2024,La Mallorquina,C/ San Bernardo,s/n,Centro,Cafetería,79,Favorable con condiciones,INS-08
+INSP-2024-1109,20/02/2024,Pizzería Bella Napoli,Ronda de Atocha,24B,Salamanca,Bar,65,Favorable con condiciones,INS-10
+INSP-2024-1110,08/04/2024,Hamburguesería Route 66,Plaza del Mercado,101B,Retiro,Comida para llevar,86,Favorable,INS-01
+INSP-2024-1111,2024-04-22,Casa Lucio,Plaza del Mercado,63B,Arganzuela,Cafetería,70,Favorable con condiciones,INS-10
+INSP-2024-1112,08/10/2024,Hamburguesería Route 66,C/ Mayor,85,Chamberí,Comida para llevar,76,Favorable con condiciones,INS-12
+inspection_id,fecha_inspeccion,establecimiento,calle,numero,distrito,tipo,puntuacion,resultado,inspector
+INSP-2024-1113,31/03/2024,Restaurante Sobrino,C/ de Toledo,96B,Centro,Comida para llevar,100,Favorable,INS-07
+INSP-2024-1114,01/06/2024,Taberna La Bola,Avda. de la Constitución,51,Centro,Restaurante,56,Desfav.,INS-05
+INSP-2024-1115,28/09/2024,Bar Manolo,Plaza del Mercado,65,Tetuán,Bar,65,Favorable con condiciones,INS-04
+INSP-2024-1116,27/4/24,Churrería San Ginés,C/ de Toledo,90B,Retiro,Comida para llevar,81,Fav.,INS-08
+INSP-2024-1117,23/11/2024,Churrería San Ginés,Ronda de Atocha,132,Tetuán,Bar,82,Favorable,INS-10
+INSP-2024-1118,15/3/24,Mesón del Champiñón,C/ de Toledo,131,Arganzuela,Restaurante,73,Favorable con condiciones,INS-01
+INSP-2024-1119,04/11/2024,Asador Donostiarra,C/ San Bernardo,74,Chamberí,Restaurante,89,Favorable,INS-11
+INSP-2024-1120,07/04/2024,Bar El Tigre,C/ San Bernardo,126,Salamanca,Bar-Restaurante,54,Desfavorable,INS-06
+INSP-2024-1121,23/11/2024,Bar El Tigre,Ronda de Atocha,69B,Retiro,Cafetería,60,Favorable con condiciones,INS-10
+INSP-2024-1122,20/08/2024,Marisquería O Grove,Plaza del Mercado,124,Tetuán,Bar-Restaurante,88,Favorable,INS-02
+INSP-2024-1123,17/02/2024,Vinoteca Garnacha,Avda. de la Constitución,87,Arganzuela,Bar-Restaurante,76,Favorable con condiciones,INS-11
+INSP-2024-1124,14/01/2024,"Horno de Asar Segoviano, S.L.",C/ Mayor,15,Chamberí,Comida para llevar,84,Favorable,INS-01
+INSP-2024-1125,18/3/24,La Mallorquina,C/ San Bernardo,136,Centro,Comida para llevar,60,Favorable con condiciones,INS-05
+INSP-2024-1126,22.08.24,Sushi Kyoto,C/ San Bernardo,68B,Tetuán,Restaurante,100,Favorable,INS-08
+INSP-2024-1127,27/07/2024,"Bodegas Rías, S.A.",C/ de Toledo,43,Salamanca,Restaurante,67,Favorable con condiciones,INS-07
+INSP-2024-1128,12/04/2024,Bodegas Rosell,Plaza del Mercado,96,Centro,Comida para llevar,92,Favorable,INS-06
+INSP-2024-1129,18/07/2024,Taquería La Lupita,Ronda de Atocha,43,Salamanca,Cafetería,68,Favorable con condiciones,INS-05
+INSP-2024-1130,12/10/2024,Cafetería Nebraska,C/ Mayor,78B,Arganzuela,Restaurante,72,Favorable con condiciones,INS-02
+INSP-2024-1131,02/10/2024,Pollos Asados Paco,C/ de Toledo,112B,Centro,Bar,92,Favorable,INS-04
+INSP-2024-1132,03/07/2024,Hamburguesería Route 66,C/ de Toledo,s/n,Retiro,Comida para llevar,91,Favorable,INS-01
+INSP-2024-1133,09/08/2024,Marisquería O Grove,C/ Mayor,89,Tetuán,Restaurante,74,Favorable con condiciones,INS-07
+INSP-2024-1134,2024-01-29,Taquería La Lupita,C/ de Toledo,3B,Chamberí,Bar-Restaurante,77,Favorable con condiciones,INS-06
+INSP-2024-1135,18/02/2024,Burger Lab,C/ de Toledo,65,Retiro,Restaurante,75,Favorable con condiciones,INS-08
+INSP-2024-1136,28/11/2024,Vinoteca Garnacha,Ronda de Atocha,14B,Retiro,Cafetería,76,Fav. cond.,INS-08
+INSP-2024-1137,15.11.24,Marisquería O Grove,Plaza del Mercado,95,Salamanca,Bar,93,Favorable,INS-04
+INSP-2024-1138,10/03/2024,La Tasca de Juan,Plaza del Mercado,102,Centro,Restaurante,73,Favorable con condiciones,INS-10
+INSP-2024-1139,03/09/2024,"Bodegas Rías, S.A.",Plaza del Mercado,119,Salamanca,Comida para llevar,82,Favorable,INS-05
+INSP-2024-1140,22/01/2024,Hamburguesería Route 66,Ronda de Atocha,93B,Chamberí,Comida para llevar,91,Favorable,INS-01
+INSP-2024-1141,07/10/2024,Freiduría Los Claveles,Plaza del Mercado,29,Chamberí,Bar-Restaurante,67,Favorable con condiciones,INS-09
+INSP-2024-1142,19/03/2024,Vinoteca Garnacha,C/ San Bernardo,84,Retiro,Comida para llevar,64,Favorable con condiciones,INS-08
+INSP-2024-1143,06/11/2024,Marisquería O Grove,Plaza del Mercado,62,Centro,Restaurante,75,Favorable con condiciones,INS-03
+INSP-2024-1144,25/02/2024,Churrería San Ginés,C/ Mayor,50B,Chamberí,Restaurante,63,Favorable con condiciones,INS-03
+INSP-2024-1145,6/9/24,Marisquería O Grove,Plaza del Mercado,140B,Retiro,Cafetería,63,Favorable con condiciones,INS-03
+INSP-2024-1146,13/06/2024,Mesón del Champiñón,C/ Mayor,133B,Centro,Bar-Restaurante,73,Favorable con condiciones,INS-04
+INSP-2024-1147,28.01.24,Bar El Tigre,Avda. de la Constitución,12B,Chamberí,Bar,83,FAVORABLE,INS-02
+INSP-2024-1148,12/08/2024,Bodegas Rosell,C/ de Toledo,114B,Chamberí,Cafetería,100,Favorable,INS-04
+INSP-2024-1149,10/04/2024,Pollos Asados Paco,C/ Mayor,62,Salamanca,Bar,71,Favorable con condiciones,INS-08
+INSP-2024-1150,08/11/2024,Taquería La Lupita,Avda. de la Constitución,139B,Salamanca,Cafetería,67,Favorable con condiciones,INS-03
+INSP-2024-1151,04.06.24,Taquería La Lupita,C/ San Bernardo,76,Centro,Comida para llevar,98,Favorable,INS-09
+INSP-2024-1152,12/10/2024,Sushi Kyoto,C/ de Toledo,95,Chamberí,Comida para llevar,92,Favorable,INS-02
+INSP-2024-1153,26/11/2024,Wok Express,Ronda de Atocha,65B,Tetuán,Bar-Restaurante,83,Favorable,INS-01
+INSP-2024-1154,13/10/2024,Asador Donostiarra,Avda. de la Constitución,98,Arganzuela,Bar-Restaurante,69,Favorable con condiciones,INS-09
+INSP-2024-1155,15/6/24,Taquería La Lupita,Plaza del Mercado,140,Salamanca,Cafetería,69,Favorable con condiciones,INS-02
+INSP-2024-1156,26/05/2024,"Horno de Asar Segoviano, S.L.",C/ Mayor,94,Arganzuela,Bar-Restaurante,83,Favorable,INS-11
+INSP-2024-1157,16/02/2024,Asador Donostiarra,Plaza del Mercado,104,Chamberí,Bar,85,Favorable,INS-08
+INSP-2024-1158,19/05/2024,Kebab Istanbul,C/ San Bernardo,52,Retiro,Cafetería,67,Favorable con condiciones,INS-05
+INSP-2024-1159,24/06/2024,Bodegas Rosell,Ronda de Atocha,129,Chamberí,Bar-Restaurante,77,Favorable con condiciones,INS-02
+INSP-2024-1160,28/09/2024,Asador Donostiarra,Ronda de Atocha,80,Tetuán,Cafetería,68,Favorable con condiciones,INS-06
+INSP-2024-1161,24/03/2024,Bar El Tigre,C/ de Toledo,129,Salamanca,Bar-Restaurante,87,Favorable,INS-03
+INSP-2024-1162,05/02/2024,Freiduría Los Claveles, S.L.,C/ Mayor,43,Chamberí,Cafetería,74,Fav. cond.,INS-02
+INSP-2024-1163,20.04.24,La Mallorquina,Ronda de Atocha,129B,Retiro,Restaurante,82,FAVORABLE,INS-07
+INSP-2024-1164,27/09/2024,Bar El Tigre,Plaza del Mercado,71,Tetuán,Bar,91,Favorable,INS-04
+INSP-2024-1165,30/04/2024,Marisquería O Grove,C/ Mayor,45,Centro,Restaurante,100,Favorable,INS-02
+INSP-2024-1166,07/02/2024,Restaurante Sobrino,C/ Mayor,32,Centro,Restaurante,76,Favorable con condiciones,INS-03
+INSP-2024-1167,18/02/2024,Wok Express,C/ San Bernardo,s/n,Retiro,Cafetería,76,Favorable con condiciones,INS-04
+INSP-2024-1168,30/01/2024,Taberna La Bola,C/ de Toledo,1B,Chamberí,Bar-Restaurante,91,Favorable,INS-05
+INSP-2024-1169,17/07/2024,Café Comercial,Plaza del Mercado,44B,Arganzuela,Comida para llevar,70,Favorable con condiciones,INS-03

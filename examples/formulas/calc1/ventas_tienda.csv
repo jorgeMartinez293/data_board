@@ -1,0 +1,9 @@
+fecha,producto,categoria,unidades,precio_unitario,coste_unitario,region
+2026-01-05,Auriculares,Electrónica,12,45.50,28.00,Norte
+2026-01-07,Cafetera,Hogar,5,89.90,52.30,Sur
+2026-01-12,Teclado,Electrónica,8,32.00,19.50,Centro
+2026-01-15,Sartén,Hogar,15,24.75,11.20,Norte
+2026-01-20,Monitor,Electrónica,3,179.00,121.00,Sur
+2026-01-22,Lámpara,Hogar,0,39.99,21.00,Centro
+2026-01-28,Ratón,Electrónica,20,15.90,7.80,Norte
+2026-02-02,Tostadora,Hogar,7,34.50,18.40,Sur

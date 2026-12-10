@@ -1,0 +1,23 @@
+{
+  "type": "bar",
+  "title": "Gasto mensual por categoría",
+  "source": {
+    "path": "data/gastos_hogar.csv",
+    "decimal": ","
+  },
+  "encoding": {
+    "x": "mes",
+    "y": "euros",
+    "group": "categoria"
+  },
+  "transform": {
+    "aggregate": "sum"
+  },
+  "style": {
+    "stacked": true,
+    "y_label": "€"
+  },
+  "animation": {
+    "stagger_ms": 70
+  }
+}

@@ -1,0 +1,121 @@
+alumno_id;nombre;curso;edad;pais_nacimiento;usa_comedor;menu_especial;alergias;cuota_mensual
+AL2024001;Mercedes Cabrera Hernández;6º Primaria;12;ES;Sí;Normal;Frutos secos;105,60
+AL2024002;Adrián López Campos  ;1º Primaria;6;EC;Sí;Normal;-;105,60
+AL2024003;Nerea Gallego Alonso;5º Primaria;11;CO;Sí;Normal;"Frutos secos; huevo";105,60
+AL2024004;Núria Moreno Blanco;3º Primaria;9 años;RO;No;-;Lactosa;0,00
+AL2024005;Núria Cortés Cortés;1º Primaria;15;ES;No;-;Ninguna;0,00
+AL2024006;Mercedes Sánchez Hernández;5º Primaria;11 años;ES;No;-;Ninguna;0,00
+AL2024007;Ángel Calvo Gómez;2º Primaria;8;CO;SI;Normal;no;105,60
+AL2024008;Jordi Ramos Pérez;5º Primaria;11;UA;Sí;Halal;Huevo;105,60
+AL2024009;Irene López Méndez;4º Primaria;9;ES;si;Halal;NINGUNA;105,60
+AL2024010;Joaquín Ramírez Peña;6º Primaria;11;ES;No;-;;0,00
+AL2024011;Daniel Rubio Lozano;3º Primaria;8;ES;si;Normal;NINGUNA;105,60
+AL2024012;Andrés Garrido Prieto;1º Primaria;6;ES;No;-;ninguna;0,00
+AL2024013;Rocío Martín Campos;1º Primaria;14;ES;Sí;Normal;ninguna;105,60
+AL2024014;Cristina  Gil Castillo;1º Primaria;7;CO;No;-;Ninguna;0,00
+AL2024015;Martina Rodríguez Díaz;6º Primaria;11;UA;Sí;Normal;NINGUNA;105,60
+AL2024016;Víctor Márquez Vega;4º Primaria;9;ES;Sí;Normal;NINGUNA;105,60
+AL2024017;Mercedes Romero Carrasco;5º Primaria;10;ES;n;-;;0,00
+AL2024018;Mercedes Alonso Méndez;2º Primaria;7;ES;Sí;Sin lactosa;NINGUNA;105,60
+AL2024019;Noelia Gómez Gutiérrez;4º Primaria;10 años;ES;Sí;Normal;no;105,60
+AL2024020;Francisco Blanco Domínguez;6º Primaria;12;ES;SI;Normal;-;105,60
+AL2024021;María Carrasco Campos;4º Primaria;9;ES;Sí;Halal;Ninguna;105,60
+AL2024022;	Manuel Gil Martín;5º Primaria;11;ES;Sí;Halal;Lactosa;105,60
+AL2024023;Sofía Durán Fuentes;1º Primaria;7;ES;Sí;Normal;-;105,60
+AL2024024;Isabel Ruiz Díaz;2º Primaria;7;MA;Sí;Normal;Ninguna;105,60
+AL2024025;Beatriz Guerrero Iglesias;6º Primaria;11 años;ES;Sí;Normal;;105,60
+AL2024026;Manuel Álvarez Ortiz;5º Primaria;11;MA;Sí;Normal;-;105,60
+AL2024027; Ainhoa Herrera Gómez;1º Primaria;7;EC;No;-;Marisco;0,00
+AL2024028;Núria Carrasco Romero;4º Primaria;10;RO;Sí;Normal;;105,60
+AL2024029;Iñaki Méndez Núñez;5º Primaria;11;ES;yes;Normal;;105,60
+AL2024030; Iñaki Garrido Romero;1º Primaria;6;CO;Sí;Normal;ninguna;105,60
+AL2024031;Javier Navarro Molina;6º Primaria;12;ES;Sí;Normal;-;105,60
+AL2024032;Antonio Serrano Cortés;6º Primaria;11;MA;Sí;Normal;no;105,60
+AL2024033;Joaquín Santos Guerrero;6º Primaria;11;CO;Sí;Normal;Marisco;105,60
+AL2024034;Jordi Rubio León;4º Primaria;10;CO;Sí;Normal;Ninguna;105,60
+AL2024035;Mercedes Ramos Domínguez;5º Primaria;11;NA;Sí;Normal;-;105,60
+AL2024036;Mercedes Cortés Durán;4º Primaria;10;EC;Sí;Normal;;105,60
+AL2024037;Ainhoa Jiménez Blanco;6º Primaria;11 años;ES;No;-;Lactosa;0,00
+AL2024038;Lucía Rubio Prieto;6º Primaria;11;EC;1;Normal;NINGUNA;105,60
+AL2024039;Isabel Peña Martín;3º Primaria;9;ES;No;-;"Frutos secos; huevo";0,00
+AL2024040;Elena Herrera Gil;6º Primaria;12;ES;No;-;Ninguna;0,00
+AL2024041;Iñaki Marín González;3º Primaria;9;ES;Sí;Normal;no;105,60
+AL2024042;Elena León Garrido;6º Primaria;12;ES;0;-;Marisco;0,00
+AL2024043;Irene Serrano Romero  ;4º Primaria;9;ES;Sí;Normal;no;105,60
+AL2024044;Mercedes Prieto Cano;1º Primaria;7 años;EC;Sí;Normal;-;105,60
+AL2024045;Daniel Ramírez Lozano;1º Primaria;6 años;RO;Sí;Normal;Gluten;105,60
+AL2024046;Laura Jiménez Fernández;3º Primaria;9;EC;N;-;"Frutos secos; huevo";0,00
+AL2024047;Lucía Carrasco Ortiz;4º Primaria;10;NA;Sí;Normal;ninguna;105,60
+AL2024048;	Javier Ibáñez López;4º Primaria;10;CO;Sí;Normal;-;105,60
+AL2024049;Francisco Pérez Lozano;6º Primaria;12;UA;Sí;Normal;"Frutos secos; huevo";105,60
+AL2024050;Alba Romero Núñez;6º Primaria;11;MA;Sí;Normal;ninguna;105,60
+AL2024051;Cristina Medina Martín;6º Primaria;12;ES;Sí;Normal;ninguna;105,60
+AL2024052;Raúl León Álvarez;4º Primaria;10;ES;Sí;Normal;no;105,60
+AL2024053;Andrés Ramírez Guerrero;2º Primaria;7;ES;0;-;no;0,00
+AL2024054;Adrián Muñoz Torres;6º Primaria;12;RO;Sí;Normal;-;105,60
+AL2024055;Nerea Sanz Martínez;5º Primaria;10;ES;Sí;Normal;Lactosa;105,60
+AL2024056;Álvaro Marín García;4º Primaria;9;ES;Sí;Normal;Ninguna;105,60
+AL2024057;Ángel Álvarez Garrido;4º Primaria;9 años;ES;Sí;Sin gluten;no;105,60
+AL2024058;Beatriz Marín Hernández;4º Primaria;10;ES;No;-;Ninguna;0,00
+AL2024059;Adrián Ruiz Durán;5º Primaria;10;ES;Sí;Normal;no;105,60
+AL2024060;Raúl Romero Calvo;2º Primaria;8;CO;Sí;Vegetariano;Ninguna;105,60
+AL2024061;Rubén González Ferrer  ;5º Primaria;10;ES;Sí;Normal;Marisco;105,60
+AL2024062;Isabel Rodríguez Moreno;2º Primaria;8;CO;Sí;Normal;Gluten;105,60
+AL2024063;Francisco Guerrero Fernández;6º Primaria;11;MA;Sí;Normal;Gluten;105,60
+AL2024064;José López Gallego;1º Primaria;6;ES;No;-;ninguna;0,00
+AL2024065;Elena Guerrero Méndez;4º Primaria;9;MA;N;-;;0,00
+AL2024066;Ainhoa Molina Calvo;1º Primaria;6;ES;Sí;Normal;Marisco;105,60
+AL2024067;Óscar Márquez Durán;2º Primaria;7;ES;Sí;Normal;ninguna;105,60
+AL2024068;Hugo García Ferrer;1º Primaria;7;CN;no;-;ninguna;0,00
+AL2024069;Andrés Serrano Martínez;6º Primaria;12;ES;Sí;Vegetariano;no;105,60
+AL2024070;Martina González Molina;1º Primaria;6;ES;x;Sin gluten;no;105,60
+AL2024071;Sergio Vega Calvo;6º Primaria;12;ES;Sí;Normal;;105,60
+AL2024072;Antonio Ramírez Medina;1º Primaria;6;RO;Sí;Normal;ninguna;105,60
+AL2024073;Antonio Torres Gil;5º Primaria;10;RO;Sí;Normal;Gluten;105,60
+AL2024074;José Sanz Rubio;1º Primaria;6;ES;Sí;Normal;no;105,60
+AL2024075;Marta Muñoz Pérez;1º Primaria;6;ES;1;Sin lactosa;Frutos secos;105,60
+AL2024076;Pilar Martínez Navarro;3º Primaria;8;ES;Sí;Normal;;105,60
+AL2024077;Ángel Iglesias Jiménez;4º Primaria;9;RO;Sí;Sin gluten;NINGUNA;105,60
+AL2024078;Rocío  Rubio Vega;5º Primaria;10;RO;Sí;Normal;no;105,60
+AL2024079;Noelia Medina Martín;4º Primaria;9;MA;Sí;Normal;Marisco;105,60
+AL2024080;Ángel Molina Núñez;2º Primaria;7;ES;No;-;NINGUNA;0,00
+AL2024081;José González Rubio;3º Primaria;9;ES;S;Sin gluten;no;105,60
+AL2024082;Laura Márquez Romero;1º Primaria;6;ES;n;-;ninguna;0,00
+AL2024083;Noelia Gutiérrez Carrasco;1º Primaria;7;ES;TRUE;Normal;Marisco;105,60
+AL2024084;Rubén García Ferrer;6º Primaria;11;CO;No;-;no;0,00
+AL2024085;Isabel Muñoz Sanz;2º Primaria;14;ES;Sí;Normal;-;105,60
+AL2024086;Alba Rodríguez Serrano;4º Primaria;10 años;ES;Sí;Normal;Gluten;105,60
+AL2024087;Núria Cabrera Marín  ;4º Primaria;9;ES;No;-;ninguna;0,00
+AL2024088;Ainhoa Ibáñez Navarro;1º Primaria;7;CN;yes;Vegetariano;NINGUNA;105,60
+AL2024089;Antonio Jiménez Sanz;2º Primaria;7;ES;TRUE;Normal;NINGUNA;105,60
+AL2024090;Irene Méndez Durán;4º Primaria;10;CO;Sí;Normal;Ninguna;105,60
+AL2024091;Carmen Moreno Ortiz;1º Primaria;7;ES;Sí;Sin lactosa;NINGUNA;105,60
+AL2024092;Rocío Ramírez Hernández;6º Primaria;11;ES;Sí;Halal;;105,60
+AL2024093;Manuel Ramírez Calvo;2º Primaria;7 años;ES;Sí;Normal;ninguna;105,60
+AL2024094;María Núñez Ramírez;5º Primaria;11;ES;TRUE;Normal;Frutos secos;105,60
+AL2024095;María Muñoz García;5º Primaria;11;ES;Sí;Normal;no;105,60
+AL2024096;Raúl Cortés León;3º Primaria;8;MA;Sí;Normal;Ninguna;105,60
+AL2024097;Lucía Ferrer Gallego;6º Primaria;12;RO;Sí;Halal;NINGUNA;105,60
+AL2024098;Iñaki Méndez Rodríguez;2º Primaria;7;ES;No;-;;0,00
+AL2024099;Nerea Gómez Martín;3º Primaria;8;CO;Sí;Halal;NINGUNA;105,60
+AL2024100;José Ortiz León;2º Primaria;7;ES;S;Halal;no;105,60
+AL2024101;Joaquín Ortiz Marín;1º Primaria;7;ES;S;Vegetariano;Frutos secos;105,60
+AL2024102;Martina Santos Rubio;1º Primaria;7 años;ES;Sí;Vegetariano;-;105,60
+AL2024103;Rubén Domínguez Navarro;6º Primaria;11 años;ES;No;-;ninguna;0,00
+AL2024104;Rocío Ramírez Ortiz;3º Primaria;8;ES;No;-;Frutos secos;0,00
+AL2024105;Joaquín Fernández Iglesias;3º Primaria;8;MA;No;-;-;0,00
+AL2024106;Hugo Márquez Vázquez;2º Primaria;7;ES;Sí;Normal;Huevo;105,60
+AL2024107;	Rocío Hernández Gil;5º Primaria;11;ES;Sí;Sin lactosa;-;105,60
+AL2024108;Daniel Jiménez González;6º Primaria;12;ES;Sí;Normal;;105,60
+AL2024109;Cristina Moreno Calvo;1º Primaria;7;ES;x;Normal;Ninguna;105,60
+AL2024110;Francisco García Gutiérrez;1º Primaria;7;MA;SI;Normal;Gluten;105,60
+AL2024111;Joaquín Romero Cano;1º Primaria;6;ES;SI;Sin gluten;-;105,60
+AL2024112;Lucía Medina Ramos;2º Primaria;8;ES;No;-;;0,00
+AL2024113;Martina Campos Lozano;6º Primaria;12;ES;Sí;Normal;NINGUNA;105,60
+AL2024114;Noelia García Pérez;2º Primaria;8;ES;Sí;Normal;ninguna;105,60
+AL2024115;Óscar Vidal Ramírez;4º Primaria;9;ES;Sí;Normal;no;105,60
+AL2024116;Isabel Gallego Ibáñez;6º Primaria;11;ES;Sí;Sin gluten;"Frutos secos; huevo";105,60
+AL2024117;Andrés Castillo Romero  ;1º Primaria;7;ES;Sí;Halal;Ninguna;105,60
+AL2024118;Joaquín Domínguez Vega;4º Primaria;9;ES;Sí;Halal;no;105,60
+AL2024119;Isabel Lozano Méndez;4º Primaria;9;ES;Sí;Vegetariano;;105,60
+AL2024120;Mercedes Rodríguez Navarro;2º Primaria;7;ES;Sí;Sin lactosa;ninguna;105,60

@@ -1,0 +1,166 @@
+fecha_servicio,hora,linea,estacion,tipo_titulo,validaciones
+2024-04-24,11:45,L03,Lavapiés,Abono Joven,2092
+2024-04-08,13:30,L3,Moncloa,Abono Joven,1038
+2024-04-29,18:15,L3,Villaverde Alto,Abono Joven,1516
+2024-04-23,23:30,L6,Moncloa,Tarjeta Multi,8
+2024-04-12,10:30,L1,Tribunal,Abono Transporte,1645
+2024-04-06,17:30,L3,Villaverde Alto,Tarjeta Multi,635
+2024-04-24,13:45,L3,Villaverde Alto,10 viajes,870
+2024-04-12,24:30,L1,Puerta del Sol,Tarjeta Multi,13
+2024-04-04,09:30,L3,Moncloa,Tarjeta Multi,899
+2024-04-06,20:15,L10,Puerta del Sur,Tarjeta Multi,1024
+2024-04-18,17:00,L3,Lavapiés,10 viajes,1623
+2024-04-20,13:45,L1,Valdecarros,Tarjeta Multi,1442
+2024-04-15,10:30,L10,Plaza de Castilla,Abono Transporte,1582
+2024-04-23,22:00,L6,Nuevos Ministerios,Sencillo,42
+2024-04-20,09:45,6,Moncloa,Abono Joven,2063
+2024-04-28,14:00,L1,Pinar de Chamartín,Abono Joven,1742
+2024-04-03,21:00,L6,Oporto,Abono Transporte,2566
+2024-04-30,18:45,L10,Plaza de Castilla,Sencillo,1444
+2024-04-23,25:00,L1,Atocha,Abono Transporte,9
+2024-04-09,13:15,L3,Callao,Tarjeta Multi,424
+2024-04-07,22:45,L6,Oporto,Abono Transporte,1005
+2024-04-22,25:00,L3,Moncloa,Abono Transporte,23
+2024-04-09,14:00,1,Valdecarros,Sencillo,888
+2024-04-10,15:15,L10,Casa de Campo,Abono Joven,2397
+2024-04-10,15:15,L10,Casa de Campo,Abono Joven,2397
+2024-04-24,09:00,L10,Tribunal,Abono Transporte,918
+2024-04-07,11:30,L1,Sol, Puerta del,Abono Transporte,2184
+2024-04-19,19:15,L1,Tribunal,Abono Transporte,2212
+2024-04-25,09:30,L1,Pinar de Chamartín,Sencillo,1219
+2024-04-21,21:00,L1,Valdecarros,Abono Transporte,223
+2024-04-14,06:30,L3,Lavapiés,Abono Joven,396
+2024-04-15,19:45,L6,Avenida de América,Tarjeta Multi,713
+2024-04-27,12:45,L3,Moncloa,Tarjeta Multi,1505
+2024-04-16,07:15,L1,Atocha,10 viajes,2596
+2024-04-25,10:45,L6,Nuevos Ministerios,Abono Transporte,2052
+2024-04-25,10:45,L6,Nuevos Ministerios,Abono Transporte,2052
+2024-04-28,24:15,L3,Puerta del Sol,Abono Joven,31
+2024-04-06,12:45,L6,Nuevos Ministerios,Abono Joven,1073
+2024-04-30,14:30,L6,Príncipe Pío,10 viajes,722
+2024-04-14,14:00,L3,Sol, Puerta del,10 viajes,635
+2024-04-09,21:30,L1,Atocha,10 viajes,2425
+2024-04-15,09:45,L-10,Tres Olivos,Tarjeta Multi,259
+2024-04-08,13:45,L10,Puerta del Sur,Tarjeta Multi,214
+2024-04-22,06:00,L6,Moncloa,Tarjeta Multi,1298
+2024-04-11,14:15,L10,Tribunal,Abono Joven,2051
+2024-04-22,17:45,L6,Avenida de América,Tarjeta Multi,848
+2024-04-13,11:45,L6,Nuevos Ministerios,Abono Joven,898
+2024-04-05,21:30,L10,Puerta del Sur,Tarjeta Multi,2193
+2024-04-22,22:30,L1,Tribunal,Sencillo,2351
+2024-04-12,10:15,L1,Tribunal,Abono Transporte,2500
+2024-04-18,16:30,L03,Villaverde Alto,Abono Transporte,1372
+2024-04-12,06:00,L1,Atocha,Tarjeta Multi,2491
+2024-04-06,10:15,L10,Plaza de Castilla,Tarjeta Multi,998
+2024-04-22,11:45,L3,Puerta del Sol,Tarjeta Multi,757
+2024-04-08,13:15,L6,Avenida de América,10 viajes,1132
+2024-04-15,13:45,L1,Tribunal,10 viajes,1265
+2024-04-25,23:45,10,Casa de Campo,Abono Joven,30
+2024-04-25,17:30,L06,Nuevos Ministerios,Sencillo,2074
+2024-04-11,17:45,L1,Valdecarros,Abono Joven,1048
+2024-04-19,10:45,L3,Villaverde Alto,Abono Transporte,50
+2024-04-12,17:30,L10,Puerta del Sur,Sencillo,2368
+2024-04-02,17:30,L1,Tribunal,Abono Transporte,1893
+2024-04-27,12:30,L3,Lavapiés,Abono Transporte,1517
+2024-04-19,24:45,L6,Avenida de América,Sencillo,37
+2024-04-17,10:15,L10,Puerta del Sur,Abono Joven,860
+2024-04-24,17:00,l1,Pinar de Chamartín,Abono Transporte,489
+2024-04-22,10:15,L1,Tribunal,Sencillo,801
+2024-04-30,18:30,L1,Tribunal,10 viajes,98
+2024-04-27,18:15,L3,Puerta del Sol,Abono Joven,640
+2024-04-10,10:45,L1,Tribunal,Sencillo,2370
+2024-04-09,23:00,L10,Tres Olivos,Abono Joven,14
+2024-04-25,10:00,L10,Casa de Campo,Sencillo,1027
+2024-04-16,20:00,L1,Puerta del Sol,Sencillo,1182
+2024-04-01,17:00,L10,Tribunal,Abono Transporte,1649
+2024-04-11,09:15,L1,Valdecarros,Abono Transporte,2302
+2024-04-25,16:15,L3,Moncloa,10 viajes,1845
+2024-04-22,13:15,L10,Plaza de Castilla,10 viajes,831
+2024-04-15,16:15,L1,Atocha,Tarjeta Multi,2374
+2024-04-30,18:15,L6,Príncipe Pío,Sencillo,942
+2024-04-15,09:45,L6,Oporto,Abono Transporte,1223
+2024-04-14,06:15,L6,Nuevos Ministerios,Sencillo,1127
+2024-04-03,14:30,L6,Nuevos Ministerios,10 viajes,835
+2024-04-26,14:45,L6,Moncloa,Abono Joven,1653
+2024-04-24,24:15,L1,Pinar de Chamartín,Abono Transporte,21
+2024-04-10,21:45,L3,Lavapiés,Tarjeta Multi,262
+2024-04-10,21:45,L3,Lavapiés,Tarjeta Multi,262
+2024-04-23,11:30,L10,Tres Olivos,10 viajes,2071
+2024-04-18,09:00,L1,Valdecarros,Sencillo,1064
+2024-04-10,06:30,L1,Atocha,Sencillo,1266
+2024-04-10,20:00,L6,Avenida de América,Sencillo,1454
+2024-04-16,06:30,L3,Lavapiés,Abono Joven,1040
+2024-04-28,16:30,L1,Atocha,Abono Joven,972
+2024-04-08,06:45,L3,Callao,10 viajes,179
+2024-04-06,10:45,L3,Villaverde Alto,Tarjeta Multi,503
+2024-04-16,08:30,L6,Avenida de América,Tarjeta Multi,1467
+2024-04-03,20:15,L3,Callao,Tarjeta Multi,1675
+2024-04-23,14:15,L6,Príncipe Pío,10 viajes,308
+2024-04-30,11:15,L1,Tribunal,Abono Transporte,2329
+2024-04-18,18:30,L-3,Moncloa,Abono Joven,661
+2024-04-26,21:30,L1,Atocha,Abono Joven,2190
+2024-04-03,15:45,L10,Plaza de Castilla,10 viajes,520
+2024-04-05,12:30,L3,Moncloa,Abono Transporte,710
+2024-04-02,12:00,L10,Casa de Campo,Abono Joven,2090
+2024-04-02,10:15,L10,Tres Olivos,Abono Joven,507
+2024-04-25,10:00,L1,Puerta del Sol,Abono Joven,1533
+2024-04-02,11:00,L10,Puerta del Sur,Tarjeta Multi,598
+2024-04-21,06:00,L6,Oporto,10 viajes,1619
+2024-04-10,07:45,L10,Tres Olivos,Abono Joven,1369
+2024-04-30,12:15,10,Plaza de Castilla,Sencillo,1892
+2024-04-28,22:45,L10,Puerta del Sur,10 viajes,435
+2024-04-01,17:00,L6,Moncloa,Sencillo,2020
+2024-04-07,12:30,3,Puerta del Sol,Abono Joven,1298
+2024-04-27,06:15,L6,Avenida de América,Sencillo,1956
+2024-04-21,10:00,L3,Moncloa,10 viajes,861
+2024-04-07,12:45,L10,Plaza de Castilla,10 viajes,1871
+2024-04-20,06:15,L3,Villaverde Alto,10 viajes,871
+2024-04-20,06:15,L3,Villaverde Alto,10 viajes,871
+2024-04-11,09:15,L3,Villaverde Alto,Abono Transporte,1270
+2024-04-16,12:45,L10,Tres Olivos,Abono Joven,726
+2024-04-04,20:30,L6,Moncloa,Abono Transporte,2442
+2024-04-22,07:45,L1,Atocha,Abono Transporte,2231
+2024-04-06,12:30,L6,Oporto,Abono Joven,850
+2024-04-10,11:30,L6,Moncloa,Abono Transporte,2438
+2024-04-08,19:45,L10,Puerta del Sur,Tarjeta Multi,2335
+2024-04-06,08:45,Línea 1,Valdecarros,Abono Joven,1589
+2024-04-04,13:45,L01,Pinar de Chamartín,10 viajes,2478
+2024-04-17,12:30,L1,Atocha,Abono Joven,1543
+2024-04-27,24:00,L3,Villaverde Alto,Tarjeta Multi,34
+2024-04-08,15:00,L10,Puerta del Sur,10 viajes,2047
+2024-04-18,22:15,L3,Moncloa,Abono Transporte,2383
+2024-04-12,24:45,L1,Atocha,Sencillo,19
+2024-04-25,09:45,Línea 6,Nuevos Ministerios,Abono Joven,886
+2024-04-21,17:45,L6,Oporto,Tarjeta Multi,972
+2024-04-15,23:00,L1,Atocha,Sencillo,36
+2024-04-15,23:00,L1,Atocha,Sencillo,36
+2024-04-09,10:45,L1,Sol, Puerta del,Abono Joven,2140
+2024-04-25,12:45,L1,Tribunal,Abono Joven,2463
+2024-04-18,10:45,L10,Tres Olivos,Sencillo,387
+2024-04-17,24:15,L1,Tribunal,10 viajes,29
+2024-04-09,08:45,L10,Casa de Campo,Sencillo,2136
+2024-04-21,11:45,L6,Avenida de América,Abono Transporte,308
+2024-04-14,20:45,L10,Puerta del Sur,10 viajes,1194
+2024-04-11,07:45,L1,Tribunal,Tarjeta Multi,2501
+2024-04-01,15:15,L1,Sol, Puerta del,Tarjeta Multi,2417
+2024-04-16,09:45,L01,Atocha,Abono Joven,247
+2024-04-25,16:00,L-6,Nuevos Ministerios,Tarjeta Multi,2356
+2024-04-17,11:00,l10,Tribunal,Abono Transporte,957
+2024-04-20,21:45,L3,Callao,Tarjeta Multi,1382
+2024-04-28,23:30,L10,Tres Olivos,10 viajes,36
+2024-04-02,11:00,L6,Nuevos Ministerios,Tarjeta Multi,281
+2024-04-16,22:00,L6,Oporto,Tarjeta Multi,1521
+2024-04-05,22:00,L1,Pinar de Chamartín,Sencillo,1289
+2024-04-13,15:15,L3,Moncloa,Tarjeta Multi,2153
+2024-04-10,19:00,L10,Puerta del Sur,Tarjeta Multi,1885
+2024-04-10,20:30,L10,Tres Olivos,Abono Joven,994
+2024-04-08,17:30,6,Príncipe Pío,Abono Transporte,1335
+2024-04-15,15:00,L6,Príncipe Pío,Abono Transporte,1566
+2024-04-02,25:15,L1,Puerta del Sol,Abono Joven,6
+2024-04-05,21:15,L1,Pinar de Chamartín,Abono Joven,2182
+2024-04-29,16:15,Línea 6,Nuevos Ministerios,10 viajes,1038
+2024-04-11,17:30,L3,Villaverde Alto,Abono Joven,1339
+2024-04-05,14:00,l3,Villaverde Alto,Tarjeta Multi,935
+2024-04-19,14:45,L3,Moncloa,Abono Joven,234
+2024-04-22,17:30,L10,Tres Olivos,Sencillo,1959
+2024-04-02,12:00,L1,Pinar de Chamartín,10 viajes,1276

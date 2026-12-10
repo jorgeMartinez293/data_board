@@ -1,0 +1,131 @@
+socio_id,nombre,email,telefono,fecha_nacimiento,fecha_alta,plan,cuota,estado,fecha_baja
+G00001,Lucía Domínguez,lucia.dominguez42@hotmail.com,651-089-335,23/10/1975,22/01/2019,Básico,29.90,Activo,
+G00002,Irene Sanz,irene.sanz2@yahoo.es,686582961,18/11/1960,03/05/2022,Premium,49.90,Activo,
+G00003,Cristina Carrasco,Cristina.carrasco5@hotmail.com,642725504,09/01/1996,18/01/2019,Básico,29.90,Activo,
+G00004,Álvaro Carrasco,alvaro.carrasco24@gmail.com,680063359,15/08/1966,24/09/2024,Joven,24.90,Activo,
+G00005,Núria Fernández,nuria.fernandez46@gmail.com,663185791,08/12/1957,15/09/2020,Básico,29.90,Activo,
+G00006,Laura Vidal,laura.vidal50@outlook.es,697-138-116,17/03/2001,30/04/2024,Mañanas,22.50,Baja,10/12/2024
+G00007,Ángel Santos,angel.santos45@gmail.com,(+34) 628459076,06/04/1995,29/12/2020,Básico,29.90,Activo,
+G00008,Núria Pérez,nuria.perez47@yahoo.es,680251446,20/07/1986,20/05/2024,Básico,29.90,Activo,
+G00009,Javier Torres,javier.torres83@hotmail.com,(+34) 609060617,03/09/1962,04/08/2021,Mañanas,22.50,Activo,
+G00010,Núria Martínez,nuria.martinez92@hotmail.com,686069373,06/09/1978,11/04/2019,Básico,29.90,Activo,
+G00011,Rubén Garrido,ruben.garrido40@outlook.es,660103469,18/06/1956,07/07/2024,Premium,49.90,Activo,
+G00012,Raúl Iglesias,raul.iglesias72@telefonica.net,698476200,19/01/2006,05/12/2021,Mañanas,"22,50€",Activo,
+G00013,Francisco Gutiérrez,francisco.gutierrez29@telefonica.net,627333720,10/10/2003,06/04/2022,Básico,29.90,Activo,
+G00014,Rocío Alonso,rocio.alonso1@gmail.com,(+34) 679789625,29/10/1981,04/01/2024,Premium,49.90,Activo,
+G00015,Ainhoa Jiménez,ainhoa.jimenez22@telefonica.net,614563745,16/08/1985,08/05/2022,Joven,"24,9 EUR",Activo,
+G00016,Jordi Méndez,jordi.mendez82@yahoo.es,608080607,07/12/1961,09/01/2023,Joven,24.90,Activo,15/07/2023
+G00017,Elena Gallego,elena.gallego28@yahoo.es,699217926,04/03/1983,07/06/2020,Premium,49.90,Activo,
+G00018,Martina Rubio,martina.rubio4@outlook.es,666695297,08/11/1994,05/07/2019,Básico,"29,90€",Activo,
+G00019,Lucía Pérez,lucia.perez90@telefonica.net,682414986,21/06/1961,09/04/2019,Joven,24.90,Activo,
+G00020,Marta Santos,marta.santos35@yahoo.es,671062044,14/04/1983,14/10/2021,Básico,"29,90€",Baja,07/07/2022
+G00021,Cristina López, cristina.lopez17@telefonica.net,686190435,27/08/2005,30/01/2021,Premium,49.90,Activo,
+G00022,Jordi Rubio,jordi.rubio14@gmail.com,674721311,16/05/1995,22/09/2024,Premium,49.90,Activo,
+G00023,Óscar García,oscar.garcia82@hotmail.com,617602588,21/07/1984,25/07/2021,Premium,49.90,Baja,13/02/2022
+G00024,Ainhoa Díaz,ainhoa.diaz90@hotmail.com,644970643,03/02/2003,27/05/2020,Joven,€24.90,Activo,
+G00025,Ainhoa Gallego,ainhoa.gallego18@gmail.com,662023560,17/04/1989,03/08/2024,Básico,29.90,Activo,
+G00026,Andrés Rodríguez,andres.rodriguez26@telefonica.net,609025599,20/03/1986,16/02/2021,Premium,49.90,Activo,
+G00027,Óscar Calvo,oscar.calvo26@hotmail.com,620510446,12/07/1958,05/05/2022,Premium,49.90,Activo,
+G00028,Pilar Gil,pilar.gil15@yahoo.es,668856622,19/08/2002,11/02/2020,Premium,49.90,Baja,14/04/2020
+G00029,Víctor Rodríguez,victor.rodriguez22@outlook.es,611-355-292,14/08/2002,01/02/2024,Joven,24.90,Activo,
+G00030,Irene Martín,irene.martin87@gmail.com,650 44 11 32,30/05/1973,12/03/2023,Premium,49.90,Activo,
+G00031,Joaquín Díaz,joaquin.diaz66@telefonica.net,651992010,31/01/1990,26/10/2021,Básico,29.90,Baja,01/03/2022
+G00032,Javier Cano,javier.cano10+gym@outlook.es,686386099,07/01/1986,29/11/2019,Mañanas,22.50,Activo,
+G00033,Manuel Vega,manuel.vega12@hotmail.com,640-071-155,18/03/1985,21/04/2023,Premium,49.90,Baja,06/02/2024
+G00034,María Campos,maria.campos67@outlook.es,674722890,01/01/1900,07/07/2022,Básico,29.90,Baja,04/01/2024
+G00035,Jordi Romero,jordi.romero46@outlook.es,601301208,19/07/1956,07/02/2020,Mañanas,22.50 €,Activo,
+G00036,Núria León,nuria.leon24@telefonica.net,625833959,02/08/1972,21/02/2019,Básico,29.90,Activo,
+G00037,Iñaki Pérez,inaki.perez99@yahoo.es,653284033,08/03/2001,26/03/2019,Mañanas,22.50,Baja,18/08/2020
+G00038,Raúl Ferrer,raul.ferrer28@gmail.com,604140684,17/05/2006,07/10/2023,Premium,"49,9 EUR",Activo,
+G00039,Laura López,Laura.lopez9@telefonica.net,659435560,03/10/1975,21/04/2022,Joven,24.90,Activo,
+G00040,Daniel Herrera,daniel.herrera66@telefonica.net,645 34 25 18,28/01/1955,07/04/2024,Joven,24.90,Activo,
+G00041,Noelia Navarro,noelia.navarro54@outlook.es,+34 633 977 682,23/07/1955,12/05/2021,Mañanas,22.50,Activo,
+G00042,Mercedes Castro, mercedes.castro94@hotmail.com,669015987,15/05/1997,22/02/2023,Premium,49.90,Activo,
+G00043,Rubén Romero,ruben.romero66@gmail.com,663001430,25/08/1987,15/12/2022,Básico,29.90,Baja,30/12/2023
+G00044,Isabel Castro,isabel.castro76@yahoo.es ,600372458,03/06/2004,11/08/2023,Básico,29.90,Activo,
+G00045,Raúl Castro,raul.castro54@outlook.es,670796279,28/03/1979,11/05/2024,Básico,"29,90€",Activo,
+G00046,Ángel Prieto,angel.prieto76@telefonica.net,677417319,27/03/2002,28/01/2023,Mañanas,22.50,Activo,
+G00047,Andrés Ferrer,andres.ferrer97+gym@outlook.es,634010858,01/01/1999,02/02/2024,Joven,24.90,Activo,
+G00048,Pilar Durán,Pilar.duran5@gmail.com,684573949,24/10/2002,06/01/2019,Premium,49.90,Baja,17/06/2019
+G00049,Alba Sanz,alba.sanz62@hotmail.com,654 98 80 05,13/06/1970,10/04/2021,Mañanas,22.50,Activo,
+G00050,José Gómez,jose.gomez30@telefonica.net,676011229,21/09/1998,30/12/2019,Mañanas,22.50,Activo,
+G00051,Mercedes Peña,MERCEDES.PENA80@GMAIL.COM,601170059,18/10/2004,09/04/2022,Joven,24.90,Baja,23/09/2022
+G00052,Raúl Vidal,raul.vidal29@outlook.es,641131191,26/11/1997,24/11/2019,Mañanas,22.50,Activo,01/06/2020
+G00053,Núria Santos,nuria.santos37@gmail.com,+34 660 720 098,29/06/1999,08/02/2022,Mañanas,22.50,Activo,
+G00054,Antonio Álvarez,antonio.alvarez18@hotmail.com,+34 682 874 443,14/10/1977,09/02/2021,Joven,24.90,Activo,
+G00055,Martina Rubio,martina.rubio20@yahoo.es,671814876,27/08/1970,05/09/2019,Premium,49.90 €,Activo,
+G00056,Carmen Santos,carmen.santos31@telefonica.net,(+34) 649676596,20/06/1971,09/11/2021,Joven,24.90,Activo,
+G00057,María Herrera,maria.herrera45@gmail.com,636815151,13/12/1978,04/09/2023,Premium,49.90,Activo,
+G00058,Marta Navarro,marta.navarro76@gmail.com,695128770,25/10/1962,10/11/2022,Básico,29.90,Activo,
+G00059,Beatriz Álvarez,beatriz.alvarez42@telefonica.net,+34 608 827 738,08/08/1984,14/08/2023,Joven,24.90,Activo,
+G00060,Martina Ortiz,martina.ortiz87@hotmail.com,603446481,29/06/1976,06/01/2020,Mañanas,22.50,Baja,26/02/2021
+G00061,Ainhoa Rodríguez,ainhoa.rodriguez50@outlook.es,686552770,18/02/2005,11/09/2019,Joven,€24.90,Activo,
+G00062,Núria Santos,nuria.santos79@gmail.com,671684707,22/09/1990,03/04/2020,Básico,€29.90,Activo,
+G00063,Joaquín González,joaquin.gonzalez2@outlook.es,638363292,06/10/1975,06/01/2020,Premium,49.90 €,Activo,
+G00064,Martina Cano,martina.cano11@outlook.es,613244937,30/04/1973,11/06/2020,Básico,29.90,Activo,
+G00065,Núria Martín,nuria.martin24@hotmail.com,0034699805078,06/08/1998,20/12/2019,Joven,24.90,Activo,
+G00066,Carmen Iglesias,carmen.iglesias47@hotmail.com,655973625,21/04/2000,04/11/2020,Joven,24.90 €,Baja,11/01/2021
+G00067,Ainhoa Rodríguez,ainhoa.rodriguez16@telefonica.net,0034609240120,25/02/1979,12/12/2021,Premium,49.90,Activo,
+G00068,Irene Navarro,irene.navarro58@gmail.com,+34 669 903 178,20/10/1969,31/05/2023,Joven,24.90,Baja,28/08/2023
+G00069,Marta Cano,marta.cano26@telefonica.net,603028411,10/05/2000,25/03/2023,Mañanas,€22.50,Activo,
+G00070,Mercedes Ferrer,mercedes.ferrer83@telefonica.net,641572117,01/01/1900,14/10/2023,Mañanas,22.50,Activo,
+G00071,Víctor Fernández,victor.fernandez58@telefonica.net,653594717,01/03/1997,05/02/2020,Mañanas,22.50,Activo,
+G00072,Daniel Ortiz,daniel.ortiz83+gym@telefonica.net,691666898,24/09/2005,19/06/2024,Joven,24.90,Activo,
+G00073,Cristina González,cristina.gonzalez44@gmail.com,623954112,09/07/1966,14/01/2024,Premium,49.90,Activo,
+G00074,Ángel Cano,angel.cano79@hotmail.com,0034689025529,09/07/2003,18/03/2023,Básico,29.90,Activo,
+G00075,Beatriz Cortés,beatriz.cortes80@outlook.es,+34 626 607 412,26/12/1956,01/12/2019,Mañanas,22.50,Activo,
+G00076,Daniel Garrido,daniel.garrido87@yahoo.es,643157355,24/11/1979,11/10/2020,Joven,24.90,Activo,
+G00077,Rubén Núñez,ruben.nunez11@telefonica.net,666820413,15/09/2003,10/04/2023,Mañanas,22.50,Activo,
+G00078,Joaquín Garrido,joaquin.garrido97@telefonica.net,(+34) 685481300,01/07/1967,19/02/2020,Mañanas,22.50,Activo,
+G00079,Óscar Cano,OSCAR.CANO49@YAHOO.ES,630314745,18/02/1983,03/08/2020,Mañanas,22.50,Activo,
+G00080,Óscar Castro,oscar.castro23@gmail.com,607060666,05/04/1974,22/11/2022,Básico,29.90,Baja,06/06/2024
+G00081,Marta Fernández,marta.fernandez95@gmail.com,674668366,06/05/2001,04/03/2021,Básico,29.90,Activo,
+G00082,Rocío Navarro,rocio.navarro31@telefonica.net,665862695,27/11/1992,10/04/2021,Joven,24.90,Activo,19/10/2021
+G00083,Mercedes Carrasco,mercedes.carrasco32+gym@gmail.com,623525180,28/11/1965,10/03/2019,Joven,24.90,Activo,
+G00084,Raúl Castro,raul.castro17@gmail.com,656977458,20/04/1986,27/03/2020,Premium,49.90,Activo,
+G00085,Óscar Marín,oscar.marin69@yahoo.es,651537683,18/06/1991,30/04/2021,Básico,29.90,Activo,
+G00086,Núria Peña,nuria.pena48@yahoo.es,666866395,07/02/1984,26/04/2023,Básico,"29,9 EUR",Baja,14/04/2024
+G00087,Javier Fuentes,javier.fuentes98@telefonica.net,655985226,09/04/1956,19/11/2023,Premium,49.90,Activo,
+G00088,Joaquín Ibáñez, joaquin.ibanez65@gmail.com,645979077,08/12/1957,03/09/2019,Mañanas,22.50,Activo,
+G00089,Cristina Márquez,cristina.marquez95@hotmail.com,691507536,10/10/1973,12/12/2023,Premium,49.90,Activo,
+G00090,Núria Durán,nuria.duran44@telefonica.net,603296812,08/11/1968,07/10/2022,Joven,24.90,Activo,
+G00091,Cristina Molina,cristina.molina54@telefonica.net,619319205,05/08/1977,20/12/2023,Mañanas,22.50,Activo,
+G00092,Hugo Vega,hugo.vega56@telefonica.net,684012146,18/08/1978,28/09/2021,Premium,49.90,Activo,
+G00093,Francisco Durán,francisco.duran88@telefonica.net,613996903,13/08/1990,20/05/2022,Mañanas,22.50 €,Activo,
+G00094,José Guerrero,jose.guerrero24@telefonica.net,618742549,29/07/1976,20/10/2024,Mañanas,"22,50€",Activo,
+G00095,Martina Ramos,martina.ramos10@yahoo.es,628976653,01/01/1900,26/12/2021,Básico,29.90,Activo,
+G00096,Irene Lozano,IRENE.LOZANO81@YAHOO.ES,662840030,25/04/1996,31/12/2021,Joven,24.90,Activo,
+G00097,Javier Calvo,javier.calvo81@gmail.com,676965781,23/08/1968,21/12/2023,Premium,49.90,Activo,
+G00098,Óscar Serrano, oscar.serrano32@outlook.es,613329488,22/06/1963,31/10/2019,Joven,24.90,Activo,
+G00099,Iñaki Ramos,inaki.ramos11@gmail.com,631 29 99 12,13/11/1992,27/10/2019,Premium,49.90,Activo,
+G00100,Martina Sanz,martina.sanz3@yahoo.es,604-011-111,27/02/1987,09/05/2023,Joven,24.90,Baja,13/07/2023
+G00101,Noelia Vidal,noelia.vidal66@telefonica.net ,628713543,06/02/1974,09/02/2022,Básico,29.90,Activo,
+G00102,Noelia Ortiz,noelia.ortiz86@hotmail.com,681452368,19/06/2000,18/10/2024,Premium,49.90,Activo,
+G00103,Daniel Pérez,daniel.perez7@hotmail.com ,601403224,15/03/1958,04/03/2023,Joven,24.90,Activo,
+G00104,Ángel Muñoz,angel.munoz55@outlook.es,650561613,01/01/1900,05/12/2022,Mañanas,22.50,Baja,23/10/2023
+G00105,Irene Rodríguez,irene.rodriguez90@telefonica.net,659455874,29/10/1993,27/06/2019,Premium,49.90,Activo,
+G00106,Rocío Carrasco,rocio.carrasco24@telefonica.net,632346647,26/08/1977,21/09/2024,Joven,"24,9 EUR",Baja,06/03/2026
+G00107,Martina León,martina.leon84@hotmail.com,0034612532023,11/06/1962,06/04/2024,Joven,24.90,Baja,24/10/2024
+G00108,Adrián Medina,adrian.medina53@telefonica.net,0034654945640,27/04/2003,17/02/2022,Mañanas,22.50,Activo,
+G00109,Carmen Ferrer,carmen.ferrer59@hotmail.com,679789275,01/01/1900,10/09/2019,Básico,29.90,Activo,
+G00110,Raúl Cano,raul.cano48@hotmail.com,610037978,28/11/1972,23/08/2020,Premium,49.90,Activo,
+G00111,Cristina Castro,cristina.castro13@gmail.com,619150066,05/01/1963,21/12/2021,Básico,29.90,Activo,02/02/2022
+G00112,Hugo Jiménez,hugo.jimenez32@gmail.com,640690698,09/08/1998,17/06/2019,Premium,49.90,Activo,
+G00113,Sofía Medina,sofia.medina83@yahoo.es,620199817,10/05/2001,18/02/2023,Premium,49.90,Activo,
+G00114,Isabel Moreno,ISABEL.MORENO57@HOTMAIL.COM,695527571,21/03/1979,30/11/2021,Joven,24.90,Activo,
+G00115,Cristina Blanco,cristina.blanco12@gmail.com,661574620,11/12/2006,28/02/2022,Joven,€24.90,Activo,
+G00116,Noelia Martín,NOELIA.MARTIN9@TELEFONICA.NET,680099670,30/03/1962,03/08/2024,Joven,24.90,Activo,
+G00117,Noelia Cano,noelia.cano6@gmail.com,678800103,27/08/1981,02/10/2020,Básico,29.90 €,Activo,
+G00118,Noelia Rodríguez,noelia.rodriguez50@outlook.es,686459570,30/01/1992,08/12/2020,Básico,29.90,Activo,
+G00119,Andrés Guerrero,andres.guerrero24@outlook.es,642845853,21/06/1998,24/04/2024,Premium,49.90 €,Activo,
+G00120,Adrián Pérez,adrian.perez97@hotmail.com,632396783,10/07/1975,28/11/2021,Mañanas,22.50,Activo,
+G00121,Jordi Ramos,jordi.ramos17@yahoo.es,0034637762782,19/03/1988,30/12/2019,Básico,29.90,Activo,
+G00122,Óscar Medina,oscar.medina4@hotmail.com,697823518,12/07/2003,02/11/2023,Joven,24.90,Activo,
+G00123,Elena Marín,elena.marin82@yahoo.es,695 43 89 85,25/08/1986,27/08/2020,Básico,29.90,Activo,
+G00124,Beatriz Romero,beatriz.romero49@outlook.es,+34 630 353 904,21/12/1995,20/08/2019,Joven,24.90,Baja,11/03/2020
+G00125,Javier Méndez,javier.mendez41@hotmail.com,0034659779440,23/08/1988,22/04/2021,Mañanas,22.50,Activo,
+G00126,Beatriz Blanco,beatriz.blanco91@yahoo.es,637 96 43 50,05/07/1980,25/04/2020,Básico,29.90,Activo,
+G00127,Rubén Cabrera,ruben.cabrera64@outlook.es,687509216,25/12/1968,08/08/2022,Joven,24.90,Activo,
+G00128,Nerea Castro,nerea.castro99@yahoo.es,666813047,07/01/1975,19/06/2024,Premium,"49,90€",Baja,14/10/2025
+G00129,Lucía Gutiérrez,lucia.gutierrez29@outlook.es,632828756,15/05/1980,30/08/2020,Premium,49.90,Activo,
+G00130,Elena Castillo,elena.castillo31@outlook.es,609735610,01/01/1900,04/01/2021,Joven,24.90,Activo,

@@ -1,0 +1,8 @@
+objeto,tipo,fecha_obs,hora_inicio,hora_fin,magnitud_aparente,distancia_al,exposiciones,seg_por_exposicion,tiempo_total_s
+M31,galaxia,2024-10-05,21:30,23:10,3.4,2537000,40,120,4800
+M42,nebulosa,2024-12-14,23:15,01:05,4.0,1344,60,60,3600
+M13,cúmulo globular,2024-06-08,22:40,23:55,5.8,22200,30,90,2700
+NGC 7000,nebulosa,2024-08-02,22:00,02:30,4.0,2590,80,180,14400
+M57,nebulosa planetaria,2024-07-20,23:30,00:20,8.8,2570,25,60,1500
+M45,cúmulo abierto,2024-11-29,20:05,21:00,1.6,444,50,30,1500
+M51,galaxia,2025-04-25,22:20,03:10,8.4,23000000,120,120,14400

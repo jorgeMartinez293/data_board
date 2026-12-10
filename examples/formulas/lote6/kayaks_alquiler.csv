@@ -1,0 +1,8 @@
+fecha,hora_inicio,hora_fin,embarcación,plazas,personas,tarifa_hora_eur,fianza_eur
+2026-07-03,10:00,12:30,K1 individual,1,1,12,50
+2026-07-03,11:15,13:45,K2 doble,2,2,18,80
+2026-07-04,09:30,10:30,Canoa,3,3,22,100
+2026-07-05,16:00,19:00,K2 doble,2,1,18,80
+2026-07-05,17:20,18:05,Paddle surf,1,1,10,40
+2026-07-06,10:45,14:15,Canoa,3,2,22,100
+2026-07-07,12:00,13:30,K1 individual,1,1,12,50

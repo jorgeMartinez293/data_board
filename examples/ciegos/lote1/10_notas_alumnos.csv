@@ -1,0 +1,201 @@
+alumno,grupo,asignatura,trimestre,nota
+"Castro Núñez, Sergio",2A,Matemáticas,1T,4.7
+"Castro Núñez, Sergio",2A,Lengua Castellana,1T,5.7
+"Castro Núñez, Sergio",2A,Física y Química,1T,6.6
+"Castro Núñez, Sergio",2A,Ingles,1T,4.6
+"Molina Ortiz, Daniel",2A,Matemáticas,1T,"8,1"
+"Molina Ortiz, Daniel",2A,Lengua Castellana,1T,4.4
+"Molina Ortiz, Daniel",2A,Física y Química,1T,8.3
+"Molina Ortiz, Daniel",2A,Ingles,1T,9.9
+"González Marín, Marta",2A,Matemáticas,1T,7.5
+"González Marín, Marta",2A,Lengua Castellana,1T,8.2
+"González Marín, Marta",2A,Física y Química,1T,7.1
+"González Marín, Marta",2A,Inglés,1T,6.1
+"López Muñoz, Raquel",2A,Matemáticas,1T,Exento
+"López Muñoz, Raquel",2A,Lengua Castellana,1T,7.8
+"López Muñoz, Raquel",2A,Fisica y Quimica,1T,6.2
+"López Muñoz, Raquel",2A,Inglés,1T,5.1
+"Ramírez Gómez, Carmen",2A,Matemáticas,1T,6.9
+"Ramírez Gómez, Carmen",2A,Lengua,1T,4.1
+"Ramírez Gómez, Carmen",2A,Física y Química,1T,5.5
+"Ramírez Gómez, Carmen",2A,Inglés,1T,3.5
+"Ramírez Alonso, Begoña",2A,Matemáticas,1T,3.9
+"Ramírez Alonso, Begoña",2A,Lengua Castellana,1T,4.9
+"Ramírez Alonso, Begoña",2A,Física y Química,1T,2.4
+"Ramírez Alonso, Begoña",2A,Inglés,1T,2.8
+"Ruiz Gutiérrez, Pilar",2A,Matemáticas,1T,9.7
+"Ruiz Gutiérrez, Pilar",2A,Lengua Castellana,1T,10.0
+"Ruiz Gutiérrez, Pilar",2A,Física y Química,1T,8.5
+"Ruiz Gutiérrez, Pilar",2A,Inglés,1T,5.1
+"Molina Muñoz, Lucía",2A,Matemáticas,1T,5.6
+"Molina Muñoz, Lucía",2A,Lengua Castellana,1T,8.0
+"Molina Muñoz, Lucía",2A,Física y Química,1T,4.6
+"Molina Muñoz, Lucía",2A,INGLÉS,1T,6.0
+"Ramos González, Noelia",2A,Matemáticas,1T,4.5
+"Ramos González, Noelia",2A,Lengua Castellana,1T,"6,3"
+"Ramos González, Noelia",2A,Física y Química,1T,6.4
+"Ramos González, Noelia",2A,Inglés,1T,6.9
+"Gómez Hernández, Carlos",2A,Matemáticas,1T,6.4
+"Gómez Hernández, Carlos",2A,Lengua Castellana,1T,4.0
+"Gómez Hernández, Carlos",2A,Física y Química,1T,4.8
+"Gómez Hernández, Carlos",2A,Inglés,1T,4.8
+"Vázquez Muñoz, Irene",2A,Matemáticas,1T,3.9
+"Vázquez Muñoz, Irene",2A,Lengua Castellana,1T,7.0
+"Vázquez Muñoz, Irene",2A,Física y Química,1T,4.6
+"Vázquez Muñoz, Irene",2A,Inglés,1T,5.7
+"Blanco Serrano, Irene",2A,Matemáticas,1T,"3,1"
+"Blanco Serrano, Irene",2A,Lengua,1T,NP
+"Blanco Serrano, Irene",2A,FyQ,1T,5.1
+"Blanco Serrano, Irene",2A,Inglés,1T,4.4
+"Medina Navarro, Ana",2A,Matemáticas,1T,8.9
+"Medina Navarro, Ana",2A,Lengua Castellana,1T,9.3
+"Medina Navarro, Ana",2A,Física y Química,1T,7.2
+"Medina Navarro, Ana",2A,Inglés,1T,9.1
+"Ramírez Muñoz, Carlos",2B,Matemáticas,1T,8.8
+"Ramírez Muñoz, Carlos",2B,Lengua Castellana,1T,"7,9"
+"Ramírez Muñoz, Carlos",2B,Física y Química,1T,"6,8"
+"Ramírez Muñoz, Carlos",2B,Inglés,1T,7.2
+"Ortiz Gutiérrez, Antonio",2B,Matemáticas,1T,8.5
+"Ortiz Gutiérrez, Antonio",2B,Lengua Castellana,1T,7.9
+"Ortiz Gutiérrez, Antonio",2B,Física y Química,1T,10.0
+"Ortiz Gutiérrez, Antonio",2B,Inglés,1T,8.3
+"Martínez Martín, Adrián",2B,Matemáticas,1T,8.7
+"Martínez Martín, Adrián",2B,Lengua Castellana,1T,5.9
+"Martínez Martín, Adrián",2B,Física y Química,1T,5.7
+"Martínez Martín, Adrián",2B,Inglés,1T,8.5
+"Vázquez Martín, Alba",2B,Matemáticas,1T,4.5
+"Vázquez Martín, Alba",2B,Lengua Castellana,1T,"4,7"
+"Vázquez Martín, Alba",2B,Física y Química,1T,5.1
+"Vázquez Martín, Alba",2B,Inglés,1T,4.9
+"Blanco Jiménez, Francisco",2B,Matemáticas,1T,5.0
+"Blanco Jiménez, Francisco",2B,Lengua Castellana,1T,6.8
+"Blanco Jiménez, Francisco",2B,Física y Química,1T,6.4
+"Blanco Jiménez, Francisco",2B,Inglés,1T,5.3
+"Serrano Ramírez, Rafael",2B,Matemáticas,1T,8.6
+"Serrano Ramírez, Rafael",2B,Lengua Castellana,1T,5.5
+"Serrano Ramírez, Rafael",2B,Física y Química,1T,7.2
+"Serrano Ramírez, Rafael",2B,Inglés,1T,8.9
+"Romero Martín, Paula",2B,Matemáticas,1T,"6,9"
+"Romero Martín, Paula",2B,Lengua Castellana,1T,8.1
+"Romero Martín, Paula",2B,Física y Química,1T,5.1
+"Romero Martín, Paula",2B,Inglés,1T,6.3
+"Romero Molina, Francisco",2B,Matemáticas,1T,7.6
+"Romero Molina, Francisco",2B,Lengua Castellana,1T,5.8
+"Romero Molina, Francisco",2B,Física y Química,1T,5.7
+"Romero Molina, Francisco",2B,Inglés,1T,5.6
+"Ruiz Ruiz, Marta",2B,Matemáticas,1T,7.5
+"Ruiz Ruiz, Marta",2B,Lengua Castellana,1T,"4,0"
+"Ruiz Ruiz, Marta",2B,Física y Química,1T,Exento
+"Ruiz Ruiz, Marta",2B,Inglés,1T,5.1
+"Navarro Serrano, Nuria",2B,Matemáticas,1T,5.3
+"Navarro Serrano, Nuria",2B,Lengua Castellana,1T,8.2
+"Navarro Serrano, Nuria",2B,Física y Química,1T,7.4
+"Navarro Serrano, Nuria",2B,Inglés,1T,6.3
+"Sanz González, José",2B,Matemáticas,1T,5.6
+"Sanz González, José",2B,Lengua Castellana,1T,7.9
+"Sanz González, José",2B,Física y Química,1T,"5,3"
+"Sanz González, José",2B,Inglés,1T,5.8
+"Muñoz Martínez, Raquel",2B,Matemáticas,1T,3.9
+"Muñoz Martínez, Raquel",2B,Lengua Castellana,1T,4.5
+"Muñoz Martínez, Raquel",2B,FyQ,1T,6.7
+"Muñoz Martínez, Raquel",2B,Inglés,1T,6.1
+"Castro Núñez, Sergio",2A,Matemáticas,2T,5.1
+"Castro Núñez, Sergio",2A,Lengua Castellana,2T,"5,3"
+"Castro Núñez, Sergio",2A,Física y Química,2T,5.3
+"Castro Núñez, Sergio",2A,Inglés,2T,7.4
+"Molina Ortiz, Daniel",2A,Matemáticas,2T,9.7
+"Molina Ortiz, Daniel",2A,Lengua Castellana,2T,8.6
+"Molina Ortiz, Daniel",2A,Física y Química,2T,9.3
+"Molina Ortiz, Daniel",2A,Inglés,2T,8.7
+"González Marín, Marta",2A,Matemáticas,2T,9.7
+"González Marín, Marta",2A,Lengua Castellana,2T,6.6
+"González Marín, Marta",2A,Física y Química,2T,NP
+"González Marín, Marta",2A,INGLÉS,2T,5.2
+"López Muñoz, Raquel",2A,Matemáticas,2T,4.5
+"López Muñoz, Raquel",2A,Lengua Castellana,2T,8.3
+"López Muñoz, Raquel",2A,Física y Química,2T,7.1
+"López Muñoz, Raquel",2A,Inglés,2T,8.8
+"Ramírez Gómez, Carmen",2A,Matemáticas,2T,7.1
+"Ramírez Gómez, Carmen",2A,Lengua Castellana,2T,4.4
+"Ramírez Gómez, Carmen",2A,Física y Química,2T,8.1
+"Ramírez Gómez, Carmen",2A,Inglés,2T,5.4
+"Ramírez Alonso, Begoña",2A,Matemáticas,2T,8.1
+"Ramírez Alonso, Begoña",2A,Lengua Castellana,2T,7.2
+"Ramírez Alonso, Begoña",2A,Física y Química,2T,7.9
+"Ramírez Alonso, Begoña",2A,Inglés,2T,6.4
+"Ruiz Gutiérrez, Pilar",2A,Matemáticas,2T,7.3
+"Ruiz Gutiérrez, Pilar",2A,Lengua Castellana,2T,"6,5"
+"Ruiz Gutiérrez, Pilar",2A,Física y Química,2T,7.5
+"Ruiz Gutiérrez, Pilar",2A,Inglés,2T,6.0
+"Molina Muñoz, Lucía",2A,Matemáticas,2T,4.5
+"Molina Muñoz, Lucía",2A,Lengua Castellana,2T,3.2
+"Molina Muñoz, Lucía",2A,Física y Química,2T,5.0
+"Molina Muñoz, Lucía",2A,Inglés,2T,4.3
+"Ramos González, Noelia",2A,Matemáticas,2T,6.5
+"Ramos González, Noelia",2A,Lengua Castellana,2T,5.9
+"Ramos González, Noelia",2A,Física y Química,2T,7.4
+"Ramos González, Noelia",2A,Inglés,2T,5.5
+"Gómez Hernández, Carlos",2A,Matemáticas,2T,5.0
+"Gómez Hernández, Carlos",2A,Lengua Castellana,2T,6.8
+"Gómez Hernández, Carlos",2A,Física y Química,2T,5.4
+"Gómez Hernández, Carlos",2A,Inglés,2T,5.6
+"Vázquez Muñoz, Irene",2A,Matemáticas,2T,7.6
+"Vázquez Muñoz, Irene",2A,Lengua Castellana,2T,3.2
+"Vázquez Muñoz, Irene",2A,Física y Química,2T,4.8
+"Vázquez Muñoz, Irene",2A,Inglés,2T,"6,0"
+"Blanco Serrano, Irene",2A,Matemáticas,2T,4.2
+"Blanco Serrano, Irene",2A,Lengua Castellana,2T,4.2
+"Blanco Serrano, Irene",2A,Física y Química,2T,5.7
+"Blanco Serrano, Irene",2A,Inglés,2T,3.1
+"Medina Navarro, Ana",2A,Matemáticas,2T,2.4
+"Medina Navarro, Ana",2A,Lengua Castellana,2T,6.2
+"Medina Navarro, Ana",2A,Física y Química,2T,6.3
+"Medina Navarro, Ana",2A,Inglés,2T,4.0
+"Ramírez Muñoz, Carlos",2B,Matemáticas,2T,8.2
+"Ramírez Muñoz, Carlos",2B,Lengua Castellana,2T,"8,3"
+"Ramírez Muñoz, Carlos",2B,Física y Química,2T,97
+"Ramírez Muñoz, Carlos",2B,Inglés,2T,8.6
+"Ortiz Gutiérrez, Antonio",2B,Matemáticas,2T,8.3
+"Ortiz Gutiérrez, Antonio",2B,Lengua Castellana,2T,7.9
+"Ortiz Gutiérrez, Antonio",2B,Física y Química,2T,75
+"Ortiz Gutiérrez, Antonio",2B,Inglés,2T,6.0
+"Martínez Martín, Adrián",2B,Matemáticas,2T,6.5
+"Martínez Martín, Adrián",2B,Lengua Castellana,2T,9.6
+"Martínez Martín, Adrián",2B,Física y Química,2T,100
+"Martínez Martín, Adrián",2B,Inglés,2T,9.3
+"Vázquez Martín, Alba",2B,Matemáticas,2T,"7,6"
+"Vázquez Martín, Alba",2B,Lengua Castellana,2T,8.5
+"Vázquez Martín, Alba",2B,Física y Química,2T,95
+"Vázquez Martín, Alba",2B,Inglés,2T,5.8
+"Blanco Jiménez, Francisco",2B,Matemáticas,2T,"8,0"
+"Blanco Jiménez, Francisco",2B,Lengua Castellana,2T,6.2
+"Blanco Jiménez, Francisco",2B,Física y Química,2T,66
+"Blanco Jiménez, Francisco",2B,Inglés,2T,7.5
+"Serrano Ramírez, Rafael",2B,Matemáticas,2T,NP
+"Serrano Ramírez, Rafael",2B,Lengua Castellana,2T,3.2
+"Serrano Ramírez, Rafael",2B,Física y Química,2T,60
+"Serrano Ramírez, Rafael",2B,Ingles,2T,4.5
+"Romero Martín, Paula",2B,Matemáticas,2T,8.2
+"Romero Martín, Paula",2B,Lengua Castellana,2T,9.4
+"Romero Martín, Paula",2B,Física y Química,2T,67
+"Romero Martín, Paula",2B,Inglés,2T,6.5
+"Romero Molina, Francisco",2B,Matemáticas,2T,7.0
+"Romero Molina, Francisco",2B,Lengua Castellana,2T,6.2
+"Romero Molina, Francisco",2B,Física y Química,2T,75
+"Romero Molina, Francisco",2B,Ingles,2T,5.3
+"Ruiz Ruiz, Marta",2B,Matemáticas,2T,6.4
+"Ruiz Ruiz, Marta",2B,Lengua,2T,7.5
+"Ruiz Ruiz, Marta",2B,Física y Química,2T,47
+"Ruiz Ruiz, Marta",2B,Inglés,2T,3.5
+"Navarro Serrano, Nuria",2B,Matemáticas,2T,6.1
+"Navarro Serrano, Nuria",2B,Lengua Castellana,2T,7.5
+"Navarro Serrano, Nuria",2B,Física y Química,2T,60
+"Navarro Serrano, Nuria",2B,Inglés,2T,5.3
+"Sanz González, José",2B,Matemáticas,2T,7.6
+"Sanz González, José",2B,Lengua Castellana,2T,8.0
+"Sanz González, José",2B,Física y Química,2T,100
+"Sanz González, José",2B,Inglés,2T,9.7
+"Muñoz Martínez, Raquel",2B,Matemáticas,2T,6.8
+"Muñoz Martínez, Raquel",2B,Lengua Castellana,2T,NP
+"Muñoz Martínez, Raquel",2B,Física y Química,2T,68
+"Muñoz Martínez, Raquel",2B,Inglés,2T,7.3

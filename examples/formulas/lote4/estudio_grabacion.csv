@@ -1,0 +1,8 @@
+session_id,artist,date,start_time,end_time,rate_per_hour,engineer_fee,tracks_recorded
+S01,Los Tábanos,2025-02-03,10:00,14:30,45,120,4
+S02,Marina Vélez,2025-02-04,16:15,20:45,45,150,3
+S03,Kraut Ensemble,2025-02-06,09:30,18:00,40,200,9
+S04,Los Tábanos,2025-02-10,15:00,17:20,45,100,0
+S05,DJ Corcho,2025-02-11,20:00,23:40,50,0,2
+S06,Marina Vélez,2025-02-13,11:45,13:15,45,80,1
+S07,Coro San Blas,2025-02-15,13:00,19:30,40,180,6

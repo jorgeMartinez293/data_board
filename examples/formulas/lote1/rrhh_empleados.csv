@@ -1,0 +1,21 @@
+id_empleado,nombre,departamento,fecha_alta,salario_bruto_anual,horas_semanales,horas_extra_mes,evaluación
+E101,Ana Ruiz,Ventas,2014-08-02,37500,40,8,1
+E102,Pedro Gil,Producción,2014-06-07,48500,40,10,4
+E103,Sara Moreno,Administración,2025-08-06,53500,40,12,5
+E104,Luis Ortega,IT,2016-04-06,37000,40,13,1
+E105,Elena Vidal,Ventas,2023-08-30,55000,40,11,4
+E106,Javier Soto,Producción,2013-07-27,42000,20,10,1
+E107,Carmen Díaz,Administración,2018-09-26,0,0,13,3
+E108,Raúl Navas,IT,2021-01-09,39500,20,4,2
+E109,Irene Prieto,Ventas,2021-06-06,45000,40,9,4
+E110,Tomás León,Producción,2024-04-15,21000,40,9,2
+E111,Nuria Campos,Administración,2021-08-22,41500,30,14,4
+E112,Óscar Méndez,IT,2016-10-16,53500,30,,1
+E113,Paula Rey,Ventas,2018-05-13,53500,20,10,1
+E114,Diego Cano,Producción,2017-04-08,40500,40,6,2
+E115,Rosa Ibáñez,Administración,2012-07-19,23500,40,15,5
+E116,Hugo Serrano,IT,2013-08-19,50000,30,6,4
+E117,Lidia Pascual,Ventas,2023-02-01,46500,40,4,1
+E118,Marcos Vega,Producción,2014-05-23,48000,40,5,5
+E119,Alba Fuentes,Administración,2022-06-02,24000,20,7,1
+E120,Iván Herrero,IT,2022-03-28,29500,30,10,4

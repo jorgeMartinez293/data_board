@@ -1,0 +1,19 @@
+{
+  "type": "scatter",
+  "title": "¿Más presupuesto, más puntos?",
+  "subtitle": "Tamaño de burbuja = goles a favor",
+  "source": {
+    "path": "data/liga.csv"
+  },
+  "encoding": {
+    "x": "presupuesto_m",
+    "y": "puntos",
+    "size": "goles_favor",
+    "group": "zona"
+  },
+  "style": {
+    "theme": "light",
+    "x_label": "Presupuesto (M€)",
+    "y_label": "Puntos"
+  }
+}

@@ -1,0 +1,9 @@
+sesión,película,sala,aforo,entradas vendidas,precio entrada,fecha,hora_inicio,dur_min,recaudación
+S1,La isla quieta,1,180,152,7.50,2026-11-06,17:30,104,1140.00
+S2,La isla quieta,1,180,176,9.00,2026-11-06,20:15,104,1584.00
+S3,Rayo de cobre,2,120,64,7.50,2026-11-07,16:00,131,480.00
+S4,Rayo de cobre,2,120,0,7.50,2026-11-07,23:10,131,0.00
+S5,Los zorros del norte,3,90,88,6.00,2026-11-08,12:00,92,528.00
+S6,Los zorros del norte,3,90,41,9.00,2026-11-08,19:45,92,369.00
+S7,Medianoche en Lisboa,1,180,97,9.00,2026-11-09,22:00,118,873.00
+S8,Medianoche en Lisboa,2,120,120,7.50,2026-11-10,18:30,118,900.00

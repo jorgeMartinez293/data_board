@@ -1,0 +1,872 @@
+{
+ "aciertos": 59,
+ "total": 60,
+ "casos": [
+  {
+   "id": "c01",
+   "tipo": "directa",
+   "peticion": "Oye, añádeme una columna con lo que gano en cada planta, o sea el precio de venta menos lo que me costó comprarla.",
+   "accion": "crear",
+   "mensaje": "Se resta el precio de compra al precio de venta para obtener lo que se gana en cada planta.",
+   "intentos": 1,
+   "segundos": 7.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el beneficio por planta, que se calcula restando precio_compra de precio_venta. Ninguna columna existente contiene esta diferencia.\",\"accion\":\"crear\",\"columna\":\"ganancia\",\"formula\":\"precio_venta - precio_compra\",\"explicacion\":\"Se resta el precio de compra al precio de venta para obtener lo que se gana en cada planta.\"}"
+   ],
+   "formula": "precio_venta - precio_compra",
+   "columna": "ganancia",
+   "ok": true
+  },
+  {
+   "id": "c02",
+   "tipo": "directa",
+   "peticion": "necesito una col nueva con los dias q pasan entre la siembra y la venta de cada planta. las q no se han vendido dejalas en blanco",
+   "accion": "crear",
+   "mensaje": "Para cada fila se calculan los días entre la fecha de siembra y la fecha de venta. Si fecha_venta está vacía (planta no vendida), el resultado queda en blanco (nulo).",
+   "intentos": 1,
+   "segundos": 9.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere una columna con los días transcurridos entre fecha_siembra y fecha_venta para cada planta. Si no se ha vendido (fecha_venta vacía), debe quedar en blanco.\",\"accion\":\"crear\",\"columna\":\"dias_hasta_venta\",\"formula\":\"si(vacio(fecha_venta), nulo, dias_entre(fecha_siembra, fecha_venta))\",\"explicacion\":\"Para cada fila se calculan los días entre la fecha de siembra y la fecha de venta. Si fecha_venta está vacía (planta no vendida), el resultado queda en blanco (nulo).\"}"
+   ],
+   "formula": "si(vacio(fecha_venta), nulo, dias_entre(fecha_siembra, fecha_venta))",
+   "columna": "dias_hasta_venta",
+   "ok": true
+  },
+  {
+   "id": "c03",
+   "tipo": "indirecta",
+   "peticion": "¿Qué plantas me han dejado más pasta en total? Hazme un ranking por beneficio total (lo que gano por unidad multiplicado por las unidades vendidas).",
+   "accion": "crear",
+   "mensaje": "Se crea la columna beneficio_total restando el precio de compra al precio de venta y multiplicando por las unidades vendidas. Luego basta con ordenar por esta columna descendente para obtener el ranking.",
+   "intentos": 1,
+   "segundos": 8.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el beneficio total por planta, que se calcula como (precio_venta - precio_compra) * uds_vendidas. Ninguna columna existente contiene esta medida; hay que crearla.\",\"accion\":\"crear\",\"columna\":\"beneficio_total\",\"formula\":\"(precio_venta - precio_compra) * uds_vendidas\",\"explicacion\":\"Se crea la columna beneficio_total restando el precio de compra al precio de venta y multiplicando por las unidades vendidas. Luego basta con ordenar por esta columna descendente para obtener el ranking.\"}"
+   ],
+   "formula": "(precio_venta - precio_compra) * uds_vendidas",
+   "columna": "beneficio_total",
+   "ok": true
+  },
+  {
+   "id": "c04",
+   "tipo": "innecesaria",
+   "peticion": "cuántas plantas hemos vendido en total sumando todas las variedades?",
+   "accion": "no_hace_falta",
+   "mensaje": "La columna uds_vendidas ya contiene las unidades vendidas por fila. Basta con hacer una suma de esa columna (o un gráfico de total) sin necesidad de crear ninguna columna calculada.",
+   "intentos": 1,
+   "segundos": 8.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere el total de plantas vendidas, que se obtiene sumando la columna uds_vendidas tal cual. No se necesita ninguna operación adicional sobre los valores.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"La columna uds_vendidas ya contiene las unidades vendidas por fila. Basta con hacer una suma de esa columna (o un gráfico de total) sin necesidad de crear ninguna columna calculada.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c05",
+   "tipo": "imposible",
+   "peticion": "Quiero saber qué especie me da más beneficio por metro cuadrado de invernadero que ocupa.",
+   "accion": "faltan_datos",
+   "mensaje": "No existe una columna de superficie (m²) en el CSV, ni por planta ni por especie. Para calcular el beneficio por metro cuadrado de invernadero se necesitaría un campo como 'superficie_m2' o similar que indique cuánto espacio ocupa cada planta o especie. Sin ese dato no es posible realizar el cálculo.",
+   "intentos": 1,
+   "segundos": 10.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere el beneficio por metro cuadrado de invernadero. El CSV tiene precio_compra, precio_venta y uds_vendidas para calcular el beneficio total (uds_vendidas * (precio_venta - precio_compra)), pero no hay ninguna columna con la superficie en m² que ocupa cada planta o especie. Sin ese dato es imposible calcular el beneficio por metro cuadrado.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No existe una columna de superficie (m²) en el CSV, ni por planta ni por especie. Para calcular el beneficio por metro cuadrado de invernadero se necesitaría un campo como 'superficie_m2' o similar que indique cuánto espacio ocupa cada planta o especie. Sin ese dato no es posible realizar el cálculo.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c06",
+   "tipo": "directa",
+   "peticion": "Calcula qué porcentaje de lo embotellado se ha vendido de cada vino (de 0 a 100, con un decimal). Si no hay dato de ventas, déjalo vacío.",
+   "accion": "crear",
+   "mensaje": "Calcula el porcentaje de botellas vendidas respecto a las producidas, con un decimal. Si no hay dato de ventas (vacío), deja la fila vacía.",
+   "intentos": 1,
+   "segundos": 9.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el porcentaje de botellas vendidas sobre las producidas para cada vino, usando las columnas [Botellas vendidas] y [Botellas producidas]. Es una división entre dos columnas que no existe como columna precalculada.\",\"accion\":\"crear\",\"columna\":\"porcentaje_vendido\",\"formula\":\"si(vacio([Botellas vendidas]), nulo, redondear([Botellas vendidas] / [Botellas producidas] * 100, 1))\",\"explicacion\":\"Calcula el porcentaje de botellas vendidas respecto a las producidas, con un decimal. Si no hay dato de ventas (vacío), deja la fila vacía.\"}"
+   ],
+   "formula": "si(vacio([Botellas vendidas]), nulo, redondear([Botellas vendidas] / [Botellas producidas] * 100, 1))",
+   "columna": "porcentaje_vendido",
+   "ok": true
+  },
+  {
+   "id": "c07",
+   "tipo": "directa",
+   "peticion": "Los PVP llevan el 21% de IVA incluido. Ponme en una columna nueva el precio sin IVA, redondeado a 2 decimales.",
+   "accion": "crear",
+   "mensaje": "Se calcula el precio sin IVA dividiendo el PVP entre 1.21 (ya que incluye un 21% de IVA) y se redondea a 2 decimales.",
+   "intentos": 1,
+   "segundos": 10.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere el PVP sin IVA. Como el PVP ya incluye el 21% de IVA, se divide [PVP (€)] entre 1.21 para obtener la base imponible, y se redondea a 2 decimales.\",\"accion\":\"crear\",\"columna\":\"precio_sin_iva\",\"formula\":\"redondear([PVP (€)] / 1.21, 2)\",\"explicacion\":\"Se calcula el precio sin IVA dividiendo el PVP entre 1.21 (ya que incluye un 21% de IVA) y se redondea a 2 decimales.\"}"
+   ],
+   "formula": "redondear([PVP (€)] / 1.21, 2)",
+   "columna": "precio_sin_iva",
+   "ok": true
+  },
+  {
+   "id": "c08",
+   "tipo": "indirecta",
+   "peticion": "Quiero un gráfico de barras con el beneficio bruto de cada vino: lo ingresado por las botellas vendidas a PVP menos el coste de TODAS las botellas producidas. Si falta el dato de vendidas, ese vino sin valor.",
+   "accion": "crear",
+   "mensaje": "Se calcula el beneficio bruto como los ingresos por ventas al PVP menos el coste de producción total. Si falta el dato de Botellas vendidas, la fila queda vacía.",
+   "intentos": 1,
+   "segundos": 11.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el beneficio bruto por vino: ingresos (Botellas vendidas × PVP) menos costes totales (Botellas producidas × Coste por botella). Esta operación no existe en ninguna columna actual y requiere multiplicar y restar columnas existentes.\",\"accion\":\"crear\",\"columna\":\"beneficio_bruto\",\"formula\":\"si(vacio([Botellas vendidas]), nulo, [Botellas vendidas] * [PVP (€)] - [Botellas producidas] * [Coste por botella (€)])\",\"explicacion\":\"Se calcula el beneficio bruto como los ingresos por ventas al PVP menos el coste de producción total. Si falta el dato de Botellas vendidas, la fila queda vacía.\"}"
+   ],
+   "formula": "si(vacio([Botellas vendidas]), nulo, [Botellas vendidas] * [PVP (€)] - [Botellas producidas] * [Coste por botella (€)])",
+   "columna": "beneficio_bruto",
+   "ok": true
+  },
+  {
+   "id": "c09",
+   "tipo": "indirecta",
+   "peticion": "¿Cuántos vinos tengo de cada tipo de crianza? Clasifícalos como 'Joven' (0 meses en barrica), 'Crianza' (de 1 a 12 meses) y 'Larga crianza' (más de 12 meses) y cuéntalos.",
+   "accion": "crear",
+   "mensaje": "Se crea una columna calculada que asigna a cada vino la etiqueta correspondiente según los meses de barrica: 0 meses → 'Joven', entre 1 y 12 meses → 'Crianza', más de 12 meses → 'Larga crianza'. Después, el gráfico puede agrupar por esta nueva columna y contar cuántos vinos hay en cada categoría.",
+   "intentos": 1,
+   "segundos": 11.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere clasificar cada vino según la columna 'Barrica (meses)' en tres categorías ('Joven', 'Crianza', 'Larga crianza') y luego contarlos por grupo. La clasificación requiere una función condicional que no existe como columna.\",\"accion\":\"crear\",\"columna\":\"tipo_de_crianza\",\"formula\":\"si([Barrica (meses)] = 0, \\\"Joven\\\", si([Barrica (meses)] <= 12, \\\"Crianza\\\", \\\"Larga crianza\\\"))\",\"explicacion\":\"Se crea una columna calculada que asigna a cada vino la etiqueta correspondiente según los meses de barrica: 0 meses → 'Joven', entre 1 y 12 meses → 'Crianza', más de 12 meses → 'Larga crianza'. Después, el gráfico puede agrupar por esta nueva columna y contar cuántos vinos hay en cada categoría.\"}"
+   ],
+   "formula": "si([Barrica (meses)] = 0, \"Joven\", si([Barrica (meses)] <= 12, \"Crianza\", \"Larga crianza\"))",
+   "columna": "tipo_de_crianza",
+   "ok": true
+  },
+  {
+   "id": "c10",
+   "tipo": "innecesaria",
+   "peticion": "¿cuál es la graduación media de mis vinos?",
+   "accion": "no_hace_falta",
+   "mensaje": "La columna [Grado (% vol)] ya contiene la graduación de cada vino. Para obtener la media basta con hacer la media de esa columna directamente en el gráfico.",
+   "intentos": 1,
+   "segundos": 8.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la media de la columna [Grado (% vol)], que ya existe tal cual en el CSV. No se necesita ninguna operación adicional sobre los valores.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"La columna [Grado (% vol)] ya contiene la graduación de cada vino. Para obtener la media basta con hacer la media de esa columna directamente en el gráfico.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c11",
+   "tipo": "imposible",
+   "peticion": "Ordena los vinos por la nota que les han puesto los críticos, de mejor a peor.",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible ordenar los vinos por nota de críticos porque el CSV no incluye ninguna columna con esa información. Las columnas disponibles son vino, añada, botellas producidas/vendidas, coste, PVP, grado y meses de barrica, pero ninguna contiene puntuaciones o notas de críticos.",
+   "intentos": 1,
+   "segundos": 10.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide ordenar los vinos por una nota de críticos, pero el CSV no contiene ninguna columna con notas o puntuaciones de críticos. Las columnas disponibles son: Vino, Añada, Botellas producidas, Botellas vendidas, Coste por botella (€), PVP (€), Grado (% vol) y Barrica (meses). Ninguna de ellas representa una nota de críticos.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No es posible ordenar los vinos por nota de críticos porque el CSV no incluye ninguna columna con esa información. Las columnas disponibles son vino, añada, botellas producidas/vendidas, coste, PVP, grado y meses de barrica, pero ninguna contiene puntuaciones o notas de críticos.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c12",
+   "tipo": "innecesaria",
+   "peticion": "Pásame una tabla con cuánto ha pagado cada alumno en total, porfa.",
+   "accion": "no_hace_falta",
+   "mensaje": "La columna imp_total ya recoge el importe total pagado por cada alumno. Basta con mostrar una tabla agrupada o filtrada por alumno con la suma (o el valor directo) de imp_total.",
+   "intentos": 1,
+   "segundos": 8.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ver cuánto ha pagado cada alumno en total. La columna imp_total ya contiene el importe total por fila (por alumno), y la tabla pide simplemente mostrar ese valor por alumno, lo cual se puede hacer directamente sin cálculo adicional.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"La columna imp_total ya recoge el importe total pagado por cada alumno. Basta con mostrar una tabla agrupada o filtrada por alumno con la suma (o el valor directo) de imp_total.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c13",
+   "tipo": "directa",
+   "peticion": "Crea una columna con los días que han pasado desde que cada alumno se matriculó hasta el examen práctico. Si aún no se ha examinado, la dejas vacía.",
+   "accion": "crear",
+   "mensaje": "Esta columna calcula los días entre fecha_alta y fecha_examen para cada alumno. Si aún no tiene examen (fecha_examen vacía), el resultado queda vacío.",
+   "intentos": 1,
+   "segundos": 9.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere calcular los días transcurridos entre la matrícula (fecha_alta) y el examen práctico (fecha_examen). Si fecha_examen está vacía, debe quedar vacía. Se usa la función dias_entre() con ambas columnas de fecha.\",\"accion\":\"crear\",\"columna\":\"dias_matricula_examen\",\"formula\":\"si(vacio(fecha_examen), nulo, dias_entre(fecha_alta, fecha_examen))\",\"explicacion\":\"Esta columna calcula los días entre fecha_alta y fecha_examen para cada alumno. Si aún no tiene examen (fecha_examen vacía), el resultado queda vacío.\"}"
+   ],
+   "formula": "si(vacio(fecha_examen), nulo, dias_entre(fecha_alta, fecha_examen))",
+   "columna": "dias_matricula_examen",
+   "ok": true
+  },
+  {
+   "id": "c14",
+   "tipo": "directa",
+   "peticion": "añade el mes en que se dio de alta cada alumno, escrito con letras y en minúsculas (enero, febrero...)",
+   "accion": "crear",
+   "mensaje": "Se crea una columna calculada que extrae el nombre del mes de fecha_alta usando nombre_mes(), que devuelve el mes en texto con letras y en minúsculas (enero, febrero, etc.).",
+   "intentos": 1,
+   "segundos": 10.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere el mes de fecha_alta en texto con letras y minúsculas. La función nombre_mes(fecha) devuelve el nombre del mes, pero por defecto puede empezar con mayúscula (Enero). Para garantizar minúsculas no hay función de conversión de texto, pero nombre_mes ya es la opción más directa; sin embargo, según las funciones disponibles, nombre_mes devuelve como \\\"enero\\\" (según los ejemplos dados en la documentación: nombre_mes(f) -> \\\"enero\\\"), así que ya cumple el requisito.\",\"accion\":\"crear\",\"columna\":\"mes_alta\",\"formula\":\"nombre_mes(fecha_alta)\",\"explicacion\":\"Se crea una columna calculada que extrae el nombre del mes de fecha_alta usando nombre_mes(), que devuelve el mes en texto con letras y en minúsculas (enero, febrero, etc.).\"}"
+   ],
+   "formula": "nombre_mes(fecha_alta)",
+   "columna": "mes_alta",
+   "ok": true
+  },
+  {
+   "id": "c15",
+   "tipo": "indirecta",
+   "peticion": "Quiero comparar alumnos: ¿a quién le ha salido más cara cada clase práctica contando todo lo pagado (matrícula y tasas incluidas)? Gráfico con el total pagado entre el número de clases, a 2 decimales.",
+   "accion": "crear",
+   "mensaje": "Se divide el importe total pagado (imp_total) entre el número de clases prácticas (clases_pract) y se redondea a 2 decimales. Esto permite comparar qué alumno ha tenido un coste más alto por cada clase.",
+   "intentos": 1,
+   "segundos": 9.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere el coste total por clase práctica, calculando imp_total (que ya incluye matrícula y tasas) dividido entre clases_pract, redondeado a 2 decimales.\",\"accion\":\"crear\",\"columna\":\"coste_por_clase\",\"formula\":\"redondear(imp_total / clases_pract, 2)\",\"explicacion\":\"Se divide el importe total pagado (imp_total) entre el número de clases prácticas (clases_pract) y se redondea a 2 decimales. Esto permite comparar qué alumno ha tenido un coste más alto por cada clase.\"}"
+   ],
+   "formula": "redondear(imp_total / clases_pract, 2)",
+   "columna": "coste_por_clase",
+   "ok": true
+  },
+  {
+   "id": "c16",
+   "tipo": "indirecta",
+   "peticion": "¿Qué % de alumnos aprueba a la primera? Cuenta como 'a la primera' a quien tiene exactamente 1 intento.",
+   "accion": "crear",
+   "mensaje": "Se crea una columna que marca \"sí\" cuando intentos es exactamente 1 (aprueba a la primera) y \"no\" en cualquier otro caso. Con esta columna el gráfico puede contar cuántos son \"sí\" y calcular el porcentaje sobre el total.",
+   "intentos": 1,
+   "segundos": 10.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere saber el porcentaje de alumnos que aprueban a la primera, es decir, quienes tienen intentos = 1. No existe una columna con esta etiqueta; hay que crear una columna condicional que clasifique cada fila como 'sí' o 'no' según intentos = 1, y luego el gráfico puede contar/sumar para obtener el porcentaje.\",\"accion\":\"crear\",\"columna\":\"aprueba_a_la_primera\",\"formula\":\"si(intentos = 1, \\\"sí\\\", \\\"no\\\")\",\"explicacion\":\"Se crea una columna que marca \\\"sí\\\" cuando intentos es exactamente 1 (aprueba a la primera) y \\\"no\\\" en cualquier otro caso. Con esta columna el gráfico puede contar cuántos son \\\"sí\\\" y calcular el porcentaje sobre el total.\"}"
+   ],
+   "formula": "si(intentos = 1, \"sí\", \"no\")",
+   "columna": "aprueba_a_la_primera",
+   "ok": true
+  },
+  {
+   "id": "c17",
+   "tipo": "imposible",
+   "peticion": "qué profesor tiene mejor tasa de aprobados??",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible responder porque el CSV no incluye una columna de 'profesor' ni una columna de resultado de aprobación (aprobado/suspendido). Sin estos datos no se puede calcular la tasa de aprobados por profesor.",
+   "intentos": 1,
+   "segundos": 9.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pregunta por la tasa de aprobados por profesor, pero el CSV no contiene ninguna columna de profesor ni de resultado (aprobado/suspendido). Solo hay columnas sobre alumnos y datos económicos del proceso de examen.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No es posible responder porque el CSV no incluye una columna de 'profesor' ni una columna de resultado de aprobación (aprobado/suspendido). Sin estos datos no se puede calcular la tasa de aprobados por profesor.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c18",
+   "tipo": "directa",
+   "peticion": "Necesito el importe final de cada visita: consulta más medicación, aplicándole el descuento (dto_% es un porcentaje, 10 = 10%). Si el descuento está en blanco, sin descuento. Redondea a 2 decimales.",
+   "accion": "crear",
+   "mensaje": "Se suman imp_consulta e imp_medicacion, se aplica el descuento [dto_%] (tratando vacíos como 0 con si_vacio) y se redondea a 2 decimales. El nombre de columna con espacio y símbolo va entre corchetes.",
+   "intentos": 2,
+   "segundos": 16.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el importe final de la visita: (imp_consulta + imp_medicacion) aplicado el descuento dto_%. Si dto_% está vacío se trata como 0% de descuento. Hay que crear una columna porque no existe ninguna con ese cálculo combinado.\",\"accion\":\"crear\",\"columna\":\"importe_final\",\"formula\":\"redondear((imp_consulta + imp_medicacion) * (1 - si_vacio(dto_%, 0) / 100), 2)\",\"explicacion\":\"Se suman imp_consulta e imp_medicacion, se aplica el descuento dto_% (tratando los vacíos como 0 con si_vacio) y se redondea a 2 decimales.\"}",
+    "{\"razonamiento\":\"El usuario pide el importe final: (imp_consulta + imp_medicacion) menos el descuento dto_%. Si dto_% está vacío se usa 0. Se redondea a 2 decimales. La fórmula anterior usaba '%' en un nombre de columna sin corchetes; ahora se corrige usando [dto_%] entre corchetes.\",\"accion\":\"crear\",\"columna\":\"importe_final\",\"formula\":\"redondear((imp_consulta + imp_medicacion) * (1 - si_vacio([dto_%], 0) / 100), 2)\",\"explicacion\":\"Se suman imp_consulta e imp_medicacion, se aplica el descuento [dto_%] (tratando vacíos como 0 con si_vacio) y se redondea a 2 decimales. El nombre de columna con espacio y símbolo va entre corchetes.\"}"
+   ],
+   "formula": "redondear((imp_consulta + imp_medicacion) * (1 - si_vacio([dto_%], 0) / 100), 2)",
+   "columna": "importe_final",
+   "ok": true
+  },
+  {
+   "id": "c19",
+   "tipo": "directa",
+   "peticion": "Añade la edad de cada animal en años cumplidos el día de su consulta.",
+   "accion": "crear",
+   "mensaje": "Se crea una columna que calcula los años cumplidos entre la fecha de nacimiento y la fecha de consulta para cada animal.",
+   "intentos": 1,
+   "segundos": 8.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la edad en años cumplidos de cada animal el día de su consulta. Se calcula con las columnas fecha_nacimiento y fecha_consulta usando la función años_entre.\",\"accion\":\"crear\",\"columna\":\"edad_años\",\"formula\":\"años_entre(fecha_nacimiento, fecha_consulta)\",\"explicacion\":\"Se crea una columna que calcula los años cumplidos entre la fecha de nacimiento y la fecha de consulta para cada animal.\"}"
+   ],
+   "formula": "años_entre(fecha_nacimiento, fecha_consulta)",
+   "columna": "edad_años",
+   "ok": true
+  },
+  {
+   "id": "c20",
+   "tipo": "indirecta",
+   "peticion": "Hazme un gráfico de tarta con lo que pesa cada paciente en el gasto total de medicación: el porcentaje de su medicación sobre la suma de toda la medicación, de 0 a 100 con 1 decimal.",
+   "accion": "crear",
+   "mensaje": "Divide la medicación de cada fila entre la suma total de imp_medicacion, multiplica por 100 y redondea a 1 decimal.",
+   "intentos": 1,
+   "segundos": 10.8,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el porcentaje de imp_medicacion de cada paciente sobre la suma total de imp_medicacion, con 1 decimal. No existe una columna con ese porcentaje, hay que calcularla.\",\"accion\":\"crear\",\"columna\":\"pct_medicacion\",\"formula\":\"redondear(imp_medicacion / suma(imp_medicacion) * 100, 1)\",\"explicacion\":\"Divide la medicación de cada fila entre la suma total de imp_medicacion, multiplica por 100 y redondea a 1 decimal.\"}"
+   ],
+   "formula": "redondear(imp_medicacion / suma(imp_medicacion) * 100, 1)",
+   "columna": "pct_medicacion",
+   "ok": true
+  },
+  {
+   "id": "c21",
+   "tipo": "innecesaria",
+   "peticion": "¿cuántos perros han pasado por consulta?",
+   "accion": "no_hace_falta",
+   "mensaje": "No hace falta crear ninguna columna nueva. Basta con filtrar las filas donde la columna 'especie' sea igual a \"perro\" y contar el número de registros.",
+   "intentos": 1,
+   "segundos": 9.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere contar perros en consulta. La columna 'especie' ya contiene el valor 'perro' y la columna 'fecha_consulta' indica que pasaron por consulta. Simplemente se puede filtrar por especie='perro' y contar, sin necesidad de ninguna columna calculada.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No hace falta crear ninguna columna nueva. Basta con filtrar las filas donde la columna 'especie' sea igual a \\\"perro\\\" y contar el número de registros.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c22",
+   "tipo": "imposible",
+   "peticion": "¿Qué veterinario ha atendido más consultas este mes?",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible responder porque el dataset no incluye una columna de veterinario. Sin ese dato no se puede agrupar ni contar las consultas por profesional.",
+   "intentos": 1,
+   "segundos": 8.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide agrupar consultas por veterinario, pero el CSV no tiene ninguna columna con el nombre del veterinario que atendió cada consulta. Las columnas disponibles son paciente, especie, peso, fechas, dosis e importes; ninguna contiene información sobre el veterinario.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No es posible responder porque el dataset no incluye una columna de veterinario. Sin ese dato no se puede agrupar ni contar las consultas por profesional.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c23",
+   "tipo": "directa",
+   "peticion": "Quiero ver cuánto le sale a cada miembro cada día que viene: la cuota mensual entre los días usados, a 2 decimales. Si no ha venido ningún día, vacío.",
+   "accion": "crear",
+   "mensaje": "Se calcula la cuota mensual dividida entre los días usados (monthly_fee / days_used), redondeado a 2 decimales. Cuando days_used es 0 se devuelve vacío para evitar división por cero y cumplir el requisito.",
+   "intentos": 1,
+   "segundos": 9.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide dividir monthly_fee entre days_used por fila, redondeado a 2 decimales. Si days_used es 0 (no ha venido ningún día), debe quedar vacío.\",\"accion\":\"crear\",\"columna\":\"coste_por_dia\",\"formula\":\"si(days_used = 0, nulo, redondear(monthly_fee / days_used, 2))\",\"explicacion\":\"Se calcula la cuota mensual dividida entre los días usados (monthly_fee / days_used), redondeado a 2 decimales. Cuando days_used es 0 se devuelve vacío para evitar división por cero y cumplir el requisito.\"}"
+   ],
+   "formula": "si(days_used = 0, nulo, redondear(monthly_fee / days_used, 2))",
+   "columna": "coste_por_dia",
+   "ok": true
+  },
+  {
+   "id": "c24",
+   "tipo": "directa",
+   "peticion": "Añade una columna 'activo' (sí/no): sí si no tiene fecha de baja o si su baja es posterior al 2026-12-01.",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'activo' que devuelve \"sí\" si la fecha de baja (end_date) está vacía (sin baja) o si es posterior al 1 de diciembre de 2026; en cualquier otro caso devuelve \"no\".",
+   "intentos": 1,
+   "segundos": 21.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere una columna 'activo' que clasifique cada fila como sí/no según si end_date está vacío o es posterior al 2026-12-01. Esto requiere una condición lógica sobre la columna end_date comparada con una fecha fija, combinada con una comprobación de vacío.\",\"accion\":\"crear\",\"columna\":\"activo\",\"formula\":\"si(vacio(end_date) o end_date > \\\"2026-12-01\\\", \\\"sí\\\", \\\"no\\\")\",\"explicacion\":\"Se crea la columna 'activo' que devuelve \\\"sí\\\" si la fecha de baja (end_date) está vacía (sin baja) o si es posterior al 1 de diciembre de 2026; en cualquier otro caso devuelve \\\"no\\\".\"}"
+   ],
+   "formula": "si(vacio(end_date) o end_date > \"2026-12-01\", \"sí\", \"no\")",
+   "columna": "activo",
+   "ok": true
+  },
+  {
+   "id": "c25",
+   "tipo": "indirecta",
+   "peticion": "¿Quién exprime más el puesto? Ordena a los socios por horas reservadas por día de uso, con 1 decimal; los que no han venido, sin valor.",
+   "accion": "crear",
+   "mensaje": "Se calculan las horas reservadas por cada día de uso dividiendo hours_booked entre days_used, redondeado a 1 decimal. Cuando days_used es 0 (el socio no ha venido) se asigna un valor nulo para que no aparezca en el gráfico.",
+   "intentos": 1,
+   "segundos": 18.8,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere las horas reservadas por día de uso, es decir hours_booked dividido entre days_used. Los socios con days_used = 0 (como Carla Ortiz) deben quedar sin valor.\",\"accion\":\"crear\",\"columna\":\"horas_por_dia\",\"formula\":\"si(days_used > 0, redondear(hours_booked / days_used, 1), nulo)\",\"explicacion\":\"Se calculan las horas reservadas por cada día de uso dividiendo hours_booked entre days_used, redondeado a 1 decimal. Cuando days_used es 0 (el socio no ha venido) se asigna un valor nulo para que no aparezca en el gráfico.\"}"
+   ],
+   "formula": "si(days_used > 0, redondear(hours_booked / days_used, 1), nulo)",
+   "columna": "horas_por_dia",
+   "ok": true
+  },
+  {
+   "id": "c26",
+   "tipo": "innecesaria",
+   "peticion": "dime la cuota media según el tipo de plan",
+   "accion": "no_hace_falta",
+   "mensaje": "La columna 'monthly_fee' contiene la cuota y 'plan' el tipo de plan. Se puede hacer directamente una media de monthly_fee agrupada por plan sin necesidad de crear ninguna columna calculada.",
+   "intentos": 1,
+   "segundos": 8.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la media de monthly_fee agrupada por plan. Ambas columnas ya existen tal cual en el CSV, no se necesita ningún cálculo adicional.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"La columna 'monthly_fee' contiene la cuota y 'plan' el tipo de plan. Se puede hacer directamente una media de monthly_fee agrupada por plan sin necesidad de crear ninguna columna calculada.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c27",
+   "tipo": "directa",
+   "peticion": "columna nueva: euros facturados por km recorrido, con 2 decimales. Las mudanzas dentro de la misma ciudad (0 km) déjalas vacías.",
+   "accion": "crear",
+   "mensaje": "Se calcula el importe facturado dividido entre los km recorridos. Si la distancia es 0 (mudanza dentro de la misma ciudad), la fila queda vacía para evitar división por cero. El resultado se redondea a 2 decimales.",
+   "intentos": 1,
+   "segundos": 10.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide dividir [Importe facturado] entre [Distancia (km)] por fila, con 2 decimales. Debe quedar vacío cuando la distancia es 0 (mudanzas intraurbanas).\",\"accion\":\"crear\",\"columna\":\"euros_por_km\",\"formula\":\"si([Distancia (km)] = 0, nulo, redondear([Importe facturado] / [Distancia (km)], 2))\",\"explicacion\":\"Se calcula el importe facturado dividido entre los km recorridos. Si la distancia es 0 (mudanza dentro de la misma ciudad), la fila queda vacía para evitar división por cero. El resultado se redondea a 2 decimales.\"}"
+   ],
+   "formula": "si([Distancia (km)] = 0, nulo, redondear([Importe facturado] / [Distancia (km)], 2))",
+   "columna": "euros_por_km",
+   "ok": true
+  },
+  {
+   "id": "c28",
+   "tipo": "directa",
+   "peticion": "Pasa la distancia a millas con 1 decimal (1 milla = 1,609344 km).",
+   "accion": "crear",
+   "mensaje": "Se divide la distancia en km entre 1,609344 para obtener millas y se redondea a 1 decimal como pide el usuario.",
+   "intentos": 1,
+   "segundos": 9.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere convertir la columna [Distancia (km)] a millas dividiendo por 1,609344 y redondeando a 1 decimal. Es una operación matemática sobre una columna existente.\",\"accion\":\"crear\",\"columna\":\"distancia_millas\",\"formula\":\"redondear([Distancia (km)] / 1.609344, 1)\",\"explicacion\":\"Se divide la distancia en km entre 1,609344 para obtener millas y se redondea a 1 decimal como pide el usuario.\"}"
+   ],
+   "formula": "redondear([Distancia (km)] / 1.609344, 1)",
+   "columna": "distancia_millas",
+   "ok": true
+  },
+  {
+   "id": "c29",
+   "tipo": "indirecta",
+   "peticion": "Hazme un ranking de servicios por margen: lo facturado menos el coste (operarios × horas × tarifa por hora, más combustible y peajes).",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'margen' restando al importe facturado el coste total de cada servicio, calculado como Operarios × Horas × Tarifa por hora más Combustible y Peajes.",
+   "intentos": 1,
+   "segundos": 9.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el margen por servicio, que es Importe facturado menos el coste total. El coste se calcula como Operarios × Horas × [Tarifa €/h operario] + [Combustible €] + [Peajes €]. Ninguna columna existente contiene directamente el margen ni el coste.\",\"accion\":\"crear\",\"columna\":\"margen\",\"formula\":\"[Importe facturado] - (Operarios * Horas * [Tarifa €/h operario] + [Combustible €] + [Peajes €])\",\"explicacion\":\"Se crea la columna 'margen' restando al importe facturado el coste total de cada servicio, calculado como Operarios × Horas × Tarifa por hora más Combustible y Peajes.\"}"
+   ],
+   "formula": "[Importe facturado] - (Operarios * Horas * [Tarifa €/h operario] + [Combustible €] + [Peajes €])",
+   "columna": "margen",
+   "ok": true
+  },
+  {
+   "id": "c30",
+   "tipo": "indirecta",
+   "peticion": "¿Cuántas mudanzas pequeñas, medianas y grandes hemos hecho? Pequeña: menos de 10 m3; mediana: de 10 a 25 m3 ambos incluidos; grande: más de 25 m3. Usa esas etiquetas tal cual: 'pequeña', 'mediana', 'grande'.",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'tamaño' que asigna cada fila a 'pequeña' (menos de 10 m3), 'mediana' (de 10 a 25 m3 incluidos) o 'grande' (más de 25 m3). Luego basta con agrupar por esa columna y contar para obtener el número de mudanzas en cada categoría.",
+   "intentos": 1,
+   "segundos": 11.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere clasificar cada mudanza por tamaño según el volumen en m3, usando etiquetas 'pequeña', 'mediana' y 'grande'. Esta clasificación no existe como columna, hay que crearla con una condición sobre [Volumen m3].\",\"accion\":\"crear\",\"columna\":\"tamaño\",\"formula\":\"si([Volumen m3] < 10, \\\"pequeña\\\", si([Volumen m3] <= 25, \\\"mediana\\\", \\\"grande\\\"))\",\"explicacion\":\"Se crea la columna 'tamaño' que asigna cada fila a 'pequeña' (menos de 10 m3), 'mediana' (de 10 a 25 m3 incluidos) o 'grande' (más de 25 m3). Luego basta con agrupar por esa columna y contar para obtener el número de mudanzas en cada categoría.\"}"
+   ],
+   "formula": "si([Volumen m3] < 10, \"pequeña\", si([Volumen m3] <= 25, \"mediana\", \"grande\"))",
+   "columna": "tamaño",
+   "ok": true
+  },
+  {
+   "id": "c31",
+   "tipo": "innecesaria",
+   "peticion": "¿cuál es la distancia media que recorremos por servicio?",
+   "accion": "no_hace_falta",
+   "mensaje": "No es necesario crear ninguna columna calculada. Basta con agrupar por la columna 'Servicio' y aplicar la función media sobre '[Distancia (km)]', lo cual el gráfico puede hacer directamente.",
+   "intentos": 1,
+   "segundos": 8.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere la distancia media por servicio. La columna [Distancia (km)] ya existe y el gráfico puede agrupar por Servicio y calcular la media de esa columna directamente.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No es necesario crear ninguna columna calculada. Basta con agrupar por la columna 'Servicio' y aplicar la función media sobre '[Distancia (km)]', lo cual el gráfico puede hacer directamente.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c32",
+   "tipo": "imposible",
+   "peticion": "¿Cuántos días pasan de media desde que nos piden presupuesto hasta que hacemos la mudanza?",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible calcular esta medida porque el conjunto de datos no incluye columnas de fecha. Para responder a esta pregunta necesitarías añadir al menos dos columnas: una con la fecha en que se pidió el presupuesto y otra con la fecha en que se realizó la mudanza.",
+   "intentos": 1,
+   "segundos": 8.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pregunta por los días entre la solicitud de presupuesto y la mudanza, pero el CSV no contiene ninguna columna con fechas (ni fecha de presupuesto ni fecha de mudanza).\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No es posible calcular esta medida porque el conjunto de datos no incluye columnas de fecha. Para responder a esta pregunta necesitarías añadir al menos dos columnas: una con la fecha en que se pidió el presupuesto y otra con la fecha en que se realizó la mudanza.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c33",
+   "tipo": "directa",
+   "peticion": "Saca una columna con los kilos de miel por cada kilo de cera de cada colmena, a 2 decimales. Si la cera falta o es 0, déjalo vacío.",
+   "accion": "crear",
+   "mensaje": "Divide los kilos de miel entre los kilos de cera de cada colmena y redondea a 2 decimales. Si la cera está vacía o es 0, devuelve vacío para evitar errores de división.",
+   "intentos": 1,
+   "segundos": 10.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la razón kg_miel / kg_cera por colmena, con 2 decimales y vacío si kg_cera es 0 o está vacío. Se usan las columnas kg_miel y kg_cera.\",\"accion\":\"crear\",\"columna\":\"miel_por_kg_cera\",\"formula\":\"si(vacio(kg_cera) o kg_cera = 0, nulo, redondear(kg_miel / kg_cera, 2))\",\"explicacion\":\"Divide los kilos de miel entre los kilos de cera de cada colmena y redondea a 2 decimales. Si la cera está vacía o es 0, devuelve vacío para evitar errores de división.\"}"
+   ],
+   "formula": "si(vacio(kg_cera) o kg_cera = 0, nulo, redondear(kg_miel / kg_cera, 2))",
+   "columna": "miel_por_kg_cera",
+   "ok": true
+  },
+  {
+   "id": "c34",
+   "tipo": "directa",
+   "peticion": "Necesito una columna 'estado' que ponga 'alerta' si el % de abejas muertas es 8 o más y 'ok' en otro caso. Si no hay dato de mortalidad, cuéntalo como 0.",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'estado' que devuelve 'alerta' cuando abejas_muertas_pct es mayor o igual a 8 y 'ok' en cualquier otro caso. Los valores vacíos se tratan como 0 (que no supera el umbral), por lo que también resultan en 'ok'.",
+   "intentos": 1,
+   "segundos": 11.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna 'estado' que clasifique cada colmena como 'alerta' u 'ok' según el porcentaje de abejas muertas (abejas_muertas_pct), tratando los valores vacíos como 0. Esto requiere una condición lógica sobre una columna existente, por lo que se necesita crear.\",\"accion\":\"crear\",\"columna\":\"estado\",\"formula\":\"si(vacio(abejas_muertas_pct), si(0 >= 8, \\\"alerta\\\", \\\"ok\\\"), si(abejas_muertas_pct >= 8, \\\"alerta\\\", \\\"ok\\\"))\",\"explicacion\":\"Se crea la columna 'estado' que devuelve 'alerta' cuando abejas_muertas_pct es mayor o igual a 8 y 'ok' en cualquier otro caso. Los valores vacíos se tratan como 0 (que no supera el umbral), por lo que también resultan en 'ok'.\"}"
+   ],
+   "formula": "si(vacio(abejas_muertas_pct), si(0 >= 8, \"alerta\", \"ok\"), si(abejas_muertas_pct >= 8, \"alerta\", \"ok\"))",
+   "columna": "estado",
+   "ok": true
+  },
+  {
+   "id": "c35",
+   "tipo": "indirecta",
+   "peticion": "¿Qué colmenas están por encima o por debajo de la media de producción de miel? Quiero ver para cada una la diferencia en kg entre su miel y la media de todas las colmenas.",
+   "accion": "crear",
+   "mensaje": "Se crea una columna calculada que resta a la producción de miel de cada colmena (kg_miel) la media total de kg_miel. Un resultado positivo indica que la colmena produce por encima de la media y uno negativo por debajo.",
+   "intentos": 1,
+   "segundos": 9.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ver la diferencia en kg entre el valor de kg_miel de cada colmena y la media de toda la columna kg_miel. Esa resta no existe como columna, se calcula con kg_miel - media(kg_miel).\",\"accion\":\"crear\",\"columna\":\"diferencia_media_miel\",\"formula\":\"kg_miel - media(kg_miel)\",\"explicacion\":\"Se crea una columna calculada que resta a la producción de miel de cada colmena (kg_miel) la media total de kg_miel. Un resultado positivo indica que la colmena produce por encima de la media y uno negativo por debajo.\"}"
+   ],
+   "formula": "kg_miel - media(kg_miel)",
+   "columna": "diferencia_media_miel",
+   "ok": true
+  },
+  {
+   "id": "c36",
+   "tipo": "innecesaria",
+   "peticion": "kilos de miel totales por apiario",
+   "accion": "no_hace_falta",
+   "mensaje": "No es necesario crear ninguna columna calculada. Se puede obtener el total de kg_miel por apiario sumando la columna kg_miel y agrupando por apiario directamente con los datos existentes.",
+   "intentos": 1,
+   "segundos": 8.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la suma de kg_miel agrupada por apiario. Ambas columnas ya existen en el CSV y se puede hacer directamente una suma de kg_miel agrupando por apiario sin necesidad de ninguna transformación.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No es necesario crear ninguna columna calculada. Se puede obtener el total de kg_miel por apiario sumando la columna kg_miel y agrupando por apiario directamente con los datos existentes.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c37",
+   "tipo": "directa",
+   "peticion": "¿a qué hora acaba cada sesión? ponlo en una columna en formato HH:MM de 24 h (si pasa de medianoche, la hora del día siguiente)",
+   "accion": "crear",
+   "mensaje": "Se convierten los minutos desde medianoche de hora_inicio, se les suma la duración en minutos (dur_min) y se vuelve a formatear como texto HH:MM. Si la suma supera 24h, hora_texto devuelve la hora del día siguiente (p.ej. 00:30).",
+   "intentos": 1,
+   "segundos": 9.8,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere la hora de fin de cada sesión, que se calcula sumando la duración en minutos (dur_min) a la hora de inicio (hora_inicio). Se usan las funciones minutos() y hora_texto().\",\"accion\":\"crear\",\"columna\":\"hora_fin\",\"formula\":\"hora_texto(minutos(hora_inicio) + dur_min)\",\"explicacion\":\"Se convierten los minutos desde medianoche de hora_inicio, se les suma la duración en minutos (dur_min) y se vuelve a formatear como texto HH:MM. Si la suma supera 24h, hora_texto devuelve la hora del día siguiente (p.ej. 00:30).\"}"
+   ],
+   "formula": "hora_texto(minutos(hora_inicio) + dur_min)",
+   "columna": "hora_fin",
+   "ok": true
+  },
+  {
+   "id": "c38",
+   "tipo": "directa",
+   "peticion": "Añade el día de la semana de cada pase, en español y en minúsculas (lunes, martes...).",
+   "accion": "crear",
+   "mensaje": "Se crea una columna calculada que usa la función dia_semana sobre la columna fecha, devolviendo el nombre del día en español y minúsculas (lunes, martes, etc.).",
+   "intentos": 1,
+   "segundos": 8.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere extraer el día de la semana en español a partir de la columna 'fecha'. La función dia_semana(f) devuelve el nombre del día en español.\",\"accion\":\"crear\",\"columna\":\"dia_semana\",\"formula\":\"dia_semana(fecha)\",\"explicacion\":\"Se crea una columna calculada que usa la función dia_semana sobre la columna fecha, devolviendo el nombre del día en español y minúsculas (lunes, martes, etc.).\"}"
+   ],
+   "formula": "dia_semana(fecha)",
+   "columna": "dia_semana",
+   "ok": true
+  },
+  {
+   "id": "c39",
+   "tipo": "indirecta",
+   "peticion": "Compara cada sesión con lo normal: las entradas vendidas de la sesión divididas entre la media de entradas vendidas de todas las sesiones, con 2 decimales.",
+   "accion": "crear",
+   "mensaje": "Se calcula la ratio dividiendo las entradas vendidas de cada fila entre la media global de [entradas vendidas], redondeada a 2 decimales.",
+   "intentos": 1,
+   "segundos": 9.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide dividir las entradas vendidas de cada sesión entre la media de todas las sesiones, con 2 decimales. La columna [entradas vendidas] existe pero el cociente con la media no está en ninguna columna.\",\"accion\":\"crear\",\"columna\":\"ratio_vs_media\",\"formula\":\"redondear([entradas vendidas] / media([entradas vendidas]), 2)\",\"explicacion\":\"Se calcula la ratio dividiendo las entradas vendidas de cada fila entre la media global de [entradas vendidas], redondeada a 2 decimales.\"}"
+   ],
+   "formula": "redondear([entradas vendidas] / media([entradas vendidas]), 2)",
+   "columna": "ratio_vs_media",
+   "ok": true
+  },
+  {
+   "id": "c40",
+   "tipo": "innecesaria",
+   "peticion": "Cuánto ha recaudado cada peli en total?",
+   "accion": "no_hace_falta",
+   "mensaje": "La columna 'recaudación' ya existe tal cual. Basta con hacer una suma de 'recaudación' agrupada por 'película' para obtener la recaudación total de cada película.",
+   "intentos": 1,
+   "segundos": 8.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ver la recaudación total agrupada por película. La columna 'recaudación' ya existe en el CSV y se puede sumar directamente agrupando por 'película'. No se necesita ninguna columna calculada.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"La columna 'recaudación' ya existe tal cual. Basta con hacer una suma de 'recaudación' agrupada por 'película' para obtener la recaudación total de cada película.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c41",
+   "tipo": "imposible",
+   "peticion": "¿Qué porcentaje de espectadores compró palomitas en cada sesión?",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible calcular el porcentaje de espectadores que compró palomitas porque el CSV no contiene ninguna columna con datos sobre ventas de palomitas o concesionario. Sería necesario disponer de una columna como 'palomitas vendidas' o similar para poder realizar este cálculo.",
+   "intentos": 1,
+   "segundos": 9.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el porcentaje de espectadores que compró palomitas, pero en el CSV no existe ninguna columna relacionada con ventas de palomitas ni con ningún otro dato sobre compras adicionales. Solo se tiene información de entradas vendidas y recaudación.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No es posible calcular el porcentaje de espectadores que compró palomitas porque el CSV no contiene ninguna columna con datos sobre ventas de palomitas o concesionario. Sería necesario disponer de una columna como 'palomitas vendidas' o similar para poder realizar este cálculo.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c42",
+   "tipo": "directa",
+   "peticion": "Calcula el importe de cada pedido: kilos por tarifa más prendas planchadas por precio de planchado; si es express súmale un 20% al total. Redondea a 2 decimales.",
+   "accion": "crear",
+   "mensaje": "Se calcula el subtotal multiplicando kilos por tarifa y sumando prendas planchadas por precio unitario. Si el pedido es express se multiplica por 1.2 (20% extra). El resultado se redondea a 2 decimales.",
+   "intentos": 1,
+   "segundos": 11.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide calcular el importe total de cada pedido combinando varias columnas: [kg ropa] × [tarifa €/kg] + [planchado (uds)] × [precio planchado/ud], y si express = \\\"sí\\\" aplicar un 20% extra. Ninguna columna existente contiene este cálculo.\",\"accion\":\"crear\",\"columna\":\"importe\",\"formula\":\"redondear((([kg ropa] * [tarifa €/kg]) + ([planchado (uds)] * [precio planchado/ud])) * si(express = \\\"sí\\\", 1.2, 1), 2)\",\"explicacion\":\"Se calcula el subtotal multiplicando kilos por tarifa y sumando prendas planchadas por precio unitario. Si el pedido es express se multiplica por 1.2 (20% extra). El resultado se redondea a 2 decimales.\"}"
+   ],
+   "formula": "redondear((([kg ropa] * [tarifa €/kg]) + ([planchado (uds)] * [precio planchado/ud])) * si(express = \"sí\", 1.2, 1), 2)",
+   "columna": "importe",
+   "ok": true
+  },
+  {
+   "id": "c43",
+   "tipo": "directa",
+   "peticion": "cuántos días tardó cada cliente en venir a recoger su ropa? columna nueva, y si no ha recogido aún, vacía",
+   "accion": "crear",
+   "mensaje": "Calcula los días entre la fecha de entrega y la fecha de recogida. Si 'fecha recogida' está vacía (el cliente aún no ha pasado a recoger), devuelve vacío.",
+   "intentos": 1,
+   "segundos": 9.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere los días transcurridos entre la fecha de recogida y la fecha de entrega para cada pedido. Si la columna 'fecha recogida' está vacía (aún no ha recogido), el resultado debe ser vacío.\",\"accion\":\"crear\",\"columna\":\"dias_recogida\",\"formula\":\"si(vacio([fecha recogida]), nulo, dias_entre([fecha entrega], [fecha recogida]))\",\"explicacion\":\"Calcula los días entre la fecha de entrega y la fecha de recogida. Si 'fecha recogida' está vacía (el cliente aún no ha pasado a recoger), devuelve vacío.\"}"
+   ],
+   "formula": "si(vacio([fecha recogida]), nulo, dias_entre([fecha entrega], [fecha recogida]))",
+   "columna": "dias_recogida",
+   "ok": true
+  },
+  {
+   "id": "c44",
+   "tipo": "indirecta",
+   "peticion": "¿Qué clientes traen la ropa más pesada? Ordénalos por el peso medio por prenda en gramos, sin decimales.",
+   "accion": "crear",
+   "mensaje": "Se divide [kg ropa] entre prendas para obtener kg por prenda, se multiplica por 1000 para convertir a gramos y se redondea a entero sin decimales.",
+   "intentos": 1,
+   "segundos": 9.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide ordenar clientes por el peso medio por prenda en gramos. Se necesita calcular ([kg ropa] / prendas) * 1000 para obtener gramos por prenda, y luego redondear a entero sin decimales.\",\"accion\":\"crear\",\"columna\":\"peso_medio_gramos\",\"formula\":\"redondear([kg ropa] / prendas * 1000, 0)\",\"explicacion\":\"Se divide [kg ropa] entre prendas para obtener kg por prenda, se multiplica por 1000 para convertir a gramos y se redondea a entero sin decimales.\"}"
+   ],
+   "formula": "redondear([kg ropa] / prendas * 1000, 0)",
+   "columna": "peso_medio_gramos",
+   "ok": true
+  },
+  {
+   "id": "c45",
+   "tipo": "indirecta",
+   "peticion": "¿cuántos pedidos van con retraso? Para mí hay retraso si tardaron más de 3 días en recogerlo o si todavía no lo han recogido.",
+   "accion": "crear",
+   "mensaje": "Se crea una columna que marca \"sí\" cuando el pedido tiene retraso: primero comprueba si la fecha de recogida está vacía (aún no recogido) y lo marca como retraso; si no, calcula los días entre la fecha de entrega y la de recogida y marca \"sí\" si son más de 3. Con esta columna podrás filtrar o contar los pedidos con retraso.",
+   "intentos": 1,
+   "segundos": 11.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere clasificar cada pedido como con retraso o no, según dos condiciones: que los días entre fecha recogida y fecha entrega superen 3, o que la fecha de recogida esté vacía (no recogido aún). Se necesitan las columnas [fecha entrega], [fecha recogida] y dias_entre para calcularlo.\",\"accion\":\"crear\",\"columna\":\"retraso\",\"formula\":\"si(vacio([fecha recogida]), \\\"sí\\\", si(dias_entre([fecha entrega], [fecha recogida]) > 3, \\\"sí\\\", \\\"no\\\"))\",\"explicacion\":\"Se crea una columna que marca \\\"sí\\\" cuando el pedido tiene retraso: primero comprueba si la fecha de recogida está vacía (aún no recogido) y lo marca como retraso; si no, calcula los días entre la fecha de entrega y la de recogida y marca \\\"sí\\\" si son más de 3. Con esta columna podrás filtrar o contar los pedidos con retraso.\"}"
+   ],
+   "formula": "si(vacio([fecha recogida]), \"sí\", si(dias_entre([fecha entrega], [fecha recogida]) > 3, \"sí\", \"no\"))",
+   "columna": "retraso",
+   "ok": true
+  },
+  {
+   "id": "c46",
+   "tipo": "innecesaria",
+   "peticion": "¿cuántos pedidos express hemos tenido?",
+   "accion": "no_hace_falta",
+   "mensaje": "La columna 'express' ya contiene el valor sí/no para cada pedido. Basta con filtrar los pedidos donde express = \"sí\" y contarlos; no se necesita crear ninguna columna nueva.",
+   "intentos": 1,
+   "segundos": 8.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere contar los pedidos con la columna 'express' que ya existe en el CSV. Simplemente se puede filtrar por express = 'sí' y contar, sin necesidad de ninguna columna calculada.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"La columna 'express' ya contiene el valor sí/no para cada pedido. Basta con filtrar los pedidos donde express = \\\"sí\\\" y contarlos; no se necesita crear ninguna columna nueva.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c47",
+   "tipo": "directa",
+   "peticion": "Pon en una columna el trimestre de cada evento como T1, T2, T3 o T4.",
+   "accion": "crear",
+   "mensaje": "Se extrae el trimestre numérico de la fecha y se convierte a la etiqueta T1, T2, T3 o T4 mediante condiciones anidadas.",
+   "intentos": 1,
+   "segundos": 9.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere una columna con el trimestre de cada evento en formato T1, T2, T3 o T4. Se calcula a partir de la columna 'fecha' usando trimestre(f) y luego se mapea a la etiqueta deseada.\",\"accion\":\"crear\",\"columna\":\"trimestre\",\"formula\":\"si(trimestre(fecha)=1,\\\"T1\\\",si(trimestre(fecha)=2,\\\"T2\\\",si(trimestre(fecha)=3,\\\"T3\\\",\\\"T4\\\")))\",\"explicacion\":\"Se extrae el trimestre numérico de la fecha y se convierte a la etiqueta T1, T2, T3 o T4 mediante condiciones anidadas.\"}"
+   ],
+   "formula": "si(trimestre(fecha)=1,\"T1\",si(trimestre(fecha)=2,\"T2\",si(trimestre(fecha)=3,\"T3\",\"T4\")))",
+   "columna": "trimestre",
+   "ok": true
+  },
+  {
+   "id": "c48",
+   "tipo": "directa",
+   "peticion": "Calcula mi comisión por evento: el coste real es asistentes × catering por persona + alquiler de sala + decoración, y me llevo un 8% de ese coste si hubo más de 100 asistentes y un 5% si no. Redondeado a 2 decimales.",
+   "accion": "crear",
+   "mensaje": "Se calcula el coste real como asistentes × catering_pp + alquiler_sala + decoración y se aplica un 8% si hay más de 100 asistentes o un 5% en caso contrario, redondeando a 2 decimales.",
+   "intentos": 1,
+   "segundos": 11.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la comisión por evento, que se calcula a partir de asistentes, catering_pp, alquiler_sala y decoración. El coste real = asistentes × catering_pp + alquiler_sala + decoración, y la comisión es el 8% si asistentes > 100, o el 5% en otro caso. No existe ninguna columna con este valor.\",\"accion\":\"crear\",\"columna\":\"comision\",\"formula\":\"si(asistentes > 100, redondear((asistentes * catering_pp + alquiler_sala + decoración) * 0.08, 2), redondear((asistentes * catering_pp + alquiler_sala + decoración) * 0.05, 2))\",\"explicacion\":\"Se calcula el coste real como asistentes × catering_pp + alquiler_sala + decoración y se aplica un 8% si hay más de 100 asistentes o un 5% en caso contrario, redondeando a 2 decimales.\"}"
+   ],
+   "formula": "si(asistentes > 100, redondear((asistentes * catering_pp + alquiler_sala + decoración) * 0.08, 2), redondear((asistentes * catering_pp + alquiler_sala + decoración) * 0.05, 2))",
+   "columna": "comision",
+   "ok": true
+  },
+  {
+   "id": "c49",
+   "tipo": "indirecta",
+   "peticion": "¿Qué eventos se salieron del presupuesto y por cuánto? Quiero la desviación en %: (coste real − presupuesto) / presupuesto × 100, siendo el coste real asistentes × catering pp + alquiler + decoración. Con 1 decimal.",
+   "accion": "crear",
+   "mensaje": "",
+   "intentos": 1,
+   "segundos": 10.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la desviación porcentual entre el coste real (calculado como asistentes × catering_pp + alquiler_sala + decoración) y el presupuesto. Ninguna de estas operaciones existe ya en una columna, hay que crearla.\",\"accion\":\"crear\",\"columna\":\"desviacion_presupuesto\",\"formula\":\"redondear((asistentes * catering_pp + alquiler_sala + decoración - presupuesto) / presupuesto * 100, 1)\",\"explicación\":\"Se calcula el coste real sumando asistentes × catering_pp + alquiler_sala + decoración, se resta el presupuesto, se divide entre el presupuesto y se multiplica por 100 para obtener la desviación en porcentaje, redondeada a 1 decimal. Un valor positivo indica exceso sobre presupuesto; negativo, ahorro.\"}"
+   ],
+   "formula": "redondear((asistentes * catering_pp + alquiler_sala + decoración - presupuesto) / presupuesto * 100, 1)",
+   "columna": "desviacion_presupuesto",
+   "ok": true
+  },
+  {
+   "id": "c50",
+   "tipo": "indirecta",
+   "peticion": "Saca un gráfico del coste por asistente de cada evento (coste real, o sea asistentes × catering pp + alquiler + decoración, entre asistentes), 2 decimales; si no fue nadie, sin valor.",
+   "accion": "crear",
+   "mensaje": "Se calcula el coste real total (asistentes × catering_pp + alquiler_sala + decoración) dividido entre los asistentes reales. Si no hubo asistentes (0 o vacío), se deja sin valor. El resultado se redondea a 2 decimales.",
+   "intentos": 1,
+   "segundos": 9.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el coste por asistente, que se calcula como (asistentes × catering_pp + alquiler_sala + decoración) / asistentes. Esta medida no existe en ninguna columna y requiere una operación entre varias columnas.\",\"accion\":\"crear\",\"columna\":\"coste_por_asistente\",\"formula\":\"si(vacio(asistentes) o asistentes = 0, nulo, redondear((asistentes * catering_pp + alquiler_sala + decoración) / asistentes, 2))\",\"explicacion\":\"Se calcula el coste real total (asistentes × catering_pp + alquiler_sala + decoración) dividido entre los asistentes reales. Si no hubo asistentes (0 o vacío), se deja sin valor. El resultado se redondea a 2 decimales.\"}"
+   ],
+   "formula": "si(vacio(asistentes) o asistentes = 0, nulo, redondear((asistentes * catering_pp + alquiler_sala + decoración) / asistentes, 2))",
+   "columna": "coste_por_asistente",
+   "ok": true
+  },
+  {
+   "id": "c51",
+   "tipo": "innecesaria",
+   "peticion": "Media de satisfacción por tipo de evento",
+   "accion": "no_hace_falta",
+   "mensaje": "No es necesario crear ninguna columna calculada. La columna 'satisfaccion' ya contiene la puntuación de satisfacción y 'tipo' permite agrupar por tipo de evento. Simplemente se hace la media de 'satisfaccion' agrupando por 'tipo'.",
+   "intentos": 1,
+   "segundos": 8.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la media de satisfacción agrupada por tipo de evento. Ambas columnas (satisfaccion y tipo) ya existen en el CSV tal cual, sin necesidad de ningún cálculo adicional.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No es necesario crear ninguna columna calculada. La columna 'satisfaccion' ya contiene la puntuación de satisfacción y 'tipo' permite agrupar por tipo de evento. Simplemente se hace la media de 'satisfaccion' agrupando por 'tipo'.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c52",
+   "tipo": "imposible",
+   "peticion": "¿cuántas horas duró cada evento?",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible calcular la duración en horas porque el CSV no incluye información horaria: la columna 'fecha' solo contiene el día (AAAA-MM-DD) sin hora de inicio ni de fin del evento. Tampoco existe ninguna columna con la duración. Sería necesario añadir al menos una columna como 'hora_inicio', 'hora_fin' o 'duracion_horas'.",
+   "intentos": 1,
+   "segundos": 9.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la duración de cada evento en horas. Para calcularla necesitaríamos al menos una hora de inicio y una de fin (o una duración explícita). El CSV solo tiene 'fecha' (sin hora) y ninguna columna de hora de inicio, fin ni duración.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No es posible calcular la duración en horas porque el CSV no incluye información horaria: la columna 'fecha' solo contiene el día (AAAA-MM-DD) sin hora de inicio ni de fin del evento. Tampoco existe ninguna columna con la duración. Sería necesario añadir al menos una columna como 'hora_inicio', 'hora_fin' o 'duracion_horas'.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c53",
+   "tipo": "directa",
+   "peticion": "Calcula lo que le costó de verdad a cada cliente: coste de instalación menos la subvención. Si la subvención está vacía, cuenta 0.",
+   "accion": "crear",
+   "mensaje": "Se resta la subvención al coste de instalación. Si la subvención está vacía se sustituye por 0 para que el cálculo no quede vacío.",
+   "intentos": 1,
+   "segundos": 9.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el coste neto real de cada instalación, que se calcula restando la subvención al coste de instalación. Como la subvención puede estar vacía, hay que tratarla como 0 con si_vacio.\",\"accion\":\"crear\",\"columna\":\"coste_neto\",\"formula\":\"[coste instalación (€)] - si_vacio([subvención (€)], 0)\",\"explicacion\":\"Se resta la subvención al coste de instalación. Si la subvención está vacía se sustituye por 0 para que el cálculo no quede vacío.\"}"
+   ],
+   "formula": "[coste instalación (€)] - si_vacio([subvención (€)], 0)",
+   "columna": "coste_neto",
+   "ok": true
+  },
+  {
+   "id": "c54",
+   "tipo": "directa",
+   "peticion": "Ponme el % de autoabastecimiento: producción anual entre consumo anual × 100, con tope 100 (si produce más de lo que consume, 100). Con 1 decimal.",
+   "accion": "crear",
+   "mensaje": "Se calcula la ratio de producción sobre consumo en porcentaje, se limita a máximo 100 con minimo(), y se redondea a 1 decimal.",
+   "intentos": 1,
+   "segundos": 10.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el porcentaje de autoabastecimiento, calculado como producción anual (kWh) / consumo anual (kWh) * 100, con tope en 100 y redondeado a 1 decimal. Se necesitan las columnas [producción anual (kWh)] y [consumo anual (kWh)], que no están combinadas en ninguna columna existente.\",\"accion\":\"crear\",\"columna\":\"autoabastecimiento\",\"formula\":\"redondear(minimo([producción anual (kWh)] / [consumo anual (kWh)] * 100, 100), 1)\",\"explicacion\":\"Se calcula la ratio de producción sobre consumo en porcentaje, se limita a máximo 100 con minimo(), y se redondea a 1 decimal.\"}"
+   ],
+   "formula": "redondear(minimo([producción anual (kWh)] / [consumo anual (kWh)] * 100, 100), 1)",
+   "columna": "autoabastecimiento",
+   "ok": true
+  },
+  {
+   "id": "c55",
+   "tipo": "indirecta",
+   "peticion": "¿Qué instalación se amortiza antes? Calcula los años de amortización = (coste − subvención, vacía = 0) / ahorro anual, con ahorro anual = el menor entre producción y consumo × 0,18 €/kWh. 1 decimal; si el ahorro es 0, vacío.",
+   "accion": "crear",
+   "mensaje": "Se calcula el ahorro anual como el menor entre producción y consumo multiplicado por 0,18 €/kWh. Si ese ahorro es 0, se deja vacío. En caso contrario, se divide el coste neto (coste instalación menos subvención, tratando subvención vacía como 0) entre el ahorro anual y se redondea a 1 decimal.",
+   "intentos": 1,
+   "segundos": 13.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide calcular los años de amortización por fila: (coste instalación - subvención) / ahorro anual, donde ahorro anual = minimo(producción anual, consumo anual) * 0.18. Se necesitan las columnas [coste instalación (€)], [subvención (€)], [producción anual (kWh)] y [consumo anual (kWh)]. Ninguna columna existente contiene este valor calculado.\",\"accion\":\"crear\",\"columna\":\"años_amortización\",\"formula\":\"si(minimo([producción anual (kWh)], [consumo anual (kWh)]) * 0.18 = 0, nulo, redondear((si_vacio([subvención (€)], 0) - si_vacio([coste instalación (€)], 0)) / (minimo([producción anual (kWh)], [consumo anual (kWh)]) * 0.18), 1))\",\"explicacion\":\"Se calcula el ahorro anual como el menor entre producción y consumo multiplicado por 0,18 €/kWh. Si ese ahorro es 0, se deja vacío. En caso contrario, se divide el coste neto (coste instalación menos subvención, tratando subvención vacía como 0) entre el ahorro anual y se redondea a 1 decimal.\"}"
+   ],
+   "formula": "si(minimo([producción anual (kWh)], [consumo anual (kWh)]) * 0.18 = 0, nulo, redondear((si_vacio([subvención (€)], 0) - si_vacio([coste instalación (€)], 0)) / (minimo([producción anual (kWh)], [consumo anual (kWh)]) * 0.18), 1))",
+   "columna": "años_amortización",
+   "ok": false,
+   "fallo": "6 filas distintas (p. ej. fila 1: sale -4.9, se esperaba 4.9)"
+  },
+  {
+   "id": "c56",
+   "tipo": "directa",
+   "peticion": "añade la edad de cada residente en años cumplidos a fecha 2026-12-01",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'edad' que calcula los años cumplidos entre la fecha de nacimiento de cada residente y la fecha fija 2026-12-01.",
+   "intentos": 1,
+   "segundos": 9.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la edad en años cumplidos de cada residente a una fecha fija (2026-12-01), lo cual se calcula con la columna [Fecha nacimiento] usando años_entre.\",\"accion\":\"crear\",\"columna\":\"edad\",\"formula\":\"años_entre([Fecha nacimiento], \\\"2026-12-01\\\")\",\"explicacion\":\"Se crea la columna 'edad' que calcula los años cumplidos entre la fecha de nacimiento de cada residente y la fecha fija 2026-12-01.\"}"
+   ],
+   "formula": "años_entre([Fecha nacimiento], \"2026-12-01\")",
+   "columna": "edad",
+   "ok": true
+  },
+  {
+   "id": "c57",
+   "tipo": "directa",
+   "peticion": "Columna con lo que queda pendiente de cubrir de la cuota: cuota mensual menos pensión, menos aportación familiar, menos ayuda a la dependencia. Lo que esté vacío cuéntalo como 0.",
+   "accion": "crear",
+   "mensaje": "Resta a la Cuota mensual la Pensión, la Aportación familia y la Ayuda dependencia, tratando los valores vacíos como 0 para que no se anule la fila.",
+   "intentos": 1,
+   "segundos": 10.0,
+   "raw": [
+    "{\"razonamiento\":\"Se pide una columna que calcule el pendiente de cubrir restando Pensión, Aportación familia y Ayuda dependencia de Cuota mensual. Hay que tratar los valores vacíos como 0 con si_vacio.\",\"accion\":\"crear\",\"columna\":\"pendiente_cubrir\",\"formula\":\"[Cuota mensual] - si_vacio(Pensión, 0) - si_vacio([Aportación familia], 0) - si_vacio([Ayuda dependencia], 0)\",\"explicacion\":\"Resta a la Cuota mensual la Pensión, la Aportación familia y la Ayuda dependencia, tratando los valores vacíos como 0 para que no se anule la fila.\"}"
+   ],
+   "formula": "[Cuota mensual] - si_vacio(Pensión, 0) - si_vacio([Aportación familia], 0) - si_vacio([Ayuda dependencia], 0)",
+   "columna": "pendiente_cubrir",
+   "ok": true
+  },
+  {
+   "id": "c58",
+   "tipo": "indirecta",
+   "peticion": "¿Quién lleva más tiempo con nosotros? Ranking por años de estancia desde la fecha de ingreso hasta el 2026-12-01, calculados como días / 365.25, con 1 decimal.",
+   "accion": "crear",
+   "mensaje": "Se calculan los días entre la fecha de ingreso y el 2026-12-01, se dividen entre 365.25 para obtener años y se redondea a 1 decimal.",
+   "intentos": 1,
+   "segundos": 10.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere calcular los años de estancia de cada residente desde la fecha de ingreso hasta 2026-12-01, como días entre ambas fechas divididos entre 365.25 y redondeados a 1 decimal. No existe ninguna columna con esa medida; hay que crearla a partir de [Fecha ingreso].\",\"accion\":\"crear\",\"columna\":\"años_estancia\",\"formula\":\"redondear(dias_entre([Fecha ingreso], \\\"2026-12-01\\\") / 365.25, 1)\",\"explicacion\":\"Se calculan los días entre la fecha de ingreso y el 2026-12-01, se dividen entre 365.25 para obtener años y se redondea a 1 decimal.\"}"
+   ],
+   "formula": "redondear(dias_entre([Fecha ingreso], \"2026-12-01\") / 365.25, 1)",
+   "columna": "años_estancia",
+   "ok": true
+  },
+  {
+   "id": "c59",
+   "tipo": "indirecta",
+   "peticion": "Compara qué parte de la cuota pone la familia: aportación familiar / cuota × 100 (escala 0-100), 1 decimal. Si la aportación está vacía, sin valor.",
+   "accion": "crear",
+   "mensaje": "Calcula el porcentaje de la cuota que cubre la familia con 1 decimal. Si [Aportación familia] está vacía, devuelve nulo (sin valor).",
+   "intentos": 1,
+   "segundos": 9.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere el porcentaje que la familia aporta sobre la cuota mensual: [Aportación familia] / [Cuota mensual] * 100, redondeado a 1 decimal. Si la aportación está vacía, debe quedar sin valor.\",\"accion\":\"crear\",\"columna\":\"pct_familia\",\"formula\":\"si(vacio([Aportación familia]), nulo, redondear([Aportación familia] / [Cuota mensual] * 100, 1))\",\"explicacion\":\"Calcula el porcentaje de la cuota que cubre la familia con 1 decimal. Si [Aportación familia] está vacía, devuelve nulo (sin valor).\"}"
+   ],
+   "formula": "si(vacio([Aportación familia]), nulo, redondear([Aportación familia] / [Cuota mensual] * 100, 1))",
+   "columna": "pct_familia",
+   "ok": true
+  },
+  {
+   "id": "c60",
+   "tipo": "imposible",
+   "peticion": "¿qué residente toma más medicamentos al día?",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible responder porque el conjunto de datos no contiene ninguna columna sobre medicamentos. Para esta consulta sería necesario disponer de información como 'número de medicamentos al día' o similar por residente.",
+   "intentos": 1,
+   "segundos": 8.8,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pregunta qué residente toma más medicamentos al día, pero en el CSV no existe ninguna columna relacionada con medicamentos (ni número de medicamentos, ni tratamiento, ni nada similar). Las columnas disponibles son datos demográficos y económicos del residente.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No es posible responder porque el conjunto de datos no contiene ninguna columna sobre medicamentos. Para esta consulta sería necesario disponer de información como 'número de medicamentos al día' o similar por residente.\"}"
+   ],
+   "ok": true
+  }
+ ]
+}

@@ -1,0 +1,147 @@
+estacion,fecha_hora,zona_horaria,no2,pm10,pm25,o3,unidad,validado
+Escuelas Aguirre,2024-10-26 00:00,CEST,21,38,16,64,µg/m³,V
+Escuelas Aguirre,2024-10-26 01:00,CEST,31,16,6,26,µg/m³,V
+Escuelas Aguirre,2024-10-26 02:00,CEST,27,15,6,49,µg/m³,V
+Escuelas Aguirre,2024-10-26 03:00,CEST,29,39,9999,7,µg/m³,N
+Escuelas Aguirre,2024-10-26 04:00,CEST,13,17,4,43,µg/m³,V
+Escuelas Aguirre,2024-10-26 05:00,CEST,49,27,4,40,µg/m³,V
+Escuelas Aguirre,2024-10-26 06:00,CEST,33,33,8,9999,µg/m³,N
+Escuelas Aguirre,2024-10-26 07:00,CEST,31,38,13,52,µg/m³,V
+Escuelas Aguirre,2024-10-26 08:00,CEST,48,11,7,46,Âµg/mÂ³,V
+Escuelas Aguirre,2024-10-26 09:00,CEST,21,19,20,51,µg/m³,V
+Escuelas Aguirre,2024-10-26 10:00,CEST,22,9,9,27,µg/m³,V
+Escuelas Aguirre,2024-10-26 11:00,CEST,17,32,6,5,µg/m³,V
+Escuelas Aguirre,2024-10-26 12:00,CEST,35,33,8,12,µg/m³,V
+Escuelas Aguirre,2024-10-26 13:00,CEST,36,32,20,19,µg/m3,V
+Escuelas Aguirre,2024-10-26 14:00,CEST,53,13,4,5,µg/m³,V
+Escuelas Aguirre,2024-10-26 15:00,CEST,36,15,4,62,µg/m³,V
+Escuelas Aguirre,2024-10-26 16:00,CEST,39,13,12,54,µg/m³,V
+Escuelas Aguirre,2024-10-26 17:00,CEST,37,32,4,12,µg/m³,V
+Escuelas Aguirre,2024-10-26 18:00,CEST,23,22,10,52,µg/m3,V
+Escuelas Aguirre,2024-10-26 19:00,CEST,30,10,9,53,µg/m³,V
+Escuelas Aguirre,2024-10-26 20:00,CEST,51,11,7,32,µg/m³,V
+Escuelas Aguirre,2024-10-26 21:00,CEST,24,33,17,60,µg/m3,V
+Escuelas Aguirre,2024-10-26T20:00:00Z,UTC,36,30,8,67,µg/m³,V
+Escuelas Aguirre,2024-10-26T21:00:00Z,UTC,13,21,14,65,µg/m³,V
+Escuelas Aguirre,2024-10-27 00:00,CEST,28,16,10,6,µg/m³,V
+Escuelas Aguirre,2024-10-27 01:00,CEST,34,22,10,32,µg/m³,V
+Escuelas Aguirre,2024-10-27 02:00,CEST,14,23,5,6,µg/m³,V
+Escuelas Aguirre,2024-10-27 02:00,CET,34,24,17,39,µg/m³,V
+Escuelas Aguirre,2024-10-27 03:00,CET,48,17,15,8,µg/m³,V
+Escuelas Aguirre,2024-10-27 04:00,CET,46,11,12,8,µg/m³,V
+Escuelas Aguirre,2024-10-27 05:00,CET,33,13,4,17,µg/m³,V
+Escuelas Aguirre,2024-10-27 06:00,CET,27,27,19,8,µg/m³,V
+Escuelas Aguirre,2024-10-27 07:00,CET,42,19,9,69,µg/m³,V
+Escuelas Aguirre,2024-10-27 08:00,CET,85,19,7,43,µg/m³,V
+Escuelas Aguirre,2024-10-27 09:00,CET,46,24,6,33,µg/m³,V
+Escuelas Aguirre,2024-10-27 10:00,CET,35,37,14,41,Âµg/mÂ³,V
+Escuelas Aguirre,2024-10-27 11:00,CET,26,33,9999,22,µg/m³,N
+Escuelas Aguirre,2024-10-27 12:00,CET,39,16,16,53,µg/m³,V
+Escuelas Aguirre,2024-10-27 13:00,CET,48,19,19,36,ug/m3,V
+Escuelas Aguirre,2024-10-27 14:00,CET,36,34,15,54,ug/m3,V
+Escuelas Aguirre,2024-10-27 15:00,CET,45,20,19,23,µg/m³,V
+Escuelas Aguirre,2024-10-27 16:00,CET,35,33,20,65,µg/m³,V
+Escuelas Aguirre,2024-10-27 17:00,CET,51,26,12,23,µg/m³,V
+Escuelas Aguirre,2024-10-27 18:00,CET,31,39,10,55,µg/m³,V
+Escuelas Aguirre,2024-10-27 19:00,CET,62,11,9,46,µg/m³,V
+Escuelas Aguirre,2024-10-27 20:00,CET,83,23,7,38,Âµg/mÂ³,V
+Escuelas Aguirre,2024-10-27 21:00,CET,23,15,17,36,µg/m³,V
+Escuelas Aguirre,2024-10-27 22:00,CET,20,37,18,18,µg/m3,V
+Escuelas Aguirre,2024-10-27 23:00,CET,35,12,7,14,Âµg/mÂ³,V
+Escuelas Aguirre,2024-10-28 00:00,CET,24,32,6,32,µg/m³,V
+Escuelas Aguirre,2024-10-28 01:00,CET,29,23,21,9,µg/m³,V
+Escuelas Aguirre,2024-10-28 02:00,CET,29,18,14,11,µg/m³,V
+Escuelas Aguirre,2024-10-28 03:00,CET,39,24,9,41,µg/m³,V
+Escuelas Aguirre,2024-10-28 04:00,CET,13,37,20,58,ug/m3,V
+Escuelas Aguirre,2024-10-28 05:00,CET,50,9,13,47,µg/m³,V
+Escuelas Aguirre,2024-10-28 06:00,CET,35,18,18,39,µg/m³,V
+Escuelas Aguirre,2024-10-28 07:00,CET,34,33,21,46,µg/m³,V
+Escuelas Aguirre,2024-10-28 08:00,CET,22,36,16,17,µg/m³,V
+Escuelas Aguirre,2024-10-28 09:00,CET,78,26,19,25,µg/m³,V
+Escuelas Aguirre,2024-10-28 10:00,CET,39,20,9999,45,µg/m³,N
+Escuelas Aguirre,2024-10-28 11:00,CET,23,13,11,40,µg/m³,V
+Escuelas Aguirre,2024-10-28T11:00:00Z,UTC,42,24,17,36,µg/m³,V
+Escuelas Aguirre,2024-10-28 13:00,CET,41,18,14,59,µg/m³,V
+Escuelas Aguirre,2024-10-28 14:00,CET,50,14,20,20,µg/m³,V
+Escuelas Aguirre,2024-10-28 15:00,CET,45,8,11,51,µg/m³,V
+Escuelas Aguirre,2024-10-28T15:00:00Z,UTC,28,13,4,41,µg/m³,V
+Escuelas Aguirre,2024-10-28 17:00,CET,40,11,18,13,Âµg/mÂ³,V
+Escuelas Aguirre,2024-10-28 18:00,CET,33,28,16,56,µg/m³,V
+Escuelas Aguirre,2024-10-28 19:00,CET,76,30,20,66,µg/m³,V
+Escuelas Aguirre,2024-10-28 20:00,CET,24,26,21,16,µg/m³,V
+Escuelas Aguirre,2024-10-28 21:00,CET,41,12,4,14,µg/m³,V
+Escuelas Aguirre,2024-10-28 22:00,CET,20,9,4,59,µg/m³,V
+Escuelas Aguirre,2024-10-28 23:00,CET,44,12,14,11,ug/m3,V
+Plaza de España,2024-10-26 00:00,CEST,36,15,14,65,µg/m³,V
+Plaza de España,2024-10-26 01:00,CEST,27,20,16,39,ug/m3,V
+Plaza de España,2024-10-26T00:00:00Z,UTC,41,28,17,39,µg/m³,V
+Plaza de España,2024-10-26 03:00,CEST,27,35,9,28,µg/m3,V
+Plaza de España,2024-10-26 04:00,CEST,-9999,16,12,11,µg/m³,N
+Plaza de España,2024-10-26 05:00,CEST,22,27,13,63,µg/m³,V
+Plaza de España,2024-10-26 06:00,CEST,37,19,16,11,µg/m3,V
+Plaza de España,2024-10-26 07:00,CEST,31,30,8,43,µg/m³,V
+Plaza de España,2024-10-26 08:00,CEST,59,27,14,16,µg/m³,V
+Plaza de España,2024-10-26 09:00,CEST,76,24,18,12,Âµg/mÂ³,V
+Plaza de España,2024-10-26T08:00:00Z,UTC,48,31,6,16,µg/m³,V
+Plaza de España,2024-10-26 11:00,CEST,47,9999,5,30,µg/m³,N
+Plaza de España,2024-10-26 12:00,CEST,37,9999,20,13,µg/m³,N
+Plaza de España,2024-10-26 13:00,CEST,25,22,10,32,µg/m³,V
+Plaza de España,2024-10-26 14:00,CEST,35,11,20,64,µg/m³,V
+Plaza de España,2024-10-26 15:00,CEST,21,19,4,20,µg/m³,V
+Plaza de España,2024-10-26 16:00,CEST,16,32,9,18,µg/m³,V
+Plaza de España,2024-10-26 17:00,CEST,31,22,11,22,Âµg/mÂ³,V
+Plaza de España,2024-10-26 18:00,CEST,21,36,5,47,µg/m³,V
+Plaza de España,2024-10-26 19:00,CEST,87,23,12,69,Âµg/mÂ³,V
+Plaza de España,2024-10-26 20:00,CEST,20,27,9999,43,µg/m³,N
+Plaza de España,2024-10-26 21:00,CEST,24,25,8,47,µg/m³,V
+Plaza de España,2024-10-26 22:00,CEST,32,31,6,13,µg/m³,V
+Plaza de España,2024-10-26T21:00:00Z,UTC,53,38,16,55,µg/m³,V
+Plaza de España,2024-10-27 00:00,CEST,45,26,16,25,µg/m³,V
+Plaza de España,2024-10-27 01:00,CEST,39,26,6,62,µg/m3,V
+Plaza de España,2024-10-27 02:00,CEST,46,8,14,5,µg/m³,V
+Plaza de España,2024-10-27 02:00,CET,46,26,14,21,µg/m³,V
+Plaza de España,2024-10-27 03:00,CET,36,19,4,50,µg/m³,V
+Plaza de España,2024-10-27 04:00,CET,42,17,6,46,ug/m3,V
+Plaza de España,2024-10-27 05:00,CET,15,31,9,62,µg/m³,V
+Plaza de España,2024-10-27 06:00,CET,44,34,10,63,µg/m³,V
+Plaza de España,2024-10-27 07:00,CET,40,10,12,44,Âµg/mÂ³,V
+Plaza de España,2024-10-27 08:00,CET,35,36,9,23,µg/m³,V
+Plaza de España,2024-10-27 09:00,CET,68,12,14,18,µg/m³,V
+Plaza de España,2024-10-27 10:00,CET,24,8,10,63,µg/m³,V
+Plaza de España,2024-10-27 11:00,CET,31,21,19,6,Âµg/mÂ³,V
+Plaza de España,2024-10-27 12:00,CET,52,19,18,48,µg/m³,V
+Plaza de España,2024-10-27 13:00,CET,52,24,12,46,µg/m³,V
+Plaza de España,2024-10-27 14:00,CET,17,19,21,40,µg/m³,V
+Plaza de España,2024-10-27 15:00,CET,46,15,4,48,µg/m³,V
+Plaza de España,2024-10-27 16:00,CET,52,31,21,61,µg/m³,V
+Plaza de España,2024-10-27T16:00:00Z,UTC,49,12,16,63,µg/m³,V
+Plaza de España,2024-10-27 18:00,CET,9999,30,7,63,µg/m³,N
+Plaza de España,2024-10-27 19:00,CET,87,32,19,66,µg/m³,V
+Plaza de España,2024-10-27 20:00,CET,83,33,14,9999,µg/m³,N
+Plaza de España,2024-10-27 21:00,CET,27,37,20,26,µg/m3,V
+Plaza de España,2024-10-27 22:00,CET,26,37,17,36,µg/m³,V
+Plaza de España,2024-10-27 23:00,CET,41,9,15,16,µg/m³,V
+Plaza de España,2024-10-27T23:00:00Z,UTC,48,10,21,43,µg/m³,V
+Plaza de España,2024-10-28 01:00,CET,22,21,9999,61,µg/m³,N
+Plaza de España,2024-10-28 02:00,CET,45,10,9,44,µg/m³,V
+Plaza de España,2024-10-28 03:00,CET,18,10,18,15,µg/m³,V
+Plaza de España,2024-10-28 04:00,CET,19,21,14,51,µg/m³,V
+Plaza de España,2024-10-28 05:00,CET,50,26,18,48,µg/m³,V
+Plaza de España,2024-10-28 06:00,CET,29,20,21,28,µg/m3,V
+Plaza de España,2024-10-28 07:00,CET,48,26,9999,41,µg/m³,N
+Plaza de España,2024-10-28 08:00,CET,68,15,20,46,Âµg/mÂ³,V
+Plaza de España,2024-10-28 09:00,CET,48,23,20,17,µg/m³,V
+Plaza de España,2024-10-28 10:00,CET,38,31,4,54,µg/m³,V
+Plaza de España,2024-10-28 11:00,CET,40,26,11,64,µg/m³,V
+Plaza de España,2024-10-28 12:00,CET,17,20,14,66,µg/m³,V
+Plaza de España,2024-10-28 13:00,CET,24,26,7,51,µg/m³,V
+Plaza de España,2024-10-28 14:00,CET,19,25,10,64,µg/m³,V
+Plaza de España,2024-10-28 15:00,CET,45,24,16,55,µg/m³,V
+Plaza de España,2024-10-28 16:00,CET,44,29,17,57,Âµg/mÂ³,V
+Plaza de España,2024-10-28 17:00,CET,39,12,21,23,ug/m3,V
+Plaza de España,2024-10-28 18:00,CET,54,39,16,52,ug/m3,V
+Plaza de España,2024-10-28 19:00,CET,63,16,7,38,µg/m³,V
+Plaza de España,2024-10-28 20:00,CET,85,22,7,35,µg/m³,V
+Plaza de España,2024-10-28T20:00:00Z,UTC,15,22,20,34,µg/m³,V
+Plaza de España,2024-10-28 22:00,CET,26,19,16,28,µg/m³,V
+Plaza de España,2024-10-28 23:00,CET,31,9,8,68,Âµg/mÂ³,V

@@ -1,0 +1,9 @@
+planta,especie,precio_compra,precio_venta,uds_vendidas,altura_cm,fecha_siembra,fecha_venta
+Olivo enano,Olea europaea,12.50,29.90,14,85,2025-03-10,2026-04-02
+Lavanda,Lavandula angustifolia,1.80,4.95,120,30,2026-01-15,2026-05-20
+Bonsái ficus,Ficus retusa,18.00,45.00,0,40,2024-09-01,
+Hortensia,Hydrangea macrophylla,3.40,9.50,65,45,2025-11-20,2026-06-10
+Limonero,Citrus limon,15.75,39.00,22,120,2024-02-14,2026-03-28
+Romero,Salvia rosmarinus,1.20,3.50,210,25,2026-02-01,2026-04-15
+Buganvilla,Bougainvillea glabra,7.90,19.95,31,150,2025-05-05,2026-07-01
+Chumbera,Opuntia ficus-indica,2.10,6.00,48,,2025-08-12,2026-02-27

@@ -1,0 +1,7 @@
+instrumento,madera,nombre_cliente,apellido_cliente,fecha_encargo,entrega_prevista,horas_trabajo,coste_materiales_eur,precio_acordado_eur,anticipo_eur
+Guitarra clásica,Cedro,Elena,Soto,2026-01-15,2026-04-30,158,620,3200,1000
+Violín,Arce,Marcos,Quintana,2026-02-03,2026-07-15,240,480,5400,1500
+Ukelele,Koa,Paula,Ferrer,2026-03-10,2026-04-21,45,210,950,0
+Viola da gamba,Arce,Andrés,de la Vega,2026-03-22,2026-11-30,380,1150,9800,3000
+Laúd,Nogal,Rocío,Benítez,2026-05-05,2026-08-14,130,390,2600,2600
+Bandurria,Ciprés,Jaime,Oller,2026-06-18,2026-09-01,95,260,1800,500

@@ -1,0 +1,11 @@
+{
+  "type": "bar",
+  "tittle": "Clave mal escrita a propósito",
+  "source": {
+    "path": "data/ventas.csv"
+  },
+  "encoding": {
+    "x": "regionn",
+    "y": "importe"
+  }
+}

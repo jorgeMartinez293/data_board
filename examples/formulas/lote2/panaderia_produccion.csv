@@ -1,0 +1,9 @@
+fecha,producto,piezas_hechas,piezas_vendidas,precio_venta,coste_ud,harina_g,horno_min
+2026-10-05,barra,320,298,1.10,0.38,250,25
+2026-10-05,croissant,120,120,1.45,0.52,60,18
+2026-10-06,barra,300,271,1.10,0.38,250,25
+2026-10-06,pan integral,80,64,2.60,0.95,450,40
+2026-10-07,ensaimada,0,0,1.80,0.70,90,22
+2026-10-08,barra,310,305,1.10,0.38,250,25
+2026-10-09,croissant,150,131,1.45,0.52,60,18
+2026-10-10,pan integral,90,,2.60,0.95,450,40

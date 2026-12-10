@@ -1,0 +1,146 @@
+ref,tipo,ciudad,barrio,precio,superficie,habitaciones,banos,planta,ascensor,anunciado
+INM-27553,Piso,Zaragoza,Delicias,195000,122,2,2,5,No,2024-11-20
+INM-60160,Estudio,Valencia,Benimaclet,102.000 €,32,0,1,6,Sí,2024-11-21
+INM-73942,Piso,Valencia,Campanar,249000,0,4,1,Bajo,No,2024-11-21
+INM-33034,Loft,Valencia,Campanar,80000,24,0,1,3,No,2024-09-21
+INM-33034 ,Loft,VALENCIA,Campanar,80000,24,0,1,3,No,2024-09-21
+INM-19901,Piso,Madrid,Vallecas,514000,96,2,1,3,Sí,2024-09-22
+INM-67963,Piso,Valencia,Campanar,230.000 €,72,1,1,Bajo,Sí,2024-08-26
+INM-97036,Piso,Sevilla,Nervión,281000,107,1,2,5,Sí,2024-08-11
+INM-34506,Chalet,Valencia,Campanar,596000,219,6,2,,,2024-08-14
+INM-40572,Piso,Valencia,Ruzafa,265000,132m²,3,1,6,Sí,2024-06-06
+INM-43770,Ático,Madrid,Salamanca,747000,109,4,1,6,Sí,2024-09-24
+INM-28398,Ático,Zaragoza,Actur,109000,65,2,1,9,Sí,2024-10-04
+INM-70680,Dúplex,Zaragoza,Actur,91000,51,4,1,4,No,2024-10-15
+INM-70680 ,Dúplex,ZARAGOZA,Actur,91000,51,4,1,4,No,2024-10-15
+INM-15351,Piso,Zaragoza,Delicias,386000,145,1,1,Bajo,Sí,2024-08-29
+INM-69548,Piso,Valencia,El Carmen,363000,149,2,1,3,No,2024-07-11
+INM-66866,Piso,Sevilla,Nervión,310000,154,3,2,5,No,2024-08-18
+INM-86608,Dúplex,Zaragoza,Centro,441000,158,2,1,1,Sí,2024-09-23
+INM-47102,Chalet,Zaragoza,Centro,414000,157,5,2,,,2024-07-09
+INM-68395,Piso,Zaragoza,Actur,184000,65,1,1,Bajo,No,2024-07-29
+INM-16387,Piso,Sevilla,Macarena,368000,125 m²,1,2,5,No,2024-08-20
+INM-76163,Piso,Valencia,Benimaclet,EUR 362000,113,1,1,4,Sí,2024-07-28
+INM-62545,Piso,Zaragoza,Centro,162000,81,2,1,6,No,2024-11-19
+INM-62545 ,Piso,ZARAGOZA,Centro,162000,81,2,1,6,No,2024-11-19
+INM-44642,Dúplex,Madrid,Vallecas,545000,93,1,2,2,No,2024-06-17
+INM-44498,Piso,Zaragoza,Centro,298000,138,3,1,2,No,2024-10-28
+INM-25889,Loft,Zaragoza,Centro,51000,25,0,1,1,No,2024-07-20
+INM-10400,Chalet,Madrid,Carabanchel,"1,7M €",324,6,3,,,2024-10-18
+INM-77470,Dúplex,Zaragoza,Actur,258000,153,3,1,5,Sí,2024-11-06
+INM-75556,Piso,Madrid,Vallecas,EUR 241000,63,2,2,1,No,2024-09-14
+INM-83834,Piso,Sevilla,Macarena,332000,126,3,2,4,No,2024-11-01
+INM-39167,Piso,Zaragoza,Actur,187.000€,89,1,1,2,Sí,2024-06-18
+INM-78359,Piso,Sevilla,Nervión,439000,132,3,1,4,Sí,2024-06-05
+INM-60650,Piso,Valencia,Benimaclet,154000,55,1,2,Bajo,No,2024-10-14
+INM-19199,Chalet,Zaragoza,Centro,472000,204,4,4,,,2024-08-28
+INM-17343,Chalet,Madrid,Vallecas,1272000,187,5,3,,,2024-10-02
+INM-61269,Ático,Sevilla,Macarena,230000,74 m²,1,2,5,No,2024-06-07
+INM-13524,Piso,Madrid,Tetuán,805000,148 m2,1,2,2,No,2024-06-02
+INM-71570,Chalet,Valencia,Ruzafa,1207000,380,5,3,,,2024-07-26
+INM-45798,Dúplex,Sevilla,Triana,226000,109 m²,4,1,2,Sí,2024-07-07
+INM-45936,Chalet,Valencia,El Carmen,961000,329,6,4,,,2024-07-31
+INM-40258,Piso,Sevilla,Macarena,226000,104,2,2,3,Sí,2024-11-21
+INM-68245,Chalet,Zaragoza,Centro,350000,235,3,4,,,2024-06-20
+INM-67236,Dúplex,Valencia,Ruzafa,245000,93,3,1,5,No,2024-11-28
+INM-82401,Piso,Madrid,Vallecas,495000,86,2,2,4,No,2024-09-21
+INM-74224,Dúplex,Zaragoza,Actur,136000,76m²,3,1,6,Sí,2024-07-20
+INM-26262,Piso,Madrid,Salamanca,721000,113,1,1,4,Sí,2024-06-19
+INM-81235,Piso,Madrid,Tetuán,452000,77,1,1,4,No,2024-08-08
+INM-37814,Estudio,Zaragoza,Delicias,68000,26,0,1,2,Sí,2024-07-11
+INM-33043,Piso,Sevilla,Macarena,328000,113,1,1,6,Sí,2024-07-04
+INM-69516,Piso,Sevilla,Macarena,204000,111m²,3,2,2,No,2024-06-27
+INM-96843,Chalet,Madrid,Vallecas,"1,8M €",297,3,3,,,2024-09-24
+INM-95561,Chalet,Sevilla,Triana,863000,346 m²,6,3,,,2024-10-24
+INM-14760,Dúplex,Zaragoza,Delicias,141000,71m²,3,1,1,Sí,2024-07-23
+INM-87289,Ático,Zaragoza,Centro,222000,95,3,2,6,Sí,2024-06-25
+INM-94285,Ático,Zaragoza,Actur,108K,58,1,2,6,Sí,2024-11-30
+INM-94577,Ático,Valencia,Ruzafa,180000,58,4,2,7,Sí,2024-11-22
+INM-88480,Ático,Sevilla,Triana,316000,142,1,2,7,No,2024-09-30
+INM-67017,Piso,Valencia,Ruzafa,219000,85,2,1,5,No,2024-10-22
+INM-93867,Piso,Sevilla,Macarena,256.000€,79,2,1,Bajo,No,2024-11-22
+INM-18434,Estudio,Zaragoza,Centro,75000,34,0,1,1,No,2024-11-06
+INM-10770,Estudio,Valencia,Campanar,77000,33,0,1,2,Sí,2024-11-12
+INM-28372,Piso,Sevilla,Triana,285000,146,3,1,4,Sí,2024-10-14
+INM-18300,Loft,Zaragoza,Centro,45000,27,0,1,2,No,2024-08-18
+INM-21558,Piso,Sevilla,Nervión,"141.000,00",55,1,1,6,No,2024-10-31
+INM-55106,Dúplex,Madrid,Carabanchel,556000,91,4,2,2,No,2024-07-27
+INM-80686,Piso,Madrid,Tetuán,554.000 €,87,3,2,1,Sí,2024-07-18
+INM-36751,Piso,Valencia,Ruzafa,280.000€,123,4,2,4,Sí,2024-08-09
+INM-55215,Chalet,Zaragoza,Delicias,429.000€,194,4,4,,,2024-06-12
+INM-94404,Chalet,Valencia,Benimaclet,694K,201,6,3,,,2024-08-20
+INM-77789,Dúplex,Sevilla,Macarena,451000,146,3,2,2,No,2024-08-04
+INM-58341,Dúplex,Madrid,Salamanca,439000,83,4,2,6,No,2024-07-05
+INM-21815,Chalet,Valencia,Benimaclet,908000,366,5,4,,,2024-06-28
+INM-43692,Piso,Valencia,Campanar,223000,97 m²,3,2,1,No,2024-06-30
+INM-14341,Ático,Zaragoza,Actur,"360.000,00",147,1,2,5,No,2024-08-01
+INM-86336,Ático,Valencia,Campanar,346000,109,3,1,8,Sí,2024-08-15
+INM-43290,Piso,Zaragoza,Actur,198000,75,1,2,3,No,2024-06-14
+INM-65773,Piso,Zaragoza,Actur,100000,54,2,1,2,No,2024-07-29
+INM-70407,Piso,Valencia,Ruzafa,267000,124 m²,4,1,Bajo,No,2024-08-10
+INM-16528,Piso,Madrid,Vallecas,578.000€,84,3,2,3,Sí,2024-09-06
+INM-67042,Ático,Sevilla,Macarena,422000,139 m²,2,1,6,Sí,2024-11-20
+INM-64910,Piso,Madrid,Carabanchel,941000,158,2,1,1,No,2024-07-26
+INM-74726,Piso,Sevilla,Triana,241000,10300,2,1,4,Sí,2024-06-26
+INM-42710,Piso,Sevilla,Triana,215000,87m²,1,1,2,No,2024-07-31
+INM-71785,Piso,Valencia,Campanar,176000,75,2,1,6,No,2024-08-31
+INM-85436,Piso,Madrid,Salamanca,896.000 €,160,4,2,4,Sí,2024-08-27
+INM-32875,Piso,Valencia,Campanar,502000,134,1,1,1,Sí,2024-06-11
+INM-71161,Piso,Valencia,Benimaclet,141000,5000,2,2,1,No,2024-10-15
+INM-82259,Piso,Sevilla,Macarena,535000,156,2,1,3,No,2024-09-22
+INM-58662,Estudio,Sevilla,Triana,87000,28,0,1,5,No,2024-06-11
+INM-61859,Estudio,Sevilla,Nervión,125000,45,0,1,2,Sí,2024-07-19
+INM-79090,Estudio,Zaragoza,Delicias,68000,24,0,1,4,No,2024-10-19
+INM-18295,Estudio,Madrid,Vallecas,102K,27,0,1,4,Sí,2024-06-06
+INM-97771,Piso,Valencia,Benimaclet,"326.000,00",109,1,2,Bajo,No,2024-07-02
+INM-51659,Piso,Valencia,Ruzafa,227000,75,3,2,1,No,2024-06-24
+INM-93276,Ático,Zaragoza,Centro,260.000 €,110,3,2,7,No,2024-11-08
+INM-36934,Piso,Valencia,Benimaclet,338000,96,4,1,5,No,2024-08-22
+INM-92558,Piso,Sevilla,Triana,453000,148,4,2,4,Sí,2024-07-01
+INM-37717,Estudio,Sevilla,Macarena,73000,25,0,1,2,Sí,2024-07-16
+INM-81401,Piso,Zaragoza,Actur,EUR 148000,66,3,1,Bajo,No,2024-06-09
+INM-10014,Piso,Zaragoza,Actur,290000,103 m2,1,1,5,Sí,2024-07-23
+INM-53604,Piso,Sevilla,Nervión,EUR 436000,133,4,2,2,No,2024-06-05
+INM-27234,Loft,Zaragoza,Centro,105.000 €,48,0,1,4,Sí,2024-08-13
+INM-47242,Loft,Madrid,Chamberí,104000,27m²,0,1,2,No,2024-06-01
+INM-14901,Piso,Zaragoza,Actur,154000,87,1,2,1,Sí,2024-11-13
+INM-76093,Estudio,Valencia,El Carmen,131000,38,0,1,4,No,2024-08-03
+INM-76360,Chalet,Zaragoza,Actur,566000,319,4,4,,,2024-09-14
+INM-22467,Estudio,Madrid,Carabanchel,"242.000,00",46,0,1,1,No,2024-11-26
+INM-84736,Piso,Valencia,Campanar,553000,150,1,1,Bajo,Sí,2024-09-11
+INM-53671,Dúplex,Sevilla,Nervión,337000,106,1,2,6,Sí,2024-09-24
+INM-19524,Ático,Zaragoza,Delicias,255000,107,1,2,7,No,2024-10-05
+INM-36687,Piso,Zaragoza,Centro,190000,116,1,2,3,No,2024-07-18
+INM-25917,Ático,Sevilla,Macarena,173000,82m²,4,1,8,No,2024-06-16
+INM-37926,Piso,Sevilla,Nervión,180000,85 m2,2,2,5,No,2024-09-26
+INM-13824,Piso,Sevilla,Macarena,150000,62,3,1,6,No,2024-09-27
+INM-76945,Piso,Zaragoza,Centro,192000,133 m2,2,1,5,Sí,2024-11-20
+INM-72157,Piso,Sevilla,Nervión,201000,88,3,2,1,Sí,2024-09-24
+INM-72157 ,Piso,SEVILLA,Nervión,201000,88,3,2,1,Sí,2024-09-24
+INM-60342,Piso,Sevilla,Macarena,184000,58,2,1,3,Sí,2024-07-09
+INM-79285,Piso,Zaragoza,Delicias,267000,94,2,2,6,No,2024-10-24
+INM-14562,Piso,Sevilla,Triana,240K,82,2,1,1,Sí,2024-09-10
+INM-50887,Estudio,Sevilla,Macarena,81000,38,0,1,5,Sí,2024-07-07
+INM-29251,Piso,Sevilla,Macarena,376000,119,3,2,3,Sí,2024-07-06
+INM-29251 ,Piso,SEVILLA,Macarena,376000,119,3,2,3,Sí,2024-07-06
+INM-32887,Loft,Zaragoza,Centro,135000,48,0,1,3,Sí,2024-10-25
+INM-87226,Piso,Zaragoza,Actur,272000,120m²,2,1,2,Sí,2024-06-05
+INM-97079,Dúplex,Valencia,El Carmen,314000,85 m²,4,2,5,No,2024-09-13
+INM-97782,Loft,Zaragoza,Actur,124000,48 m2,0,1,4,No,2024-11-15
+INM-31235,Piso,Sevilla,Macarena,242.000 €,104,1,1,6,No,2024-06-04
+INM-41674,Chalet,Madrid,Carabanchel,780000,120,6,3,,,2024-07-01
+INM-61794,Piso,Madrid,Tetuán,273000,75,1,2,1,Sí,2024-11-08
+INM-41472,Piso,Madrid,Tetuán,690000,105m²,1,2,4,No,2024-06-07
+INM-68261,Piso,Madrid,Tetuán,551000,83,3,1,6,No,2024-11-01
+INM-81960,Dúplex,Valencia,Benimaclet,368000,124,2,1,1,Sí,2024-07-31
+INM-35694,Chalet,Valencia,Campanar,EUR 906000,348,5,2,,,2024-07-02
+INM-66679,Piso,Valencia,Benimaclet,277000,116 m²,4,1,3,No,2024-08-07
+INM-85614,Piso,Madrid,Vallecas,264000,50,3,1,Bajo,Sí,2024-09-26
+INM-57398,Piso,Zaragoza,Delicias,183000,121,4,2,4,No,2024-08-24
+INM-10561,Ático,Valencia,Campanar,250000,76 m²,1,1,6,Sí,2024-11-17
+INM-32217,Estudio,Zaragoza,Actur,EUR 110000,46,0,1,3,No,2024-08-07
+INM-90372,Chalet,Valencia,Campanar,652000,297,3,3,,,2024-06-27
+INM-60626,Piso,Madrid,Tetuán,EUR 428000,64,3,1,1,No,2024-06-02
+INM-27271,Dúplex,Valencia,El Carmen,278000,86 m2,4,2,1,No,2024-07-12
+INM-80780,Dúplex,Zaragoza,Delicias,316000,121,3,1,5,Sí,2024-09-21
+INM-40626,Piso,Zaragoza,Centro,"332.000,00",149,1,2,6,No,2024-06-26

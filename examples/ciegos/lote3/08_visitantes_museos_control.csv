@@ -1,0 +1,121 @@
+fecha,museo,visitantes_total,visitantes_grupo,entradas_gratuitas,ingresos_eur,audioguias_alquiladas
+2024-04-02,Museo de Bellas Artes,1039,178,114,8325.00,42
+2024-04-02,Museo Arqueológico Provincial,1357,273,331,6156.00,16
+2024-04-02,Casa-Museo del Poeta,436,30,98,1521.00,15
+2024-04-03,Museo de Bellas Artes,1229,144,255,8766.00,93
+2024-04-03,Museo Arqueológico Provincial,517,63,48,2814.00,7
+2024-04-03,Casa-Museo del Poeta,713,51,146,2551.50,31
+2024-04-04,Museo de Bellas Artes,284,69,56,2052.00,3
+2024-04-04,Museo Arqueológico Provincial,661,155,51,3660.00,49
+2024-04-04,Casa-Museo del Poeta,222,49,3,985.50,6
+2024-04-05,Museo de Bellas Artes,413,133,35,3402.00,41
+2024-04-05,Museo Arqueológico Provincial,520,57,19,3006.00,31
+2024-04-05,Casa-Museo del Poeta,821,231,102,3235.50,6
+2024-04-06,Museo de Bellas Artes,2440,131,147,20637.00,36
+2024-04-06,Museo Arqueológico Provincial,1059,251,101,5748.00,56
+2024-04-06,Casa-Museo del Poeta,2073,623,219,8343.00,112
+2024-04-07,Museo de Bellas Artes,1864,0,270,14346.00,30
+2024-04-07,Museo Arqueológico Provincial,2286,321,176,12660.00,170
+2024-04-07,Casa-Museo del Poeta,1975,158,14,8824.50,187
+2024-04-09,Museo de Bellas Artes,193,58,16,1593.00,12
+2024-04-09,Museo Arqueológico Provincial,272,88,14,1548.00,10
+2024-04-09,Casa-Museo del Poeta,1053,288,154,4045.50,17
+2024-04-10,Museo de Bellas Artes,687,68,6,6129.00,40
+2024-04-10,Museo Arqueológico Provincial,1125,30,143,5892.00,92
+2024-04-10,Casa-Museo del Poeta,809,199,144,2992.50,70
+2024-04-11,Museo de Bellas Artes,989,263,190,7191.00,59
+2024-04-11,Museo Arqueológico Provincial,1150,57,130,6120.00,61
+2024-04-11,Casa-Museo del Poeta,225,48,25,900.00,21
+2024-04-12,Museo de Bellas Artes,533,73,97,3924.00,45
+2024-04-12,Museo Arqueológico Provincial,181,27,41,840.00,12
+2024-04-12,Casa-Museo del Poeta,663,180,125,2421.00,18
+2024-04-13,Museo de Bellas Artes,1148,29,45,9927.00,38
+2024-04-13,Museo Arqueológico Provincial,599,135,89,3060.00,33
+2024-04-13,Casa-Museo del Poeta,1075,2,239,3762.00,66
+2024-04-14,Museo de Bellas Artes,1286,343,218,9612.00,8
+2024-04-14,Museo Arqueológico Provincial,762,58,19,4458.00,38
+2024-04-14,Casa-Museo del Poeta,1721,340,11,7695.00,152
+2024-04-16,Museo de Bellas Artes,677,98,2,6075.00,43
+2024-04-16,Museo Arqueológico Provincial,262,87,22,1440.00,4
+2024-04-16,Casa-Museo del Poeta,552,106,46,2277.00,8
+2024-04-17,Museo de Bellas Artes,295,27,52,2187.00,25
+2024-04-17,Museo Arqueológico Provincial,770,241,62,4248.00,5
+2024-04-17,Casa-Museo del Poeta,191,13,11,810.00,4
+2024-04-18,Museo de Bellas Artes,437,135,5,3888.00,20
+2024-04-18,Museo Arqueológico Provincial,754,106,79,4050.00,2
+2024-04-18,Casa-Museo del Poeta,161,16,19,639.00,11
+2024-04-19,Museo de Bellas Artes,528,119,24,4536.00,32
+2024-04-19,Museo Arqueológico Provincial,845,113,139,4236.00,80
+2024-04-19,Casa-Museo del Poeta,524,122,21,2263.50,0
+2024-04-20,Museo de Bellas Artes,2362,691,321,18369.00,126
+2024-04-20,Museo Arqueológico Provincial,1352,215,58,7764.00,35
+2024-04-20,Casa-Museo del Poeta,1414,394,122,5814.00,3
+2024-04-21,Museo de Bellas Artes,1979,632,221,15822.00,167
+2024-04-21,Museo Arqueológico Provincial,1774,285,380,8364.00,106
+2024-04-21,Casa-Museo del Poeta,1043,179,104,4225.50,86
+2024-04-23,Museo de Bellas Artes,965,240,154,7299.00,85
+2024-04-23,Museo Arqueológico Provincial,352,48,28,1944.00,31
+2024-04-23,Casa-Museo del Poeta,1225,71,173,4734.00,110
+2024-04-24,Museo de Bellas Artes,197,26,13,1656.00,10
+2024-04-24,Museo Arqueológico Provincial,760,55,49,4266.00,41
+2024-04-24,Casa-Museo del Poeta,545,5,117,1926.00,11
+2024-04-25,Museo de Bellas Artes,662,209,12,5850.00,59
+2024-04-25,Museo Arqueológico Provincial,1127,265,155,5832.00,76
+2024-04-25,Casa-Museo del Poeta,434,20,25,1840.50,12
+2024-04-26,Museo de Bellas Artes,478,150,5,4257.00,10
+2024-04-26,Museo Arqueológico Provincial,202,5,32,1020.00,11
+2024-04-26,Casa-Museo del Poeta,1397,419,269,5076.00,112
+2024-04-27,Museo de Bellas Artes,1454,64,142,11808.00,76
+2024-04-27,Museo Arqueológico Provincial,1614,237,256,8148.00,35
+2024-04-27,Casa-Museo del Poeta,2136,485,169,8851.50,8
+2024-04-28,Museo de Bellas Artes,1273,299,300,8757.00,126
+2024-04-28,Museo Arqueológico Provincial,812,188,46,4596.00,10
+2024-04-28,Casa-Museo del Poeta,2176,459,380,8082.00,127
+2024-04-30,Museo de Bellas Artes,445,52,4,3969.00,22
+2024-04-30,Museo Arqueológico Provincial,840,217,148,4152.00,74
+2024-04-30,Casa-Museo del Poeta,949,113,143,3627.00,41
+2024-05-01,Museo de Bellas Artes,1078,235,35,9387.00,92
+2024-05-01,Museo Arqueológico Provincial,468,50,108,2160.00,32
+2024-05-01,Casa-Museo del Poeta,592,40,67,2362.50,26
+2024-05-02,Museo de Bellas Artes,231,50,6,2025.00,17
+2024-05-02,Museo Arqueológico Provincial,663,20,128,3210.00,46
+2024-05-02,Casa-Museo del Poeta,619,64,126,2218.50,15
+2024-05-03,Museo de Bellas Artes,789,198,191,5382.00,50
+2024-05-03,Museo Arqueológico Provincial,1006,140,53,5718.00,19
+2024-05-03,Casa-Museo del Poeta,1305,392,205,4950.00,93
+2024-05-04,Museo de Bellas Artes,624,197,72,4968.00,4
+2024-05-04,Museo Arqueológico Provincial,504,6,118,2316.00,44
+2024-05-04,Casa-Museo del Poeta,1838,139,358,6660.00,136
+2024-05-05,Museo de Bellas Artes,1263,291,302,8649.00,73
+2024-05-05,Museo Arqueológico Provincial,2239,673,526,10278.00,182
+2024-05-05,Casa-Museo del Poeta,1766,32,202,7038.00,7
+2024-05-07,Museo de Bellas Artes,754,138,106,5832.00,50
+2024-05-07,Museo Arqueológico Provincial,299,53,28,1626.00,26
+2024-05-07,Casa-Museo del Poeta,389,30,41,1566.00,34
+2024-05-08,Museo de Bellas Artes,149,43,35,1026.00,4
+2024-05-08,Museo Arqueológico Provincial,1303,197,31,7632.00,16
+2024-05-08,Casa-Museo del Poeta,1050,245,204,3807.00,85
+2024-05-09,Museo de Bellas Artes,982,38,105,7893.00,61
+2024-05-09,Museo Arqueológico Provincial,847,106,98,4494.00,43
+2024-05-09,Casa-Museo del Poeta,1241,199,91,5175.00,94
+2024-05-10,Museo de Bellas Artes,369,70,60,2781.00,22
+2024-05-10,Museo Arqueológico Provincial,212,18,4,1248.00,4
+2024-05-10,Casa-Museo del Poeta,582,20,45,2416.50,43
+2024-05-11,Museo de Bellas Artes,2114,244,346,15912.00,169
+2024-05-11,Museo Arqueológico Provincial,1587,38,268,7914.00,15
+2024-05-11,Casa-Museo del Poeta,2394,267,191,9913.50,84
+2024-05-12,Museo de Bellas Artes,1523,235,194,11961.00,138
+2024-05-12,Museo Arqueológico Provincial,1705,521,131,9444.00,13
+2024-05-12,Casa-Museo del Poeta,587,24,54,2398.50,19
+2024-05-14,Museo de Bellas Artes,210,39,37,1557.00,15
+2024-05-14,Museo Arqueológico Provincial,1293,356,265,6168.00,92
+2024-05-14,Casa-Museo del Poeta,223,69,19,918.00,7
+2024-05-15,Museo de Bellas Artes,833,97,30,7227.00,54
+2024-05-15,Museo Arqueológico Provincial,1116,19,248,5208.00,64
+2024-05-15,Casa-Museo del Poeta,1369,343,241,5076.00,96
+2024-05-16,Museo de Bellas Artes,1159,298,26,10197.00,52
+2024-05-16,Museo Arqueológico Provincial,131,24,8,738.00,5
+2024-05-16,Casa-Museo del Poeta,1395,412,181,5463.00,27
+2024-05-17,Museo de Bellas Artes,1253,308,233,9180.00,39
+2024-05-17,Museo Arqueológico Provincial,541,84,51,2940.00,7
+2024-05-17,Casa-Museo del Poeta,132,33,16,522.00,8

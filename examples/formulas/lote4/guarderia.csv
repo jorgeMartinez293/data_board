@@ -1,0 +1,8 @@
+nombre_nino,fecha_nacimiento,fecha_ingreso,horas_semana,tarifa_hora,descuento_pct,aula
+Lucía,2022-03-14,2024-09-02,25,6.5,10,Patitos
+Mateo,2021-11-30,2023-09-04,40,6.5,0,Ositos
+Aitana,2023-01-08,2024-10-15,20,7.0,5,Patitos
+Hugo,2022-07-21,2024-01-10,35,6.0,,Ositos
+Noa,2021-05-02,2023-02-20,30,6.5,15,Jirafas
+Leo,2023-06-17,2025-01-07,15,7.0,0,Patitos
+Vera,2021-12-25,2024-09-05,40,6.0,10,Jirafas

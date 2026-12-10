@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Data board</title>
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<div id="app">
+  <section id="main">
+    <header id="toolbar">
+      <div class="ds" id="ds">
+        <button id="btn-ds" class="ds-btn" type="button" aria-haspopup="menu" title="Abrir CSV (⌘O)"><i data-i="file"></i><span id="ds-name">Abrir CSV</span><i data-i="chevd" class="chev"></i></button>
+        <span id="ds-meta" class="ds-meta"></span>
+        <div id="ds-menu" class="menu" role="menu" hidden></div>
+      </div>
+      <span class="spacer"></span>
+      <div class="seg" id="layout-seg">
+        <button data-layout="grid" title="Rejilla: todos los gráficos a la vez" aria-label="Rejilla"><i data-i="grid"></i></button>
+        <button data-layout="tabs" title="Pestañas: un gráfico cada vez" aria-label="Pestañas"><i data-i="tabs"></i></button>
+        <button data-layout="data" title="Datos: la tabla del CSV" aria-label="Datos"><i data-i="table"></i></button>
+      </div>
+      <button id="btn-chat-open" class="icon" type="button" title="Mostrar el chat" aria-label="Mostrar el chat" hidden><i data-i="sidebar"></i></button>
+    </header>
+    <nav id="tabbar" hidden></nav>
+    <div id="stage"></div>
+    <div id="datav" hidden>
+      <div class="dv-bar">
+        <label class="dv-search"><i data-i="search"></i><input id="dv-q" type="search" placeholder="Buscar en todas las columnas" autocomplete="off" spellcheck="false"></label>
+        <span class="spacer"></span>
+        <div class="seg small" id="dv-src" hidden>
+          <button data-src="clean" class="on" title="La copia limpia con la que trabaja el modelo">Limpio</button>
+          <button data-src="orig" title="El fichero tal cual llegó">Original</button>
+        </div>
+      </div>
+      <div class="dv-scroll" id="dv-scroll"><table class="dt" id="dv-table"></table></div>
+      <footer class="dv-foot" id="dv-foot"></footer>
+    </div>
+    <div id="empty">
+      <div class="empty-box">
+        <i data-i="filein" class="big"></i>
+        <h2 id="empty-title">Abre un CSV para empezar</h2>
+        <p id="empty-hint">Arrástralo aquí o elige uno.</p>
+        <button id="btn-open" class="btn" type="button"><i data-i="folder"></i>Abrir CSV</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="splitter" title="Arrastra para cambiar el ancho del chat"></div>
+
+  <aside id="chat">
+    <header>
+      <strong id="chat-title">Chat</strong>
+      <span class="spacer"></span>
+      <button id="btn-new" class="icon" type="button" title="Nueva conversación (los gráficos se quedan)" aria-label="Nueva conversación"><i data-i="newchat"></i></button>
+      <button id="btn-settings" class="icon" type="button" title="Ajustes del modelo (⌘,)" aria-label="Ajustes del modelo"><i data-i="gear"></i></button>
+      <button id="btn-chat-close" class="icon" type="button" title="Ocultar el chat" aria-label="Ocultar el chat"><i data-i="sidebar"></i></button>
+    </header>
+    <div id="log" aria-live="polite"></div>
+    <div id="suggestions"></div>
+    <div id="cite" hidden><i data-i="chart"></i><span id="cite-t"></span><button type="button" id="cite-x" title="Quitar la referencia" aria-label="Quitar la referencia"><i data-i="x"></i></button></div>
+    <form id="composer">
+      <div class="box">
+        <textarea id="input" rows="1"></textarea>
+        <button id="btn-send" type="submit" title="Enviar (↩)" aria-label="Enviar"><i data-i="send" class="send"></i></button>
+      </div>
+    </form>
+  </aside>
+</div>
+
+<dialog id="settings">
+  <form method="dialog" id="settings-form">
+    <h3>Ajustes del modelo</h3>
+    <p class="muted small">Cualquier servidor compatible con la API de OpenAI: Ollama (11434), LM Studio (1234) o llama.cpp (8080).</p>
+    <label>URL base <input name="base_url" placeholder="http://localhost:11434/v1"></label>
+    <label>Modelo <input name="model" list="model-list" placeholder="vacío = autodetectar"><datalist id="model-list"></datalist></label>
+    <label>API key (opcional) <input name="api_key" type="password" autocomplete="off"></label>
+    <div class="row">
+      <label>Temperatura <input name="temperature" type="number" step="0.1" min="0" max="2"></label>
+      <label>Máx. tokens <input name="max_tokens" type="number" step="100" min="200"></label>
+      <label>Tiempo límite (s) <input name="timeout_s" type="number" step="10" min="10"></label>
+      <label>Reintentos <input name="max_retries" type="number" min="0" max="4"></label>
+    </div>
+    <label class="check"><input name="disable_thinking" type="checkbox"> Desactivar el razonamiento del modelo (más rápido)</label>
+    <div id="test-result" class="small"></div>
+    <div class="actions">
+      <button type="button" class="btn" id="btn-test">Probar conexión</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" id="btn-settings-cancel">Cancelar</button>
+      <button type="submit" class="btn primary" id="btn-settings-save" value="save">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="viewer">
+  <header><h3 id="viewer-title"></h3><span class="spacer"></span><button class="icon" type="button" id="viewer-x" aria-label="Cerrar"><i data-i="x"></i></button></header>
+  <div id="viewer-body"></div>
+  <footer id="viewer-foot"></footer>
+</dialog>
+
+<div id="drop" hidden><div><i data-i="filein"></i><b>Suelta el CSV para abrirlo</b></div></div>
+
+
+<script src="echarts.min.js"></script>
+<script src="chart.js"></script>
+<script src="thinking-orbs.js"></script>
+<script src="icons.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

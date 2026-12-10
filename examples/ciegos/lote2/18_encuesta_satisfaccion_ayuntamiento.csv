@@ -1,0 +1,159 @@
+respuesta_id,fecha,edad,genero,provincia,p1_atencion,p2_rapidez,p3_recomendaria,comentario
+R0001,2024-09-28,65+,Mujer,Burgos,5,4,4,La web no funciona bien
+R0002,2024-09-28,25-34,Mujer,Burgos,2,2,3,Demasiada espera.
+R0003,2024-09-15,18-24,Otro / prefiero no decir,Valladolid,5,1,4/5,
+R0004,2024-09-08,65+,Hombre,Burgos,1,2,ns/nc,
+R0005,2024-09-11,55-64,Mujer,Valladolid,2,1,3,
+R0006,2024-09-19,55-64,Mujer,León,3,3,3,Demasiada espera.
+R0007,2024-09-26,65+,Mujer,Valladolid,4,Muy insatisfecho,2,La web no funciona bien
+R0008,2024-09-15,45-54,Hombre,Valladolid,5,5,5,
+R0009,2024-09-07,65+,Hombre,Burgos,1,5,99,Muy amables en ventanilla.
+R0010,2024-09-20,25-34,Hombre,Valladolid,2/5,5,1,Todo correcto
+R0011,2024-09-11,25-34,Otro / prefiero no decir,Valladolid,1,1,5,
+R0012,2024-09-21,55,Mujer,Burgos,2,3,1,
+R0013,2024-09-14,29,Mujer,León,4,1,2,El aparcamiento es un problema
+R0014,2024-09-15,45-54,Mujer,Salamanca,3,4,3,
+R0015,2024-09-02,18-24,Mujer,Salamanca,1,4,muy insatisfecho,Demasiada espera.
+R0016,2024-09-06,65+,Mujer,Valladolid,5,1,5,"Primera vez:
+- rápido
+- claro"
+R0017,2024-09-08,18-24,Mujer,Burgos,3,4,4,
+R0018,2024-09-15,45-54,Hombre,Valladolid,5,5,5,
+R0019,2024-09-09,45-54,Mujer,Salamanca,5,3,2,Demasiada espera.
+R0020,2024-09-15,18-24,Otro / prefiero no decir,Valladolid,5,4,4,
+R0021,2024-09-06,72,Hombre,León,5,2,1,Todo correcto
+R0022,2024-09-24,25-34,Mujer,Salamanca,1,3,3,La web no funciona bien
+R0023,2024-09-28,45-54,Hombre,Salamanca,2,2,1,Muy amables en ventanilla.
+R0024,2024-09-09,55-64,Hombre,León,5,5,Muy insatisfecho,La web no funciona bien
+R0025,2024-09-01,25-34,Hombre,Burgos,4,2,2,Todo correcto
+R0026,2024-09-14,45-54,Mujer,Burgos,5,1,2,Demasiada espera.
+R0027,2024-09-02,35-44,Hombre,Burgos,2,4,3,Muy amables en ventanilla.
+R0028,2024-09-09,22,Mujer,León,3,1,5,Todo correcto
+R0029,2024-09-15,25-34,Hombre,Valladolid,5,5,1/5,La web no funciona bien
+R0030,2024-09-02,45-54,Mujer,Burgos,4,ns/nc,3,Demasiada espera.
+R0031,2024-09-27,37,Mujer,Valladolid,1,4,3,
+R0032,2024-09-13,25-34,Hombre,León,4,3,2,
+R0033,2024-09-01,25-34,Hombre,Valladolid,1,insatisfecho,2,Todo correcto
+R0034,2024-09-10,65+,Otro / prefiero no decir,Salamanca,3,5,1,El aparcamiento es un problema
+R0035,2024-09-18,45-54,Hombre,León,5,2,2,Todo correcto
+R0036,2024-09-13,54,Mujer,Salamanca,5,4,4,El aparcamiento es un problema
+R0037,2024-09-15,45-54,Hombre,Valladolid,5,5,5,
+R0038,2024-09-23,25-34,Otro / prefiero no decir,Valladolid,5,4,1/5,El aparcamiento es un problema
+R0039,2024-09-13,18-24,Mujer,Burgos,3,3,3,
+R0040,2024-09-09,25-34,Mujer,Salamanca,2,2,2,
+R0041,2024-09-19,18-24,Mujer,Salamanca,3,5,4,
+R0042,2024-09-13,88,Mujer,Burgos,5,4,2,Demasiada espera.
+R0043,2024-09-20,25-34,Hombre,Salamanca,2,1,5,
+R0044,2024-09-28,65+,Hombre,Valladolid,2,4,Neutral,El aparcamiento es un problema
+R0045,2024-09-08,65+,Hombre,Salamanca,1,2,muy satisfecho,La web no funciona bien
+R0046,2024-09-02,67,Mujer,León,4,5,4,Muy amables en ventanilla.
+R0047,2024-09-21,65+,Hombre,Valladolid,4,3,4,Muy amables en ventanilla.
+R0048,2024-09-01,18-24,Hombre,León,4,3,1,Demasiada espera.
+R0049,2024-09-21,18-24,Hombre,León,2/5,1,5,La web no funciona bien
+R0050,2024-09-12,25-34,Mujer,Salamanca,4,1,5,
+R0051,2024-09-11,65+,Mujer,Salamanca,3,3,2,Demasiada espera.
+R0052,2024-09-19,55-64,Hombre,Salamanca,3,3,neutral,
+R0053,2024-09-16,35-44,Mujer,Valladolid,4,1,1,Todo correcto
+R0054,2024-09-07,55-64,Mujer,Valladolid,1,5,3,La web no funciona bien
+R0055,2024-09-01,85,Otro / prefiero no decir,Valladolid,1,5,2,
+R0056,2024-09-24,63,Hombre,Salamanca,3,1,4,
+R0057,2024-09-19,55-64,Mujer,León,4,5,5,
+R0058,2024-09-16,55-64,Hombre,Valladolid,3,3,1,
+R0059,2024-09-07,45-54,Mujer,Valladolid,4,1,3,
+R0060,2024-09-21,62,Hombre,Salamanca,3,3,2,El aparcamiento es un problema
+R0061,2024-09-03,35-44,Mujer,León,3,3,3,
+R0062,2024-09-28,25-34,Otro / prefiero no decir,León,2,3,3,Muy amables en ventanilla.
+R0063,2024-09-15,45-54,Hombre,Valladolid,3,4,1,Todo correcto
+R0064,2024-09-04,55-64,Mujer,León,5,5,5,"Sin queja.
+Gracias"
+R0065,2024-09-05,65+,Hombre,Salamanca,1,5,5,El aparcamiento es un problema
+R0066,2024-09-24,35-44,Hombre,Salamanca,2,3,3,Todo correcto
+R0067,2024-09-11,65+,Mujer,León,99,5,1,Demasiada espera.
+R0068,2024-09-15,45-54,Hombre,Salamanca,5,4,2,Todo correcto
+R0069,2024-09-14,35-44,Mujer,Valladolid,5,5,insatisfecho,Muy amables en ventanilla.
+R0070,2024-09-25,74,Otro / prefiero no decir,Burgos,4,3,5,
+R0071,2024-09-07,35-44,Mujer,Valladolid,1,3,2,El aparcamiento es un problema
+R0072,2024-09-02,65+,Mujer,Salamanca,2,3,2,Todo correcto
+R0073,2024-09-23,41,Hombre,Burgos,5,1,5,El aparcamiento es un problema
+R0074,2024-09-03,55-64,Otro / prefiero no decir,León,5,2,2,
+R0075,2024-09-18,18-24,Otro / prefiero no decir,Salamanca,1,2,5,Todo correcto
+R0076,2024-09-16,65+,Mujer,Valladolid,3,99,4,
+R0077,2024-09-29,18-24,Hombre,Valladolid,5,3/5,5,Demasiada espera.
+R0078,2024-09-29,35-44,Hombre,Burgos,3,3,2,Muy amables en ventanilla.
+R0079,2024-09-17,18-24,Mujer,Burgos,5,4,2,Muy amables en ventanilla.
+R0080,2024-09-13,65+,Hombre,Salamanca,3,4,2,"Sin queja.
+Gracias"
+R0081,2024-09-03,65+,Otro / prefiero no decir,Valladolid,1,Insatisfecho,1,Todo correcto
+R0082,2024-09-09,55-64,Otro / prefiero no decir,Valladolid,1,2,2,
+R0083,2024-09-20,35-44,Otro / prefiero no decir,Salamanca,1,2,3,"Sin queja.
+Gracias"
+R0084,2024-09-27,22,Hombre,León,4,1,3,Todo correcto
+R0085,2024-09-15,58,Mujer,Burgos,1,1,1,Demasiada espera.
+R0086,2024-09-08,65+,Mujer,León,5,5,4,El aparcamiento es un problema
+R0087,2024-09-19,35-44,Hombre,Valladolid,3,1,5,Muy amables en ventanilla.
+R0088,2024-09-06,18-24,Hombre,Burgos,3,muy insatisfecho,1,
+R0089,2024-09-11,55-64,Hombre,Burgos,4,5,1,Demasiada espera.
+R0090,2024-09-25,35-44,Mujer,Valladolid,3,5,3,La web no funciona bien
+R0091,2024-09-05,25-34,Hombre,Salamanca,3,3,5,"Atención ""excelente"", pero
+el horario es corto"
+R0092,2024-09-12,65+,Otro / prefiero no decir,Valladolid,3,4/5,4,Demasiada espera.
+R0093,2024-09-14,55-64,Hombre,Salamanca,4,1,satisfecho,Todo correcto
+R0094,2024-09-15,45-54,Otro / prefiero no decir,León,2,3,1,
+R0095,2024-09-10,18-24,Otro / prefiero no decir,Burgos,5,3,1,El aparcamiento es un problema
+R0096,2024-09-19,21,Hombre,Salamanca,3,2,4,El aparcamiento es un problema
+R0097,2024-09-16,65+,Hombre,Salamanca,3,4,1,"Primera vez:
+- rápido
+- claro"
+R0098,2024-09-18,63,Hombre,Burgos,2,1,1,Muy amables en ventanilla.
+R0099,2024-09-20,25-34,Hombre,León,5,2,Muy insatisfecho,Demasiada espera.
+R0100,2024-09-23,18-24,Mujer,Valladolid,4,3,NS/NC,Todo correcto
+R0101,2024-09-23,55-64,Hombre,Burgos,4,5,3,Todo correcto
+R0102,2024-09-04,55-64,Otro / prefiero no decir,León,4,4,3,La web no funciona bien
+R0103,2024-09-16,55-64,Hombre,León,1,ns/nc,4,Demasiada espera.
+R0104,2024-09-29,35-44,Mujer,Salamanca,5,4/5,3,
+R0105,2024-09-07,49,Hombre,Valladolid,5,1,1,
+R0106,2024-09-25,55-64,Otro / prefiero no decir,Salamanca,1,3,4,El aparcamiento es un problema
+R0107,2024-09-04,35-44,Otro / prefiero no decir,León,1,4,1,Todo correcto
+R0108,2024-09-27,65+,Otro / prefiero no decir,Salamanca,1,4,4,
+R0109,2024-09-18,18-24,Mujer,Salamanca,Insatisfecho,3,4,La web no funciona bien
+R0110,2024-09-22,65+,Mujer,Salamanca,2,NS/NC,3,Demasiada espera.
+R0111,2024-09-29,65+,Hombre,Burgos,1,4,1,Todo correcto
+R0112,2024-09-15,45-54,Mujer,Salamanca,4,2,2,Muy amables en ventanilla.
+R0113,2024-09-07,18-24,Otro / prefiero no decir,Valladolid,No sabe,2,2,
+R0114,2024-09-05,45-54,Mujer,Salamanca,1,5,5,La web no funciona bien
+R0115,2024-09-12,45-54,Hombre,Valladolid,2,5,1,El aparcamiento es un problema
+R0116,2024-09-21,35-44,Mujer,León,5,1,5,Todo correcto
+R0117,2024-09-05,18-24,Hombre,Valladolid,1,2,1,Demasiada espera.
+R0118,2024-09-23,20,Mujer,León,5,1,5,El aparcamiento es un problema
+R0119,2024-09-18,25-34,Hombre,Burgos,3,2,1,
+R0120,2024-09-03,45-54,Mujer,León,1,5,2,
+R0121,2024-09-26,65+,Hombre,León,4,3,4,Muy amables en ventanilla.
+R0122,2024-09-18,25-34,Mujer,Valladolid,4,4,4,
+R0123,2024-09-07,25-34,Hombre,Valladolid,2,1,3,La web no funciona bien
+R0124,2024-09-19,45-54,Hombre,Valladolid,2,3,2,Muy amables en ventanilla.
+R0125,2024-09-17,35-44,Mujer,Valladolid,1,4,1,Todo correcto
+R0126,2024-09-30,65+,Mujer,Salamanca,5,2,4,
+R0127,2024-09-13,65+,Hombre,León,4,3,2/5,Demasiada espera.
+R0128,2024-09-14,18-24,Hombre,Salamanca,3,3,1,La web no funciona bien
+R0129,2024-09-05,23,Hombre,León,1,2,1,Muy amables en ventanilla.
+R0130,2024-09-27,18-24,Otro / prefiero no decir,Salamanca,5,3,2,La web no funciona bien
+R0131,2024-09-06,25-34,Otro / prefiero no decir,Valladolid,3,4,5,Todo correcto
+R0132,2024-09-28,25-34,Hombre,Valladolid,2,1,1,El aparcamiento es un problema
+R0133,2024-09-25,25-34,Otro / prefiero no decir,Salamanca,4,muy insatisfecho,4,La web no funciona bien
+R0134,2024-09-25,18-24,Otro / prefiero no decir,Salamanca,4,4,1,La web no funciona bien
+R0135,2024-09-16,18-24,Hombre,Salamanca,2,ns/nc,3,
+R0136,2024-09-04,45-54,Mujer,Salamanca,3,1,No sabe,
+R0137,2024-09-12,25-34,Hombre,Burgos,3,4,4,El aparcamiento es un problema
+R0138,2024-09-28,55-64,Mujer,Salamanca,3,4,5,Muy amables en ventanilla.
+R0139,2024-09-23,18-24,Hombre,León,3,1,ns/nc,Demasiada espera.
+R0140,2024-09-23,45-54,Hombre,Salamanca,muy insatisfecho,4,2,Muy amables en ventanilla.
+R0141,2024-09-19,65+,Mujer,Burgos,3,2,4,
+R0142,2024-09-15,45-54,Hombre,Valladolid,5,5,5,
+R0143,2024-09-09,18-24,Mujer,León,5,4,3,La web no funciona bien
+R0144,2024-09-30,65+,Mujer,León,1,5,1,La web no funciona bien
+R0145,2024-09-10,25-34,Hombre,Burgos,5,2,2,Demasiada espera.
+R0146,2024-09-13,25-34,Hombre,Valladolid,3,ns/nc,1,El aparcamiento es un problema
+R0147,2024-09-04,45-54,Hombre,Salamanca,1,5,ns/nc,Muy amables en ventanilla.
+R0148,2024-09-20,35-44,Otro / prefiero no decir,Salamanca,4,5,neutral,
+R0149,2024-09-19,45-54,Otro / prefiero no decir,Burgos,2,2,3,El aparcamiento es un problema
+R0150,2024-09-14,65+,Hombre,Burgos,5,2,No sabe,La web no funciona bien

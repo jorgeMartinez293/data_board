@@ -1,0 +1,25 @@
+{
+  "type": "histogram",
+  "title": "Temperaturas diarias en Oslo",
+  "source": {
+    "path": "data/temperaturas.csv"
+  },
+  "encoding": {
+    "x": "temp_c"
+  },
+  "transform": {
+    "bins": 22,
+    "filters": [
+      {
+        "column": "ciudad",
+        "op": "==",
+        "value": "Oslo"
+      }
+    ]
+  },
+  "style": {
+    "palette": [
+      "#6a4ce2"
+    ]
+  }
+}

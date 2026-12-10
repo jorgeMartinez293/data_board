@@ -1,0 +1,19 @@
+{
+  "type": "scatter",
+  "title": "Altura vs peso",
+  "subtitle": "CSV europeo: ';' y coma decimal",
+  "source": {
+    "path": "data/medidas_es.csv",
+    "delimiter": ";",
+    "decimal": ","
+  },
+  "encoding": {
+    "x": "altura_cm",
+    "y": "peso_kg",
+    "group": "grupo"
+  },
+  "style": {
+    "x_label": "Altura (cm)",
+    "y_label": "Peso (kg)"
+  }
+}

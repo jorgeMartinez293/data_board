@@ -1,0 +1,151 @@
+booking_id,guest_name,guest_surname,country,check_in,check_out,nights,adults,children,room_type,breakfast,total_price,channel
+BK24001,Isla,Smith,GB,2024-07-29,2024-07-31,2,1,0,Single,No,181.41,Phone
+BK24002,Amelia,Brown,GB,2024-07-24,2024-07-29,5,1,0,Single,No,519.22,Booking.com
+BK24003,Marco,Rossi,IT,2024-06-24,2024-07-02,8,4,0,Suite,No incluido,"€2.301,12",Expedia
+BK24004,Giulia,Ferrari,IT,2024-09-18,2024-09-21,3,4,0,Suite,No,736.08,Booking.com
+BK24005,Valeria,Castaño,ES,2024-09-29,2024-10-08,9,3,0,Junior Suite,Yes,1922.71,Booking.com
+BK24006,Giulia,Rossi,IT,2024-08-24,2024-09-02,9,4,1,Junior Suite,Yes,2329.18,Travel agency
+BK24007,Giulia,Ferrari,IT,2024-05-28,2024-06-01,4,1,0,Twin,No incluido,481.91,Direct
+BK24008,Rocío,Puig,ES,2024-05-28,2024-06-02,5,1,0,Single,Y,489.46,Booking.com
+BK24009,Isla,Jones,GB,2024-03-28,2024-04-05,8,1,2,Double,No,855.85,Expedia
+BK24010,Daan,de Jong,NL,2024-09-10,2024-09-13,3,1,0,Suite,Yes,1004.19,Travel agency
+BK24011,Rocío,Hernández,ES,2024-06-27,2024-07-05,8,3,0,Junior Suite,Yes,1676.55,Direct
+BK24012,Sergio,Jiménez,ES,2024-04-26,2024-05-04,8,4,0,Suite,Yes,2383.61,Booking.com
+BK24013,Xoán,Martínez,ES,2024-08-19,2024-08-23,4,1,0,Twin,yes,621.06,Phone
+BK24014,Jules,Martin,FR,2024-04-13,2024-04-09,4,2,0,Junior Suite,FALSE,"980,52 €",Travel agency
+BK24015,Marcos,Vázquez,ES,2024-07-02,2024-07-06,4,1,2,Suite,Yes,1405.82,Phone
+BK24016,Mateo,Serrano,ES,2024-04-21,2024-04-25,4,1,1,Single,Yes,350.52,Expedia
+BK24017,Anna,Schneider,DE,2024-03-03,2024-03-04,1,1,0,Junior Suite,No,224.04,Expedia
+BK24018,Íñigo,Ortega,ES,2024-06-06,2024-06-10,4,1,0,Single,S,382.43,Phone
+BK24019,Xoán,Alonso,ES,31-Aug-2024,02-Sep-2024,2,1,1,Single,Yes,228.00 EUR,Booking.com
+BK24020,Iker,Hernández,ES,2024-04-16,2024-04-21,5,4,2,Double,Yes,774.65,Expedia
+BK24021,Ndapewa,Nghidinwa,NA,2024-09-04,2024-09-14,10,4,0,Junior Suite,No,1764.76,Direct
+BK24022,Lea,Müller,DE,2024-09-04,2024-09-12,8,1,1,Single,Yes,743.28,Direct
+BK24023,Camille,Bernard,FR,2024-09-22,2024-09-27,5,4,1,Twin,Yes,588.78,Phone
+BK24024,George,Smith,GB,2024-06-26,2024-07-06,10,2,2,Double,Yes,1652.73,Travel agency
+BK24025,Rocío,Fernández,ES,13/06/2024,21/06/2024,8,2,0,Suite,No,2593.47,Expedia
+BK24026,Nerea,Díaz,ES,2024-04-27,2024-04-29,2,2,0,Suite,No,515.89,Booking.com
+BK24027,Louis,Dubois,FR,2024-06-22,2024-06-27,5,1,0,Single,No,"€387,66",Direct
+BK24028,Louis,Martin,FR,08-Oct-2024,15-Oct-2024,7,4,0,Suite,Sí,1783.24,Phone
+BK24029,Lea,Fischer,DE,2024-05-22,2024-05-23,1,4,2,Double,No,EUR 124.72,Travel agency
+BK24030,Alba,Ruiz,ES,2024-08-07,2024-08-15,8,1,1,Single,No,594.82,Direct
+BK24031,Amelia,Smith,GB,2024-10-09,2024-10-17,8,2,0,Twin,Sí,912.82,Direct
+BK24032,Pablo,Romero,ES,2024-03-27,2024-04-01,5,2,2,Junior Suite,Yes,1205.52,Travel agency
+BK24033,Hugo,Sánchez,ES,2024-07-24,2024-07-28,4,4,1,Junior Suite,Yes,731.66 EUR,Phone
+BK24034,Chloé,Bernard,FR,2024-07-31,2024-08-04,4,2,0,Suite,yes,953.62,Booking.com
+BK24035,Ainhoa,Núñez,ES,2024-04-08,2024-04-14,6,3,1,Double,Yes,829.36,Direct
+BK24036,George,Brown,GB,2024-04-23,2024-04-28,5,2,0,Junior Suite,No,827.43,Direct
+BK24037,Noah,Johnson,US,2024-06-23,2024-06-28,5,1,1,Junior Suite,No,1221.05,Direct
+BK24038,Lea,Fischer,DE,08.04.2024,10.04.2024,2,2,1,Junior Suite,Yes,361.75,Expedia
+BK24039,Camille,Martin,FR,2024-03-12,2024-03-13,1,3,0,Twin,Yes,"€138,98",Expedia
+BK24040,Mateo,Puig,ES,02-Sep-2024,03-Sep-2024,1,4,0,Double,No,137.50,Phone
+BK24041,Giulia,Russo,IT,2024-03-26,2024-03-29,3,1,0,Twin,No,319.74,Direct
+BK24042,Lukas,Müller,DE,2024-09-25,2024-09-28,3,4,0,Junior Suite,Yes,695.39,Direct
+BK24043,Chiara,Russo,IT,2024-03-13,2024-03-15,2,3,0,Junior Suite,Yes,428.52,Direct
+BK24044,Isla,Brown,GB,2024-03-18,2024-03-20,2,1,1,Single,No,165.53,Expedia
+BK24045,Sanne,Jansen,NL,2024-08-19,2024-08-24,5,3,0,Junior Suite,No,1100.18,Expedia
+BK24046,Uxía,Castaño,ES,2024-06-25,2024-06-28,3,3,0,Junior Suite,No,502.62,Direct
+BK24047,Uxía,Nan,ES,2024-04-19,2024-04-29,10,4,0,Double,No,1102.33,Expedia
+BK24048,Marcos,López,ES,18/03/2024,22/03/2024,4,3,0,Twin,No,496.36,Travel agency
+BK24049,Sanne,van Dijk,NL,30.08.2024,08.09.2024,9,2,0,Junior Suite,No,2110.83,Phone
+BK24050,Giulia,Rossi,IT,2024-10-19,2024-10-27,8,3,2,Twin,Yes,1043.96,Expedia
+BK24051,Marco,Ferrari,IT,01-Mar-2024,07-Mar-2024,6,3,0,Junior Suite,Yes,1314.28,Booking.com
+BK24052,Daan,Jansen,NL,2024-09-19,2024-09-21,2,4,2,Double,Yes,287.37,Phone
+BK24053,Begoña,Otero,ES,2024-07-10,2024-07-16,6,4,0,Double,Yes,732.77,Phone
+BK24054,Daan,van Dijk,NL,2024-07-21,2024-07-22,1,2,0,Twin,Y,162.00,Travel agency
+BK24055,Amelia,Jones,GB,2024-03-14,2024-03-22,8,1,0,Twin,No,949.74,Phone
+BK24056,Lea,Schneider,DE,2024-10-09,2024-10-17,8,4,0,Double,yes,1097.55,Travel agency
+BK24057,Sofía,Castro,ES,2024-07-26,2024-07-30,4,2,2,Junior Suite,No,694.06€,Expedia
+BK24058,Petrus,Shikongo,NA,2024-09-02,2024-08-23,10,2,2,Junior Suite,Yes,2487.99,Travel agency
+BK24059,Jules,Bernard,FR,2024-10-02,2024-10-05,3,1,0,Twin,No,342.15,Travel agency
+BK24060,Daniel,Null,ES,2024-04-14,2024-04-11,3,4,0,Double,No,449.87,Direct
+BK24061,Isla,Jones,GB,2024-05-14,2024-05-22,8,1,0,Single,No,820.57,Booking.com
+BK24062,Liam,Johnson,US,2024-05-17,2024-05-20,3,3,0,Suite,No,895.64,Expedia
+BK24063,Daan,Jansen,NL,2024-07-23,2024-07-24,1,3,1,Double,No,114.71,Travel agency
+BK24064,Ava,Davis,US,2024-03-25,2024-03-29,4,2,2,Suite,No,952.47,Expedia
+BK24065,Isla,Smith,GB,2024-06-21,2024-06-23,2,3,2,Suite,No,581.97,Phone
+BK24066,Paula,Romero,ES,2024-05-22,2024-05-17,5,3,0,Twin,no,560.47,Booking.com
+BK24067,Giulia,Russo,IT,2024-07-22,2024-07-23,1,3,0,Suite,Yes,274.52,Travel agency
+BK24068,Oliver,Jones,GB,15/10/2024,25/10/2024,10,3,0,Junior Suite,No,2132.01,Phone
+BK24069,George,Taylor,GB,2024-04-07,2024-04-11,4,4,1,Junior Suite,Yes,839.89,Travel agency
+BK24070,Leo,Sánchez,ES,2024-10-20,2024-10-22,2,3,2,Double,Yes,235.04,Booking.com
+BK24071,Sanne,van Dijk,NL,2024-09-20,2024-09-29,9,3,1,Suite,si,2866.05,Direct
+BK24072,Isla,Jones,GB,2024-08-14,2024-08-19,5,2,0,Junior Suite,No,1136.98,Phone
+BK24073,Isla,Jones,GB,2024-10-12,2024-10-22,10,2,0,Suite,Yes,3013.16,Travel agency
+BK24074,Inês,Ferreira,PT,2024-10-13,2024-10-23,10,1,2,Twin,Yes,1574.88,Phone
+BK24075,Sofía,Castaño,ES,2024-05-21,2024-05-29,8,3,2,Double,Yes,1027.57,Phone
+BK24076,Jules,Dubois,FR,2024-05-07,2024-05-03,4,3,1,Junior Suite,No,930.61,Expedia
+BK24077,Camille,Dubois,FR,"June 27, 2024","June 29, 2024",2,1,0,Junior Suite,Sí,460.57,Booking.com
+BK24078,Chloé,Dubois,FR,2024-07-15,2024-07-23,8,2,0,Twin,No,1010.74,Phone
+BK24079,Inês,Ferreira,PT,2024-08-19,2024-08-29,10,3,1,Suite,Yes,2384.41,Direct
+BK24080,Íñigo,Gutiérrez,ES,2024-07-14,2024-07-20,6,3,0,Suite,Yes,1448.66,Booking.com
+BK24081,Inês,Santos,PT,2024-09-21,2024-09-29,8,2,0,Junior Suite,Yes,"1.525,26 €",Phone
+BK24082,Tiago,Silva,PT,2024-03-27,2024-04-04,8,4,0,Suite,No,2209.59,Travel agency
+BK24083,Anna,Schneider,DE,2024-04-09,2024-04-19,10,1,1,Double,No,1468.91 EUR,Phone
+BK24084,Daniel,Otero,ES,07.06.2024,09.06.2024,2,3,0,Suite,Yes,594.54,Booking.com
+BK24085,Anna,Fischer,DE,2024-09-03,2024-09-08,5,1,1,Single,Yes,438.50,Direct
+BK24086,Sanne,Jansen,NL,2024-08-21,2024-08-24,3,1,1,Twin,Yes,474.87,Phone
+BK24087,Valeria,Moreno,ES,2024-10-11,2024-10-12,1,2,0,Junior Suite,Yes,204.38,Expedia
+BK24088,Uxía,Null,ES,2024-04-06,2024-04-07,1,1,1,Single,No,79.90,Direct
+BK24089,Álvaro,Romero,ES,2024-09-06,2024-09-11,5,1,0,Suite,No,1601.58,Travel agency
+BK24090,Amelia,Taylor,GB,2024-03-18,2024-03-26,8,3,0,Twin,Sí,1155.28,Direct
+BK24091,Liam,Davis,US,21.06.2024,01.07.2024,10,1,0,Suite,Yes,3441.58,Travel agency
+BK24092,Ava,Williams,US,2024-04-22,2024-04-27,5,2,0,Junior Suite,TRUE,1117.00,Direct
+BK24093,George,Smith,GB,2024-08-24,2024-08-28,4,4,1,Junior Suite,Yes,867.24,Phone
+BK24094,Louis,Martin,FR,2024-09-11,2024-09-21,10,3,1,Suite,Y,2849.27,Expedia
+BK24095,Julia,Alonso,ES,2024-04-15,2024-04-24,9,1,0,Junior Suite,Yes,EUR 1835.05,Expedia
+BK24096,Álvaro,Muñoz,ES,05-May-2024,13-May-2024,8,3,0,Double,Yes,1351.58,Phone
+BK24097,Nerea,Gil,ES,20240927,20240928,1,3,0,Double,Yes,119.48,Travel agency
+BK24098,Jonas,Müller,DE,2024-05-01,2024-05-03,2,1,1,Suite,No,464.68,Direct
+BK24099,Irene,Gómez,ES,"September 25, 2024","September 29, 2024",4,1,1,Junior Suite,No,671.75,Phone
+BK24100,Jonas,Fischer,DE,2024-09-20,2024-09-30,10,4,0,Suite,No,2760.10€,Direct
+BK24101,Noah,Johnson,US,2024-06-29,2024-06-30,1,1,0,Double,0,127.94,Direct
+BK24102,Marco,Russo,IT,"March 08, 2024","March 11, 2024",3,1,1,Double,No,"€378,37",Booking.com
+BK24103,Jonas,Schmidt,DE,2024-05-19,2024-05-29,10,2,0,Twin,No,1373.47,Phone
+BK24104,Anna,Schneider,DE,2024-03-07,2024-03-09,2,1,0,Junior Suite,No,364.12,Expedia
+BK24105,Lea,Schmidt,DE,2024-03-14,2024-03-21,7,4,1,Double,No,"876,94 €",Travel agency
+BK24106,Daniel,Pérez,ES,2024-06-28,2024-06-30,2,1,0,Single,Yes,210.66,Booking.com
+BK24107,Martina,Iglesias,ES,"May 18, 2024","May 21, 2024",3,1,1,Junior Suite,No,511.91,Expedia
+BK24108,Hugo,Núñez,ES,13.06.2024,15.06.2024,2,1,2,Suite,Yes,698.66,Expedia
+BK24109,Alba,Núñez,ES,2024-06-30,2024-07-04,4,3,0,Junior Suite,Yes,946.71,Phone
+BK24110,Jordi,Gómez,ES,2024-08-13,2024-08-22,9,3,0,Suite,No,2984.96,Expedia
+BK24111,Rocío,Gutiérrez,ES,2024-09-18,2024-09-19,1,1,1,Suite,N,312.86,Expedia
+BK24112,Jules,Bernard,FR,2024-05-18,2024-05-26,8,2,0,Suite,Yes,2121.96€,Direct
+BK24113,Chiara,Ferrari,IT,2024-04-20,2024-04-26,6,1,0,Suite,No,1852.78,Booking.com
+BK24114,Jonas,Fischer,DE,2024-08-25,2024-08-31,6,4,2,Suite,No,1780.91,Travel agency
+BK24115,Amelia,Taylor,GB,2024-06-11,2024-06-21,10,4,0,Junior Suite,No,1816.52,Booking.com
+BK24116,Jules,Dubois,FR,2024-03-13,2024-03-17,4,2,0,Junior Suite,Yes,"1.014,36 €",Travel agency
+BK24117,Petrus,Amukoto,NA,2024-07-08,2024-07-16,8,1,1,Twin,Yes,904.64,Booking.com
+BK24118,Mateo,Blanco,ES,2024-10-03,2024-10-09,6,3,2,Junior Suite,no,1343.88,Booking.com
+BK24119,Louis,Dubois,FR,2024-04-08,2024-04-13,5,1,0,Single,No,489.44,Booking.com
+BK24120,Leo,Pérez,ES,2024-06-29,2024-07-09,10,1,0,Single,Yes,EUR 1166.94,Direct
+BK24121,Lea,Fischer,DE,20240601,20240607,6,1,0,Single,S,689.98,Booking.com
+BK24122,Sofía,Álvarez,ES,2024-10-13,2024-10-23,10,3,2,Junior Suite,Yes,1979.17,Phone
+BK24123,Louis,Lefèvre,FR,2024-10-19,2024-10-26,7,3,2,Twin,No,777.11,Expedia
+BK24124,Valeria,Fernández,ES,2024-09-27,2024-09-30,3,3,1,Junior Suite,TRUE,746.45,Booking.com
+BK24125,Isla,Jones,GB,2024-04-15,2024-04-21,6,1,1,Junior Suite,Yes,1209.69,Booking.com
+BK24126,Lea,Fischer,DE,2024-07-01,2024-07-10,9,1,2,Single,No,714.71,Travel agency
+BK24127,Montserrat,García,ES,2024-08-04,2024-08-14,10,1,0,Single,No,"€792,90",Travel agency
+BK24128,Sergio,Serrano,ES,2024-03-16,2024-03-17,1,1,2,Double,Yes,131.40€,Phone
+BK24129,Sergio,Castaño,ES,2024-05-18,2024-05-21,3,4,0,Junior Suite,No,632.93,Phone
+BK24130,Chloé,Martin,FR,2024-06-11,2024-06-16,5,3,0,Suite,Yes,1702.38,Travel agency
+BK24131,Sofía,Sánchez,ES,2024-03-20,2024-03-22,2,2,0,Double,No,245.31 EUR,Booking.com
+BK24132,Alba,Otero,ES,"October 07, 2024","October 11, 2024",4,1,1,Single,Yes,415.32,Expedia
+BK24133,Ndapewa,Shikongo,NA,2024-03-10,2024-03-17,7,4,0,Suite,No,1832.92,Expedia
+BK24134,Jonas,Schmidt,DE,2024-06-02,2024-06-04,2,3,0,Twin,No,218.50,Phone
+BK24135,Íñigo,Gil,ES,2024-03-19,2024-03-23,4,1,0,Double,No,498.46,Expedia
+BK24136,Jordi,Puig,ES,"July 13, 2024","July 20, 2024",7,1,0,Twin,No,EUR 687.05,Travel agency
+BK24137,Montserrat,Gutiérrez,ES,03/03/2024,11/03/2024,8,2,2,Double,No,902.58,Direct
+BK24138,Xoán,Rubio,ES,2024-08-04,2024-08-08,4,2,0,Twin,No,"€432,95",Booking.com
+BK24139,Rocío,Rubio,ES,2024-05-20,2024-05-21,1,3,0,Suite,0,270.80,Direct
+BK24140,Marcos,Ramírez,ES,2024-03-10,2024-03-14,4,3,2,Twin,No,449.06,Travel agency
+BK24141,Isla,Jones,GB,"April 12, 2024","April 19, 2024",7,1,0,Single,Sí,655.67,Booking.com
+BK24142,Hugo,Núñez,ES,2024-10-08,2024-10-15,7,4,0,Twin,Yes,1028.26,Travel agency
+BK24143,Noah,Davis,US,2024-09-10,2024-09-17,7,1,0,Suite,Yes,2415.13,Direct
+BK24144,Ainhoa,Núñez,ES,2024-07-18,2024-07-25,7,4,2,Twin,No,850.50,Booking.com
+BK24145,Tiago,Silva,PT,2024-03-06,2024-03-15,9,4,0,Junior Suite,Yes,1771.82,Expedia
+BK24146,Hugo,Martín,ES,2024-04-17,2024-04-24,7,4,1,Junior Suite,FALSE,1690.49,Travel agency
+BK24147,Lotte,de Jong,NL,13.07.2024,22.07.2024,9,1,0,Double,No,1304.77,Direct
+BK24148,Giulia,Ferrari,IT,2024-05-27,2024-06-06,10,3,0,Double,No,1533.52,Expedia
+BK24149,Amelia,Brown,GB,2024-09-14,2024-09-21,7,2,0,Twin,Yes,1033.74,Expedia
+BK24150,Lotte,Jansen,NL,2024-06-08,2024-06-17,9,1,2,Twin,Y,1257.30,Direct

@@ -1,0 +1,101 @@
+codigo_nacional|principio_activo|presentacion|dosis|lote|caducidad|stock|unidad_stock|servicio|consumo_mensual
+757421|Dexametasona|ampolla 4 mg|4 mg|L22B052|2025-10|29|amp|Oncología|253
+762576|Furosemida|ampolla 20 mg/2 ml|20 mg|3E2|2026-04|474|amp|Cirugía General|321
+802149|Heparina sódica|vial 5.000 UI/ml 5 ml|5000 UI|C23D037|2027-10|275|vial|UCI|50
+684599|Enoxaparina|jeringa precargada 40 mg|40 mg|B23D910|2026-11|149|jer|CGD|212
+837375|Vancomicina|vial 1 g|1 g|C23F531|2027-02|869|vial|UCI|400
+788103|Ibuprofeno|comprimidos 600 mg|600 mg|D23C820|31/01/2025|886|comp|Urgencias|230
+662543|Omeprazol|cápsulas 20 mg|20,0 mg|B22C712|2025-06|235|cáps|Medicina Interna|180
+668623|Metamizol|cápsulas 575 mg|575 mg|L21A464|31/05/2028|96|cáps|Oncología|214
+851438|Morfina|ampolla 10 mg/1 ml|10 mg|A23B071|feb-28|653|amp|Pediatría|69
+788103|Ibuprofeno|comprimidos 600 mg|600 MG|L24H425|2027-01|593|comp|Oncología|110
+684599|Enoxaparina|jeringa precargada 40 mg|40 mg|C21E566|5/26|367|jer|Urgencias|208
+662543|Omeprazol|cápsulas 20 mg|20 mg|D23H495|2027-02|192|cáps|Pediatria|314
+837375|Vancomicina|vial 1 g|1 g|L24A423|2027-04|331|vial|urgencias|364
+684599|Enoxaparina|jeringa precargada 40 mg|40,0 mg|A23B140|2026-04|419|jer|Medicina Interna|196
+802690|Midazolam|ampolla 15 mg/3 ml|15 mg|L24H713|2026-04|15|amp|Cirugia General|209
+788103|Ibuprofeno|comprimidos 600 mg|600 mg|M23A520|2027-10|438|comp|Oncología|271
+762576|Furosemida|ampolla 20 mg/2 ml|20,0 mg|R22B006|2026-06|296|amp|Pediatría|128
+666579|Insulina glargina|pluma 100 UI/ml 3 ml|100 UI/ml|M24D066|2028-01|197|pluma|MI|354
+762576|Furosemida|ampolla 20 mg/2 ml|20 mg|L23C755|2028-02|892|amp|Cirugia General|160
+788103|Ibuprofeno|comprimidos 600 mg|600 mg|3E2|2026-08|156|comp|Oncología|260
+788103|Ibuprofeno|comprimidos 600 mg|600 mg|D23B050|31/05/2028|653|comp|Pediatría|210
+762576|Furosemida|ampolla 20 mg/2 ml|20 mg|L20G669|abr-25|269|amp|Urgencias|83
+757421|Dexametasona|ampolla 4 mg|4 mg|L23D129|28/02/2027|441|amp|UCI|202
+837375|Vancomicina|vial 1 g|1 g|D21G794|feb-27|699|vial|Cirugía General|32
+851438|Morfina|ampolla 10 mg/1 ml|10 mg|M22E358|2027-06|331|amp|Urgencias |46
+668623|Metamizol|cápsulas 575 mg|0,6 g|A21G489|2027-05|271|cáps|Cirugía General|277
+802149|Heparina sódica|vial 5.000 UI/ml 5 ml|5000 UI|D21A646|2027-01|879|vial|Urgencias|190
+851438|Morfina|ampolla 10 mg/1 ml|10 mg|A23G992|2028-03|801|amp|PED|282
+802149|Heparina sódica|vial 5.000 UI/ml 5 ml|5000 UI|C22C144|2025-08|853|vial|UCI|359
+852622|Amoxicilina|cápsulas 500 mg|500 mg|B24D987|2025-02|539|cáps|URG|292
+802690|Midazolam|ampolla 15 mg/3 ml|15mg|D23B407|2026-01|418|amp|UCI|379
+762576|Furosemida|ampolla 20 mg/2 ml|20 mg|3E2|2025-03|794|amp|Medicina Interna|124
+802690|Midazolam|ampolla 15 mg/3 ml|15 mg|B23F478|2025-02|774|amp|Oncología|233
+802690|Midazolam|ampolla 15 mg/3 ml|15 mg|C24C540|2026-08|702|amp|UCI|23
+837375|Vancomicina|vial 1 g|1 g|A21C224|2025-06|665|vial|Oncología|327
+837375|Vancomicina|vial 1 g|1 g|A20A462|2026-12|796|vial|PED|180
+757421|Dexametasona|ampolla 4 mg|4 mg|M21C533|ene-28|222|amp|Urgencias|47
+788103|Ibuprofeno|comprimidos 600 mg|600 mg|R20H571|2027-10|171|comp|Urgencias|327
+684599|Enoxaparina|jeringa precargada 40 mg|40 mg|C23C950|2027-07|877|jer|UCI|187
+757421|Dexametasona|ampolla 4 mg|4 mg|L22D650|2025-03|563|amp|Pediatría|299
+851438|Morfina|ampolla 10 mg/1 ml|10 mg|R23F020|2027-08|859|amp|M. Interna|6
+668623|Metamizol|cápsulas 575 mg|575mg|D22G671|2028-02|605|cáps|Cirugía General|394
+666579|Insulina glargina|pluma 100 UI/ml 3 ml|100 UI/ml|A22E633|2028-03|21|pluma|Oncología|140
+788103|Ibuprofeno|comprimidos 600 mg|600 mg|A22B954|2025-09|405|comp|UCI|281
+662543|Omeprazol|cápsulas 20 mg|20 mg|A24C089|sep-26|315|cáps|Oncología|267
+666579|Insulina glargina|pluma 100 UI/ml 3 ml|100 UI/ml|A20D806|2027-03|721|pluma|Urgencias|339
+802690|Midazolam|ampolla 15 mg/3 ml|15 mg|A21D033|2027-05|44|amp|Pediatría|163
+851438|Morfina|ampolla 10 mg/1 ml|10 mg|R22H574|2028-03|545|amp|Pediatría|72
+900099|Paracetamol|comprimidos 1 g|1 g|A24B982|06/2027|893|comp|Oncología|177
+684599|Enoxaparina|jeringa precargada 40 mg|40 mg|C20F036|2028-02|349|jer|Cirugía General|69
+684599|Enoxaparina|jeringa precargada 40 mg|40 mg|D20C976|2025-03|825|jer|urgencias|103
+788103|Ibuprofeno|comprimidos 600 mg|600 mg|B22B494|may-28|136|comp|Oncología|128
+757421|Dexametasona|ampolla 4 mg|4 mg|L20C443|2027-07|456|amp|Medicina Interna|85
+757421|Dexametasona|ampolla 4 mg|4 mg|L23H597|2028-03|125|amp|Cirugía General|105
+802149|Heparina sódica|vial 5.000 UI/ml 5 ml|5000 UI|B21D737|2026-11|855|vial|Pediatría|55
+852622|Amoxicilina|cápsulas 500 mg|500 MG|D24D526|2027-03|14|cáps|UCI|212
+762576|Furosemida|ampolla 20 mg/2 ml|20 mg|B20A933|2025-10|-4|amp|Cirugía General|246
+757421|Dexametasona|ampolla 4 mg|4 mg|C23D937|2027-01|485|amp|PED|160
+666579|Insulina glargina|pluma 100 UI/ml 3 ml|100 UI/ml|C23E159|2025-10|151|pluma|Cirugía General|77
+788103|Ibuprofeno|comprimidos 600 mg|600 mg|L20C507|2026-02|285|comp|Medicina Interna|36
+684599|Enoxaparina|jeringa precargada 40 mg|40 Mg|M22H034|2026-09|798|jer|Cirugía General|91
+662543|Omeprazol|cápsulas 20 mg|20 mg|L21H673|2028-02|78|cáps|U.C.I.|211
+684599|Enoxaparina|jeringa precargada 40 mg|40 mg|B20E700|feb-26|307|jer|Pediatría|172
+684599|Enoxaparina|jeringa precargada 40 mg|40 mg|R22G155|2025-04|609|jer|M. Interna|205
+762576|Furosemida|ampolla 20 mg/2 ml|20 mg|B23B464|2028-05|421|amp|Urgencias|190
+668623|Metamizol|cápsulas 575 mg|575 mg|A24B708|2027-06|544|cáps|Urgencias|67
+762576|Furosemida|ampolla 20 mg/2 ml|20 mg|A21C823|2027-03|91|amp|Pediatría|287
+684599|Enoxaparina|jeringa precargada 40 mg|40 mg|B20G739|7/26|626|jer|UCI|385
+757421|Dexametasona|ampolla 4 mg|4 mg|0034511|2025-03|552|amp|Oncología|285
+684599|Enoxaparina|jeringa precargada 40 mg|40,0 mg|R20G587|2025-07|351|jer|Oncología|131
+852622|Amoxicilina|cápsulas 500 mg|500 mg|C23F302|ene-26|321|cáps|Oncología|277
+851438|Morfina|ampolla 10 mg/1 ml|10 mg|L23F257|sep-25|373|amp|Pediatría|221
+757421|Dexametasona|ampolla 4 mg|4 mg|L22G364|2027-10|710|amp|PED|149
+802149|Heparina sódica|vial 5.000 UI/ml 5 ml|5000 UI|M24D489|2028-01|735|vial|Pediatría|101
+684599|Enoxaparina|jeringa precargada 40 mg|40 mg|R23G044|2027-02|695|jer|Oncología|157
+837375|Vancomicina|vial 1 g|1 G|A23D311|2026-01|2|vial|Medicina Interna|367
+837375|Vancomicina|vial 1 g|1000 mg|D20G002|2025-05|86|vial|UCI|356
+837375|Vancomicina|vial 1 g|1 g|C22B922|2027-10|-9|vial|UCI|185
+762576|Furosemida|ampolla 20 mg/2 ml|20 Mg|L24E240|2027-08|203|amp|UCI|204
+802149|Heparina sódica|vial 5.000 UI/ml 5 ml|5000 UI|L23F324|2026-02|588|vial|Urgencias|60
+852622|Amoxicilina|cápsulas 500 mg|500 mg|D24F291|2027-06|836|cáps|Oncologia|3
+900099|Paracetamol|comprimidos 1 g|1 g|B20E582|2026-08|348|comp|Medicina Interna|34
+668623|Metamizol|cápsulas 575 mg|575 mg|R22A139|04/2026|333|cáps|UCI|22
+851438|Morfina|ampolla 10 mg/1 ml|10 Mg|D24H404|2026-04|382|amp|Cirugía General|257
+851438|Morfina|ampolla 10 mg/1 ml|10 mg|B23A089|10/2027|169|amp|UCI|132
+757421|Dexametasona|ampolla 4 mg|4 mg|M24G487|2027-04|635|amp|Pediatria|310
+662543|Omeprazol|cápsulas 20 mg|20 mg|A22D013|2027-11|693|cáps|Medicina Interna|9
+788103|Ibuprofeno|comprimidos 600 mg|600 mg|D22E850|may-28|30|comp|UCI|189
+757421|Dexametasona|ampolla 4 mg|4,0 mg|L20H640|2025-01|405|amp|Cirugía General|256
+900099|Paracetamol|comprimidos 1 g|1000 mg|D20C513|2026-11|556|comp|UCI|174
+837375|Vancomicina|vial 1 g|1 g|D21D760|2026-07|99|vial|Urgencias|321
+802149|Heparina sódica|vial 5.000 UI/ml 5 ml|5000 UI|R21C170|2026-06|273|vial|Urgencias|139
+668623|Metamizol|cápsulas 575 mg|0,6 g|B22F850|2027-12|2|cáps|Medicina Interna|135
+802690|Midazolam|ampolla 15 mg/3 ml|15,0 mg|L21H311|2027-09|17|amp|Pediatría|370
+852622|Amoxicilina|cápsulas 500 mg|500 mg|R21E163|2026-12|296|cáps|Cirugía General|76
+668623|Metamizol|cápsulas 575 mg|0.575g|M22C842|2027-05|885|cáps|Medicina Interna|294
+684599|Enoxaparina|jeringa precargada 40 mg|40 Mg|D20C126|2026-03|199|jer|Cirugía General|183
+662543|Omeprazol|cápsulas 20 mg|20 mg|R21C972|2027-06|-2|cáps|Cirugía General|216
+852622|Amoxicilina|cápsulas 500 mg|500 mg|R22F238|feb-26|532|cáps|Pediatría|379
+666579|Insulina glargina|pluma 100 UI/ml 3 ml|100 UI/ml|A21G846|2028-03|647|pluma|UCI|164

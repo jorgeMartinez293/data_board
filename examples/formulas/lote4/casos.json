@@ -1,0 +1,946 @@
+[
+  {
+    "id": "c01",
+    "csv": "guarderia.csv",
+    "peticion": "necesito una columna nueva con lo que paga cada familia a la semana: las horas por la tarifa por hora y aplicando el descuento (es un %). Si el descuento está en blanco deja esa celda vacía",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        146.25,
+        260,
+        133,
+        null,
+        165.75,
+        105,
+        216
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "horas_semana * tarifa_hora * (1 - descuento_pct/100); descuento vacío -> null"
+  },
+  {
+    "id": "c02",
+    "csv": "guarderia.csv",
+    "peticion": "Añade la edad de cada crío en meses cumplidos a fecha 1 de junio de 2025",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        38,
+        42,
+        28,
+        34,
+        48,
+        23,
+        41
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "meses completos entre fecha_nacimiento y 2025-06-01"
+  },
+  {
+    "id": "c03",
+    "csv": "guarderia.csv",
+    "peticion": "hazme un grafico de barras con cuantos niños empezaron cada dia de la semana (lunes, martes...)",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        "lunes",
+        "lunes",
+        "martes",
+        "miércoles",
+        "lunes",
+        "martes",
+        "jueves"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "nombre del día de la semana de fecha_ingreso, en español y minúsculas"
+  },
+  {
+    "id": "c04",
+    "csv": "guarderia.csv",
+    "peticion": "¿Qué peque entró más mayor? Ordénamelos según los días de vida que tenían el día que entraron a la guarde",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        903,
+        643,
+        646,
+        538,
+        659,
+        570,
+        985
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "días entre fecha_nacimiento y fecha_ingreso"
+  },
+  {
+    "id": "c05",
+    "csv": "guarderia.csv",
+    "peticion": "cuantos niños hay en cada aula?",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "conteo de filas agrupando por aula; no hace falta columna nueva"
+  },
+  {
+    "id": "c06",
+    "csv": "guarderia.csv",
+    "peticion": "Dime el peso medio de los niños de cada aula, porfa",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay ninguna columna de peso"
+  },
+  {
+    "id": "c07",
+    "csv": "astillero.csv",
+    "peticion": "Saca el beneficio de cada barco: lo que paga el cliente menos el material y menos la mano de obra (horas x tarifa)",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        53400,
+        14200,
+        128400,
+        31000,
+        10500,
+        85400
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Precio contrato € - Coste material € - Horas mano de obra * Tarifa hora €"
+  },
+  {
+    "id": "c08",
+    "csv": "astillero.csv",
+    "peticion": "quiero una col. con el margen en % sobre el precio de contrato (0 a 100, con 1 decimal). El margen es precio menos material menos horas por tarifa",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        20.5,
+        18.2,
+        13.5,
+        9.8,
+        25.6,
+        14
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "(Precio - material - horas*tarifa) / Precio * 100, redondeado a 1 decimal"
+  },
+  {
+    "id": "c09",
+    "csv": "astillero.csv",
+    "peticion": "¿que casco tardamos mas en construir? ordenalos de mas a menos dias de obra",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        167,
+        71,
+        437,
+        270,
+        53,
+        361
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "días entre Fecha inicio y Fecha entrega"
+  },
+  {
+    "id": "c10",
+    "csv": "astillero.csv",
+    "peticion": "Compara los barcos por lo que nos pagan por cada metro de eslora, a ver cuál sale mejor",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        20800,
+        9512.1951219512,
+        39583.3333333333,
+        20588.2352941176,
+        6406.25,
+        32620.320855615
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Precio contrato € / Eslora (m)"
+  },
+  {
+    "id": "c11",
+    "csv": "astillero.csv",
+    "peticion": "¿Cuál es el barco más pesado? Quiero el desplazamiento en toneladas de cada uno",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay peso ni desplazamiento en el CSV"
+  },
+  {
+    "id": "c12",
+    "csv": "estudio_grabacion.csv",
+    "peticion": "Necesito lo que hay que facturar en cada sesión: las horas de estudio (de inicio a fin) por la tarifa por hora, más lo del técnico",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        322.5,
+        352.5,
+        540,
+        205,
+        183.3333333333,
+        147.5,
+        440
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "(end_time - start_time en horas) * rate_per_hour + engineer_fee"
+  },
+  {
+    "id": "c13",
+    "csv": "estudio_grabacion.csv",
+    "peticion": "añade el coste por pista grabada: lo facturado (horas x tarifa + técnico) dividido entre las pistas. Si no se grabó ninguna pista deja vacío",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        80.625,
+        117.5,
+        60,
+        null,
+        91.6666666667,
+        147.5,
+        73.3333333333
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "((end-start)/60*rate_per_hour + engineer_fee) / tracks_recorded; tracks 0 -> null"
+  },
+  {
+    "id": "c14",
+    "csv": "estudio_grabacion.csv",
+    "peticion": "Compara cuántas sesiones son de mañana y cuántas de tarde. De mañana = empieza antes de las 14:00, de tarde = a las 14:00 o más tarde. Usa las etiquetas 'mañana' y 'tarde'",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        "mañana",
+        "tarde",
+        "mañana",
+        "tarde",
+        "tarde",
+        "mañana",
+        "mañana"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "'mañana' si start_time < 14:00, si no 'tarde'"
+  },
+  {
+    "id": "c15",
+    "csv": "estudio_grabacion.csv",
+    "peticion": "cuanto se ha llevado el tecnico en total por cada artista?",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "suma de engineer_fee agrupando por artist"
+  },
+  {
+    "id": "c16",
+    "csv": "centro_buceo.csv",
+    "peticion": "Calcúlame el SAC (consumo de aire en superficie) de cada inmersión en litros/min: bares gastados x volumen de la botella / minutos / (profundidad máx/10 + 1). Redondea a 1 decimal",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        12.4,
+        14.8,
+        10.9,
+        15.9,
+        7.5,
+        8.9,
+        15.8,
+        null
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "(presion_ini - presion_fin) * volumen / duracion / (prof_max/10 + 1), 1 decimal; duración 0 -> null"
+  },
+  {
+    "id": "c17",
+    "csv": "centro_buceo.csv",
+    "peticion": "un grafico de barras con los bares que gastó cada buceador",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        130,
+        150,
+        110,
+        170,
+        120,
+        80,
+        160,
+        0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "presion_ini_bar - presion_fin_bar"
+  },
+  {
+    "id": "c18",
+    "csv": "centro_buceo.csv",
+    "peticion": "pasa la temperatura del agua a grados Fahrenheit (F = C·9/5 + 32)",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        66.2,
+        62.6,
+        69.8,
+        57.2,
+        64.4,
+        71.6,
+        null,
+        68
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "temp_agua_c * 9/5 + 32; vacío -> null"
+  },
+  {
+    "id": "c19",
+    "csv": "centro_buceo.csv",
+    "peticion": "profundidad media por nivel de certificación",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "media de prof_max_m agrupando por certificacion"
+  },
+  {
+    "id": "c20",
+    "csv": "centro_buceo.csv",
+    "peticion": "Quiero saber si los buceadores más mayores consumen más aire, ¿cuántos años tiene cada uno?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay edad ni fecha de nacimiento"
+  },
+  {
+    "id": "c21",
+    "csv": "queseria.csv",
+    "peticion": "añade la fecha en que cada lote acaba de curarse (fecha de elaboración + días de curación), formato AAAA-MM-DD",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        "2025-01-01",
+        "2024-11-12",
+        "2025-01-18",
+        "2025-05-30",
+        "2025-02-14",
+        "2025-07-02",
+        "2025-02-20"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "fecha_elaboracion + dias_curacion días, como texto ISO"
+  },
+  {
+    "id": "c22",
+    "csv": "queseria.csv",
+    "peticion": "¿Qué lote nos va a dar más dinero? Ordénalos por ingreso previsto = kilos que quedan tras la merma × precio/kg",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        2442,
+        689.92,
+        1876.8,
+        3431.4,
+        1027.89,
+        2309.85,
+        586.85
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "kg_obtenidos * (1 - merma_pct/100) * precio_kg"
+  },
+  {
+    "id": "c23",
+    "csv": "queseria.csv",
+    "peticion": "grafico de cuantos lotes elaboramos cada mes, con el nombre del mes en español y en minúsculas",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        "octubre",
+        "noviembre",
+        "septiembre",
+        "diciembre",
+        "enero",
+        "febrero",
+        "febrero"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "nombre del mes de fecha_elaboracion en español, minúsculas"
+  },
+  {
+    "id": "c24",
+    "csv": "queseria.csv",
+    "peticion": "dime cuantos litros de leche hacen falta por kilo de queso en cada lote",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "ya existe la columna rendimiento_l_kg"
+  },
+  {
+    "id": "c25",
+    "csv": "queseria.csv",
+    "peticion": "Calcula el beneficio neto de cada lote",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay costes (ni de leche ni de producción)"
+  },
+  {
+    "id": "c26",
+    "csv": "catering_aereo.csv",
+    "peticion": "porcentaje de pasajeros que comieron en cada vuelo (comidas servidas / pasajeros), de 0 a 100 redondeado a 1 decimal. Si no hubo pasajeros, vacío",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        95.2,
+        null,
+        96.9,
+        97.1,
+        51.1,
+        99.3
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Comidas servidas / Pasajeros * 100, 1 decimal; Pasajeros 0 -> null"
+  },
+  {
+    "id": "c27",
+    "csv": "catering_aereo.csv",
+    "peticion": "Ranking de vuelos por lo que le facturamos a la aerolínea con el IVA incluido. Se cobra por comida CARGADA, al precio unitario aerolínea, más el IVA de su columna. Con 2 decimales",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        1443.75,
+        1485,
+        2970,
+        3300,
+        871.2,
+        1278.75
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Comidas cargadas * Precio unitario aerolínea * (1 + IVA %/100), 2 decimales"
+  },
+  {
+    "id": "c28",
+    "csv": "catering_aereo.csv",
+    "peticion": "Mete una columna 'revisar' que sea sí cuando sobraron más de 10 comidas (cargadas menos servidas) y además el coste unitario es mayor de 4 €; si no, no",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "(Comidas cargadas - Comidas servidas > 10) and (Coste unitario > 4) -> true/false"
+  },
+  {
+    "id": "c29",
+    "csv": "catering_aereo.csv",
+    "peticion": "total de pasajeros por dia",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "suma de Pasajeros agrupando por Fecha"
+  },
+  {
+    "id": "c30",
+    "csv": "catering_aereo.csv",
+    "peticion": "¿Cuántos minutos de retraso tuvo cada vuelo?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay horas programadas ni reales de vuelo"
+  },
+  {
+    "id": "c31",
+    "csv": "parque_bomberos.csv",
+    "peticion": "qué porcentaje del agua total gastó cada salida? ponlo en una columna de 0 a 100 con 2 decimales",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        6.98,
+        0,
+        49.61,
+        0,
+        9.61,
+        1.24,
+        32.56
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "litros_agua / suma(litros_agua) * 100, 2 decimales"
+  },
+  {
+    "id": "c32",
+    "csv": "parque_bomberos.csv",
+    "peticion": "¿Qué salidas tardaron más de 10 minutos en llegar desde el aviso? márcalas con sí/no",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "(hora_llegada - hora_aviso en minutos) > 10 -> true/false"
+  },
+  {
+    "id": "c33",
+    "csv": "parque_bomberos.csv",
+    "peticion": "duración total de cada intervención en horas, desde el aviso hasta que se acabó, con 2 decimales",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        1.88,
+        1.5,
+        6.42,
+        2.92,
+        1.75,
+        1.25,
+        8.25
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "(hora_fin - hora_aviso) en minutos / 60, 2 decimales"
+  },
+  {
+    "id": "c34",
+    "csv": "parque_bomberos.csv",
+    "peticion": "comparativa de litros de agua por bombero en cada salida",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        750,
+        0,
+        3200,
+        0,
+        1033.3333333333,
+        160,
+        2625
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "litros_agua / dotacion"
+  },
+  {
+    "id": "c35",
+    "csv": "perrera.csv",
+    "peticion": "dias que pasó cada perro con nosotros hasta que lo adoptaron; los que siguen aqui dejalos en blanco",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        47,
+        null,
+        8,
+        217,
+        null,
+        141,
+        14,
+        null
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "fecha_adopcion - fecha_entrada en días; sin adopción -> null"
+  },
+  {
+    "id": "c36",
+    "csv": "perrera.csv",
+    "peticion": "¿Qué perro nos sale más caro de pienso al mes? Cuenta meses de 30 días (la ración está en gramos al día)",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        24,
+        38.4,
+        18.45,
+        48,
+        11.55,
+        75.6,
+        30.72,
+        19.2
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "racion_g_dia / 1000 * 30 * coste_pienso_eur_kg"
+  },
+  {
+    "id": "c37",
+    "csv": "perrera.csv",
+    "peticion": "Clasificalos por tamaño: 'pequeño' si pesa menos de 10 kg, 'mediano' de 10 a menos de 25 kg y 'grande' si pesa 25 o más",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        "mediano",
+        "grande",
+        "pequeño",
+        "grande",
+        "pequeño",
+        "grande",
+        "mediano",
+        "mediano"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "peso_kg < 10 -> pequeño; 10 <= peso < 25 -> mediano; >= 25 -> grande"
+  },
+  {
+    "id": "c38",
+    "csv": "perrera.csv",
+    "peticion": "cuántos perros tenemos sin vacunar?",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "contar filas con vacunado = no"
+  },
+  {
+    "id": "c39",
+    "csv": "perrera.csv",
+    "peticion": "Haz un ranking de cuántas veces se ha sacado a pasear a cada perro este mes",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay registro de paseos"
+  },
+  {
+    "id": "c40",
+    "csv": "invernadero.csv",
+    "peticion": "Que sector rinde mas? comparalos por kilos producidos por metro cuadrado",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        12,
+        7,
+        16,
+        9,
+        12,
+        null
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Producción kg / Superficie m²; producción vacía -> null"
+  },
+  {
+    "id": "c41",
+    "csv": "invernadero.csv",
+    "peticion": "Añade la facturación de cada sector: producción por precio por kilo. Si no hay producción apuntada pon 0",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        7290,
+        3990,
+        5776,
+        7524,
+        2496,
+        0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Producción kg * Precio €/kg; producción vacía -> 0"
+  },
+  {
+    "id": "c42",
+    "csv": "invernadero.csv",
+    "peticion": "kilos totales por cultivo",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "suma de Producción kg agrupando por Cultivo"
+  },
+  {
+    "id": "c43",
+    "csv": "torneo_ajedrez.csv",
+    "peticion": "porcentaje de puntos sacados sobre partidas jugadas, de 0 a 100 con 1 decimal. si alguien no jugó, vacío",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        71.4,
+        64.3,
+        64.3,
+        42.9,
+        78.6,
+        null,
+        50,
+        57.1
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "puntos / partidas * 100, 1 decimal; partidas 0 -> null"
+  },
+  {
+    "id": "c44",
+    "csv": "torneo_ajedrez.csv",
+    "peticion": "Pásame la clasificación final del torneo ordenada por puntos",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "ordenar por la columna puntos, que ya existe"
+  },
+  {
+    "id": "c45",
+    "csv": "torneo_ajedrez.csv",
+    "peticion": "¿Quiénes subieron de elo más que la media del torneo? (media de la diferencia final - inicial de todos los jugadores, incluido el que se retiró). Sí/no por jugador",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false,
+        true
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "(elo_final - elo_inicial) > media de esa diferencia en las 8 filas -> true/false"
+  },
+  {
+    "id": "c46",
+    "csv": "torneo_ajedrez.csv",
+    "peticion": "Pon una categoría según el elo final: 'aficionado' por debajo de 1800, 'experto' de 1800 a 2199 y 'maestro' de 2200 en adelante",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        "experto",
+        "maestro",
+        "experto",
+        "experto",
+        "maestro",
+        "aficionado",
+        "experto",
+        "aficionado"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "elo_final < 1800 aficionado; 1800-2199 experto; >= 2200 maestro"
+  },
+  {
+    "id": "c47",
+    "csv": "torneo_ajedrez.csv",
+    "peticion": "columna con el mejor elo de cada jugador en el torneo, o sea el mayor entre el inicial y el final",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        2131,
+        2350,
+        1801,
+        1985,
+        2242,
+        1650,
+        1890,
+        1611
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "max(elo_inicial, elo_final)"
+  },
+  {
+    "id": "c48",
+    "csv": "torneo_ajedrez.csv",
+    "peticion": "Que porcentaje de victorias tiene cada uno jugando con blancas?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no se registra el color con el que juega cada partida"
+  },
+  {
+    "id": "c49",
+    "csv": "torneo_ajedrez.csv",
+    "peticion": "grafico de dispersion de la edad de cada jugador (años cumplidos a 1 de mayo de 2025) contra sus puntos",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        26,
+        40,
+        15,
+        52,
+        23,
+        35,
+        29,
+        14
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "años cumplidos entre fecha_nacimiento y 2025-05-01"
+  },
+  {
+    "id": "c50",
+    "csv": "agencia_traduccion.csv",
+    "peticion": "precio final de cada encargo: palabras x tarifa, y si es urgente súmale un 25 %. Redondea a 2 decimales",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        256,
+        187.5,
+        720,
+        437.5,
+        42,
+        348.5,
+        292.5
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "palabras * tarifa €/palabra * (1.25 si urgente = si, 1 si no), 2 decimales"
+  },
+  {
+    "id": "c51",
+    "csv": "agencia_traduccion.csv",
+    "peticion": "Necesito la comision del agente en euros, calculada sobre el importe sin recargo de urgencia (palabras por tarifa)",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        25.6,
+        18,
+        72,
+        52.5,
+        0,
+        27.88,
+        28.08
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "palabras * tarifa €/palabra * comisión agente %/100"
+  },
+  {
+    "id": "c52",
+    "csv": "agencia_traduccion.csv",
+    "peticion": "¿Qué encargos fueron más productivos? Compáralos por palabras por día entre la fecha de encargo y la de entrega; si se entregó el mismo día déjalo vacío",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        533.3333333333,
+        null,
+        571.4285714286,
+        357.1428571429,
+        150,
+        292.8571428571,
+        450
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "palabras / (fecha entrega - fecha encargo en días); 0 días -> null"
+  },
+  {
+    "id": "c53",
+    "csv": "agencia_traduccion.csv",
+    "peticion": "añade el trimestre de la fecha de entrega, con formato T1, T2, T3 o T4",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        "T1",
+        "T1",
+        "T1",
+        "T1",
+        "T2",
+        "T2",
+        "T2"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "'T' + trimestre (1-4) de fecha entrega"
+  },
+  {
+    "id": "c54",
+    "csv": "agencia_traduccion.csv",
+    "peticion": "cuantas palabras hemos traducido en total a cada idioma de destino?",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "suma de palabras agrupando por idioma destino"
+  },
+  {
+    "id": "c55",
+    "csv": "observatorio.csv",
+    "peticion": "¿cuánto tiempo total de exposición, en segundos, tiene cada objeto?",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "ya existe tiempo_total_s"
+  },
+  {
+    "id": "c56",
+    "csv": "observatorio.csv",
+    "peticion": "Pon la distancia en parsecs (1 pc = 3,26156 años luz) con 2 decimales",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        777848.64,
+        412.07,
+        6806.56,
+        794.1,
+        787.97,
+        136.13,
+        7051840.22
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "distancia_al / 3.26156, 2 decimales"
+  },
+  {
+    "id": "c57",
+    "csv": "observatorio.csv",
+    "peticion": "ordena las sesiones por lo que duraron en minutos. ojo: si la hora de fin es menor que la de inicio es que pasó la medianoche",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        100,
+        110,
+        75,
+        270,
+        50,
+        55,
+        290
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "(hora_fin - hora_inicio) en minutos, sumando 1440 si es negativo"
+  },
+  {
+    "id": "c58",
+    "csv": "observatorio.csv",
+    "peticion": "dia de la semana en que se observó cada objeto (en español y en minúsculas)",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        "sábado",
+        "sábado",
+        "sábado",
+        "viernes",
+        "sábado",
+        "viernes",
+        "viernes"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "nombre del día de la semana de fecha_obs"
+  },
+  {
+    "id": "c59",
+    "csv": "observatorio.csv",
+    "peticion": "¿Qué objetos son más brillantes que la media? Ojo, más brillante = magnitud aparente más baja. Sí/no",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "magnitud_aparente < media de magnitud_aparente -> true/false"
+  },
+  {
+    "id": "c60",
+    "csv": "observatorio.csv",
+    "peticion": "Calcula la masa de cada objeto en masas solares",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay datos de masa ni con qué estimarla"
+  }
+]

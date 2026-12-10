@@ -1,0 +1,8 @@
+sku,item,warehouse,qty_on_hand,unit_cost,reorder_level,last_restock
+A100,Bolts M6,Madrid,1200,0.08,500,2026-10-02
+A101,Nuts M6,Madrid,300,0.05,500,2026-09-15
+B200,Hinge,Valencia,85,2.40,100,2026-11-20
+B201,Handle,Valencia,0,3.75,50,2026-08-30
+C300,Paint 1L,Madrid,42,7.90,30,2026-10-28
+C301,Brush,Sevilla,150,1.60,60,
+D400,Sandpaper,Sevilla,610,0.35,200,2026-11-05

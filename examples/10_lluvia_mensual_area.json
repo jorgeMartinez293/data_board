@@ -1,0 +1,23 @@
+{
+  "type": "area",
+  "title": "Lluvia acumulada por mes",
+  "subtitle": "mm, tres ciudades apiladas",
+  "source": {
+    "path": "data/temperaturas.csv"
+  },
+  "encoding": {
+    "x": "fecha",
+    "y": "lluvia_mm",
+    "group": "ciudad"
+  },
+  "transform": {
+    "time_bucket": "month",
+    "aggregate": "sum"
+  },
+  "style": {
+    "stacked": true,
+    "smooth": true,
+    "theme": "light",
+    "y_label": "mm"
+  }
+}

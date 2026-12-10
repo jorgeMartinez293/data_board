@@ -1,0 +1,20 @@
+{
+  "type": "line",
+  "title": "Evolución mensual de la facturación",
+  "source": {
+    "path": "data/ventas.csv"
+  },
+  "encoding": {
+    "x": "fecha",
+    "y": "importe",
+    "group": "region"
+  },
+  "transform": {
+    "time_bucket": "month",
+    "aggregate": "sum"
+  },
+  "style": {
+    "smooth": true,
+    "y_label": "€"
+  }
+}

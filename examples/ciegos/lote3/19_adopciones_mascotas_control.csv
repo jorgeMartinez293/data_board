@@ -1,0 +1,101 @@
+id_animal,nombre,especie,raza,sexo,edad_meses,peso_kg,fecha_entrada,fecha_adopcion,esterilizado,protectora
+PRT-3100,Coco,perro,Pastor alemán,macho,14,24.1,2024-05-25,2024-08-27,true,Protectora Huellas
+PRT-3101,Lola,perro,Labrador,macho,73,11.8,2023-12-10,2024-03-21,true,Protectora Huellas
+PRT-3102,Luna,gato,Siamés,macho,78,2.6,2023-10-15,2023-11-25,false,Protectora Huellas
+PRT-3103,Nala,perro,Pastor alemán,macho,61,13.8,2023-04-14,2023-10-24,true,Refugio San Antón
+PRT-3104,Simba,perro,Pastor alemán,hembra,13,29.9,2023-01-18,2023-01-28,false,Refugio San Antón
+PRT-3105,Simba,perro,Pastor alemán,macho,83,4.1,2024-07-13,2024-10-23,true,Refugio San Antón
+PRT-3106,Mía,gato,Común europeo,hembra,38,5.5,2023-03-26,2023-09-04,true,Protectora Huellas
+PRT-3107,Kira,perro,Galgo español,hembra,91,24.8,2023-05-05,2023-10-09,true,Protectora Huellas
+PRT-3108,Kira,perro,Labrador,hembra,14,16.6,2023-03-17,2023-05-30,true,Protectora Huellas
+PRT-3109,Canela,perro,Pastor alemán,macho,65,25.1,2024-01-15,2024-07-30,true,Asociación Patas Arriba
+PRT-3110,Bimba,gato,Mestizo,hembra,19,3.7,2023-11-11,2024-01-08,true,Protectora Huellas
+PRT-3111,Canela,perro,Mestizo,hembra,33,11.2,2023-09-28,2024-02-01,false,Refugio San Antón
+PRT-3112,Zeus,perro,Mestizo,macho,66,9.7,2024-06-03,2024-07-03,true,Protectora Huellas
+PRT-3113,Olivia,perro,Bodeguero andaluz,macho,27,32.9,2024-03-02,2024-03-14,true,Refugio San Antón
+PRT-3114,Zeus,perro,Podenco,hembra,28,27.3,2023-04-05,2023-04-26,false,Protectora Huellas
+PRT-3115,Nala,perro,Pastor alemán,macho,107,23.2,2023-02-14,2023-06-10,false,Asociación Patas Arriba
+PRT-3116,Rufo,perro,Labrador,macho,44,18.2,2024-01-17,2024-03-03,false,Refugio San Antón
+PRT-3117,Luna,gato,Común europeo,hembra,40,2.7,2024-06-13,2024-10-05,true,Asociación Patas Arriba
+PRT-3118,Nala,perro,Labrador,macho,45,27.2,2023-08-21,2023-11-01,false,Asociación Patas Arriba
+PRT-3119,Luna,perro,Bodeguero andaluz,hembra,54,8.0,2023-11-09,2024-04-30,true,Protectora Huellas
+PRT-3120,Simba,gato,Mestizo,macho,47,2.5,2023-05-13,2023-10-28,true,Asociación Patas Arriba
+PRT-3121,Luna,perro,Pastor alemán,macho,68,27.9,2023-12-16,2024-02-21,true,Refugio San Antón
+PRT-3122,Lola,gato,Siamés,hembra,6,4.9,2023-04-26,2023-07-29,false,Refugio San Antón
+PRT-3123,Simba,perro,Galgo español,hembra,34,4.6,2023-02-26,2023-05-19,false,Asociación Patas Arriba
+PRT-3124,Kira,perro,Galgo español,macho,62,6.4,2024-07-28,2025-01-03,true,Refugio San Antón
+PRT-3125,Rocky,gato,Siamés,hembra,80,5.1,2023-06-03,2023-11-06,true,Refugio San Antón
+PRT-3126,Bimba,gato,Mestizo,hembra,109,5.2,2023-04-15,2023-07-29,false,Asociación Patas Arriba
+PRT-3127,Kira,gato,Común europeo,macho,111,5.1,2023-04-23,2023-07-28,true,Asociación Patas Arriba
+PRT-3128,Simba,perro,Labrador,hembra,14,9.7,2023-02-21,2023-06-23,false,Refugio San Antón
+PRT-3129,Bimba,perro,Labrador,hembra,40,10.2,2024-05-14,2024-11-04,false,Refugio San Antón
+PRT-3130,Rocky,perro,Podenco,macho,21,26.5,2023-10-27,2024-03-05,false,Refugio San Antón
+PRT-3131,Mía,gato,Mestizo,macho,26,2.2,2023-12-31,2024-06-18,true,Asociación Patas Arriba
+PRT-3132,Nala,perro,Pastor alemán,hembra,20,26.6,2023-08-06,2024-01-22,false,Refugio San Antón
+PRT-3133,Coco,perro,Bodeguero andaluz,macho,100,13.3,2023-12-29,2024-05-26,true,Protectora Huellas
+PRT-3134,Rocky,perro,Galgo español,macho,91,18.2,2023-05-25,2023-10-02,false,Protectora Huellas
+PRT-3135,Canela,perro,Labrador,macho,45,31.7,2024-07-17,2025-01-16,true,Asociación Patas Arriba
+PRT-3136,Toby,perro,Podenco,macho,7,16.4,2024-06-14,2024-11-13,true,Protectora Huellas
+PRT-3137,Coco,perro,Bodeguero andaluz,hembra,42,18.8,2024-04-12,2024-07-08,false,Protectora Huellas
+PRT-3138,Toby,gato,Siamés,macho,69,2.3,2024-06-14,2024-08-15,false,Asociación Patas Arriba
+PRT-3139,Luna,gato,Siamés,hembra,62,2.1,2023-04-14,2023-06-23,true,Protectora Huellas
+PRT-3140,Canela,perro,Bodeguero andaluz,hembra,64,14.9,2023-04-29,2023-10-20,false,Asociación Patas Arriba
+PRT-3141,Luna,gato,Común europeo,hembra,46,4.5,2024-07-13,2024-11-22,true,Asociación Patas Arriba
+PRT-3142,Simba,perro,Bodeguero andaluz,hembra,86,21.7,2024-07-21,2024-09-11,true,Asociación Patas Arriba
+PRT-3143,Kira,perro,Labrador,hembra,23,15.7,2024-05-30,2024-09-04,false,Refugio San Antón
+PRT-3144,Thor,perro,Galgo español,hembra,99,24.8,2023-11-29,2023-12-08,true,Protectora Huellas
+PRT-3145,Rocky,perro,Podenco,macho,66,34.5,2023-06-08,2023-08-12,true,Refugio San Antón
+PRT-3146,Kira,perro,Podenco,hembra,28,33.4,2024-08-30,2025-01-04,true,Refugio San Antón
+PRT-3147,Rufo,perro,Mestizo,hembra,56,27.7,2023-10-22,2024-05-07,true,Protectora Huellas
+PRT-3148,Lola,gato,Siamés,macho,35,4.1,2024-05-11,2024-11-22,false,Asociación Patas Arriba
+PRT-3149,Simba,perro,Pastor alemán,hembra,3,18.5,2023-10-02,2024-04-01,false,Asociación Patas Arriba
+PRT-3150,Kira,perro,Podenco,hembra,39,12.2,2024-02-21,2024-03-26,true,Asociación Patas Arriba
+PRT-3151,Olivia,perro,Podenco,hembra,106,7.3,2023-09-15,2024-03-16,false,Asociación Patas Arriba
+PRT-3152,Toby,perro,Galgo español,macho,88,28.2,2024-03-03,2024-03-24,true,Asociación Patas Arriba
+PRT-3153,Nala,perro,Bodeguero andaluz,macho,30,19.7,2024-03-31,2024-07-31,true,Refugio San Antón
+PRT-3154,Olivia,gato,Común europeo,macho,15,3.0,2024-04-26,2024-10-22,false,Refugio San Antón
+PRT-3155,Trufa,perro,Pastor alemán,hembra,15,32.5,2023-11-24,2024-06-06,false,Refugio San Antón
+PRT-3156,Mía,perro,Pastor alemán,hembra,94,16.4,2024-07-31,2024-11-01,false,Asociación Patas Arriba
+PRT-3157,Luna,perro,Bodeguero andaluz,macho,21,28.6,2023-03-21,2023-07-01,false,Asociación Patas Arriba
+PRT-3158,Trufa,perro,Galgo español,macho,86,17.5,2024-05-14,2024-08-25,false,Refugio San Antón
+PRT-3159,Olivia,perro,Galgo español,macho,52,7.1,2023-02-07,2023-07-03,false,Asociación Patas Arriba
+PRT-3160,Zeus,perro,Labrador,hembra,108,26.2,2023-08-20,2023-12-20,true,Refugio San Antón
+PRT-3161,Canela,gato,Siamés,hembra,98,3.7,2024-03-26,2024-04-07,false,Asociación Patas Arriba
+PRT-3162,Rufo,perro,Galgo español,hembra,42,23.8,2023-01-12,2023-06-07,false,Refugio San Antón
+PRT-3163,Coco,perro,Bodeguero andaluz,hembra,105,27.4,2023-02-15,2023-04-06,true,Asociación Patas Arriba
+PRT-3164,Luna,perro,Bodeguero andaluz,hembra,114,12.6,2023-04-04,2023-04-16,true,Protectora Huellas
+PRT-3165,Canela,perro,Podenco,macho,4,21.2,2023-07-26,2023-11-19,false,Protectora Huellas
+PRT-3166,Luna,perro,Bodeguero andaluz,macho,43,14.3,2024-01-23,2024-04-18,true,Asociación Patas Arriba
+PRT-3167,Rufo,perro,Galgo español,macho,95,13.1,2023-07-07,2024-01-06,false,Refugio San Antón
+PRT-3168,Simba,perro,Galgo español,hembra,56,12.0,2024-04-05,2024-09-03,true,Protectora Huellas
+PRT-3169,Trufa,perro,Labrador,hembra,40,12.9,2023-04-16,2023-10-16,true,Protectora Huellas
+PRT-3170,Lola,gato,Común europeo,hembra,93,5.4,2023-09-26,2024-02-05,true,Refugio San Antón
+PRT-3171,Olivia,perro,Mestizo,hembra,98,20.2,2024-07-26,2024-08-08,true,Refugio San Antón
+PRT-3172,Lola,perro,Labrador,hembra,109,14.1,2023-06-01,2023-07-31,false,Asociación Patas Arriba
+PRT-3173,Coco,gato,Mestizo,macho,55,2.6,2023-12-04,2024-01-27,true,Protectora Huellas
+PRT-3174,Toby,gato,Siamés,hembra,110,2.7,2024-05-05,2024-08-04,true,Asociación Patas Arriba
+PRT-3175,Toby,gato,Siamés,hembra,81,3.1,2024-03-22,2024-08-31,false,Protectora Huellas
+PRT-3176,Zeus,perro,Podenco,hembra,65,9.9,2024-03-21,2024-05-21,true,Protectora Huellas
+PRT-3177,Luna,gato,Siamés,hembra,101,4.9,2024-01-08,2024-07-09,false,Asociación Patas Arriba
+PRT-3178,Rocky,gato,Común europeo,hembra,10,3.2,2023-02-19,2023-04-09,true,Asociación Patas Arriba
+PRT-3179,Canela,perro,Bodeguero andaluz,macho,113,24.3,2024-06-09,2024-12-22,false,Protectora Huellas
+PRT-3180,Bimba,perro,Pastor alemán,hembra,66,5.9,2024-04-16,2024-09-16,false,Protectora Huellas
+PRT-3181,Thor,perro,Podenco,hembra,68,21.2,2023-06-26,2023-10-24,false,Asociación Patas Arriba
+PRT-3182,Zeus,perro,Pastor alemán,hembra,105,20.0,2024-05-29,2024-07-26,true,Asociación Patas Arriba
+PRT-3183,Kira,gato,Común europeo,macho,102,2.8,2023-04-25,2023-10-08,true,Refugio San Antón
+PRT-3184,Simba,perro,Galgo español,hembra,40,7.1,2023-10-19,2023-12-13,false,Asociación Patas Arriba
+PRT-3185,Canela,gato,Siamés,hembra,90,2.3,2023-07-12,2024-01-23,false,Asociación Patas Arriba
+PRT-3186,Mía,perro,Podenco,macho,101,17.5,2023-12-13,2024-05-30,true,Protectora Huellas
+PRT-3187,Toby,perro,Bodeguero andaluz,macho,37,13.8,2024-06-17,2024-08-16,false,Refugio San Antón
+PRT-3188,Rufo,perro,Pastor alemán,hembra,65,8.5,2023-01-21,2023-06-13,false,Asociación Patas Arriba
+PRT-3189,Mía,perro,Labrador,macho,17,9.2,2024-08-22,2024-12-13,false,Asociación Patas Arriba
+PRT-3190,Olivia,perro,Bodeguero andaluz,macho,92,29.0,2024-06-03,2024-08-26,false,Protectora Huellas
+PRT-3191,Thor,perro,Podenco,hembra,34,29.4,2024-03-16,2024-03-23,true,Refugio San Antón
+PRT-3192,Simba,gato,Siamés,hembra,43,4.5,2023-01-08,2023-04-28,true,Protectora Huellas
+PRT-3193,Rocky,perro,Mestizo,hembra,116,23.6,2024-05-26,2024-10-03,true,Refugio San Antón
+PRT-3194,Nala,perro,Galgo español,hembra,120,26.5,2023-07-13,2023-10-08,true,Protectora Huellas
+PRT-3195,Canela,gato,Mestizo,macho,75,3.9,2024-08-05,2024-12-08,false,Refugio San Antón
+PRT-3196,Mía,perro,Mestizo,hembra,31,14.7,2023-08-03,2024-02-14,true,Asociación Patas Arriba
+PRT-3197,Luna,perro,Galgo español,macho,25,26.3,2024-03-27,2024-10-08,true,Asociación Patas Arriba
+PRT-3198,Zeus,perro,Podenco,hembra,54,14.5,2024-03-05,2024-03-20,true,Asociación Patas Arriba
+PRT-3199,Rocky,perro,Bodeguero andaluz,macho,8,17.6,2024-05-31,2024-11-17,false,Asociación Patas Arriba

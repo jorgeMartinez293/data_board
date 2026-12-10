@@ -1,0 +1,10 @@
+codigo,producto,categoría,uds,pvp_sin_iva,iva_%,coste_compra,imp_neto,stock,stock_min
+F001,Ibuprofeno 600 mg,medicamento,140,2.50,4,1.40,350.00,60,40
+F002,Crema solar SPF50,dermocosmética,35,14.90,21,8.20,521.50,12,15
+F003,Paracetamol 1 g,medicamento,210,1.95,4,1.05,409.50,90,50
+F004,Mascarillas FFP2 (10),sanitario,48,6.20,21,3.10,297.60,0,20
+F005,Vitamina D gotas,suplemento,22,9.80,10,5.40,215.60,30,10
+F006,Tiritas surtidas,sanitario,64,3.40,21,1.60,217.60,25,25
+F007,Champú anticaspa,dermocosmética,0,7.75,21,4.10,0.00,18,8
+F008,Omeprazol 20 mg,medicamento,95,2.80,4,,266.00,45,30
+F009,Probióticos,suplemento,17,16.50,10,9.90,280.50,9,12

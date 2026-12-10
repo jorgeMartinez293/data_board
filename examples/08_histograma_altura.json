@@ -1,0 +1,21 @@
+{
+  "type": "histogram",
+  "title": "Distribución de alturas",
+  "source": {
+    "path": "data/medidas_es.csv",
+    "decimal": ","
+  },
+  "encoding": {
+    "x": "altura_cm"
+  },
+  "transform": {
+    "bins": 24,
+    "filters": [
+      {
+        "column": "edad",
+        "op": ">=",
+        "value": 25
+      }
+    ]
+  }
+}

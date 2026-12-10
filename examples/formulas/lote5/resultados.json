@@ -1,0 +1,1015 @@
+{
+ "aciertos": 67,
+ "total": 70,
+ "casos": [
+  {
+   "id": "c01",
+   "tipo": "directa",
+   "peticion": "añade una columna beneficio que sea el ingreso total menos lo que costó el tratamiento de cada colmena",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'beneficio' que resta el coste del tratamiento al ingreso total de cada colmena.",
+   "intentos": 1,
+   "segundos": 8.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el beneficio por colmena, que se calcula restando coste_tratamiento de [ingreso_total_€]. No existe una columna de beneficio en el CSV.\",\"accion\":\"crear\",\"columna\":\"beneficio\",\"formula\":\"[ingreso_total_€] - coste_tratamiento\",\"explicacion\":\"Se crea la columna 'beneficio' que resta el coste del tratamiento al ingreso total de cada colmena.\"}"
+   ],
+   "formula": "[ingreso_total_€] - coste_tratamiento",
+   "columna": "beneficio",
+   "ok": true
+  },
+  {
+   "id": "c02",
+   "tipo": "indirecta",
+   "peticion": "Hazme un gráfico de barras con el margen de cada colmena, o sea qué parte del ingreso se queda después de pagar el tratamiento, en % (0-100) y con 1 decimal",
+   "accion": "crear",
+   "mensaje": "Se crea la columna margen_pct que calcula el porcentaje de ingreso neto tras descontar el tratamiento: (ingreso_total_€ - coste_tratamiento) / ingreso_total_€ * 100, redondeado a 1 decimal.",
+   "intentos": 1,
+   "segundos": 11.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el margen porcentual de cada colmena: la parte del ingreso que queda tras restar el coste de tratamiento, expresada en % (0-100). Se calcula con las columnas [ingreso_total_€] y coste_tratamiento. No existe ninguna columna con este valor ya calculada.\",\"accion\":\"crear\",\"columna\":\"margen_pct\",\"formula\":\"redondear(([ingreso_total_€] - coste_tratamiento) / [ingreso_total_€] * 100, 1)\",\"explicacion\":\"Se crea la columna margen_pct que calcula el porcentaje de ingreso neto tras descontar el tratamiento: (ingreso_total_€ - coste_tratamiento) / ingreso_total_€ * 100, redondeado a 1 decimal.\"}"
+   ],
+   "formula": "redondear(([ingreso_total_€] - coste_tratamiento) / [ingreso_total_€] * 100, 1)",
+   "columna": "margen_pct",
+   "ok": true
+  },
+  {
+   "id": "c03",
+   "tipo": "directa",
+   "peticion": "quiero una columna con el porcentaje que aporta cada colmena al total de miel recogida (en %, de 0 a 100, redondeado a 1 decimal)",
+   "accion": "crear",
+   "mensaje": "Divide los kg de miel de cada colmena entre el total de kg_miel de todas las filas, multiplica por 100 y redondea a 1 decimal.",
+   "intentos": 1,
+   "segundos": 9.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere el porcentaje que aporta cada colmena al total de miel recogida. Se calcula con la columna kg_miel dividiéndola entre el total de toda la columna (suma(kg_miel)) y multiplicando por 100, redondeado a 1 decimal.\",\"accion\":\"crear\",\"columna\":\"pct_kg_miel\",\"formula\":\"redondear(kg_miel / suma(kg_miel) * 100, 1)\",\"explicacion\":\"Divide los kg de miel de cada colmena entre el total de kg_miel de todas las filas, multiplica por 100 y redondea a 1 decimal.\"}"
+   ],
+   "formula": "redondear(kg_miel / suma(kg_miel) * 100, 1)",
+   "columna": "pct_kg_miel",
+   "ok": true
+  },
+  {
+   "id": "c04",
+   "tipo": "innecesaria",
+   "peticion": "cuánto dinero sacamos en total en cada apiario?",
+   "accion": "no_hace_falta",
+   "mensaje": "No hace falta crear ninguna columna calculada. Basta con hacer una suma de la columna [ingreso_total_€] agrupada por la columna 'apiario' para obtener el total de ingresos de cada apiario.",
+   "intentos": 1,
+   "segundos": 8.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ver el total de ingresos por apiario. La columna [ingreso_total_€] ya existe en el CSV y se puede sumar agrupando por la columna 'apiario' sin necesidad de ningún cálculo adicional.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No hace falta crear ninguna columna calculada. Basta con hacer una suma de la columna [ingreso_total_€] agrupada por la columna 'apiario' para obtener el total de ingresos de cada apiario.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c05",
+   "tipo": "imposible",
+   "peticion": "calcula cuántas abejas hay por cuadro en cada colmena y dime cuál está más poblada",
+   "accion": "faltan_datos",
+   "mensaje": "No existe ninguna columna con el número de abejas en el CSV. Las columnas disponibles son colmena, apiario, kg_miel, precio_kg_€, ingreso_total_€, coste_tratamiento, n_cuadros y fecha_ultima_revision. Sin un dato de población de abejas no es posible calcular la densidad (abejas por cuadro).",
+   "intentos": 1,
+   "segundos": 9.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide abejas por cuadro, pero el CSV solo tiene n_cuadros (número de cuadros) y ninguna columna con número de abejas ni población. No se puede calcular sin ese dato.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No existe ninguna columna con el número de abejas en el CSV. Las columnas disponibles son colmena, apiario, kg_miel, precio_kg_€, ingreso_total_€, coste_tratamiento, n_cuadros y fecha_ultima_revision. Sin un dato de población de abejas no es posible calcular la densidad (abejas por cuadro).\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c06",
+   "tipo": "directa",
+   "peticion": "Necesito una columna con lo que duró cada sesión, en minutos",
+   "accion": "crear",
+   "mensaje": "Se resta los minutos desde medianoche de hora_fin menos los de hora_inicio para obtener la duración en minutos de cada sesión.",
+   "intentos": 1,
+   "segundos": 8.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere la duración de cada sesión en minutos, que se calcula a partir de las columnas hora_inicio y hora_fin. No existe ninguna columna con esa duración.\",\"accion\":\"crear\",\"columna\":\"duracion_min\",\"formula\":\"minutos(hora_fin) - minutos(hora_inicio)\",\"explicacion\":\"Se resta los minutos desde medianoche de hora_fin menos los de hora_inicio para obtener la duración en minutos de cada sesión.\"}"
+   ],
+   "formula": "minutos(hora_fin) - minutos(hora_inicio)",
+   "columna": "duracion_min",
+   "ok": true
+  },
+  {
+   "id": "c07",
+   "tipo": "indirecta",
+   "peticion": "q dia de la semana viene mas gente a las observaciones? sácame un gráfico de asistentes por día de la semana (los días en español y en minúsculas)",
+   "accion": "crear",
+   "mensaje": "Se crea una columna calculada que extrae el día de la semana en español y minúsculas a partir de la columna fecha. Con esa columna se podrá agrupar y sumar o promediar los asistentes para ver qué día trae más gente.",
+   "intentos": 1,
+   "segundos": 9.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere agrupar asistentes por día de la semana en español y minúsculas. La columna fecha existe pero no contiene el nombre del día; hay que extraerlo con dia_semana(fecha), lo cual requiere una columna calculada.\",\"accion\":\"crear\",\"columna\":\"dia_semana_es\",\"formula\":\"dia_semana(fecha)\",\"explicacion\":\"Se crea una columna calculada que extrae el día de la semana en español y minúsculas a partir de la columna fecha. Con esa columna se podrá agrupar y sumar o promediar los asistentes para ver qué día trae más gente.\"}"
+   ],
+   "formula": "dia_semana(fecha)",
+   "columna": "dia_semana_es",
+   "ok": true
+  },
+  {
+   "id": "c08",
+   "tipo": "directa",
+   "peticion": "clasifica el cielo de cada noche en una columna nueva: 'despejado' si la nubosidad es menor de 25, 'parcial' si está entre 25 y 50 (ambos incluidos) y 'cubierto' si pasa de 50",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'clasificacion_cielo' que asigna 'despejado' cuando nubosidad_pct es menor de 25, 'parcial' cuando está entre 25 y 50 (inclusive) y 'cubierto' cuando supera 50.",
+   "intentos": 1,
+   "segundos": 10.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide clasificar la nubosidad de cada noche en tres categorías ('despejado', 'parcial', 'cubierto') usando la columna nubosidad_pct. No existe ninguna columna con esa clasificación, hay que crearla con condiciones anidadas.\",\"accion\":\"crear\",\"columna\":\"clasificacion_cielo\",\"formula\":\"si(nubosidad_pct < 25, \\\"despejado\\\", si(nubosidad_pct <= 50, \\\"parcial\\\", \\\"cubierto\\\"))\",\"explicacion\":\"Se crea la columna 'clasificacion_cielo' que asigna 'despejado' cuando nubosidad_pct es menor de 25, 'parcial' cuando está entre 25 y 50 (inclusive) y 'cubierto' cuando supera 50.\"}"
+   ],
+   "formula": "si(nubosidad_pct < 25, \"despejado\", si(nubosidad_pct <= 50, \"parcial\", \"cubierto\"))",
+   "columna": "clasificacion_cielo",
+   "ok": true
+  },
+  {
+   "id": "c09",
+   "tipo": "innecesaria",
+   "peticion": "cuántos asistentes tuvimos en total en las sesiones con el Dobson?",
+   "accion": "no_hace_falta",
+   "mensaje": "No hace falta crear ninguna columna calculada. Basta con sumar la columna 'asistentes' filtrando las filas donde 'telescopio' = \"Dobson\".",
+   "intentos": 1,
+   "segundos": 8.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la suma de asistentes filtrando por telescopio = Dobson. Ambas columnas ya existen tal cual en el CSV, y el gráfico puede sumar 'asistentes' con un filtro sobre 'telescopio'.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No hace falta crear ninguna columna calculada. Basta con sumar la columna 'asistentes' filtrando las filas donde 'telescopio' = \\\"Dobson\\\".\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c10",
+   "tipo": "indirecta",
+   "peticion": "ordena las sesiones de la que más dinero recaudó en entradas a la que menos",
+   "accion": "crear",
+   "mensaje": "Se multiplica el número de asistentes por el precio de entrada para obtener los ingresos totales de cada sesión. Luego se puede ordenar por esta columna de mayor a menor.",
+   "intentos": 1,
+   "segundos": 8.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ordenar las sesiones por el dinero recaudado en entradas. El ingreso total por sesión se calcula como asistentes × precio_entrada, operación que no existe en ninguna columna actual.\",\"accion\":\"crear\",\"columna\":\"ingreso_total\",\"formula\":\"asistentes * precio_entrada\",\"explicacion\":\"Se multiplica el número de asistentes por el precio de entrada para obtener los ingresos totales de cada sesión. Luego se puede ordenar por esta columna de mayor a menor.\"}"
+   ],
+   "formula": "asistentes * precio_entrada",
+   "columna": "ingreso_total",
+   "ok": true
+  },
+  {
+   "id": "c11",
+   "tipo": "directa",
+   "peticion": "Mete una columna con el importe final a cobrar: mano de obra (horas x tarifa) más piezas, le aplicas el descuento y después le sumas el 21% de IVA. Redondea a 2 decimales",
+   "accion": "crear",
+   "mensaje": "Se calcula el coste de mano de obra (horas × tarifa), se suma el coste de piezas, se aplica el descuento porcentual y después se añade el 21% de IVA. El resultado se redondea a 2 decimales.",
+   "intentos": 1,
+   "segundos": 11.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el importe final a cobrar: (horas_mano_obra * tarifa_hora + coste_piezas) con descuento_pct aplicado y luego 21% de IVA, redondeado a 2 decimales. Se usan las columnas horas_mano_obra, tarifa_hora, coste_piezas y descuento_pct.\",\"accion\":\"crear\",\"columna\":\"importe_final\",\"formula\":\"redondear((horas_mano_obra * tarifa_hora + coste_piezas) * (1 - descuento_pct / 100) * 1.21, 2)\",\"explicacion\":\"Se calcula el coste de mano de obra (horas × tarifa), se suma el coste de piezas, se aplica el descuento porcentual y después se añade el 21% de IVA. El resultado se redondea a 2 decimales.\"}"
+   ],
+   "formula": "redondear((horas_mano_obra * tarifa_hora + coste_piezas) * (1 - descuento_pct / 100) * 1.21, 2)",
+   "columna": "importe_final",
+   "ok": true
+  },
+  {
+   "id": "c12",
+   "tipo": "directa",
+   "peticion": "cuantos dias tardamos en devolver cada bici? ponlo en una columna",
+   "accion": "crear",
+   "mensaje": "Se crea una columna que calcula los días transcurridos entre la fecha de entrada y la fecha de entrega de cada orden. Si la fecha de entrega está vacía (orden aún en curso), el resultado también será vacío.",
+   "intentos": 1,
+   "segundos": 9.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere saber cuántos días tarda cada reparación, lo que se calcula como la diferencia entre fecha_entrada y fecha_entrega. No existe una columna con esa medida.\",\"accion\":\"crear\",\"columna\":\"dias_reparacion\",\"formula\":\"dias_entre(fecha_entrada, fecha_entrega)\",\"explicacion\":\"Se crea una columna que calcula los días transcurridos entre la fecha de entrada y la fecha de entrega de cada orden. Si la fecha de entrega está vacía (orden aún en curso), el resultado también será vacío.\"}"
+   ],
+   "formula": "dias_entre(fecha_entrada, fecha_entrega)",
+   "columna": "dias_reparacion",
+   "ok": true
+  },
+  {
+   "id": "c13",
+   "tipo": "innecesaria",
+   "peticion": "¿Cuántas órdenes llevan algún descuento?",
+   "accion": "no_hace_falta",
+   "mensaje": "La columna descuento_pct ya contiene el porcentaje de descuento de cada orden. Basta con filtrar las filas donde descuento_pct > 0 y contarlas.",
+   "intentos": 1,
+   "segundos": 8.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere saber cuántas órdenes tienen descuento. La columna descuento_pct ya existe y se puede filtrar por > 0 directamente en el gráfico sin necesidad de una columna calculada.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"La columna descuento_pct ya contiene el porcentaje de descuento de cada orden. Basta con filtrar las filas donde descuento_pct > 0 y contarlas.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c14",
+   "tipo": "indirecta",
+   "peticion": "Quiero ver en qué reparaciones se nos fue más dinero en piezas que en mano de obra (horas por tarifa). Márcalas con sí/no",
+   "accion": "crear",
+   "mensaje": "Compara el coste de piezas con el coste de mano de obra (horas × tarifa) y marca \"sí\" si las piezas cuestan más, \"no\" en caso contrario.",
+   "intentos": 1,
+   "segundos": 9.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere comparar coste_piezas con horas_mano_obra * tarifa_hora y clasificar cada fila como sí/no. Esta comparación no existe en ninguna columna, se necesita crear una columna calculada.\",\"accion\":\"crear\",\"columna\":\"piezas_supera_mano_obra\",\"formula\":\"si(coste_piezas > horas_mano_obra * tarifa_hora, \\\"sí\\\", \\\"no\\\")\",\"explicacion\":\"Compara el coste de piezas con el coste de mano de obra (horas × tarifa) y marca \\\"sí\\\" si las piezas cuestan más, \\\"no\\\" en caso contrario.\"}"
+   ],
+   "formula": "si(coste_piezas > horas_mano_obra * tarifa_hora, \"sí\", \"no\")",
+   "columna": "piezas_supera_mano_obra",
+   "ok": true
+  },
+  {
+   "id": "c15",
+   "tipo": "imposible",
+   "peticion": "qué mecánico del taller es el más rápido arreglando?",
+   "accion": "faltan_datos",
+   "mensaje": "El CSV no contiene ninguna columna que identifique al mecánico o técnico asignado a cada orden de trabajo. Las columnas disponibles son: orden, cliente, fecha_entrada, fecha_entrega, horas_mano_obra, tarifa_hora, coste_piezas y descuento_pct. Sin un campo de 'mecánico' o 'técnico', no es posible agrupar ni comparar velocidades entre mecánicos.",
+   "intentos": 1,
+   "segundos": 10.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere saber qué mecánico es el más rápido, lo que implica comparar tiempos de reparación entre mecánicos. Sin embargo, el CSV no tiene una columna de mecánico/técnico asignado, solo tiene cliente, fechas y datos de coste. No se puede identificar al mecánico con las columnas disponibles.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"El CSV no contiene ninguna columna que identifique al mecánico o técnico asignado a cada orden de trabajo. Las columnas disponibles son: orden, cliente, fecha_entrada, fecha_entrega, horas_mano_obra, tarifa_hora, coste_piezas y descuento_pct. Sin un campo de 'mecánico' o 'técnico', no es posible agrupar ni comparar velocidades entre mecánicos.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c16",
+   "tipo": "indirecta",
+   "peticion": "Saca la clasificación del torneo de mayor a menor puntuación, contando 1 punto por victoria y medio por tablas",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'puntuacion' sumando 1 punto por cada victoria (Victorias) y 0.5 puntos por cada tabla (Tablas / 2). Luego puedes ordenar el gráfico por esta columna de mayor a menor para obtener la clasificación.",
+   "intentos": 1,
+   "segundos": 9.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere una columna de puntuación calculada como Victorias + Tablas/2, que no existe en ninguna columna tal cual. Se usa las columnas 'Victorias' y 'Tablas'.\",\"accion\":\"crear\",\"columna\":\"puntuacion\",\"formula\":\"Victorias + Tablas / 2\",\"explicacion\":\"Se crea la columna 'puntuacion' sumando 1 punto por cada victoria (Victorias) y 0.5 puntos por cada tabla (Tablas / 2). Luego puedes ordenar el gráfico por esta columna de mayor a menor para obtener la clasificación.\"}"
+   ],
+   "formula": "Victorias + Tablas / 2",
+   "columna": "puntuacion",
+   "ok": true
+  },
+  {
+   "id": "c17",
+   "tipo": "indirecta",
+   "peticion": "haz un grafico con el porcentaje de partidas ganadas de cada jugador (0-100, un decimal)",
+   "accion": "crear",
+   "mensaje": "Se calcula la proporción de victorias sobre el total de partidas jugadas por cada jugador, multiplicada por 100 y redondeada a un decimal.",
+   "intentos": 1,
+   "segundos": 9.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere el porcentaje de partidas ganadas por jugador, lo que requiere dividir Victorias entre Partidas y multiplicar por 100. Ninguna columna existente contiene este valor.\",\"accion\":\"crear\",\"columna\":\"porcentaje_victorias\",\"formula\":\"redondear(Victorias / Partidas * 100, 1)\",\"explicacion\":\"Se calcula la proporción de victorias sobre el total de partidas jugadas por cada jugador, multiplicada por 100 y redondeada a un decimal.\"}"
+   ],
+   "formula": "redondear(Victorias / Partidas * 100, 1)",
+   "columna": "porcentaje_victorias",
+   "ok": true
+  },
+  {
+   "id": "c18",
+   "tipo": "directa",
+   "peticion": "añade la edad de cada jugador en años cumplidos a fecha 2026-12-01",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'edad' con los años cumplidos entre la fecha de nacimiento y la fecha fija 2026-12-01.",
+   "intentos": 1,
+   "segundos": 9.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la edad en años cumplidos de cada jugador a una fecha fija (2026-12-01), que se calcula a partir de la columna [Fecha nacimiento] usando años_entre.\",\"accion\":\"crear\",\"columna\":\"edad\",\"formula\":\"años_entre([Fecha nacimiento], \\\"2026-12-01\\\")\",\"explicacion\":\"Se crea la columna 'edad' con los años cumplidos entre la fecha de nacimiento y la fecha fija 2026-12-01.\"}"
+   ],
+   "formula": "años_entre([Fecha nacimiento], \"2026-12-01\")",
+   "columna": "edad",
+   "ok": true
+  },
+  {
+   "id": "c19",
+   "tipo": "directa",
+   "peticion": "Ponme una columna categoría según el ELO final: 'Aficionado' por debajo de 1600, 'Club' de 1600 a 1999 y 'Experto' de 2000 para arriba",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'categoría' que asigna 'Aficionado' si el ELO final es inferior a 1600, 'Club' si está entre 1600 y 1999 (inclusive), y 'Experto' si es 2000 o superior.",
+   "intentos": 1,
+   "segundos": 10.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide clasificar cada fila en una etiqueta ('Aficionado', 'Club', 'Experto') según el valor de la columna [ELO final]. Esta clasificación no existe en ninguna columna actual, por lo que hay que crearla con una condición.\",\"accion\":\"crear\",\"columna\":\"categoría\",\"formula\":\"si([ELO final] < 1600, \\\"Aficionado\\\", si([ELO final] <= 1999, \\\"Club\\\", \\\"Experto\\\"))\",\"explicacion\":\"Se crea la columna 'categoría' que asigna 'Aficionado' si el ELO final es inferior a 1600, 'Club' si está entre 1600 y 1999 (inclusive), y 'Experto' si es 2000 o superior.\"}"
+   ],
+   "formula": "si([ELO final] < 1600, \"Aficionado\", si([ELO final] <= 1999, \"Club\", \"Experto\"))",
+   "columna": "categoría",
+   "ok": true
+  },
+  {
+   "id": "c20",
+   "tipo": "indirecta",
+   "peticion": "quién ha tocado el elo más alto? hazme un ranking con el máximo que tuvo cada uno, sea el de antes o el de después del torneo",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'elo_maximo' que toma el mayor valor entre [ELO inicial] y [ELO final] para cada jugador. Luego basta con ordenar por esa columna de forma descendente para obtener el ranking.",
+   "intentos": 1,
+   "segundos": 9.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere un ranking basado en el máximo ELO de cada jugador, considerando tanto el ELO inicial como el final. No existe una columna con ese valor; hay que crearla usando maximo([ELO inicial], [ELO final]).\",\"accion\":\"crear\",\"columna\":\"elo_maximo\",\"formula\":\"maximo([ELO inicial], [ELO final])\",\"explicacion\":\"Se crea la columna 'elo_maximo' que toma el mayor valor entre [ELO inicial] y [ELO final] para cada jugador. Luego basta con ordenar por esa columna de forma descendente para obtener el ranking.\"}"
+   ],
+   "formula": "maximo([ELO inicial], [ELO final])",
+   "columna": "elo_maximo",
+   "ok": true
+  },
+  {
+   "id": "c21",
+   "tipo": "directa",
+   "peticion": "nueva columna con lo que paga de verdad el comprador: el remate más su comisión (el % de comisión se aplica sobre el remate), con 2 decimales",
+   "accion": "crear",
+   "mensaje": "Suma al precio de remate la comisión (porcentaje del remate) y redondea a 2 decimales. Si precio_remate está vacío (lote sin remate), el resultado quedará vacío automáticamente.",
+   "intentos": 1,
+   "segundos": 9.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere el total pagado por el comprador: precio_remate más la comisión (comision_comprador_pct% sobre precio_remate). Se calcula con las columnas precio_remate y comision_comprador_pct.\",\"accion\":\"crear\",\"columna\":\"total_pagado\",\"formula\":\"redondear(precio_remate + precio_remate * comision_comprador_pct / 100, 2)\",\"explicacion\":\"Suma al precio de remate la comisión (porcentaje del remate) y redondea a 2 decimales. Si precio_remate está vacío (lote sin remate), el resultado quedará vacío automáticamente.\"}"
+   ],
+   "formula": "redondear(precio_remate + precio_remate * comision_comprador_pct / 100, 2)",
+   "columna": "total_pagado",
+   "ok": true
+  },
+  {
+   "id": "c22",
+   "tipo": "indirecta",
+   "peticion": "Cuáles se revalorizaron más? Ordena los lotes por cuánto subió el remate respecto al precio de salida, en % (0-100) con un decimal",
+   "accion": "crear",
+   "mensaje": "Calcula el porcentaje de subida del remate sobre el precio de salida para cada lote. Se puede ordenar por esta columna de forma descendente para ver cuáles se revalorizaron más.",
+   "intentos": 1,
+   "segundos": 10.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ordenar los lotes por el porcentaje de revalorización del remate respecto al precio de salida. Esa columna no existe: hay que calcularla con precio_remate y precio_salida como (precio_remate - precio_salida) / precio_salida * 100, redondeado a un decimal.\",\"accion\":\"crear\",\"columna\":\"revalorizacion_pct\",\"formula\":\"redondear((precio_remate - precio_salida) / precio_salida * 100, 1)\",\"explicacion\":\"Calcula el porcentaje de subida del remate sobre el precio de salida para cada lote. Se puede ordenar por esta columna de forma descendente para ver cuáles se revalorizaron más.\"}"
+   ],
+   "formula": "redondear((precio_remate - precio_salida) / precio_salida * 100, 1)",
+   "columna": "revalorizacion_pct",
+   "ok": true
+  },
+  {
+   "id": "c23",
+   "tipo": "innecesaria",
+   "peticion": "cuál es el sello más antiguo de la subasta?",
+   "accion": "no_hace_falta",
+   "mensaje": "La información ya está en la columna año_emisión. Basta con ordenar los datos por esa columna de menor a mayor para encontrar el sello más antiguo.",
+   "intentos": 1,
+   "segundos": 8.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere identificar el sello más antiguo, lo cual se resuelve simplemente ordenando por la columna año_emisión de forma ascendente y mostrando el primer resultado. No se necesita ningún cálculo adicional.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"La información ya está en la columna año_emisión. Basta con ordenar los datos por esa columna de menor a mayor para encontrar el sello más antiguo.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c24",
+   "tipo": "innecesaria",
+   "peticion": "cuantos lotes de España hay y cuantas pujas recibieron entre todos?",
+   "accion": "no_hace_falta",
+   "mensaje": "Se puede responder directamente: filtrar por país = España, contar los lotes y sumar la columna pujas. No hace falta crear ninguna columna calculada.",
+   "intentos": 1,
+   "segundos": 8.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere contar lotes de España y sumar las pujas totales. Ambas medidas se obtienen directamente con una columna existente (país para filtrar, lote para contar, pujas para sumar). No se necesita ningún cálculo derivado.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"Se puede responder directamente: filtrar por país = España, contar los lotes y sumar la columna pujas. No hace falta crear ninguna columna calculada.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c25",
+   "tipo": "imposible",
+   "peticion": "Compara el precio medio de remate según el estado de conservación del sello",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible realizar esta comparación porque el CSV no incluye una columna de 'estado de conservación del sello'. Para llevar a cabo este análisis sería necesario disponer de dicho dato en el conjunto de datos.",
+   "intentos": 1,
+   "segundos": 9.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere agrupar por 'estado de conservación del sello' y calcular la media de precio_remate. Sin embargo, el CSV no contiene ninguna columna related to conservation state (estado de conservación). Las columnas disponibles son: lote, país, año_emisión, precio_salida, precio_remate, comision_comprador_pct, pujas. Ninguna de ellas representa el estado de conservación.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No es posible realizar esta comparación porque el CSV no incluye una columna de 'estado de conservación del sello'. Para llevar a cabo este análisis sería necesario disponer de dicho dato en el conjunto de datos.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c26",
+   "tipo": "directa",
+   "peticion": "calcula los litros de aire que gasté en cada inmersión: (presión inicial - presión final) por el volumen de la botella",
+   "accion": "crear",
+   "mensaje": "Se crea una columna calculada que multiplica la diferencia de presión (inicial menos final) por el volumen de la botella, dando los litros de aire consumidos en cada inmersión.",
+   "intentos": 1,
+   "segundos": 10.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide calcular los litros de aire gastados en cada inmersión, que se obtiene restando la presión final de la inicial y multiplicando por el volumen de la botella. Se usan las columnas [Presión inicial (bar)], [Presión final (bar)] y [Volumen botella (L)].\",\"accion\":\"crear\",\"columna\":\"litros gastados\",\"formula\":\"([Presión inicial (bar)] - [Presión final (bar)]) * [Volumen botella (L)]\",\"explicacion\":\"Se crea una columna calculada que multiplica la diferencia de presión (inicial menos final) por el volumen de la botella, dando los litros de aire consumidos en cada inmersión.\"}"
+   ],
+   "formula": "([Presión inicial (bar)] - [Presión final (bar)]) * [Volumen botella (L)]",
+   "columna": "litros gastados",
+   "ok": true
+  },
+  {
+   "id": "c27",
+   "tipo": "imposible",
+   "peticion": "cuánto me ha costado cada inmersión? quiero el coste por minuto bajo el agua",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible calcular el coste por minuto porque el CSV no contiene ninguna columna con el precio o coste de la inmersión. Sería necesario añadir una columna como 'Coste (€)' para poder dividirla entre [Duración (min)].",
+   "intentos": 1,
+   "segundos": 9.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el coste por minuto de cada inmersión. Para calcularlo necesitaría un coste total de la inmersión, pero en el CSV no existe ninguna columna de precio, coste o tarifa. Solo hay datos técnicos (profundidad, duración, presión, volumen, temperatura).\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No es posible calcular el coste por minuto porque el CSV no contiene ninguna columna con el precio o coste de la inmersión. Sería necesario añadir una columna como 'Coste (€)' para poder dividirla entre [Duración (min)].\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c28",
+   "tipo": "directa",
+   "peticion": "Pásame la profundidad máxima a pies (1 m = 3,28084 ft), sin decimales",
+   "accion": "crear",
+   "mensaje": "Se multiplica la profundidad máxima en metros por el factor de conversión 3,28084 y se aplica entero() para eliminar los decimales.",
+   "intentos": 1,
+   "segundos": 9.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere convertir la columna 'Profundidad máx (m)' de metros a pies multiplicando por 3,28084 y sin decimales, lo que requiere una operación aritmética sobre una columna existente.\",\"accion\":\"crear\",\"columna\":\"profundidad_max_pies\",\"formula\":\"entero([Profundidad máx (m)] * 3.28084)\",\"explicacion\":\"Se multiplica la profundidad máxima en metros por el factor de conversión 3,28084 y se aplica entero() para eliminar los decimales.\"}"
+   ],
+   "formula": "entero([Profundidad máx (m)] * 3.28084)",
+   "columna": "profundidad_max_pies",
+   "ok": false,
+   "fallo": "5 filas distintas (p. ej. fila 1: sale 60, se esperaba 61)"
+  },
+  {
+   "id": "c29",
+   "tipo": "indirecta",
+   "peticion": "en qué inmersiones tragué más aire por minuto? quiero un gráfico de barras con los litros por minuto (1 decimal)",
+   "accion": "crear",
+   "mensaje": "Se calcula el volumen de aire consumido restando la presión final de la inicial, multiplicando por el volumen de la botella para obtener litros, y dividiendo entre la duración en minutos. Se redondea a 1 decimal como pide el usuario.",
+   "intentos": 1,
+   "segundos": 10.8,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere los litros consumidos por minuto. Se calcula dividiendo el consumo de aire (Presión inicial - Presión final) × Volumen botella entre Duración (min). No existe ninguna columna con este valor ya calculado.\",\"accion\":\"crear\",\"columna\":\"litros_por_minuto\",\"formula\":\"redondear((([Presión inicial (bar)] - [Presión final (bar)]) * [Volumen botella (L)]) / [Duración (min)], 1)\",\"explicacion\":\"Se calcula el volumen de aire consumido restando la presión final de la inicial, multiplicando por el volumen de la botella para obtener litros, y dividiendo entre la duración en minutos. Se redondea a 1 decimal como pide el usuario.\"}"
+   ],
+   "formula": "redondear((([Presión inicial (bar)] - [Presión final (bar)]) * [Volumen botella (L)]) / [Duración (min)], 1)",
+   "columna": "litros_por_minuto",
+   "ok": true
+  },
+  {
+   "id": "c30",
+   "tipo": "imposible",
+   "peticion": "cuantos peces distintos vimos de media en cada inmersion?",
+   "accion": "faltan_datos",
+   "mensaje": "No se puede calcular porque el CSV no contiene ninguna columna con información sobre los peces vistos en cada inmersión.",
+   "intentos": 1,
+   "segundos": 8.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el número medio de peces distintos vistos por inmersión, pero no existe ninguna columna en el CSV que registre la cantidad o lista de peces observados durante cada inmersión.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No se puede calcular porque el CSV no contiene ninguna columna con información sobre los peces vistos en cada inmersión.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c31",
+   "tipo": "directa",
+   "peticion": "Añade el rendimiento de cada mes: kilos de compost que salen por cada kilo que entra, expresado en % (0-100) y redondeado a 1 decimal",
+   "accion": "crear",
+   "mensaje": "Se calcula la proporción de compost respecto a los kilos que entran, expresada en porcentaje (escala 0-100) y redondeada a 1 decimal.",
+   "intentos": 1,
+   "segundos": 9.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el rendimiento como porcentaje: kg_compost / kg_entrada * 100, redondeado a 1 decimal. Ambas columnas existen en el CSV.\",\"accion\":\"crear\",\"columna\":\"rendimiento_pct\",\"formula\":\"redondear(kg_compost / kg_entrada * 100, 1)\",\"explicacion\":\"Se calcula la proporción de compost respecto a los kilos que entran, expresada en porcentaje (escala 0-100) y redondeada a 1 decimal.\"}"
+   ],
+   "formula": "redondear(kg_compost / kg_entrada * 100, 1)",
+   "columna": "rendimiento_pct",
+   "ok": true
+  },
+  {
+   "id": "c32",
+   "tipo": "indirecta",
+   "peticion": "quiero ver en un gráfico cuánto sube o baja la entrada de residuos de un mes a otro (en kg, respecto al mes anterior)",
+   "accion": "crear",
+   "mensaje": "Se calcula la diferencia entre kg_entrada de la fila actual y kg_entrada de la fila anterior (mes previo). Un valor positivo indica subida respecto al mes anterior, uno negativo indica bajada.",
+   "intentos": 1,
+   "segundos": 9.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ver la variación mes a mes de kg_entrada, es decir, la diferencia entre el valor actual y el del mes anterior. Esto requiere usar la función anterior() que no existe como columna directa en el CSV.\",\"accion\":\"crear\",\"columna\":\"variacion_kg\",\"formula\":\"kg_entrada - anterior(kg_entrada)\",\"explicacion\":\"Se calcula la diferencia entre kg_entrada de la fila actual y kg_entrada de la fila anterior (mes previo). Un valor positivo indica subida respecto al mes anterior, uno negativo indica bajada.\"}"
+   ],
+   "formula": "kg_entrada - anterior(kg_entrada)",
+   "columna": "variacion_kg",
+   "ok": true
+  },
+  {
+   "id": "c33",
+   "tipo": "directa",
+   "peticion": "ponme una columna con el compost acumulado desde enero",
+   "accion": "crear",
+   "mensaje": "Se usa acumulado(kg_compost) para obtener la suma progresiva del compost desde el primer mes (enero) hasta cada fila.",
+   "intentos": 1,
+   "segundos": 7.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el compost acumulado desde enero, es decir una suma acumulada de la columna kg_compost a lo largo del tiempo.\",\"accion\":\"crear\",\"columna\":\"compost_acumulado\",\"formula\":\"acumulado(kg_compost)\",\"explicacion\":\"Se usa acumulado(kg_compost) para obtener la suma progresiva del compost desde el primer mes (enero) hasta cada fila.\"}"
+   ],
+   "formula": "acumulado(kg_compost)",
+   "columna": "compost_acumulado",
+   "ok": true
+  },
+  {
+   "id": "c34",
+   "tipo": "innecesaria",
+   "peticion": "cuantas horas de volteo hicimos en el primer trimestre?",
+   "accion": "no_hace_falta",
+   "mensaje": "La columna horas_volteo ya existe tal cual. El gráfico puede filtrar las filas del primer trimestre (enero a marzo) y sumar los valores de horas_volteo para obtener el total.",
+   "intentos": 1,
+   "segundos": 8.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere saber el total de horas_volteo en el primer trimestre. Simplemente se necesita sumar la columna horas_volteo filtrando por mes del primer trimestre, lo cual puede hacer el gráfico directamente sin crear una columna nueva.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"La columna horas_volteo ya existe tal cual. El gráfico puede filtrar las filas del primer trimestre (enero a marzo) y sumar los valores de horas_volteo para obtener el total.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c35",
+   "tipo": "innecesaria",
+   "peticion": "¿Qué mes entró más residuo?",
+   "accion": "no_hace_falta",
+   "mensaje": "La columna 'kg_entrada' ya contiene los datos necesarios. Basta con ordenar las filas por kg_entrada de mayor a menor (o agrupar por mes y sumar kg_entrada) para ver qué mes entró más residuo.",
+   "intentos": 1,
+   "segundos": 8.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere identificar el mes con mayor valor de kg_entrada. La columna kg_entrada ya existe y se puede ordenar o agrupar por mes directamente sin necesidad de ningún cálculo adicional.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"La columna 'kg_entrada' ya contiene los datos necesarios. Basta con ordenar las filas por kg_entrada de mayor a menor (o agrupar por mes y sumar kg_entrada) para ver qué mes entró más residuo.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c36",
+   "tipo": "innecesaria",
+   "peticion": "dime qué porcentaje de ocupación tuvimos cada mes",
+   "accion": "no_hace_falta",
+   "mensaje": "La columna [Ocupación (%)] ya contiene el porcentaje de ocupación de cada mes. No es necesario crear ninguna columna calculada; basta con visualizar esa columna directamente o agruparla por Mes.",
+   "intentos": 1,
+   "segundos": 8.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide ver el porcentaje de ocupación por mes. La columna [Ocupación (%)] ya existe en el CSV con ese valor tal cual, y la columna Mes permite agrupar por mes.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"La columna [Ocupación (%)] ya contiene el porcentaje de ocupación de cada mes. No es necesario crear ninguna columna calculada; basta con visualizar esa columna directamente o agruparla por Mes.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c37",
+   "tipo": "directa",
+   "peticion": "crea la columna resultado = ingresos menos gastos",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'resultado' restando Gastos (€) de Ingresos (€) fila a fila.",
+   "intentos": 1,
+   "segundos": 8.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna que reste los Gastos (€) de los Ingresos (€), es decir, un beneficio. Ninguna columna existente contiene esta diferencia.\",\"accion\":\"crear\",\"columna\":\"resultado\",\"formula\":\"[Ingresos (€)] - [Gastos (€)]\",\"explicacion\":\"Se crea la columna 'resultado' restando Gastos (€) de Ingresos (€) fila a fila.\"}"
+   ],
+   "formula": "[Ingresos (€)] - [Gastos (€)]",
+   "columna": "resultado",
+   "ok": true
+  },
+  {
+   "id": "c38",
+   "tipo": "indirecta",
+   "peticion": "en qué mes sacamos más por cada pernoctación? hazme un ranking con los euros por pernoctación (2 decimales)",
+   "accion": "crear",
+   "mensaje": "Se calcula dividiendo los ingresos totales entre las pernoctaciones de cada mes y se redondea a 2 decimales. Con esta columna puedes ordenar de mayor a menor para ver el ranking de meses con mejor rentabilidad por noche.",
+   "intentos": 1,
+   "segundos": 9.8,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere el ingreso por pernoctación (euros por noche), que se calcula dividiendo [Ingresos (€)] entre Pernoctaciones. Esta columna no existe en el CSV, hay que crearla.\",\"accion\":\"crear\",\"columna\":\"ingresos_por_pernoctacion\",\"formula\":\"redondear([Ingresos (€)] / Pernoctaciones, 2)\",\"explicacion\":\"Se calcula dividiendo los ingresos totales entre las pernoctaciones de cada mes y se redondea a 2 decimales. Con esta columna puedes ordenar de mayor a menor para ver el ranking de meses con mejor rentabilidad por noche.\"}"
+   ],
+   "formula": "redondear([Ingresos (€)] / Pernoctaciones, 2)",
+   "columna": "ingresos_por_pernoctacion",
+   "ok": true
+  },
+  {
+   "id": "c39",
+   "tipo": "directa",
+   "peticion": "Añade la variación de ingresos en % respecto al mes anterior (escala 0-100, puede salir negativa), con un decimal",
+   "accion": "crear",
+   "mensaje": "Se calcula la variación porcentual respecto al mes anterior: se resta el ingreso del mes previo al actual, se divide entre el del mes previo y se multiplica por 100. El resultado se redondea a un decimal y puede ser negativo si los ingresos bajan.",
+   "intentos": 1,
+   "segundos": 10.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la variación porcentual de los Ingresos (€) respecto al mes anterior. Se necesita comparar el valor actual con el anterior usando anterior(), lo cual requiere una columna calculada.\",\"accion\":\"crear\",\"columna\":\"variacion_ingresos_pct\",\"formula\":\"redondear(([Ingresos (€)] - anterior([Ingresos (€)])) / anterior([Ingresos (€)]) * 100, 1)\",\"explicacion\":\"Se calcula la variación porcentual respecto al mes anterior: se resta el ingreso del mes previo al actual, se divide entre el del mes previo y se multiplica por 100. El resultado se redondea a un decimal y puede ser negativo si los ingresos bajan.\"}"
+   ],
+   "formula": "redondear(([Ingresos (€)] - anterior([Ingresos (€)])) / anterior([Ingresos (€)]) * 100, 1)",
+   "columna": "variacion_ingresos_pct",
+   "ok": true
+  },
+  {
+   "id": "c40",
+   "tipo": "imposible",
+   "peticion": "de qué país vienen la mayoría de montañeros que se alojan?",
+   "accion": "faltan_datos",
+   "mensaje": "El CSV no contiene ninguna columna con el país de origen de los montañeros que se alojan. Los datos disponibles son exclusivamente mensuales (plazas, días abiertos, pernoctaciones, ocupación, ingresos y gastos), por lo que no es posible responder a esta pregunta.",
+   "intentos": 1,
+   "segundos": 9.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pregunta por el país de origen de los montañeros que se alojan. El CSV solo contiene datos mensuales de un alojamiento (plazas, ocupación, ingresos, gastos) y no incluye ninguna columna con información sobre nacionalidad o país de procedencia de los huéspedes.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"El CSV no contiene ninguna columna con el país de origen de los montañeros que se alojan. Los datos disponibles son exclusivamente mensuales (plazas, días abiertos, pernoctaciones, ocupación, ingresos y gastos), por lo que no es posible responder a esta pregunta.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c41",
+   "tipo": "directa",
+   "peticion": "junta el apellido y el nombre del cliente en una sola columna con el formato 'Apellido, Nombre' (ej. 'Soto, Elena')",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'nombre_completo' concatenando apellido_cliente y nombre_cliente separados por ', ' para obtener el formato 'Soto, Elena'.",
+   "intentos": 1,
+   "segundos": 8.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere combinar apellido_cliente y nombre_cliente en una sola columna con formato 'Apellido, Nombre'. No existe esa columna combinada en el CSV, hay que crearla con la función unir.\",\"accion\":\"crear\",\"columna\":\"nombre_completo\",\"formula\":\"unir(apellido_cliente, \\\", \\\", nombre_cliente)\",\"explicacion\":\"Se crea la columna 'nombre_completo' concatenando apellido_cliente y nombre_cliente separados por ', ' para obtener el formato 'Soto, Elena'.\"}"
+   ],
+   "formula": "unir(apellido_cliente, \", \", nombre_cliente)",
+   "columna": "nombre_completo",
+   "ok": true
+  },
+  {
+   "id": "c42",
+   "tipo": "indirecta",
+   "peticion": "a qué clientes les queda más por pagarme? ordénamelos de más a menos",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'saldo_pendiente' que resta el anticipo al precio acordado para cada encargo. Luego el gráfico puede agrupar por nombre_cliente y apellido_cliente, sumar el saldo pendiente y ordenar de mayor a menor.",
+   "intentos": 1,
+   "segundos": 9.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere saber cuánto le queda por cobrar a cada cliente, lo que se calcula restando el anticipo del precio acordado. No existe una columna con esa diferencia, hay que crearla.\",\"accion\":\"crear\",\"columna\":\"saldo_pendiente\",\"formula\":\"precio_acordado_eur - anticipo_eur\",\"explicacion\":\"Se crea la columna 'saldo_pendiente' que resta el anticipo al precio acordado para cada encargo. Luego el gráfico puede agrupar por nombre_cliente y apellido_cliente, sumar el saldo pendiente y ordenar de mayor a menor.\"}"
+   ],
+   "formula": "precio_acordado_eur - anticipo_eur",
+   "columna": "saldo_pendiente",
+   "ok": true
+  },
+  {
+   "id": "c43",
+   "tipo": "imposible",
+   "peticion": "cuántos días de retraso llevo en cada encargo respecto a la fecha real en que lo entregué?",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible calcular los días de retraso porque el CSV no contiene una columna con la fecha real en que se entregó cada encargo. Solo se dispone de 'entrega_prevista', pero sin la fecha real de entrega no se puede restar ni comparar ninguna medida.",
+   "intentos": 1,
+   "segundos": 8.8,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere saber los días de retraso entre la fecha prevista de entrega y la fecha real de entrega. Sin embargo, el CSV solo tiene 'entrega_prevista' pero no una columna con la fecha real de entrega.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No es posible calcular los días de retraso porque el CSV no contiene una columna con la fecha real en que se entregó cada encargo. Solo se dispone de 'entrega_prevista', pero sin la fecha real de entrega no se puede restar ni comparar ninguna medida.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c44",
+   "tipo": "indirecta",
+   "peticion": "Qué encargo me sale más rentable por hora? (precio acordado menos materiales, dividido entre las horas). Muéstralo ordenado, 2 decimales",
+   "accion": "crear",
+   "mensaje": "Se calcula el margen (precio acordado menos coste de materiales) dividido entre las horas de trabajo, redondeado a 2 decimales. El gráfico puede ordenar por esta columna para ver cuál es el más rentable.",
+   "intentos": 1,
+   "segundos": 9.8,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere el beneficio por hora de cada encargo, calculado como (precio_acordado_eur - coste_materiales_eur) / horas_trabajo. Esta operación no existe en ninguna columna actual.\",\"accion\":\"crear\",\"columna\":\"rentabilidad_hora\",\"formula\":\"redondear((precio_acordado_eur - coste_materiales_eur) / horas_trabajo, 2)\",\"explicacion\":\"Se calcula el margen (precio acordado menos coste de materiales) dividido entre las horas de trabajo, redondeado a 2 decimales. El gráfico puede ordenar por esta columna para ver cuál es el más rentable.\"}"
+   ],
+   "formula": "redondear((precio_acordado_eur - coste_materiales_eur) / horas_trabajo, 2)",
+   "columna": "rentabilidad_hora",
+   "ok": true
+  },
+  {
+   "id": "c45",
+   "tipo": "imposible",
+   "peticion": "qué madera me sale más cara por kilo?",
+   "accion": "faltan_datos",
+   "mensaje": "No hay ninguna columna de peso (kg) en los datos, por lo que no es posible calcular un precio por kilo. Sería necesario añadir una columna con el peso del instrumento o de la madera utilizada.",
+   "intentos": 1,
+   "segundos": 8.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere el precio por kilo de madera, pero no existe ninguna columna con el peso (kg) del instrumento o material. Sin el peso no se puede calcular un precio por kilo.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No hay ninguna columna de peso (kg) en los datos, por lo que no es posible calcular un precio por kilo. Sería necesario añadir una columna con el peso del instrumento o de la madera utilizada.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c46",
+   "tipo": "innecesaria",
+   "peticion": "cuantos kilos de pescado tenemos en total entre todos los tanques?",
+   "accion": "no_hace_falta",
+   "mensaje": "La columna biomasa_kg ya contiene los kilos de pescado de cada tanque. Para obtener el total basta con sumar (agregar) esa columna, lo cual no requiere crear una columna calculada.",
+   "intentos": 1,
+   "segundos": 8.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere saber el total de kilos de pescado entre todos los tanques. La columna biomasa_kg ya contiene la biomasa en kg por tanque, pero para obtener el total se necesita sumar esa columna, lo cual es una operación de agregación que el gráfico puede hacer directamente sumando la columna existente.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"La columna biomasa_kg ya contiene los kilos de pescado de cada tanque. Para obtener el total basta con sumar (agregar) esa columna, lo cual no requiere crear una columna calculada.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c47",
+   "tipo": "directa",
+   "peticion": "añade la densidad de cultivo de cada tanque en kg por m3, con 2 decimales",
+   "accion": "crear",
+   "mensaje": "Se crea la columna densidad_cultivo dividiendo biomasa_kg entre volumen_m3 y redondeando a 2 decimales.",
+   "intentos": 1,
+   "segundos": 8.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la densidad de cultivo en kg/m³, que se calcula dividiendo biomasa_kg entre volumen_m3. Esta columna no existe en el CSV y requiere una operación de división entre dos columnas.\",\"accion\":\"crear\",\"columna\":\"densidad_cultivo\",\"formula\":\"redondear(biomasa_kg / volumen_m3, 2)\",\"explicacion\":\"Se crea la columna densidad_cultivo dividiendo biomasa_kg entre volumen_m3 y redondeando a 2 decimales.\"}"
+   ],
+   "formula": "redondear(biomasa_kg / volumen_m3, 2)",
+   "columna": "densidad_cultivo",
+   "ok": true
+  },
+  {
+   "id": "c48",
+   "tipo": "directa",
+   "peticion": "Columna nueva con la mortalidad del mes en %: bajas entre número de peces actuales, escala 0-100, 2 decimales",
+   "accion": "crear",
+   "mensaje": "Se calcula la mortalidad mensual dividiendo las bajas del mes (bajas_mes) entre el número de peces actuales (n_peces), multiplicando por 100 para obtener escala 0-100 y redondeando a 2 decimales.",
+   "intentos": 1,
+   "segundos": 9.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la mortalidad mensual como porcentaje: bajas_mes dividido entre n_peces, multiplicado por 100 y redondeado a 2 decimales. Ambas columnas existen en el CSV.\",\"accion\":\"crear\",\"columna\":\"mortalidad_mes_pct\",\"formula\":\"redondear(bajas_mes / n_peces * 100, 2)\",\"explicacion\":\"Se calcula la mortalidad mensual dividiendo las bajas del mes (bajas_mes) entre el número de peces actuales (n_peces), multiplicando por 100 para obtener escala 0-100 y redondeando a 2 decimales.\"}"
+   ],
+   "formula": "redondear(bajas_mes / n_peces * 100, 2)",
+   "columna": "mortalidad_mes_pct",
+   "ok": true
+  },
+  {
+   "id": "c49",
+   "tipo": "imposible",
+   "peticion": "calcula cuánto vale el pescado de cada tanque al precio de venta actual",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible calcular el valor del pescado porque el CSV no contiene una columna con el precio de venta (€/kg). Las columnas disponibles son: tanque, volumen_m3, n_peces, peso_medio_g, pienso_kg_dia, bajas_mes, temp_C y biomasa_kg. Ninguna incluye información sobre precios o valores económicos.",
+   "intentos": 1,
+   "segundos": 10.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere calcular el valor económico del pescado en cada tanque. Para ello se necesitaría biomasa_kg (o peso_medio_g * n_peces) multiplicado por un precio de venta por kilo. Sin embargo, no existe ninguna columna con el precio de venta actual en el CSV.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No es posible calcular el valor del pescado porque el CSV no contiene una columna con el precio de venta (€/kg). Las columnas disponibles son: tanque, volumen_m3, n_peces, peso_medio_g, pienso_kg_dia, bajas_mes, temp_C y biomasa_kg. Ninguna incluye información sobre precios o valores económicos.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c50",
+   "tipo": "indirecta",
+   "peticion": "qué tanques se alejan más de la temperatura media? ordénalos por cuánto se separan de la media, en valor absoluto y con 2 decimales",
+   "accion": "crear",
+   "mensaje": "Se calcula la diferencia absoluta entre la temperatura de cada tanque y la media global de temp_C, redondeada a 2 decimales. El gráfico puede luego ordenar los tanques por esta columna descendente para ver cuáles se alejan más.",
+   "intentos": 1,
+   "segundos": 9.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ordenar los tanques por la desviación absoluta respecto a la temperatura media. Se necesita calcular abs(temp_C - media(temp_C)) para obtener cuánto se aleja cada tanque de la media, lo cual no existe como columna.\",\"accion\":\"crear\",\"columna\":\"desviacion_temp_media\",\"formula\":\"abs(temp_C - media(temp_C))\",\"explicacion\":\"Se calcula la diferencia absoluta entre la temperatura de cada tanque y la media global de temp_C, redondeada a 2 decimales. El gráfico puede luego ordenar los tanques por esta columna descendente para ver cuáles se alejan más.\"}"
+   ],
+   "formula": "abs(temp_C - media(temp_C))",
+   "columna": "desviacion_temp_media",
+   "ok": false,
+   "fallo": "6 filas distintas (p. ej. fila 1: sale 0.13333333333333286, se esperaba 0.13)"
+  },
+  {
+   "id": "c51",
+   "tipo": "directa",
+   "peticion": "ponme la fecha limite de cada proyecto: fecha de recepción más los días de plazo",
+   "accion": "crear",
+   "mensaje": "Suma los días de plazo a la fecha de recepción para obtener la fecha límite de cada proyecto.",
+   "intentos": 1,
+   "segundos": 8.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere calcular la fecha límite sumando los días de plazo a la fecha de recepción. Se usan las columnas fecha_recepcion y plazo_dias, que no existe como columna directa pero se calcula con una operación aritmética sobre fechas.\",\"accion\":\"crear\",\"columna\":\"fecha_limite\",\"formula\":\"fecha_recepcion + plazo_dias\",\"explicacion\":\"Suma los días de plazo a la fecha de recepción para obtener la fecha límite de cada proyecto.\"}"
+   ],
+   "formula": "fecha_recepcion + plazo_dias",
+   "columna": "fecha_limite",
+   "ok": true
+  },
+  {
+   "id": "c52",
+   "tipo": "directa",
+   "peticion": "Añade una columna sí/no que diga si entregué a tiempo (entrega en la fecha límite o antes; la fecha límite es recepción + plazo)",
+   "accion": "crear",
+   "mensaje": "Se calcula la fecha límite sumando plazo_dias a fecha_recepcion y se compara con fecha_entrega. Si la entrega es en la fecha límite o antes, devuelve \"sí\"; si es después, devuelve \"no\".",
+   "intentos": 1,
+   "segundos": 9.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere una columna sí/no que compare fecha_entrega con la fecha límite (fecha_recepcion + plazo_dias). Esa comparación no existe en ninguna columna actual, hay que crearla.\",\"accion\":\"crear\",\"columna\":\"entrega_a_tiempo\",\"formula\":\"si(fecha_entrega <= fecha_recepcion + plazo_dias, \\\"sí\\\", \\\"no\\\")\",\"explicacion\":\"Se calcula la fecha límite sumando plazo_dias a fecha_recepcion y se compara con fecha_entrega. Si la entrega es en la fecha límite o antes, devuelve \\\"sí\\\"; si es después, devuelve \\\"no\\\".\"}"
+   ],
+   "formula": "si(fecha_entrega <= fecha_recepcion + plazo_dias, \"sí\", \"no\")",
+   "columna": "entrega_a_tiempo",
+   "ok": true
+  },
+  {
+   "id": "c53",
+   "tipo": "directa",
+   "peticion": "necesito el total de cada factura: base = palabras x tarifa, le sumo 21% de IVA y le resto la retención del 15% de IRPF, las dos sobre la base. 2 decimales",
+   "accion": "crear",
+   "mensaje": "Se calcula la base como palabras × tarifa_palabra_eur, se le aplica +21% de IVA y -15% de IRPF (neto = base × 1.21 × 0.85 = base × 1.06), y se redondea a 2 decimales.",
+   "intentos": 1,
+   "segundos": 11.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el total de cada factura calculado como base (palabras × tarifa_palabra_eur) más 21% de IVA menos 15% de IRPF, ambos sobre la base. No existe ninguna columna con ese importe; hay que crearla combinando palabras y tarifa_palabra_eur con operaciones aritméticas.\",\"accion\":\"crear\",\"columna\":\"total_factura\",\"formula\":\"redondear(palabras * tarifa_palabra_eur * 1.06, 2)\",\"explicacion\":\"Se calcula la base como palabras × tarifa_palabra_eur, se le aplica +21% de IVA y -15% de IRPF (neto = base × 1.21 × 0.85 = base × 1.06), y se redondea a 2 decimales.\"}"
+   ],
+   "formula": "redondear(palabras * tarifa_palabra_eur * 1.06, 2)",
+   "columna": "total_factura",
+   "ok": true
+  },
+  {
+   "id": "c54",
+   "tipo": "indirecta",
+   "peticion": "Haz un ranking de mis proyectos por velocidad: palabras traducidas por día (días entre recepción y entrega), con 1 decimal",
+   "accion": "crear",
+   "mensaje": "Calcula las palabras traducidas por día dividiendo 'palabras' entre los días transcurridos entre recepción y entrega (dias_entre), redondeado a 1 decimal. Con esta columna ya puedes ordenar de mayor a menor para obtener el ranking.",
+   "intentos": 1,
+   "segundos": 10.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere una columna de velocidad de traducción: palabras divididas entre los días transcurridos entre fecha_recepcion y fecha_entrega, redondeada a 1 decimal. Se usan las columnas 'palabras', 'fecha_recepcion' y 'fecha_entrega'.\",\"accion\":\"crear\",\"columna\":\"velocidad_pal_dia\",\"formula\":\"redondear(palabras / dias_entre(fecha_recepcion, fecha_entrega), 1)\",\"explicacion\":\"Calcula las palabras traducidas por día dividiendo 'palabras' entre los días transcurridos entre recepción y entrega (dias_entre), redondeado a 1 decimal. Con esta columna ya puedes ordenar de mayor a menor para obtener el ranking.\"}"
+   ],
+   "formula": "redondear(palabras / dias_entre(fecha_recepcion, fecha_entrega), 1)",
+   "columna": "velocidad_pal_dia",
+   "ok": true
+  },
+  {
+   "id": "c55",
+   "tipo": "innecesaria",
+   "peticion": "cuantas palabras he traducido de inglés a español en total?",
+   "accion": "no_hace_falta",
+   "mensaje": "No hace falta crear ninguna columna nueva. Puedes filtrar las filas donde par_idiomas sea \"EN>ES\" y sumar la columna palabras para obtener el total.",
+   "intentos": 1,
+   "segundos": 9.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere el total de palabras traducidas de inglés a español. La columna 'par_idiomas' contiene valores como 'EN>ES' que indica el par de idiomas, y la columna 'palabras' tiene el número de palabras. Simplemente se puede filtrar por par_idiomas = 'EN>ES' y sumar palabras, sin necesidad de columna calculada.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No hace falta crear ninguna columna nueva. Puedes filtrar las filas donde par_idiomas sea \\\"EN>ES\\\" y sumar la columna palabras para obtener el total.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c56",
+   "tipo": "directa",
+   "peticion": "calcula la velocidad media de cada barco en km/h, redondeada a 2 decimales",
+   "accion": "crear",
+   "mensaje": "Se convierte la distancia de metros a kilómetros dividiendo entre 1000, y el tiempo de segundos a horas dividiendo entre 3600. La velocidad en km/h es distancia(km) / tiempo(h). El resultado se redondea a 2 decimales.",
+   "intentos": 1,
+   "segundos": 11.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la velocidad media en km/h, que se calcula a partir de [Distancia (m)] y [Tiempo (s)]: convertir metros a km (dividir entre 1000) y segundos a horas (dividir entre 3600), luego dividir distancia entre tiempo. No existe ninguna columna con velocidad.\",\"accion\":\"crear\",\"columna\":\"velocidad_media_kmh\",\"formula\":\"redondear([Distancia (m)] / 1000 / ([Tiempo (s)] / 3600), 2)\",\"explicacion\":\"Se convierte la distancia de metros a kilómetros dividiendo entre 1000, y el tiempo de segundos a horas dividiendo entre 3600. La velocidad en km/h es distancia(km) / tiempo(h). El resultado se redondea a 2 decimales.\"}"
+   ],
+   "formula": "redondear([Distancia (m)] / 1000 / ([Tiempo (s)] / 3600), 2)",
+   "columna": "velocidad_media_kmh",
+   "ok": true
+  },
+  {
+   "id": "c57",
+   "tipo": "directa",
+   "peticion": "Pon el tiempo en formato mm:ss (minutos y segundos con dos cifras cada uno, ej. 06:12)",
+   "accion": "crear",
+   "mensaje": "Fórmula simplificada usando la lógica de minutos y segundos. Revisemos: mejor usar directamente la función hora_texto que ya convierte minutos totales a HH:MM, pero aquí necesitamos mm:ss. La fórmula correcta es: hora_texto no sirve directamente para mm:ss si pasa 60 min. Construyamos el texto manualmente.",
+   "intentos": 1,
+   "segundos": 11.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere el Tiempo (s) expresado en formato mm:ss. Hay que convertir los segundos totales a minutos y segundos con dos cifras cada uno, usando hora_texto(minutos(...)) o bien construyendo el texto manualmente.\",\"accion\":\"crear\",\"columna\":\"tiempo_mmss\",\"formula\":\"unir(hora_texto(entero([Tiempo (s)] / 60) * 60 + entero([Tiempo (s)]) - entero([Tiempo (s)] / 60) * 60), \\\":\\\", hora_texto(0))\",\"explicacion\":\"Fórmula simplificada usando la lógica de minutos y segundos. Revisemos: mejor usar directamente la función hora_texto que ya convierte minutos totales a HH:MM, pero aquí necesitamos mm:ss. La fórmula correcta es: hora_texto no sirve directamente para mm:ss si pasa 60 min. Construyamos el texto manualmente.\"}"
+   ],
+   "formula": "unir(hora_texto(entero([Tiempo (s)] / 60) * 60 + entero([Tiempo (s)]) - entero([Tiempo (s)] / 60) * 60), \":\", hora_texto(0))",
+   "columna": "tiempo_mmss",
+   "ok": false,
+   "fallo": "6 filas distintas (p. ej. fila 1: sale '06:12:00:00', se esperaba '06:12')"
+  },
+  {
+   "id": "c58",
+   "tipo": "indirecta",
+   "peticion": "ordena las tripulaciones por su ritmo por cada 500 m (segundos por 500 m, 1 decimal), que las distancias no son iguales",
+   "accion": "crear",
+   "mensaje": "Se calcula el ritmo en segundos por cada 500 metros dividiendo el tiempo total entre la distancia recorrida y multiplicando por 500. Se redondea a 1 decimal como pide el usuario.",
+   "intentos": 1,
+   "segundos": 14.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ordenar por ritmo en segundos por 500m, lo cual se calcula dividiendo [Tiempo (s)] entre [Distancia (m)] y multiplicando por 500. No existe esa columna directamente.\",\"accion\":\"crear\",\"columna\":\"ritmo_500m\",\"formula\":\"[Tiempo (s)] / [Distancia (m)] * 500\",\"explicacion\":\"Se calcula el ritmo en segundos por cada 500 metros dividiendo el tiempo total entre la distancia recorrida y multiplicando por 500. Se redondea a 1 decimal como pide el usuario.\"}"
+   ],
+   "formula": "[Tiempo (s)] / [Distancia (m)] * 500",
+   "columna": "ritmo_500m",
+   "ok": true
+  },
+  {
+   "id": "c59",
+   "tipo": "indirecta",
+   "peticion": "hazme un gráfico que compare cuánto pesan de media los remeros de cada tripulación (kg, 1 decimal)",
+   "accion": "crear",
+   "mensaje": "Se calcula el peso medio por remero dividiendo el peso total del equipo entre el número de remeros, redondeado a 1 decimal. El gráfico puede luego agrupar por Tripulación y hacer la media de esta columna.",
+   "intentos": 1,
+   "segundos": 9.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere el peso medio por remero de cada tripulación, lo que requiere dividir [Peso total (kg)] entre Remeros y redondear a 1 decimal. Esta operación no existe como columna directa.\",\"accion\":\"crear\",\"columna\":\"peso_medio_remero\",\"formula\":\"redondear([Peso total (kg)] / Remeros, 1)\",\"explicacion\":\"Se calcula el peso medio por remero dividiendo el peso total del equipo entre el número de remeros, redondeado a 1 decimal. El gráfico puede luego agrupar por Tripulación y hacer la media de esta columna.\"}"
+   ],
+   "formula": "redondear([Peso total (kg)] / Remeros, 1)",
+   "columna": "peso_medio_remero",
+   "ok": true
+  },
+  {
+   "id": "c60",
+   "tipo": "imposible",
+   "peticion": "qué remero genera más vatios de potencia en cada barco?",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible calcular los vatios de potencia por remero porque el CSV no contiene ninguna columna de potencia, fuerza o esfuerzo mecánico. Los datos disponibles (distancia, tiempo, peso total, paladas/min) no permiten derivar una medida de vatios sin información adicional sobre la eficiencia o la fuerza aplicada.",
+   "intentos": 1,
+   "segundos": 10.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide vatios de potencia por remero, lo que requeriría dividir la potencia total entre el número de remeros. Sin embargo, no existe ninguna columna de potencia (vatios) en el CSV, ni tampoco datos de fuerza o esfuerzo mecánico que permitan calcular vatios. Los datos disponibles son distancia, tiempo, tripulación, embarcación, remeros, peso total y paladas/min, pero sin información sobre la potencia generada es imposible derivar los vatios.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No es posible calcular los vatios de potencia por remero porque el CSV no contiene ninguna columna de potencia, fuerza o esfuerzo mecánico. Los datos disponibles (distancia, tiempo, peso total, paladas/min) no permiten derivar una medida de vatios sin información adicional sobre la eficiencia o la fuerza aplicada.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c61",
+   "tipo": "directa",
+   "peticion": "añade la amplitud térmica de cada día (máxima menos mínima)",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'amplitud_termica' como la diferencia entre la temperatura máxima y mínima de cada día.",
+   "intentos": 1,
+   "segundos": 9.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la amplitud térmica diaria, que se calcula restando [T_min (°C)] de [T_max (°C)]. Esta columna no existe en el CSV.\",\"accion\":\"crear\",\"columna\":\"amplitud_termica\",\"formula\":\"[T_max (°C)] - [T_min (°C)]\",\"explicacion\":\"Se crea la columna 'amplitud_termica' como la diferencia entre la temperatura máxima y mínima de cada día.\"}"
+   ],
+   "formula": "[T_max (°C)] - [T_min (°C)]",
+   "columna": "amplitud_termica",
+   "ok": true
+  },
+  {
+   "id": "c62",
+   "tipo": "indirecta",
+   "peticion": "Quiero una gráfica de la lluvia acumulada día a día. Los días sin dato cuéntalos como 0",
+   "accion": "crear",
+   "mensaje": "Se crea una columna calculada que suma progresivamente [Precip (mm)] en el orden de las filas, mostrando así la lluvia total acumulada día a día. Los días con precipitación 0 no alteran la acumulación.",
+   "intentos": 1,
+   "segundos": 9.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ver la lluvia acumulada día a día, lo que requiere una suma acumulada de la columna [Precip (mm)] en orden cronológico. Esta medida no existe como columna directa; se calcula con acumulado().\",\"accion\":\"crear\",\"columna\":\"lluvia_acumulada\",\"formula\":\"acumulado([Precip (mm)])\",\"explicacion\":\"Se crea una columna calculada que suma progresivamente [Precip (mm)] en el orden de las filas, mostrando así la lluvia total acumulada día a día. Los días con precipitación 0 no alteran la acumulación.\"}"
+   ],
+   "formula": "acumulado([Precip (mm)])",
+   "columna": "lluvia_acumulada",
+   "ok": true
+  },
+  {
+   "id": "c63",
+   "tipo": "indirecta",
+   "peticion": "como evoluciona la maxima de un dia para otro? quiero ver cuanto sube o baja respecto al dia anterior",
+   "accion": "crear",
+   "mensaje": "Se calcula la diferencia entre la temperatura máxima de cada día y la del día anterior. Un valor positivo indica que subió respecto al día previo, y uno negativo indica que bajó.",
+   "intentos": 1,
+   "segundos": 8.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere la variación de T_max (°C) respecto al día anterior, lo que requiere restar el valor anterior de la columna [T_max (°C)] usando la función anterior().\",\"accion\":\"crear\",\"columna\":\"variacion_tmax\",\"formula\":\"[T_max (°C)] - anterior([T_max (°C)])\",\"explicacion\":\"Se calcula la diferencia entre la temperatura máxima de cada día y la del día anterior. Un valor positivo indica que subió respecto al día previo, y uno negativo indica que bajó.\"}"
+   ],
+   "formula": "[T_max (°C)] - anterior([T_max (°C)])",
+   "columna": "variacion_tmax",
+   "ok": true
+  },
+  {
+   "id": "c64",
+   "tipo": "directa",
+   "peticion": "Marca con sí/no los días de riesgo de incendio: máxima por encima de 32 °C y además humedad por debajo del 30%",
+   "accion": "crear",
+   "mensaje": "Se crea la columna riesgo_incendio que marca \"sí\" cuando la temperatura máxima supera los 32 °C y la humedad está por debajo del 30%, y \"no\" en cualquier otro caso.",
+   "intentos": 1,
+   "segundos": 10.8,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere una etiqueta de riesgo de incendio basada en dos condiciones sobre columnas existentes: T_max (°C) > 32 y Humedad (%) < 30. No existe ninguna columna con esa clasificación, hay que crearla.\",\"accion\":\"crear\",\"columna\":\"riesgo_incendio\",\"formula\":\"si([T_max (°C)] > 32 y [Humedad (%)] < 30, \\\"sí\\\", \\\"no\\\")\",\"explicacion\":\"Se crea la columna riesgo_incendio que marca \\\"sí\\\" cuando la temperatura máxima supera los 32 °C y la humedad está por debajo del 30%, y \\\"no\\\" en cualquier otro caso.\"}"
+   ],
+   "formula": "si([T_max (°C)] > 32 y [Humedad (%)] < 30, \"sí\", \"no\")",
+   "columna": "riesgo_incendio",
+   "ok": true
+  },
+  {
+   "id": "c65",
+   "tipo": "innecesaria",
+   "peticion": "cuantos dias llovio mas de 5 mm?",
+   "accion": "no_hace_falta",
+   "mensaje": "No hace falta crear ninguna columna nueva. Basta con filtrar los registros donde [Precip (mm)] sea mayor que 5 y contar el número de filas resultantes.",
+   "intentos": 1,
+   "segundos": 8.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere contar los días con más de 5 mm de precipitación. Esto se puede hacer filtrando la columna [Precip (mm)] > 5 y contando las filas, sin necesidad de una columna calculada.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No hace falta crear ninguna columna nueva. Basta con filtrar los registros donde [Precip (mm)] sea mayor que 5 y contar el número de filas resultantes.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c66",
+   "tipo": "directa",
+   "peticion": "Quiero saber qué edad tenía cada animal cuando entró en la protectora, en años cumplidos",
+   "accion": "crear",
+   "mensaje": "Se calculan los años entre la fecha de nacimiento y la fecha de ingreso con años_entre(), y se aplica entero() para quedarnos solo con los años cumplidos (parte entera hacia abajo).",
+   "intentos": 1,
+   "segundos": 9.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere la edad en años cumplidos de cada animal en el momento de su ingreso, lo que se calcula con las columnas fecha_nacimiento y fecha_ingreso usando años_entre y luego entero() para obtener años completos.\",\"accion\":\"crear\",\"columna\":\"edad_ingreso\",\"formula\":\"entero(años_entre(fecha_nacimiento, fecha_ingreso))\",\"explicacion\":\"Se calculan los años entre la fecha de nacimiento y la fecha de ingreso con años_entre(), y se aplica entero() para quedarnos solo con los años cumplidos (parte entera hacia abajo).\"}"
+   ],
+   "formula": "entero(años_entre(fecha_nacimiento, fecha_ingreso))",
+   "columna": "edad_ingreso",
+   "ok": true
+  },
+  {
+   "id": "c67",
+   "tipo": "directa",
+   "peticion": "columna con los días que pasó cada animal en el refugio hasta que lo adoptaron; los que aún no tienen adopción, cuéntalos hasta el 2026-12-01",
+   "accion": "crear",
+   "mensaje": "Para cada fila se calculan los días entre la fecha de ingreso y la fecha de adopción. Si la fecha de adopción está vacía (animal aún no adoptado), se cuenta hasta el 1 de diciembre de 2026.",
+   "intentos": 1,
+   "segundos": 11.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere los días entre fecha_ingreso y fecha_adopcion para cada animal, pero si no tiene fecha de adopción debe contar hasta una fecha fija 2026-12-01. Se usan las columnas fecha_ingreso y fecha_adopcion con la función dias_entre.\",\"accion\":\"crear\",\"columna\":\"dias_en_refugio\",\"formula\":\"si(vacio(fecha_adopcion), dias_entre(fecha_ingreso, \\\"2026-12-01\\\"), dias_entre(fecha_ingreso, fecha_adopcion))\",\"explicacion\":\"Para cada fila se calculan los días entre la fecha de ingreso y la fecha de adopción. Si la fecha de adopción está vacía (animal aún no adoptado), se cuenta hasta el 1 de diciembre de 2026.\"}"
+   ],
+   "formula": "si(vacio(fecha_adopcion), dias_entre(fecha_ingreso, \"2026-12-01\"), dias_entre(fecha_ingreso, fecha_adopcion))",
+   "columna": "dias_en_refugio",
+   "ok": true
+  },
+  {
+   "id": "c68",
+   "tipo": "indirecta",
+   "peticion": "qué animales nos han costado más en el veterinario de lo que pagaron por adoptarlos? sácame una lista ordenada por el saldo (cuota menos gastos)",
+   "accion": "crear",
+   "mensaje": "Se crea una columna calculada 'saldo' que resta los gastos veterinarios a la cuota de adopción. Un valor negativo indica que los gastos superaron lo pagado por la adopción.",
+   "intentos": 1,
+   "segundos": 9.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un saldo por fila calculado como cuota_adopcion_eur menos gastos_vet_eur, y quiere filtrar solo los que tienen saldo negativo (gastos mayores que la cuota). Esa columna no existe en el CSV.\",\"accion\":\"crear\",\"columna\":\"saldo\",\"formula\":\"cuota_adopcion_eur - gastos_vet_eur\",\"explicacion\":\"Se crea una columna calculada 'saldo' que resta los gastos veterinarios a la cuota de adopción. Un valor negativo indica que los gastos superaron lo pagado por la adopción.\"}"
+   ],
+   "formula": "cuota_adopcion_eur - gastos_vet_eur",
+   "columna": "saldo",
+   "ok": true
+  },
+  {
+   "id": "c69",
+   "tipo": "innecesaria",
+   "peticion": "cuántos perros y cuántos gatos tenemos registrados?",
+   "accion": "no_hace_falta",
+   "mensaje": "No es necesario crear ninguna columna calculada. La columna 'especie' ya contiene la información necesaria para agrupar y contar cuántos perros y gatos hay registrados.",
+   "intentos": 1,
+   "segundos": 8.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere contar registros agrupados por especie. La columna 'especie' ya existe con los valores 'perro' y 'gato', simplemente se necesita un recuento por grupo.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"explicacion\":\"No es necesario crear ninguna columna calculada. La columna 'especie' ya contiene la información necesaria para agrupar y contar cuántos perros y gatos hay registrados.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "c70",
+   "tipo": "directa",
+   "peticion": "añade el trimestre en que ingresó cada animal, escrito como T1, T2, T3 o T4",
+   "accion": "crear",
+   "mensaje": "Se extrae el trimestre de fecha_ingreso con la función trimestre() y se antepone la letra T para obtener T1, T2, T3 o T4.",
+   "intentos": 1,
+   "segundos": 9.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere una columna con el trimestre de ingreso (fecha_ingreso) en formato T1, T2, T3 o T4. La función trimestre(fecha) devuelve un número (1-4), que hay que convertir a texto con el prefijo 'T'.\",\"accion\":\"crear\",\"columna\":\"trimestre_ingreso\",\"formula\":\"unir(\\\"T\\\", trimestre(fecha_ingreso))\",\"explicacion\":\"Se extrae el trimestre de fecha_ingreso con la función trimestre() y se antepone la letra T para obtener T1, T2, T3 o T4.\"}"
+   ],
+   "formula": "unir(\"T\", trimestre(fecha_ingreso))",
+   "columna": "trimestre_ingreso",
+   "ok": true
+  }
+ ]
+}

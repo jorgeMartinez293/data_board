@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Catálogo de orbes</title>
+<style>
+body{margin:0;padding:24px;background:#1b1b1d;color:#ddd;font:14px -apple-system,system-ui,sans-serif}
+h1{font-size:18px;margin:0 0 4px}p{color:#888;margin:0 0 18px}
+#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.c{background:#242427;border:1px solid #333;border-radius:12px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.c svg{width:64px;height:64px}.n{font-weight:600}.u{font-size:12px;color:#8c8c8c;text-align:center;min-height:30px}.u.used{color:#6cc08b}
+</style></head><body>
+<h1>Catálogo de orbes (thinkingorbs.com, MIT)</h1>
+<p>Los 23 diseños que incluye la librería, ya descargados en <code>thinking-orbs.js</code>. En verde, los que usa Data board ahora.</p>
+<div id="g"></div>
+<script src="thinking-orbs.js"></script>
+<script>
+const USED = {"idle":"Leyendo la petición (prefill)","searching":"Leyendo el CSV","waiting":"Esperando al modelo","background-spiral":"Preparando propuestas","working":"Creando el gráfico","retrying":"Corrigiendo el gráfico","compacting-squeeze":"Analizando los datos","reasoning":"Redactando la respuesta","reasoning-twins":"Pensando (razonamiento)","searching-lighthouse":"Probando la conexión"};
+const {VARIANTS, mountOrb} = ThinkingOrbs, g = document.getElementById("g");
+for (const state of Object.keys(VARIANTS)) for (const variant of VARIANTS[state]) {
+  const key = variant === "default" ? state : state + "-" + variant;
+  const c = document.createElement("div"); c.className = "c";
+  c.innerHTML = '<svg viewBox="0 0 20 20"></svg><div class="n"></div><div class="u"></div>';
+  c.querySelector(".n").textContent = key;
+  const u = c.querySelector(".u"); u.textContent = USED[key] || "sin usar todavía"; if (USED[key]) u.classList.add("used");
+  g.appendChild(c);
+  mountOrb(c.querySelector("svg"), {state, variant, size: 64, label: key});
+}
+</script></body></html>

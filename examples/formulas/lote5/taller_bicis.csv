@@ -1,0 +1,8 @@
+orden,cliente,fecha_entrada,fecha_entrega,horas_mano_obra,tarifa_hora,coste_piezas,descuento_pct
+OT-101,Marta Ruiz,2026-09-01,2026-09-03,1.5,28,34.90,0
+OT-102,Joan Vidal,2026-09-02,2026-09-09,3.0,28,112.00,10
+OT-103,Lucía Gómez,2026-09-04,,0.5,28,0.00,0
+OT-104,Pedro Sanz,2026-09-05,2026-09-06,2.25,32,58.50,5
+OT-105,Ana Torres,2026-09-08,2026-09-15,4.0,32,210.00,15
+OT-106,Iker Etxeberria,2026-09-10,2026-09-12,1.0,28,12.30,0
+OT-107,Sofía Marín,2026-09-11,2026-09-18,2.75,32,76.40,10

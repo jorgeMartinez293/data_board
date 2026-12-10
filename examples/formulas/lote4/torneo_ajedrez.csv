@@ -1,0 +1,9 @@
+jugador,federacion,fecha_nacimiento,elo_inicial,elo_final,partidas,victorias,tablas,derrotas,puntos
+Ana Pérez,MAD,1998-05-12,2105,2131,7,4,2,1,5.0
+Iván Sokolov,CAT,1985-02-28,2350,2338,7,3,3,1,4.5
+Lucía Ferrer,VAL,2009-09-03,1720,1801,7,4,1,2,4.5
+Óscar Ruiz,AND,1972-12-19,1985,1960,7,2,2,3,3.0
+Mei Lin,MAD,2001-07-07,2210,2242,7,5,1,1,5.5
+Javier Gil,CAT,1990-01-25,1650,1650,0,0,0,0,0.0
+Rosa Llull,BAL,1995-10-10,1890,1872,7,2,3,2,3.5
+Hugo Arenas,VAL,2011-04-01,1540,1611,7,3,2,2,4.0

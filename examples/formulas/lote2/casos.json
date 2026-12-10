@@ -1,0 +1,830 @@
+[
+  {
+    "id": "c01",
+    "csv": "taller_mecanico.csv",
+    "peticion": "Añade una columna con lo que nos queda de cada reparación después de pagar las piezas: el total facturado menos el coste de las piezas, con 2 decimales.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        199.6,
+        55.0,
+        790.0,
+        null,
+        389.25,
+        26.1,
+        525.0,
+        194.8
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "total_facturado - coste piezas, 2 decimales; null si falta coste piezas"
+  },
+  {
+    "id": "c02",
+    "csv": "taller_mecanico.csv",
+    "peticion": "Hazme un gráfico de barras con los días que estuvo cada coche en el taller (días entre la fecha de entrada y la de salida).",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        2,
+        0,
+        7,
+        1,
+        3,
+        0,
+        3,
+        2
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "fecha_salida - fecha_entrada en días"
+  },
+  {
+    "id": "c03",
+    "csv": "taller_mecanico.csv",
+    "peticion": "¿Cuánto facturamos en total en marzo?",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "suma de total_facturado (todas las órdenes son de marzo)"
+  },
+  {
+    "id": "c04",
+    "csv": "taller_mecanico.csv",
+    "peticion": "¿Qué mecánico ha hecho más horas de mano de obra este mes?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay columna de mecánico"
+  },
+  {
+    "id": "c05",
+    "csv": "academia_idiomas.csv",
+    "peticion": "Crea una columna 'nota media' ponderada en la que el oral cuente un 40 % y el escrito un 60 %. Redondea a 2 decimales.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        7.08,
+        4.52,
+        8.86,
+        5.1,
+        null,
+        7.4,
+        7.1,
+        4.46,
+        7.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "0.4*nota_oral + 0.6*nota_escrita, 2 decimales; null si falta una nota"
+  },
+  {
+    "id": "c06",
+    "csv": "academia_idiomas.csv",
+    "peticion": "Añade el porcentaje de asistencia de cada alumno (asistencias sobre clases totales) en escala de 0 a 100, con 1 decimal.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        91.7,
+        62.5,
+        100.0,
+        50.0,
+        75.0,
+        null,
+        90.9,
+        60.0,
+        79.2
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "asistencias/clases_totales*100, 1 decimal; null si clases_totales = 0"
+  },
+  {
+    "id": "c07",
+    "csv": "academia_idiomas.csv",
+    "peticion": "Quiero un gráfico con lo que lleva pagado cada alumno desde que se apuntó (la cuota mensual por los meses que ha pagado).",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        510,
+        510,
+        990,
+        270,
+        570,
+        80,
+        340,
+        450,
+        595
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "cuota_mensual * meses_pagados"
+  },
+  {
+    "id": "c08",
+    "csv": "academia_idiomas.csv",
+    "peticion": "Ponme una columna que diga 'apto' si el alumno tiene un 5 o más tanto en el oral como en el escrito, y 'no apto' en cualquier otro caso. Si le falta alguna de las dos notas, déjala vacía.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        "apto",
+        "no apto",
+        "apto",
+        "no apto",
+        null,
+        "apto",
+        "apto",
+        "no apto",
+        "apto"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "'apto' si nota_oral>=5 y nota_escrita>=5, si no 'no apto'; null si falta nota"
+  },
+  {
+    "id": "c09",
+    "csv": "academia_idiomas.csv",
+    "peticion": "¿Cuántos alumnos tenemos de cada idioma?",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "contar filas agrupando por idioma"
+  },
+  {
+    "id": "c10",
+    "csv": "academia_idiomas.csv",
+    "peticion": "¿Qué profesor saca mejores notas a sus alumnos?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay columna de profesor"
+  },
+  {
+    "id": "c11",
+    "csv": "granja_avicola.csv",
+    "peticion": "Calcula en una columna nueva cuántos huevos pone cada gallina a la semana en cada lote, con 2 decimales.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        6.15,
+        5.89,
+        6.53,
+        null,
+        5.16,
+        6.27,
+        6.4
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "huevos_semana/gallinas, 2 decimales; null si gallinas = 0"
+  },
+  {
+    "id": "c12",
+    "csv": "granja_avicola.csv",
+    "peticion": "¿Qué lote rompe más huevos en proporción? Enséñamelo en un gráfico con el porcentaje de rotos sobre los huevos puestos (0-100, 2 decimales).",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        1.49,
+        1.11,
+        2.5,
+        null,
+        0.92,
+        1.38,
+        1.14
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "huevos_rotos/huevos_semana*100, 2 decimales; null si huevos_semana = 0"
+  },
+  {
+    "id": "c13",
+    "csv": "granja_avicola.csv",
+    "peticion": "Añade los ingresos semanales de cada lote: los huevos sanos (los puestos menos los rotos) se venden por docenas al precio de la docena. Redondea a 2 decimales.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        1272.25,
+        969.15,
+        1552.69,
+        0.0,
+        767.25,
+        1275.94,
+        885.8
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "(huevos_semana - huevos_rotos)/12*precio_docena, 2 decimales"
+  },
+  {
+    "id": "c14",
+    "csv": "granja_avicola.csv",
+    "peticion": "Quiero comparar la eficiencia del pienso entre lotes: gramos de pienso por cada huevo puesto, sin decimales.",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        114,
+        119,
+        107,
+        null,
+        136,
+        null,
+        109
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "pienso_kg*1000/huevos_semana, 0 decimales; null si falta pienso o huevos = 0"
+  },
+  {
+    "id": "c15",
+    "csv": "granja_avicola.csv",
+    "peticion": "¿Cuántas gallinas hay en total en cada nave?",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "suma de gallinas agrupando por nave"
+  },
+  {
+    "id": "c16",
+    "csv": "hotel_reservas.csv",
+    "peticion": "Añádeme una columna con el número de noches de cada reserva.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        4,
+        2,
+        1,
+        7,
+        2,
+        4,
+        2,
+        5
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "check_out - check_in en días"
+  },
+  {
+    "id": "c17",
+    "csv": "hotel_reservas.csv",
+    "peticion": "Quiero el importe total de cada estancia: noches × precio por noche, aplicando el descuento (que está en %) solo al alojamiento, y después sumando los extras. Con 2 decimales.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        410.5,
+        378.0,
+        72.0,
+        918.2,
+        null,
+        1070.0,
+        104.0,
+        715.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "noches*precio_noche*(1-descuento_pct/100) + extras, 2 decimales; null si faltan extras"
+  },
+  {
+    "id": "c18",
+    "csv": "hotel_reservas.csv",
+    "peticion": "¿Qué día de la semana entra más gente? Necesito saber el día de la semana del check-in de cada reserva, escrito en español y en minúsculas (lunes, martes...).",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        "viernes",
+        "sábado",
+        "viernes",
+        "domingo",
+        "sábado",
+        "viernes",
+        "jueves",
+        "viernes"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "nombre del día de la semana de check_in en minúsculas"
+  },
+  {
+    "id": "c19",
+    "csv": "hotel_reservas.csv",
+    "peticion": "Haz una gráfica de lo que cuesta cada habitación por persona y noche (precio por noche entre el número de huéspedes, sin descuento), con 2 decimales.",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        47.5,
+        105.0,
+        60.0,
+        35.0,
+        52.5,
+        76.67,
+        65.0,
+        30.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "precio_noche/huéspedes, 2 decimales"
+  },
+  {
+    "id": "c20",
+    "csv": "hotel_reservas.csv",
+    "peticion": "¿Los clientes de qué nacionalidad gastan más en extras?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay nacionalidad del cliente"
+  },
+  {
+    "id": "c21",
+    "csv": "gimnasio_socios.csv",
+    "peticion": "Calcula el IMC de cada socio (peso en kg dividido por la altura en metros al cuadrado), con 1 decimal.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        26.0,
+        22.4,
+        28.7,
+        24.4,
+        22.8,
+        null,
+        27.3,
+        24.4
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "peso_kg/(altura_cm/100)^2, 1 decimal; null si falta peso"
+  },
+  {
+    "id": "c22",
+    "csv": "gimnasio_socios.csv",
+    "peticion": "Pon una columna con las horas que entrena cada socio a la semana (los minutos pasados a horas), con 2 decimales.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        4.0,
+        2.5,
+        1.5,
+        0.0,
+        5.33,
+        3.0,
+        2.25,
+        6.75
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "minutos_semana/60, 2 decimales"
+  },
+  {
+    "id": "c23",
+    "csv": "gimnasio_socios.csv",
+    "peticion": "Haz un gráfico de barras que muestre cuánto se aleja cada socio de la edad media del gimnasio: su edad menos la media de edad de todos, con 1 decimal.",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        -4.4,
+        -11.4,
+        6.6,
+        13.6,
+        -19.4,
+        -0.4,
+        22.6,
+        -7.4
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "edad - media(edad) de todas las filas, 1 decimal"
+  },
+  {
+    "id": "c24",
+    "csv": "gimnasio_socios.csv",
+    "peticion": "¿Cuántos socios hay en cada cuota?",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "contar filas agrupando por cuota €"
+  },
+  {
+    "id": "c25",
+    "csv": "imprenta_pedidos.csv",
+    "peticion": "Añade el beneficio de cada pedido: (PVP unitario − coste unitario) × unidades, con 2 decimales.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        250.0,
+        225.0,
+        216.0,
+        1040.0,
+        50.0,
+        1187.5,
+        0.0,
+        270.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "(PVP unitario - coste unitario)*uds, 2 decimales"
+  },
+  {
+    "id": "c26",
+    "csv": "imprenta_pedidos.csv",
+    "peticion": "Marca con sí o no si cada pedido llegó tarde, o sea, si entre la fecha del pedido y la de entrega pasaron más días que el plazo prometido. Si no hay fecha de entrega, déjalo vacío.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        null,
+        false
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "(fecha_entrega - fecha_pedido).días > plazo_prometido_dias; null sin fecha_entrega"
+  },
+  {
+    "id": "c27",
+    "csv": "imprenta_pedidos.csv",
+    "peticion": "¿Con qué tipo de trabajo ganamos más margen en porcentaje? Para cada pedido saca el margen sobre el precio de venta, (PVP − coste) / PVP, en escala 0-100 y con 1 decimal.",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        55.6,
+        46.9,
+        60.0,
+        40.6,
+        62.5,
+        50.0,
+        50.0,
+        45.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "(PVP unitario - coste unitario)/PVP unitario*100, 1 decimal"
+  },
+  {
+    "id": "c28",
+    "csv": "imprenta_pedidos.csv",
+    "peticion": "¿Cuántos litros de tinta se gastaron en cada pedido?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay datos de tinta"
+  },
+  {
+    "id": "c29",
+    "csv": "farmacia_ventas.csv",
+    "peticion": "Añade el precio final con IVA de cada producto (el precio sin IVA más su porcentaje de IVA), con 2 decimales.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        2.6,
+        18.03,
+        2.03,
+        7.5,
+        10.78,
+        4.11,
+        9.38,
+        2.91,
+        18.15
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "pvp_sin_iva*(1+iva_%/100), 2 decimales"
+  },
+  {
+    "id": "c30",
+    "csv": "farmacia_ventas.csv",
+    "peticion": "Crea una columna 'reponer' que diga sí cuando el stock esté por debajo del stock mínimo (estrictamente por debajo) y no en caso contrario.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "stock < stock_min (true/false)"
+  },
+  {
+    "id": "c31",
+    "csv": "farmacia_ventas.csv",
+    "peticion": "Haz un gráfico de tarta con lo que pesa cada producto en la facturación: qué porcentaje del importe neto total supone cada uno (0-100, 1 decimal).",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        13.7,
+        20.4,
+        16.0,
+        11.6,
+        8.4,
+        8.5,
+        0.0,
+        10.4,
+        11.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "imp_neto/suma(imp_neto)*100, 1 decimal"
+  },
+  {
+    "id": "c32",
+    "csv": "farmacia_ventas.csv",
+    "peticion": "¿Cuánto hemos facturado sin IVA en cada categoría?",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "suma de imp_neto agrupando por categoría"
+  },
+  {
+    "id": "c33",
+    "csv": "farmacia_ventas.csv",
+    "peticion": "¿Qué producto nos deja más dinero limpio? Para cada uno calcula unidades vendidas × (precio sin IVA − coste de compra), con 2 decimales.",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        154.0,
+        234.5,
+        189.0,
+        148.8,
+        96.8,
+        115.2,
+        0.0,
+        null,
+        112.2
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "uds*(pvp_sin_iva - coste_compra), 2 decimales; null si falta coste"
+  },
+  {
+    "id": "c34",
+    "csv": "club_deportivo.csv",
+    "peticion": "Añade los goles por partido de cada jugador, con 2 decimales.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        0.67,
+        0.15,
+        0.6,
+        null,
+        0.77,
+        0.0,
+        0.42,
+        0.35,
+        0.52
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "goals/matches_played, 2 decimales; null si matches_played = 0"
+  },
+  {
+    "id": "c35",
+    "csv": "club_deportivo.csv",
+    "peticion": "Haz un ranking de quién marca con más frecuencia: cuántos minutos necesita cada jugador para marcar un gol (minutos jugados entre goles), sin decimales.",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        113,
+        560,
+        122,
+        null,
+        111,
+        null,
+        128,
+        205,
+        161
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "minutes/goals, 0 decimales; null si goals = 0"
+  },
+  {
+    "id": "c36",
+    "csv": "club_deportivo.csv",
+    "peticion": "Calcula la edad de cada jugador a 1 de enero de 2026, en años cumplidos.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        13,
+        13,
+        15,
+        15,
+        17,
+        16,
+        13,
+        15,
+        17
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "años cumplidos entre birth_date y 2026-01-01"
+  },
+  {
+    "id": "c37",
+    "csv": "club_deportivo.csv",
+    "peticion": "Clasifica a los jugadores por amarillas: 'limpio' si tienen 0 o 1, 'aviso' si tienen de 2 a 4, y 'riesgo' si tienen 5 o más.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        "aviso",
+        "aviso",
+        "limpio",
+        "limpio",
+        "aviso",
+        "riesgo",
+        "limpio",
+        "aviso",
+        "riesgo"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "yellow_cards: <=1 limpio, 2-4 aviso, >=5 riesgo"
+  },
+  {
+    "id": "c38",
+    "csv": "club_deportivo.csv",
+    "peticion": "¿Qué jugador ha corrido más kilómetros esta temporada?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay distancia recorrida"
+  },
+  {
+    "id": "c39",
+    "csv": "club_deportivo.csv",
+    "peticion": "¿Cuántos goles ha marcado cada equipo?",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "suma de goals agrupando por team"
+  },
+  {
+    "id": "c40",
+    "csv": "alquiler_bicis.csv",
+    "peticion": "Calcula lo que pagó cada cliente: días cobrados (contando el día de inicio y el de fin, es decir, fecha fin − fecha inicio + 1) por la tarifa diaria, más los daños. Si no consta el importe de daños, déjalo vacío. Con 2 decimales.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        36.0,
+        25.0,
+        125.0,
+        24.0,
+        236.0,
+        36.0,
+        null,
+        100.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "(fin-inicio+1)*Tarifa día + Daños, 2 decimales; null si faltan daños"
+  },
+  {
+    "id": "c41",
+    "csv": "alquiler_bicis.csv",
+    "peticion": "Quiero ver en un gráfico los km por día de cada alquiler (km recorridos entre los días cobrados, contando inicio y fin), con 1 decimal.",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        14.2,
+        18.0,
+        32.6,
+        13.9,
+        38.9,
+        null,
+        11.9,
+        22.2
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Km recorridos/(fin-inicio+1), 1 decimal; null si faltan km"
+  },
+  {
+    "id": "c42",
+    "csv": "alquiler_bicis.csv",
+    "peticion": "Clasifica cada alquiler según el uso: 'corto' si hizo menos de 50 km, 'medio' entre 50 y 150 km (ambos incluidos) y 'largo' si pasó de 150 km.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        "corto",
+        "corto",
+        "largo",
+        "corto",
+        "largo",
+        null,
+        "medio",
+        "medio"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Km: <50 corto, 50-150 medio, >150 largo; null si faltan km"
+  },
+  {
+    "id": "c43",
+    "csv": "alquiler_bicis.csv",
+    "peticion": "¿Cuál es la fianza media por tipo de bici?",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "media de Fianza agrupando por Tipo"
+  },
+  {
+    "id": "c44",
+    "csv": "alquiler_bicis.csv",
+    "peticion": "¿Qué edad media tienen los clientes que alquilan bicis eléctricas?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay datos de clientes ni de edad"
+  },
+  {
+    "id": "c45",
+    "csv": "alquiler_bicis.csv",
+    "peticion": "¿En qué mes empiezan más alquileres? Saca el número de mes (1 a 12) de la fecha de inicio de cada alquiler.",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        6
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "mes de Fecha inicio (1-12)"
+  },
+  {
+    "id": "c46",
+    "csv": "panaderia_produccion.csv",
+    "peticion": "Necesito una columna con la harina gastada en kilos: piezas hechas por los gramos de harina de cada pieza, pasado a kg, con 2 decimales.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        80.0,
+        7.2,
+        75.0,
+        36.0,
+        0.0,
+        77.5,
+        9.0,
+        40.5
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "piezas_hechas*harina_g/1000, 2 decimales"
+  },
+  {
+    "id": "c47",
+    "csv": "panaderia_produccion.csv",
+    "peticion": "Haz un gráfico con el porcentaje de piezas vendidas sobre las hechas (0-100, con 1 decimal).",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        93.1,
+        100.0,
+        90.3,
+        80.0,
+        null,
+        98.4,
+        87.3,
+        null
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "piezas_vendidas/piezas_hechas*100, 1 decimal; null si hechas = 0 o faltan vendidas"
+  },
+  {
+    "id": "c48",
+    "csv": "panaderia_produccion.csv",
+    "peticion": "¿Qué producto nos sale más rentable? Para cada fila calcula los ingresos de las piezas vendidas menos lo que costaron todas las piezas hechas, con 2 decimales.",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        206.2,
+        111.6,
+        184.1,
+        90.4,
+        0.0,
+        217.7,
+        111.95,
+        null
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "piezas_vendidas*precio_venta - piezas_hechas*coste_ud, 2 decimales; null si faltan vendidas"
+  },
+  {
+    "id": "c49",
+    "csv": "panaderia_produccion.csv",
+    "peticion": "¿Cuánto gas gasta el horno en cada hornada?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay consumo de gas"
+  },
+  {
+    "id": "c50",
+    "csv": "panaderia_produccion.csv",
+    "peticion": "¿Cuántas barras hicimos en total esa semana?",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "suma de piezas_hechas filtrando producto = barra"
+  }
+]

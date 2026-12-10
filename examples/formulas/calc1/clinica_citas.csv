@@ -1,0 +1,10 @@
+paciente_id,especialidad,fecha_cita,duracion_min,tarifa,pagado
+P01,Fisioterapia,2026-11-02,45,40,si
+P02,Dermatología,2026-11-02,20,65,si
+P03,Fisioterapia,2026-11-03,60,50,no
+P04,Nutrición,2026-11-04,30,35,si
+P05,Dermatología,2026-11-05,15,65,no
+P06,Fisioterapia,2026-11-06,45,40,si
+P07,Nutrición,2026-11-09,40,35,si
+P08,Psicología,2026-11-10,50,60,si
+P09,Psicología,2026-11-11,50,60,no

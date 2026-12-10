@@ -1,0 +1,20 @@
+{
+  "type": "bar",
+  "title": "Unidades por región y producto",
+  "source": {
+    "path": "data/ventas.csv"
+  },
+  "encoding": {
+    "x": "region",
+    "y": "unidades",
+    "group": "producto"
+  },
+  "transform": {
+    "aggregate": "sum",
+    "sort": "-y"
+  },
+  "style": {
+    "stacked": true,
+    "orientation": "horizontal"
+  }
+}

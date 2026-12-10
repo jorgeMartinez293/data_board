@@ -1,0 +1,8 @@
+aviso,fecha,tipo,hora_aviso,hora_llegada,hora_fin,dotacion,litros_agua,km_recorridos
+AV-01,2025-04-02,incendio urbano,08:12,08:21,10:05,6,4500,7.4
+AV-02,2025-04-02,rescate,13:40,13:58,15:10,4,0,15.2
+AV-03,2025-04-05,incendio forestal,15:05,15:39,21:30,10,32000,28.0
+AV-04,2025-04-07,inundación,06:50,07:02,09:45,5,0,9.1
+AV-05,2025-04-09,incendio urbano,22:10,22:17,23:55,6,6200,3.8
+AV-06,2025-04-11,accidente tráfico,17:25,17:36,18:40,5,800,12.6
+AV-07,2025-04-12,incendio forestal,11:00,11:28,19:15,8,21000,31.5

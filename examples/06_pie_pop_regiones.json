@@ -1,0 +1,19 @@
+{
+  "type": "pie",
+  "title": "Nº de pedidos por región",
+  "source": {
+    "path": "data/ventas.csv"
+  },
+  "encoding": {
+    "x": "region"
+  },
+  "transform": {
+    "aggregate": "count",
+    "sort": "-y"
+  },
+  "animation": {
+    "pie_effect": "pop",
+    "stagger_ms": 120,
+    "easing": "backOut"
+  }
+}
