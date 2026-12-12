@@ -118,7 +118,6 @@ kbd { font: var(--fs-meta) var(--mono); color: var(--faint); margin-left: auto; 
 .card-err { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; color: var(--err); text-align: center; white-space: pre-wrap; }
 .card .menu { top: 40px; right: 8px; }
 
-  border-radius: var(--r-ctl) var(--r-ctl) 0 0; cursor: pointer; color: var(--muted); white-space: nowrap; max-width: 260px; }
 
 /* estado vacío: zona con borde de puntos y la acción de abrir */
 #empty { position: absolute; inset: 54px 12px 12px; display: none; align-items: center; justify-content: center; pointer-events: none;
