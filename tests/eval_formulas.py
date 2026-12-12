@@ -16,12 +16,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from data_board.formula_agent import plan_column  # noqa: E402
+from data_board.formula_agent import plan  # noqa: E402
 from data_board.llm import LLMClient  # noqa: E402
 from data_board.profile import load_dataset  # noqa: E402
 from data_board.settings import Settings  # noqa: E402
 
-_BOOL = {"true": True, "false": False, "sí": True, "si": True, "no": False, "1": True, "0": False}
+_BOOL = {"true": True, "false": False, "sí": True, "si": True, "no": False, "1": True, "0": False,
+         "verdadero": True, "falso": False}
 
 
 def same(got, exp, tol: float) -> bool:
@@ -44,6 +45,19 @@ def same(got, exp, tol: float) -> bool:
     return str(got).strip().casefold() == str(exp).strip().casefold()
 
 
+def bijective_bool(got: list, exp: list) -> bool:
+    """¿Los valores son una forma equivalente de un sí/no (dos etiquetas distintas, vacíos en el mismo sitio)?"""
+    if len(got) != len(exp) or not all(e is None or isinstance(e, bool) for e in exp):
+        return False
+    m: dict = {}
+    for g, e in zip(got, exp):
+        if (g is None) != (e is None):
+            return False
+        if e is not None and m.setdefault(e, g) != g:
+            return False
+    return len(m) == 2 and m[True] != m[False]
+
+
 def run_case(client, base: Path, case: dict, cache: dict) -> dict:
     path = base / case["csv"]
     if path not in cache:
@@ -51,7 +65,7 @@ def run_case(client, base: Path, case: dict, cache: dict) -> dict:
     df = cache[path]
     t0 = time.perf_counter()
     try:
-        res = plan_column(client, df, case["peticion"])
+        res = plan(client, df, case["peticion"])
     except Exception as exc:  # noqa: BLE001
         return {"id": case["id"], "ok": False, "fallo": f"excepción: {exc}", "segundos": 0}
     r = {"id": case["id"], "tipo": case["tipo"], "peticion": case["peticion"], "accion": res["accion"],
@@ -61,9 +75,21 @@ def run_case(client, base: Path, case: dict, cache: dict) -> dict:
         r["formula"] = res["op"].formula
         r["columna"] = res["op"].column
     pv = res["preview"]
-    want = {"directa": "crear", "indirecta": "crear", "innecesaria": "no_hace_falta", "imposible": "faltan_datos"}[case["tipo"]]
-    if res["accion"] != want:
+    if res.get("calculos"):
+        r["calculos"] = [{k: c.get(k) for k in ("formula", "value", "problems")} for c in res["calculos"]]
+    want = {"directa": "crear", "indirecta": "crear", "innecesaria": "no_hace_falta", "imposible": "faltan_datos",
+            "calculo": "calcular"}[case["tipo"]]
+    ok_actions = {want, "calcular"} if want == "no_hace_falta" else {want}  # un total suelto tampoco crea nada
+    if res["accion"] not in ok_actions:
         r.update(ok=False, fallo=f"acción {res['accion']} (se esperaba {want})")
+        return r
+    if want == "calcular":
+        exp = case["esperado"]["valor"]
+        tol = case["esperado"].get("tolerancia_relativa", 0.001)
+        vals = [c["value"] for c in res["calculos"] if c["ok"]]
+        r["ok"] = any(same(v, exp, tol) for v in vals)
+        if not r["ok"]:
+            r["fallo"] = f"sale {vals!r}, se esperaba {exp!r}" if vals else "ningún cálculo válido"
         return r
     if want != "crear":
         r["ok"] = True
@@ -74,6 +100,10 @@ def run_case(client, base: Path, case: dict, cache: dict) -> dict:
     got = res["op"].apply(df)[res["op"].column].to_list()
     exp = case["esperado"]["valores"]
     tol = case["esperado"].get("tolerancia_relativa", 0.001)
+    r["valores"] = got
+    if case["tipo"] == "indirecta" and bijective_bool(got, exp):
+        r["ok"] = True  # para agrupar da igual true/false que dos etiquetas («>90%» / «resto»)
+        return r
     bad = [i + 1 for i, (g, e) in enumerate(zip(got, exp)) if not same(g, e, tol)]
     if len(got) != len(exp):
         bad = bad or [-1]

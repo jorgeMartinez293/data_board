@@ -118,17 +118,6 @@ kbd { font: var(--fs-meta) var(--mono); color: var(--faint); margin-left: auto; 
 .card-err { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; color: var(--err); text-align: center; white-space: pre-wrap; }
 .card .menu { top: 40px; right: 8px; }
 
-#tabbar { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--line); }
-#tabbar[hidden] { display: none; }
-.tab { display: flex; align-items: center; gap: 8px; padding: 7px 8px 7px 12px; border: 1px solid transparent; border-bottom: 0;
-  border-radius: var(--r-ctl) var(--r-ctl) 0 0; cursor: pointer; color: var(--muted); white-space: nowrap; max-width: 260px; }
-.tab span.n { overflow: hidden; text-overflow: ellipsis; }
-.tab.on { background: var(--card); border-color: var(--line); color: var(--text); }
-.tab .x { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; opacity: 0; }
-.tab .x .ic { width: 12px; height: 12px; stroke-width: 2; pointer-events: none; }
-.tab:hover .x, .tab.on .x { opacity: .6; }
-.tab .x:hover { opacity: 1; color: var(--err); background: var(--card-2); }
-.tab .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 
 /* estado vacío: zona con borde de puntos y la acción de abrir */
 #empty { position: absolute; inset: 54px 12px 12px; display: none; align-items: center; justify-content: center; pointer-events: none;
@@ -337,7 +326,7 @@ pre.spec { margin: 0; padding: 14px 18px; font: var(--fs-small)/1.55 var(--mono)
 .card .rz.nw { top: -6px; left: -6px; cursor: nwse-resize; }
 .card .rz.se { bottom: -6px; right: -6px; cursor: nwse-resize; }
 body.rz-drag, body.rz-drag * { user-select: none; }
-.card.max .rz, #stage.tabs .rz, #stage.no-rz .rz { display: none; }
+.card.max .rz, #stage.no-rz .rz { display: none; }
 /* mientras se arrastra: dónde quedarían los demás (el tablero siempre está lleno, así que se recolocan) */
 .rz-other { position: absolute; z-index: 19; pointer-events: none; border: 1.5px dashed var(--line-strong); border-radius: var(--r-card);
   transition: left .12s ease, top .12s ease, width .12s ease, height .12s ease; }
@@ -347,3 +336,17 @@ body.rz-drag, body.rz-drag * { user-select: none; }
   background: rgba(37,125,224,.08); transition: left .12s ease, top .12s ease, width .12s ease, height .12s ease; }
 #rz-ghost span { position: absolute; right: 8px; bottom: 8px; padding: 2px 7px; border-radius: 5px; background: var(--accent); color: var(--on-accent);
   font-size: var(--fs-meta); }
+
+/* Histórico (layout «tabs»): pila de gráficos, el más nuevo arriba */
+#histv { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#histv[hidden] { display: none; }
+.hv-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 2px; }
+#hv-list { display: flex; flex-direction: column; gap: 10px; }
+.hv-card { position: relative; flex: none; height: 340px; }
+.hv-time { margin-left: auto; align-self: flex-start; font-size: var(--fs-small); color: var(--faint); white-space: nowrap; }
+.hv-stale { font-style: normal; margin-left: 8px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 500;
+  color: var(--warn, #d9a441); border: 1px solid currentColor; }
+.hv-card.stale .card-b { opacity: .72; }
+.hv-err { display: none; white-space: pre-wrap; }
+.hv-card.hv-bad .hv-err { display: flex; }
+.hv-empty { margin: 40px auto; max-width: 360px; text-align: center; color: var(--faint); }

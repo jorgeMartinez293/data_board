@@ -3,7 +3,7 @@ from datetime import date
 import polars as pl
 import pytest
 
-from data_board.formulas import (FormulaError, FormulaOp, compile_formula, parse, preview, prompt_help, replay,
+from data_board.formulas import (calculate, FormulaError, FormulaOp, compile_formula, parse, preview, prompt_help, replay,
                                  to_text)
 
 
@@ -264,8 +264,8 @@ def test_existing_equal(df):
 
 def test_min_max_and_times():
     d = pl.DataFrame({"a": [1, 5, None], "b": [3, 2, 4], "h": ["17:30", "23:10", None]})
-    assert col(d, FormulaOp("x", "minimo(a, b)")) == [1, 2, 4]
-    assert col(d, FormulaOp("x", "maximo(a, b)")) == [3, 5, 4]
+    assert col(d, FormulaOp("x", "minimo(a, b)")) == [1, 2, None]
+    assert col(d, FormulaOp("x", "maximo(a, b)")) == [3, 5, None]
     assert col(d, FormulaOp("x", "max(b)")) == [4, 4, 4]
     assert col(d, FormulaOp("x", "hora_texto(minutos(h) + 104)")) == ["19:14", "00:54", None]
     assert col(d, FormulaOp("x", "minutos(h)"))[0] == 1050
@@ -298,3 +298,125 @@ def test_mm_ss_and_action_line():
     from data_board.formula_agent import action_line
     pv = preview(pl.DataFrame({"a": [1, 0, None], "b": [2, 2, 2]}), FormulaOp("r", "b / a"))
     assert action_line(pv) == "Columna nueva «r» = b ÷ a (1 fila con error, 1 vacía)"
+
+
+def test_calculate(df):
+    from data_board.formulas import calculate, format_value
+    r = calculate(df, "suma(ventas - coste) / suma(ventas) * 100", "margen")
+    assert r["ok"] and r["value"] == pytest.approx((780 - 335) / 780 * 100)  # filas con ventas vacía no cuentan en la resta
+    assert r["summary"].startswith("Cálculo: margen = suma(ventas − coste) ÷ suma(ventas) × 100 → ")
+    assert calculate(df, "contar()")["value"] == 7
+    assert calculate(df, "contar(ventas)")["value"] == 6
+    assert calculate(df, "contar_si(región = \"Norte\")")["value"] == 3
+    assert calculate(df, "suma_si(ventas, región = \"Norte\")")["value"] == 400
+    assert calculate(df, "media_si(ventas, región = \"Sur\")")["value"] == 145
+    assert calculate(df, "contar_si(ventas / unidades > 15) / contar() * 100")["value"] == pytest.approx(300 / 7)
+    bad = calculate(df, "ventas - coste")
+    assert not bad["ok"] and "UN solo valor" in bad["problems"][0]
+    assert not calculate(df, "suma(ventas) / 0")["ok"]
+    assert format_value(12345.678) == "12.345,678" and format_value(3.0) == "3" and format_value(True) == "sí"
+    # en columnas también sirven
+    assert col(df, FormulaOp("x", "ventas / suma_si(ventas, región = \"Norte\")"))[0] == 0.25
+
+
+def test_minutes_between_and_null_max():
+    d = pl.DataFrame({"a": ["21:00", "09:00", "08:00"], "b": ["00:38", "11:47", None], "x": [1, None, 3]})
+    assert col(d, FormulaOp("m", "minutos_entre(a, b)")) == [218, 167, None]
+    assert col(d, FormulaOp("m", "maximo(0, x - 2)")) == [0, None, 1]
+
+
+def test_y_o_as_functions(df):
+    assert col(df, FormulaOp("x", "si(y(unidades >= 3, unidades <= 6), 1, 0)")) == [0, 0, 1, 1, 0, 1, 0]
+    assert calculate_value(df, "contar_si(o(región = \"Este\", región = \"Sur\"))") == 3
+
+
+def calculate_value(df, f):
+    from data_board.formulas import calculate
+    return calculate(df, f)["value"]
+
+
+def test_h_mm():
+    d = pl.DataFrame({"m": [90, 65, 1505, None]})
+    assert col(d, FormulaOp("x", "h_mm(m)")) == ["1:30", "1:05", "25:05", None]
+
+
+def test_minutes_between_negative():
+    d = pl.DataFrame({"a": ["10:00"], "b": ["09:58"]})
+    assert col(d, FormulaOp("m", "minutos_entre(a, b)")) == [-2]
+
+
+def test_bracket_columns_sin_corchetes():
+    from data_board.formulas import bracket_columns
+    cols = ["Horas MO", "Precio hora (€)", "Horas", "x"]
+    assert bracket_columns("suma_si(Horas MO * Precio hora (€), x > 1)", cols) == \
+        "suma_si([Horas MO] * [Precio hora (€)], x > 1)"
+    assert bracket_columns('[Horas MO] + "Horas MO"', cols) == '[Horas MO] + "Horas MO"'
+    df = pl.DataFrame({"Horas MO": [2.0, 1.0], "Precio hora (€)": [10.0, 20.0]})
+    r = calculate(df, "suma(Horas MO * Precio hora (€))")
+    assert r["ok"] and r["value"] == 40.0
+
+
+def test_redondear_mitad_hacia_arriba():
+    df = pl.DataFrame({"a": [5.4, 2.5, -2.5, 0.125]})
+    out = df.select(compile_formula("redondear(a - 7.025, 2)", df.schema).value).to_series().to_list()
+    assert out[0] == -1.63
+    assert df.select(compile_formula("redondear(a, 0)", df.schema).value).to_series().to_list()[1:3] == [3.0, -3.0]
+    assert df.select(compile_formula("redondear(a, 2)", df.schema).value).to_series().to_list()[3] == 0.13
+
+
+def test_calcular_avisa_vacios_distintos():
+    df = pl.DataFrame({"ok": [3, None, 5], "total": [10, 20, 10]})
+    r = calculate(df, "suma(ok) / suma(total) * 100")
+    assert r["ok"] and r["warnings"] and "no usan las mismas filas" in r["warnings"][0]
+    r2 = calculate(df, "suma(ok) / suma_si(total, no vacio(ok)) * 100")
+    assert r2["ok"] and abs(r2["value"] - 40.0) < 1e-9 and not r2["warnings"]
+    # una sola media de una resta ya ignora la fila entera: sin aviso
+    assert not calculate(df, "media_si(total - ok, no vacio(ok))")["warnings"]
+    assert not calculate(df, "media(total - ok)")["warnings"]
+
+
+def test_calcular_avisa_diferencias_negativas():
+    from datetime import date
+    df = pl.DataFrame({"limite": [date(2026, 1, 10), date(2026, 1, 10)], "dev": [date(2026, 1, 13), date(2026, 1, 8)]})
+    r = calculate(df, "suma(dias_entre(limite, dev)) * 0.2")
+    assert r["ok"] and any("negativo en 1 fila" in w for w in r["warnings"])
+    assert not calculate(df, "suma(maximo(0, dias_entre(limite, dev))) * 0.2")["warnings"]
+    assert any("negativo" in w for w in calculate(df, "suma(dev - limite)")["warnings"])
+
+
+def test_potencia():
+    df = pl.DataFrame({"peso": [72.5, 88.0], "altura": [168, 181], "n": [-8.0, 4.0]})
+    out = df.select(compile_formula("redondear(peso / (altura / 100) ^ 2, 1)", df.schema).value).to_series().to_list()
+    assert out == [25.7, 26.9]
+    assert to_text(parse("-2^2")) == "(−2) ^ 2" or df.select(compile_formula("-2^2", df.schema).value).item() == 4
+    assert df.select(compile_formula("2^3^2", df.schema).value).item() == 64
+    pv = preview(df, FormulaOp("r", "n ^ 0.5"))
+    assert pv["errors"] == 1
+    assert to_text(parse(to_text(parse("(a ^ b) ^ c")))) == to_text(parse("(a ^ b) ^ c"))
+    assert to_text(parse(to_text(parse("a ^ (b ^ c)")))) == to_text(parse("a ^ (b ^ c)"))
+
+
+def test_fechas_minmax_y_horas_entre():
+    from datetime import date
+    df = pl.DataFrame({"ini": [date(2025, 7, 30), date(2025, 7, 5)], "fin": [date(2025, 8, 2), date(2025, 7, 6)],
+                       "hs": ["22:15", "06:00"], "hl": ["08:45", "02:30"], "p": [2, 3]})
+    assert calculate(df, "dias_entre(minimo(ini), maximo(fin))")["value"] == 28
+    noches = "dias_entre(maximo(ini, \"2025-07-01\"), minimo(fin, \"2025-08-01\"))"
+    assert calculate(df, f"suma(p * {noches})")["value"] == 2 * 2 + 3 * 1
+    r = df.select(compile_formula("horas_entre(ini, hs, fin, hl)", df.schema).value).to_series().to_list()
+    assert r == [58.5, 20.5]
+    assert compile_formula("maximo(ini)", df.schema).kind == "fecha"
+
+
+def test_verdadero_falso_y_textos_inexistentes():
+    from datetime import date
+    df = pl.DataFrame({"cat": ["Élite", "Máster 40", "Élite"], "t": [10, 20, 30],
+                       "dev": [date(2026, 1, 2), None, date(2026, 1, 9)]})
+    assert calculate(df, "contar_si(vacio(dev) = falso)")["value"] == 2
+    assert calculate(df, "contar_si(vacio(dev) = 0)")["value"] == 2
+    assert to_text(parse("vacio(dev) = verdadero")) == "vacio(dev) = verdadero"
+    r = calculate(df, 'media_si(t, cat = "Master 40")')
+    assert any("¿quisiste decir «Máster 40»?" in w for w in r["warnings"])
+    assert not calculate(df, 'media_si(t, cat = "Élite")')["warnings"]
+    pv = preview(df, FormulaOp("m", 'cat = "Elite"'))
+    assert any("no aparece nunca" in w for w in pv["warnings"])

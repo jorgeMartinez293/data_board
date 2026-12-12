@@ -139,6 +139,8 @@ def prepare(spec: ChartSpec, df: pl.DataFrame) -> pl.DataFrame:
     Tras esto, ``y_columns(spec)`` dice cómo se llaman las columnas de valores
     (p. ej. 'count' cuando aggregate='count' o en histogramas)."""
     e, t = spec.encoding, spec.transform
+    if spec.analisis is not None:   # el test trabaja sobre la tabla entera (stats/ elige columnas y filtra nulos)
+        return df
     if spec.view:   # propiedades del dataset: la tabla es el perfil, no los datos
         df = profile_table(spec.view, df)
     needed = [c for c in [e.x, e.group, e.size, *e.y] if c] + [f.column for f in t.filters]

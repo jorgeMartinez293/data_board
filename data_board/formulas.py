@@ -12,7 +12,8 @@ Gramática (de menor a mayor precedencia)::
     no_expr     := "no" no_expr | comparacion
     comparacion := suma_expr ( ( "=" | "!=" | "<" | "<=" | ">" | ">=" ) suma_expr )?
     suma_expr   := producto ( ( "+" | "-" ) producto )*
-    producto    := unario ( ( "*" | "/" ) unario )*
+    producto    := potencia ( ( "*" | "/" ) potencia )*
+    potencia    := unario ( "^" unario )*        (como en una hoja de cálculo: -2^2 = 4, 2^3^2 = 64)
     unario      := "-" unario | atomo
     atomo       := NUMERO | "TEXTO" | nulo | columna | funcion "(" args ")" | "(" formula ")"
     columna     := nombre_simple | "[" cualquier nombre "]"
@@ -34,7 +35,10 @@ Funciones (pocas a propósito):
     dias_entre(a, b)     días de la fecha a a la fecha b (b − a); también vale fecha − fecha
     meses_entre(a, b)    meses cumplidos;  fecha + n / sumar_dias(f, n)  la fecha n días después
     entero(x)            parte entera hacia abajo;  abs(x) valor absoluto
+    contar() / contar(x) filas / filas con x no vacío;  contar_si(cond) filas que cumplen
+    suma_si(x, c) / media_si(x, c)  total / media de x en las filas que cumplen c
     unir(a, b, ...)      junta textos/números en un texto;  contiene(t, "trozo") sí/no sin mayúsculas
+    h_mm(minutos)        duración "H:MM" (90 -> "1:30");  mm_ss(segundos) "MM:SS"
     acumulado(x)         suma acumulada en el orden de las filas;  anterior(x) valor de la fila anterior
     años_entre(a, b)     años cumplidos de a a b (como una edad)
                          donde va una fecha vale un texto fijo "AAAA-MM-DD"
@@ -53,6 +57,8 @@ Uso::
         df = op.apply(df)         # y op.to_dict() va al historial de cambios del CSV
 """
 from __future__ import annotations
+
+import re
 
 import difflib
 import unicodedata
@@ -81,12 +87,13 @@ class FormulaError(ValueError):
 
 _ALIASES = {"×": "*", "·": "*", "÷": "/", "−": "-", "≠": "!=", "<>": "!=", "==": "=", "≤": "<=", "≥": ">="}
 _OPS2 = ("<=", ">=", "!=", "<>", "==")
-_OPS1 = "+-*/()<>=,;×·÷−≠≤≥"
-_KEYWORDS = {"y", "o", "no", "nulo"}
+_OPS1 = "+-*/()<>=,;×·÷−≠≤≥^"
+_KEYWORDS = {"y", "o", "no", "nulo", "verdadero", "falso"}
 FUNCTIONS = {"suma", "media", "redondear", "año", "mes", "dia", "trimestre", "año_mes", "dias_entre", "años_entre", "si",
              "dia_semana", "nombre_mes", "vacio", "si_vacio",
              "minimo", "maximo", "minutos", "hora_texto", "meses_entre", "sumar_dias", "entero",
-             "unir", "abs", "contiene", "acumulado", "anterior", "mm_ss"}
+             "unir", "abs", "contiene", "acumulado", "anterior", "mm_ss",
+             "contar", "contar_si", "suma_si", "media_si", "minutos_entre", "horas_entre", "h_mm"}
 _FN_ALIAS = {"anio": "año", "día": "dia", "anio_mes": "año_mes", "añomes": "año_mes", "días_entre": "dias_entre",
              "anios_entre": "años_entre", "día_semana": "dia_semana", "diasemana": "dia_semana",
              "vacío": "vacio", "si_vacío": "si_vacio",
@@ -253,8 +260,15 @@ class _Parser:
         return node
 
     def producto(self) -> Node:
-        node = self.unario()
+        node = self.potencia()
         while self.at_op("*", "/"):
+            t = self.take()
+            node = Node("bin", t.value, [node, self.potencia()], t.pos)
+        return node
+
+    def potencia(self) -> Node:
+        node = self.unario()
+        while self.at_op("^"):
             t = self.take()
             node = Node("bin", t.value, [node, self.unario()], t.pos)
         return node
@@ -278,6 +292,24 @@ class _Parser:
             return Node("str", t.value, pos=t.pos)
         if t.kind == "kw" and t.value == "nulo":
             return Node("null", pos=t.pos)
+        if t.kind == "kw" and t.value in ("verdadero", "falso"):
+            return Node("bool", t.value == "verdadero", pos=t.pos)
+        if t.kind == "kw" and t.value in ("y", "o") and self.at_op("("):
+            # y(a, b, ...) / o(a, b, ...) al estilo de una hoja de cálculo = a y b y ...
+            self.take()
+            self._nest()
+            args = [self.o_expr()]
+            while self.at_op(","):
+                self.take()
+                args.append(self.o_expr())
+            self.expect_op(")")
+            self.depth -= 1
+            if len(args) < 2:
+                raise FormulaError(f"{t.value}( ) necesita al menos dos condiciones", t.pos)
+            node = args[0]
+            for x in args[1:]:
+                node = Node("and" if t.value == "y" else "or", args=[node, x], pos=t.pos)
+            return node
         if t.kind == "col":
             return Node("col", t.value, pos=t.pos)
         if t.kind == "name":
@@ -330,7 +362,7 @@ def parse(src: str) -> Node:
 
 # ---------------------------------------------------------------- texto canónico (para el chat)
 
-_PREC = {"or": 1, "and": 2, "not": 3, "cmp": 4, "+": 5, "-": 5, "*": 6, "/": 6, "neg": 7}
+_PREC = {"or": 1, "and": 2, "not": 3, "cmp": 4, "+": 5, "-": 5, "*": 6, "/": 6, "neg": 7, "^": 8}
 _PRETTY = {"*": "×", "/": "÷", "-": "−", "!=": "≠", "<=": "≤", ">=": "≥"}
 
 
@@ -354,6 +386,8 @@ def to_text(node: Node, pretty: bool = True) -> str:
             return f"{q}{n.value}{q}"
         if k == "null":
             return "nulo"
+        if k == "bool":
+            return "verdadero" if n.value else "falso"
         if k == "col":
             return _colref(n.value)
         if k == "call":
@@ -444,6 +478,8 @@ class _Compiler:
             return _lit(n.value, TEXT)
         if k == "null":
             return _Typed(NULL, pl.lit(None), _FALSE, None, True)
+        if k == "bool":
+            return _lit(bool(n.value), BOOL)
         if k == "col":
             return self.column(n.value)
         if k == "neg":
@@ -498,6 +534,13 @@ class _Compiler:
             v = a.value - b.value
         elif n.value == "*":
             v = a.value * b.value
+        elif n.value == "^":
+            if b.is_literal and isinstance(b.const, (int, float)) and abs(b.const) > 100:
+                self.problems.append("el exponente de ^ es demasiado grande")
+            raw = a.value.cast(pl.Float64).pow(b.value.cast(pl.Float64))
+            bad = (raw.is_nan() | raw.is_infinite()).fill_null(False)
+            v = pl.when(bad).then(None).otherwise(raw)
+            err = err | bad
         else:
             if b.is_literal and b.const == 0:
                 self.problems.append("dividir entre 0 siempre da error")
@@ -522,6 +565,11 @@ class _Compiler:
                 return self.fail(f"«{lit_side.const}» no es una fecha; escríbela como \"AAAA-MM-DD\"")
             lit_side = _lit(d, DATE)
             a, b = (lit_side, b) if a.kind == TEXT else (a, lit_side)
+        if {a.kind, b.kind} == {BOOL, NUM}:
+            lit_side = a if a.kind == NUM else b
+            if lit_side.is_literal and lit_side.const in (0, 1):
+                lb = _lit(bool(lit_side.const), BOOL)
+                a, b = (lb, b) if a.kind == NUM else (a, lb)
         if a.kind != b.kind:
             return self.fail(f"no se puede comparar {a.kind} con {b.kind}")
         if a.kind in (TEXT, BOOL) and op not in ("=", "!="):
@@ -542,21 +590,27 @@ class _Compiler:
             return False
         return True
 
-    def _aggregate(self, n: Node, one, many) -> _Typed:
+    def _aggregate(self, n: Node, one, many, dates: bool = False) -> _Typed:
         if not self._nargs(n, 1, None):
             return self.fail_quiet()
         args = [self.compile(x) for x in n.args]
-        if not all([self.need(a, (NUM,), f"{n.value}()") for a in args]):
+        kind = NUM
+        if dates and any(a.kind == DATE for a in args):
+            # minimo/maximo también con fechas: la más antigua / la más reciente (un texto "AAAA-MM-DD" vale)
+            args = [self._as_date(a, x) for a, x in zip(args, n.args)]
+            kind = DATE
+        if not all([self.need(a, (kind,), f"{n.value}()") for a in args]):
             return self.fail_quiet()
         if len(args) == 1:
             # total de la columna: las filas con error no cuentan (son vacías), el resultado vale para todas
             a = args[0]
             clean = pl.when(a.error).then(None).otherwise(a.value)
-            return _Typed(NUM, one(clean), _FALSE)
+            return _Typed(kind, one(clean), _FALSE)
         err = args[0].error
         for a in args[1:]:
             err = err | a.error
-        return _Typed(NUM, many([a.value for a in args]), err)
+        vals = [a.value.cast(pl.Date) if kind == DATE else a.value for a in args]
+        return _Typed(kind, many(vals), err)
 
     def fn_suma(self, n: Node) -> _Typed:
         def many(vs):
@@ -565,10 +619,10 @@ class _Compiler:
         return self._aggregate(n, lambda v: v.sum(), many)
 
     def fn_minimo(self, n: Node) -> _Typed:
-        return self._aggregate(n, lambda v: v.min(), lambda vs: pl.min_horizontal(vs))
+        return self._aggregate(n, lambda v: v.min(), lambda vs: _null_if_any(vs, pl.min_horizontal(vs)), dates=True)
 
     def fn_maximo(self, n: Node) -> _Typed:
-        return self._aggregate(n, lambda v: v.max(), lambda vs: pl.max_horizontal(vs))
+        return self._aggregate(n, lambda v: v.max(), lambda vs: _null_if_any(vs, pl.max_horizontal(vs)), dates=True)
 
     def fn_minutos(self, n: Node) -> _Typed:
         """Minutos desde medianoche de una hora (columna de horas, texto "HH:MM" o fecha con hora)."""
@@ -586,6 +640,39 @@ class _Compiler:
             return self.fail_quiet()
         return _Typed(NUM, t.dt.hour().cast(pl.Int32) * 60 + t.dt.minute().cast(pl.Int32), err)
 
+    def fn_horas_entre(self, n: Node) -> _Typed:
+        """Como minutos_entre() pero en horas (con decimales)."""
+        m = self.fn_minutos_entre(n)
+        if m.kind != NUM:
+            return m
+        return _Typed(NUM, m.value / 60, m.error)
+
+    def fn_minutos_entre(self, n: Node) -> _Typed:
+        """Minutos de la hora a a la hora b (negativo si b es antes); pasa la medianoche si retrocede más de 12 h.
+
+        Con 4 argumentos (fecha_a, hora_a, fecha_b, hora_b) cuenta los días completos: viajes de varios días.
+        """
+        if len(n.args) == 4:
+            fa, fb = (self._as_date(self.compile(x), x) for x in (n.args[0], n.args[2]))
+            if not (self.need(fa, (DATE,), f"{n.value}() (1.er argumento: fecha)")
+                    & self.need(fb, (DATE,), f"{n.value}() (3.er argumento: fecha)")):
+                return self.fail_quiet()
+            ha, hb = (self.fn_minutos(Node("call", "minutos", [x], n.pos)) for x in (n.args[1], n.args[3]))
+            if NULL in (ha.kind, hb.kind):
+                return self.fail_quiet()
+            days = (fb.value.cast(pl.Date) - fa.value.cast(pl.Date)).dt.total_days()
+            return _Typed(NUM, days * 1440 + (hb.value - ha.value), fa.error | fb.error | ha.error | hb.error)
+        if not self._nargs(n, 2, 2):
+            self.problems.append(f"{n.value}(hora_a, hora_b) o {n.value}(fecha_a, hora_a, fecha_b, hora_b)")
+            return self.fail_quiet()
+        a, b = (self.fn_minutos(Node("call", "minutos", [x], n.pos)) for x in n.args)
+        if NULL in (a.kind, b.kind):
+            return self.fail_quiet()
+        d = b.value - a.value
+        # solo se entiende que pasa la medianoche si la "vuelta atrás" es de más de 12 h (21:00 -> 00:38);
+        # 10:00 -> 09:58 son -2 minutos (llegó antes), no 1438
+        return _Typed(NUM, pl.when(d < -720).then(d + 1440).otherwise(d), a.error | b.error)
+
     def fn_hora_texto(self, n: Node) -> _Typed:
         """Minutos desde medianoche -> "HH:MM" (pasada la medianoche vuelve a empezar: 1500 -> "01:00")."""
         if not self._nargs(n, 1, 1):
@@ -596,6 +683,39 @@ class _Compiler:
         m = x.value.round(0).cast(pl.Int64) % 1440
         txt = pl.format("{}:{}", (m // 60).cast(pl.String).str.zfill(2), (m % 60).cast(pl.String).str.zfill(2))
         return _Typed(TEXT, txt, x.error)
+
+    def fn_contar(self, n: Node) -> _Typed:
+        """contar() = número de filas; contar(x) = filas en las que x no está vacío."""
+        if not self._nargs(n, 0, 1):
+            return self.fail_quiet()
+        if not n.args:
+            return _Typed(NUM, pl.len(), _FALSE)
+        x = self.compile(n.args[0])
+        return _Typed(NUM, (x.value.is_not_null() & ~x.error.fill_null(False)).sum(), _FALSE)
+
+    def fn_contar_si(self, n: Node) -> _Typed:
+        if not self._nargs(n, 1, 1):
+            return self.fail_quiet()
+        c = self.compile(n.args[0])
+        if not self.need(c, (BOOL,), "contar_si()"):
+            return self.fail_quiet()
+        return _Typed(NUM, (c.value.fill_null(False) & ~c.error.fill_null(False)).sum(), _FALSE)
+
+    def _agg_if(self, n: Node, fn) -> _Typed:
+        if not self._nargs(n, 2, 2):
+            return self.fail_quiet()
+        x, c = (self.compile(a) for a in n.args)
+        ok = self.need(x, (NUM,), f"{n.value}()") & self.need(c, (BOOL,), f"la condición de {n.value}()")
+        if not ok:
+            return self.fail_quiet()
+        keep = c.value.fill_null(False) & ~c.error.fill_null(False) & ~x.error.fill_null(False)
+        return _Typed(NUM, fn(pl.when(keep).then(x.value)), _FALSE)
+
+    def fn_suma_si(self, n: Node) -> _Typed:
+        return self._agg_if(n, lambda v: v.sum())
+
+    def fn_media_si(self, n: Node) -> _Typed:
+        return self._agg_if(n, lambda v: v.mean())
 
     def fn_media(self, n: Node) -> _Typed:
         return self._aggregate(n, lambda v: v.mean(), lambda vs: pl.mean_horizontal(vs))
@@ -613,7 +733,9 @@ class _Compiler:
             digits = d.const
         if not self.need(x, (NUM,), "redondear()"):
             return self.fail_quiet()
-        return _Typed(NUM, x.value.cast(pl.Float64).round(digits), x.error)
+        v = x.value.cast(pl.Float64)
+        v = v + v.sign() * v.abs() * 1e-12  # 1.625 guardado como 1.62499999… redondea como lo haría una persona
+        return _Typed(NUM, v.round(digits, mode="half_away_from_zero"), x.error)
 
     def _as_date(self, x: _Typed, node: Node) -> _Typed:
         """Un texto fijo "AAAA-MM-DD" donde se espera una fecha se convierte en fecha."""
@@ -757,6 +879,17 @@ class _Compiler:
         txt = pl.format("{}:{}", (t // 60).cast(pl.String).str.zfill(2), (t % 60).cast(pl.String).str.zfill(2))
         return _Typed(TEXT, txt, x.error)
 
+    def fn_h_mm(self, n: Node) -> _Typed:
+        """Duración en minutos -> "H:MM" (horas sin ceros delante y sin dar la vuelta: 1505 -> "25:05")."""
+        if not self._nargs(n, 1, 1):
+            return self.fail_quiet()
+        x = self.compile(n.args[0])
+        if not self.need(x, (NUM,), "h_mm()"):
+            return self.fail_quiet()
+        t = x.value.round(0).cast(pl.Int64)
+        txt = pl.format("{}:{}", (t // 60).cast(pl.String), (t % 60).cast(pl.String).str.zfill(2))
+        return _Typed(TEXT, txt, x.error)
+
     def fn_abs(self, n: Node) -> _Typed:
         if not self._nargs(n, 1, 1):
             return self.fail_quiet()
@@ -838,6 +971,11 @@ class _Compiler:
         return _Typed(kind, v, err)
 
 
+def _null_if_any(vs: list[pl.Expr], v: pl.Expr) -> pl.Expr:
+    """Por fila, un dato vacío deja el resultado vacío (como en + - * /)."""
+    return pl.when(pl.any_horizontal([x.is_null() for x in vs])).then(None).otherwise(v)
+
+
 def _fold(s: str) -> str:
     s = unicodedata.normalize("NFKD", s.strip().lower())
     return "".join(ch for ch in s if not unicodedata.combining(ch)).replace(" ", "_")
@@ -853,8 +991,39 @@ class Compiled:
     error: pl.Expr          # True en las filas con error
 
 
+_PLAIN = re.compile(r"[^\W\d]\w*\Z")
+
+
+def bracket_columns(formula: str, columns) -> str:
+    """Pone corchetes a los nombres de columna con espacios o símbolos escritos sin ellos («Horas MO» -> [Horas MO]).
+
+    Solo toca el texto fuera de comillas y corchetes, y solo nombres EXACTOS del CSV, del más largo al más corto.
+    """
+    names = sorted((c for c in columns if not _PLAIN.match(c)), key=len, reverse=True)
+    if not names:
+        return formula
+    pat = re.compile("|".join(r"(?<![\w\[])" + re.escape(c) + (r"(?!\w)" if c[-1].isalnum() or c[-1] == "_" else "")
+                              for c in names))
+    out, i, n = [], 0, len(formula)
+    while i < n:
+        c = formula[i]
+        if c in "\"'[":
+            j = formula.find("]" if c == "[" else c, i + 1)
+            j = n - 1 if j < 0 else j
+            out.append(formula[i:j + 1])
+            i = j + 1
+            continue
+        j = i
+        while j < n and formula[j] not in "\"'[":
+            j += 1
+        out.append(pat.sub(lambda m: f"[{m.group(0)}]", formula[i:j]))
+        i = j
+    return "".join(out)
+
+
 def compile_formula(formula: str, schema: dict[str, pl.DataType] | pl.Schema) -> Compiled:
     """Parsea y valida contra las columnas del CSV. Lanza FormulaError con TODOS los problemas encontrados."""
+    formula = bracket_columns(formula, list(dict(schema)))
     tree = parse(formula)
     comp = _Compiler(dict(schema))
     t = comp.compile(tree)
@@ -865,6 +1034,161 @@ def compile_formula(formula: str, schema: dict[str, pl.DataType] | pl.Schema) ->
     err = t.error.fill_null(False)
     value = pl.when(err).then(None).otherwise(t.value)
     return Compiled(formula, to_text(tree), t.kind, comp.used, value, err)
+
+
+# ---------------------------------------------------------------- cálculo puntual (un solo valor)
+
+def format_value(v: Any) -> str:
+    """Número a la española (12.345,6), sin ceros sobrantes; fechas ISO; sí/no."""
+    if v is None:
+        return "vacío"
+    if isinstance(v, bool):
+        return "sí" if v else "no"
+    if isinstance(v, (int, float)):
+        if isinstance(v, float) and v != v:
+            return "vacío"
+        r = round(float(v), 4)
+        if r == int(r) and abs(r) < 1e15:
+            body = f"{int(r):,}"
+        else:
+            body = f"{r:,.4f}".rstrip("0").rstrip(".")
+        return body.replace(",", "_").replace(".", ",").replace("_", ".")
+    if isinstance(v, date):
+        return v.isoformat()
+    return str(v)
+
+
+_AGGS = {"suma", "media", "suma_si", "media_si", "contar", "contar_si", "minimo", "maximo"}
+_SPANS = {"dias_entre", "meses_entre", "años_entre", "minutos_entre", "horas_entre"}
+
+
+def _calc_warnings(df: pl.DataFrame, formula: str) -> list[str]:
+    """Avisos para que el modelo revise un cálculo puntual que ha salido bien sintácticamente.
+
+    - Dos agregados (suma(a) / suma(b), media(a) - media(b)...) que cuentan filas distintas porque una parte
+      tiene vacíos donde la otra tiene dato.
+    - Una diferencia de fechas u horas (dias_entre...) que da negativo en algunas filas.
+    """
+    try:
+        tree = parse(bracket_columns(formula, df.columns))
+    except FormulaError:
+        return []
+    aggs, spans = [], []
+
+    def walk(n: Node, inside_agg: bool, guarded: bool = False) -> None:
+        if n.kind == "call" and n.value in _SPANS and not guarded:
+            spans.append(n)
+        if n.kind == "call" and n.value in _AGGS and n.args and not inside_agg:
+            if n.value in ("suma_si", "media_si") or len(n.args) == 1:
+                aggs.append(n)
+                inside_agg = True
+        if n.kind == "bin" and n.value == "-" and len(n.args) == 2 and not guarded:
+            spans.append(n)  # fecha − fecha (se filtra abajo por tipo)
+        # dentro de maximo/minimo/abs/si o de una comparación el negativo ya está tratado
+        guarded = guarded or n.kind == "cmp" or (n.kind == "call" and n.value in ("maximo", "minimo", "abs", "si"))
+        for a in n.args or []:
+            walk(a, inside_agg, guarded)
+
+    walk(tree, False)
+    out: list[str] = []
+    comp = _Compiler(dict(df.schema))
+    masks = []
+    for n in aggs:
+        try:
+            v = comp.compile(n.args[0])
+            m = v.value.is_not_null() & ~v.error.fill_null(False)
+            if n.value in ("suma_si", "media_si") and len(n.args) > 1:
+                m = m & comp.compile(n.args[1]).value.fill_null(False)
+            masks.append((to_text(n), m))
+        except Exception:  # noqa: BLE001
+            continue
+    if len(masks) >= 2 and not comp.problems:
+        res = df.select([m.alias(f"m{i}") for i, (_, m) in enumerate(masks)])
+        cols = [res[f"m{i}"] for i in range(len(masks))]
+        for i in range(len(cols)):
+            for j in range(i + 1, len(cols)):
+                k = int((cols[i] != cols[j]).sum())
+                if k:
+                    out.append(f"«{masks[i][0]}» y «{masks[j][0]}» no usan las mismas filas ({k} fila(s) cuentan en una "
+                               f"parte y en la otra no, por vacíos o condiciones). Si el usuario pide ignorar las filas "
+                               f"sin un dato, aplica la MISMA condición a todas las partes (suma_si(x, no vacio(col))); "
+                               f"si no, déjalo así")
+    for n in spans:
+        try:
+            t = comp.compile(n)
+        except Exception:  # noqa: BLE001
+            continue
+        if t.kind != NUM or (n.kind == "bin" and not any(
+                comp.compile(a).kind == DATE for a in n.args)):
+            continue
+        neg = df.select((t.value < 0).fill_null(False).sum()).item()
+        if neg:
+            out.append(f"«{to_text(n)}» da negativo en {neg} fila(s): revisa el orden (desde, hasta) y si esas filas "
+                       f"deben contar (p. ej. solo retrasos: maximo(0, …) o una condición > 0)")
+    return list(dict.fromkeys(out))
+
+
+def literal_warnings(df: pl.DataFrame, formula: str) -> list[str]:
+    """Comparaciones columna = "texto" en las que ese texto no aparece nunca en la columna (p. ej. "Master 40"
+    cuando el CSV dice "Máster 40"): casi seguro un error de escritura; se sugiere el valor parecido."""
+    try:
+        tree = parse(bracket_columns(formula, df.columns))
+    except FormulaError:
+        return []
+    pairs = []
+
+    def walk(n: Node) -> None:
+        if n.kind == "cmp" and n.value in ("=", "!=") and len(n.args) == 2:
+            a, b = n.args
+            if a.kind == "str" and b.kind == "col":
+                a, b = b, a
+            if a.kind == "col" and b.kind == "str":
+                pairs.append((a.value, b.value))
+        for x in n.args or []:
+            walk(x)
+
+    walk(tree)
+    out = []
+    for col, lit in pairs:
+        name = col if col in df.columns else next((c for c in df.columns if _fold(c) == _fold(col)), None)
+        if name is None or df[name].dtype != pl.String:
+            continue
+        vals = [v for v in df[name].drop_nulls().unique().to_list()]
+        if lit in vals:
+            continue
+        folded = {_fold(v): v for v in vals}
+        near = folded.get(_fold(lit)) or next(iter(difflib.get_close_matches(lit, vals, n=1, cutoff=0.75)), None)
+        hint = f"; ¿quisiste decir «{near}»?" if near else f" (valores: {', '.join(map(str, vals[:8]))})"
+        out.append(f"el texto «{lit}» no aparece nunca en «{name}»{hint}")
+    return out
+
+
+def _ref(c: str) -> str:
+    return c if _PLAIN.match(c) else f"[{c}]"
+
+
+def calculate(df: pl.DataFrame, formula: str, name: str = "") -> dict:
+    """Evalúa una fórmula que da UN valor (totales, medias, contar_si...). No cambia el CSV.
+
+    Devuelve {"ok", "problems", "value", "kind", "canonical", "columns", "summary"}; summary es la línea para
+    mostrar bajo la respuesta: «Cálculo: margen medio = suma(ventas − coste) ÷ suma(ventas) × 100 → 23,4».
+    """
+    try:
+        c = compile_formula(formula, df.schema)
+    except FormulaError as e:
+        return {"ok": False, "problems": e.problems, "formula": formula}
+    res = df.select(c.value.alias("v"), c.error.alias("e"))
+    if res.height != 1 and df.height != 1:
+        return {"ok": False, "formula": formula, "problems": [
+            "la fórmula da un valor por fila y aquí hace falta UN solo valor: envuelve la parte por fila en "
+            "suma(), media(), minimo(), maximo(), contar_si(), suma_si() o media_si()"]}
+    value, err = res["v"][0], bool(res["e"][0])
+    if err:
+        return {"ok": False, "formula": formula, "problems": ["el cálculo divide entre 0"]}
+    label = f"{name} = " if name else ""
+    return {"ok": True, "problems": [], "value": value, "kind": c.kind, "canonical": c.canonical,
+            "columns": c.columns, "formula": formula, "warnings": literal_warnings(df, formula) + _calc_warnings(df, formula),
+            "summary": f"Cálculo: {label}{c.canonical} → {format_value(value)}"}
 
 
 # ---------------------------------------------------------------- operación (para el historial de cambios)
@@ -1010,6 +1334,7 @@ def preview(df: pl.DataFrame, op: FormulaOp, n: int = 5) -> dict:
         warnings.append("todas las filas salen vacías")
     elif res.height and errors == res.height:
         warnings.append("todas las filas dan error")
+    warnings += literal_warnings(df, op.formula)
     if op.replace and op.column not in c.columns:
         warnings.append(f"se sustituye «{op.column}» por completo (su valor actual se pierde hasta deshacer)")
 
@@ -1040,7 +1365,7 @@ def prompt_help(schema: dict[str, pl.DataType] | pl.Schema) -> str:
     cols = ", ".join(f"{_colref(c)} ({_kind_of(t)})" for c, t in dict(schema).items())
     return (
         "LENGUAJE DE FÓRMULAS (no es Python ni Excel; solo esto):\n"
-        "- columnas, números con punto decimal, \"texto\", nulo, + - * / ( ), comparaciones = != < <= > >=, y / o / no\n"
+        "- columnas, números con punto decimal, \"texto\", nulo, + - * / ^ ( ) (a ^ 2 = a al cuadrado), comparaciones = != < <= > >=, y / o / no\n"
         "- cuentas dentro de la MISMA fila: + - * / y paréntesis (a * b + c). minimo(a, b) y maximo(a, b) = el "
         "menor / mayor de esos valores en la fila; media(a, b, c) = media de esos valores en la fila\n"
         "- con UNA sola columna o expresión, suma(x), media(x), minimo(x), maximo(x) dan el total / media / mínimo "
@@ -1049,12 +1374,19 @@ def prompt_help(schema: dict[str, pl.DataType] | pl.Schema) -> str:
         "solo si piden años/meses \"cumplidos\", unidades \"completas\" o truncar\n"
         "- fechas: año(f), mes(f), dia(f), trimestre(f), año_mes(f) -> \"AAAA-MM\", dia_semana(f) -> \"lunes\", "
         "nombre_mes(f) -> \"enero\", dias_entre(desde, hasta), "
-        "años_entre(desde, hasta) = años cumplidos, meses_entre(desde, hasta) = meses cumplidos, "
+        "años_entre(desde, hasta) = años cumplidos, meses_entre(desde, hasta) = meses cumplidos (en los *_entre "
+        "va primero la fecha ANTERIOR: dias_entre(entrada, salida)), "
         "fecha + n = fecha n días después (o sumar_dias(f, n)); una fecha fija se escribe \"2026-12-31\"\n"
         "- horas del día: minutos(h) = minutos desde medianoche de una hora \"HH:MM\"; hora_texto(m) = minutos -> "
         "\"HH:MM\" (pasada la medianoche sigue en 00:00). Ej.: hora de fin = hora_texto(minutos(inicio) + duracion_min); "
-        "mm_ss(segundos) -> \"MM:SS\" (duraciones)\n"
+        "minutos_entre(inicio, fin) = duración en minutos entre dos horas (aunque pase la medianoche); "
+        "si hay fecha y hora por separado (viajes de varios días): minutos_entre(fecha_ini, hora_ini, fecha_fin, "
+        "hora_fin); horas_entre(...) igual pero en horas\n"
+        "- minimo(f) / maximo(f) también con fechas: la más antigua / reciente; maximo(f, \"2026-07-01\") por fila; "
+        "duraciones como texto: h_mm(minutos) -> \"1:05\", mm_ss(segundos) -> \"MM:SS\"\n"
         "- si(condición, valor_si, valor_no); se pueden anidar\n"
+        "- contar() = número de filas; contar_si(cond) = filas que cumplen; suma_si(x, cond) y media_si(x, cond) "
+        "= total / media de x solo en las filas que cumplen cond\n"
         "- abs(x); unir(a, \" - \", b) junta textos o números en un texto; contiene(texto, \"trozo\") -> sí/no\n"
         "- en el orden de las filas: acumulado(x) = suma acumulada; anterior(x) = valor de la fila anterior "
         "(variación = x - anterior(x))\n"

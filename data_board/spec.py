@@ -21,11 +21,11 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-ChartType = Literal["bar", "line", "area", "scatter", "pie", "histogram"]
+ChartType = Literal["bar", "line", "area", "scatter", "pie", "histogram", "analisis"]
 AggFunc = Literal["sum", "mean", "median", "count", "min", "max"]
 TimeBucket = Literal["day", "week", "month", "quarter", "year"]
 Easing = Literal[
@@ -134,6 +134,13 @@ class Animation(_Strict):
 
 
 # ------------------------------------------------------------------- spec
+class Analisis(_Strict):
+    """Gráfico de un test estadístico (stats/): la petición al motor y cuál de los gráficos de su catálogo."""
+
+    peticion: dict[str, Any] = Field(description="Petición al motor estadístico: {'test': ..., 'col': ...}.")
+    grafico: str = Field(description="Id del gráfico en el catálogo del test (histograma_normal, qq...).")
+
+
 class ChartSpec(_Strict):
     version: Literal[1] = 1
     type: ChartType
@@ -143,7 +150,8 @@ class ChartSpec(_Strict):
     view: Literal["nulos", "distintos"] | None = Field(
         None, description="Propiedades del dataset en vez de sus datos: una fila por columna del CSV, con las columnas "
                           "'columna' y el nombre de la vista (nulos o valores distintos por columna).")
-    encoding: Encoding
+    analisis: Analisis | None = Field(None, description="Solo con type='analisis': el test y su gráfico.")
+    encoding: Encoding = Field(default_factory=Encoding)
     transform: Transform = Field(default_factory=Transform)
     style: Style = Field(default_factory=Style)
     animation: Animation = Field(default_factory=Animation)
@@ -151,6 +159,10 @@ class ChartSpec(_Strict):
     @model_validator(mode="after")
     def _check_by_type(self) -> "ChartSpec":
         e, t, agg = self.encoding, self.type, self.transform.aggregate
+        if (t == "analisis") != (self.analisis is not None):
+            raise ValueError("type 'analisis' va siempre con el campo analisis (y solo él)")
+        if t == "analisis":
+            return self
         if not e.x:
             raise ValueError(f"'{t}' necesita encoding.x")
         if self.view and (e.x != "columna" or e.y != [self.view]):
@@ -186,6 +198,9 @@ def json_schema() -> str:
 def chart_key(spec: "ChartSpec") -> str:
     """Identidad de lo que MUESTRA un gráfico: tipo, columnas, agregación, cubo temporal y filtros. Orden, límite,
     estilo y título no cuentan: «importe medio por producto» y «mean de importe por producto» son el mismo gráfico."""
+    if spec.analisis is not None:
+        pet = {k: v for k, v in spec.analisis.peticion.items() if k != "pregunta" and v is not None}
+        return json.dumps(["analisis", sorted(pet.items(), key=lambda kv: kv[0]), spec.analisis.grafico], default=str)
     e, t = spec.encoding, spec.transform
     flt = sorted(f.model_dump_json() for f in t.filters)
     return json.dumps([spec.type, spec.view, e.x, sorted(e.y), e.group, e.size, t.aggregate, t.time_bucket, flt])
