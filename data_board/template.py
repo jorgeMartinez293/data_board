@@ -27,6 +27,8 @@ from typing import Any
 from .board import ACTION_SIZES
 from .profile import Dataset
 from .queries import query_schema
+from .stats.catalogo import esquema as stats_schema
+from .stats.enlace import MAX_TESTS
 
 TYPES = ["bar", "line", "area", "scatter", "pie", "histogram"]
 AGGS = ["sum", "mean", "median", "count", "min", "max"]
@@ -106,11 +108,19 @@ def response_schema(ds: Dataset, board_ids: list[str] | None = None) -> dict:
             "charts": {"type": "array", "maxItems": MAX_CHARTS, "items": chart_template_schema(ds)},
             "actions": actions_schema(board_ids),
             "queries": query_schema(ds),
+            "tests": tests_schema(ds),
             "analyze": {"type": "boolean"},
         },
         "required": ["charts", "analyze"],
         "additionalProperties": False,
     }
+
+
+def tests_schema(ds: Dataset) -> dict:
+    """Bloque [STATS]: tests del catálogo con columnas reales como enum (sin «pregunta»: la pone el programa)."""
+    item = stats_schema([c.name for c in ds.columns])
+    item["properties"].pop("pregunta", None)
+    return {"type": "array", "maxItems": MAX_TESTS, "items": item}
 
 
 def suggestions_schema() -> dict:

@@ -16,7 +16,6 @@
   const payloads = {};         // id -> payload (se reciben una sola vez)
   const cards = new Map();     // id -> { el, renderer, title, sub }
   const pending = new Set();   // ids ya creados en Python pero aún "en cola" para mostrarse
-  const unseen = new Set();    // pestañas con novedad
   let busy = false, dataset = null, PHASES = {};
   // Mismo modelo que board.py (SIZES): [columnas, filas] en la rejilla 6×2. xl = pantalla completa.
   // El tamaño se cambia arrastrando los bordes de la tarjeta (el menú ⋯ ya no lo lleva).
@@ -224,8 +223,8 @@
     board = res.board;
     res.new.forEach((c) => {
       payloads[c.id] = c.payload;
-      if (board.layout === "tabs" && c.id !== board.active) unseen.add(c.id);
     });
+    hv.add(res.historial);               // el histórico recibe también los nuevos (si se está viendo, se apilan arriba)
     renderBoard();                       // un único reparto: los nuevos entran uno tras otro y el resto se recoloca
     const queue = sleep(res.new.length * 140 + DUR);
 
@@ -361,7 +360,7 @@
   function visibleIds() {
     const shown = board.charts.map((c) => c.id).filter((id) => !pending.has(id));
     if (board.layout === "data") return [];
-    return board.layout === "tabs" ? shown.filter((id) => id === board.active) : shown;
+    return board.layout === "tabs" ? [] : shown;   // «tabs» = histórico: el tablero se esconde
   }
 
   // Cabecera: título (con chincheta si está fijado) y subtítulo apilados, leyenda de las series y dos controles:
@@ -439,7 +438,9 @@
     menu.innerHTML = item("ask", "ask", "Preguntar sobre este gráfico") + "<hr>" +
       item("replay", "replay", "Repetir animación") +
       item("pin", "pin", m.pinned ? "Desfijar" : "Fijar") + "<hr>" +
-      item("copy", "img", "Copiar como imagen") + item("save", "download", "Guardar imagen…") +
+      item("copy", "img", "Copiar como imagen") +
+      (c.renderer && c.renderer.hasCard() ? item("copycard", "img", "Copiar con las cifras") : "") +
+      item("save", "download", "Guardar imagen…") +
       item("data", "table", "Ver datos") + item("spec", "code", "Ver especificación") +
       "<hr>" + item("close", "x", "Quitar", "", "danger");
     menu.addEventListener("click", (ev) => {
@@ -452,6 +453,7 @@
       else if (act === "replay") c.renderer && c.renderer.replay();
       else if (act === "pin") togglePin(id);
       else if (act === "copy") copyImage(id);
+      else if (act === "copycard") copyImage(id, true);
       else if (act === "save") saveImage(id, m.title);
       else if (act === "data") showChartData(id);
       else if (act === "spec") showChartSpec(id);
@@ -467,6 +469,7 @@
     const plot = $(".plot", c.el);
     c.renderer = makeRenderer(plot, {
       embedded: true,
+      key: ((workspaces.find((w) => w.active) || {}).id || "") + ":" + id,   // la tarjeta fijada se recuerda por gráfico
       onError(err) {
         let box = $(".card-err", c.el);
         if (!box) { box = document.createElement("div"); box.className = "card-err"; $(".card-b", c.el).appendChild(box); }
@@ -561,23 +564,23 @@
     if (want.some((el, i) => inGrid[i] !== el)) want.forEach((el) => stage.appendChild(el));
 
     // Rejilla FIJA 6×2 (sin scroll, máximo 6 gráficos): Python calcula dónde va cada uno (board.places()).
-    const tabs = board.layout === "tabs";
-    stage.style.setProperty("--cols", tabs ? 1 : 6);
-    stage.style.setProperty("--rows", tabs ? 1 : 2);
+    const hist = board.layout === "tabs";   // histórico: pila de gráficos aparte (hv), el tablero no se toca
+    stage.style.setProperty("--cols", 6);
+    stage.style.setProperty("--rows", 2);
     board.charts.forEach((m) => {
       const c = cards.get(m.id);
       if (!c) return;
       const p = m.place;
       // En pantalla completa ocupa la rejilla entera: un hijo absoluto de un grid usa su área como caja,
       // así que con su sitio de siempre solo «llenaba» su hueco.
-      const full = !tabs && board.focus === m.id;
-      c.el.style.gridColumn = full ? "1 / -1" : !tabs && p ? `${p[0] + 1} / span ${p[2]}` : "";
-      c.el.style.gridRow = full ? "1 / -1" : !tabs && p ? `${p[1] + 1} / span ${p[3]}` : "";
+      const full = board.focus === m.id;
+      c.el.style.gridColumn = full ? "1 / -1" : p ? `${p[0] + 1} / span ${p[2]}` : "";
+      c.el.style.gridRow = full ? "1 / -1" : p ? `${p[1] + 1} / span ${p[3]}` : "";
     });
 
     // Huecos que deja un tamaño pedido (Python los da en board.free): espacio libre punteado.
     stage.querySelectorAll(".free").forEach((el) => el.remove());
-    if (!tabs && !board.focus && Array.isArray(board.free)) board.free.forEach((f) => {
+    if (!board.focus && Array.isArray(board.free)) board.free.forEach((f) => {
       const el = document.createElement("div");
       el.className = "free";
       el.style.gridColumn = `${f[0] + 1} / span ${f[2]}`;
@@ -592,20 +595,20 @@
       if (!c || c.el.hidden) return;
       if (c.fresh) { c.fresh = false; enter(c, m.id, k++); return; }
       const from = first.get(m.id), to = c.el.getBoundingClientRect();
-      if (from && moved(from, to) && !tabs) flip(c, m.id, from, to);
+      if (from && moved(from, to)) flip(c, m.id, from, to);
       else if (!c.el.classList.contains("entering")) ensureRenderer(m.id);   // (si está entrando, se dibuja al terminar)
     });
     const dataView = board.layout === "data";
-    stage.hidden = dataView;
-    stage.classList.toggle("tabs", tabs);
+    stage.hidden = dataView || hist;
     // Con 1 gráfico (ocupa todo) o 6 (todos pequeños) no hay otro reparto posible: sin asas de tamaño.
     stage.classList.toggle("no-rz", !Object.values(board.fits || {}).some((f) => f.length > 1));
     $("#datav").hidden = !dataView;
     if (dataView) dv.show(); else dv.hide();
-    $("#empty").classList.toggle("show", board.charts.length === 0 && !dataView);
+    $("#histv").hidden = !hist;
+    if (hist) hv.show(); else hv.hide();
+    $("#empty").classList.toggle("show", board.charts.length === 0 && !dataView && !hist);
     document.querySelectorAll("#layout-seg button").forEach((b) => b.classList.toggle("on", b.dataset.layout === board.layout));
     moveSegPill();
-    renderTabs();
   }
 
   function moveSegPill() {
@@ -617,33 +620,6 @@
   }
   window.addEventListener("resize", moveSegPill);
 
-  function renderTabs() {
-    const bar = $("#tabbar");
-    bar.hidden = board.layout !== "tabs" || board.charts.length === 0;
-    bar.textContent = "";
-    board.charts.forEach((m) => {
-      if (pending.has(m.id)) return;
-      const t = document.createElement("div");
-      t.className = "tab" + (m.id === board.active ? " on" : "");
-      const dot = unseen.has(m.id) ? '<span class="dot"></span>' : "";
-      t.innerHTML = dot + '<span class="n"></span><span class="x" title="Quitar">' + ic("x") + "</span>";
-      $(".n", t).textContent = m.title;
-      t.onclick = async (ev) => {
-        if (ev.target.closest(".x")) return removeChart(m.id);
-        switchTab(m.id);
-      };
-      bar.appendChild(t);
-    });
-  }
-
-  async function switchTab(id) {
-    if (board.active === id) return;
-    unseen.delete(id);
-    board = (await api().set_active(id)).board;
-    renderBoard();
-    const c = cards.get(id);
-    if (c && c.renderer) c.renderer.replay();   // al entrar en una pestaña se vuelve a animar
-  }
   async function toggleMax(id) {
     board = (await api().set_focus(board.focus === id ? null : id)).board;
     renderBoard();
@@ -661,14 +637,12 @@
   async function removeChart(id) {
     board = (await api().remove_chart(id)).board;
     delete payloads[id];
-    unseen.delete(id);
     renderBoard();
   }
 
   async function setLayout(layout) {
     board = (await api().set_layout(layout)).board;
     renderBoard();
-    if (layout === "tabs" && board.active && cards.get(board.active)) cards.get(board.active).renderer.replay();
   }
 
   // ------------------------------------------------- preguntar sobre un gráfico / imagen / datos
@@ -679,10 +653,10 @@
     $("#cite-t").textContent = c ? c.title : "";
     if (c) $("#input").focus();
   }
-  async function copyImage(id) {
+  async function copyImage(id, conCifras) {
     const c = cards.get(id);
     if (!c || !c.renderer) return;
-    const res = await api().copy_image(c.renderer.image());
+    const res = await api().copy_image(c.renderer.image(!!conCifras));
     if (res && !res.ok) showLlmError(res.error, false);
     else addMsg("sys", "Imagen copiada al portapapeles.");
   }
@@ -846,10 +820,10 @@
     if ("model" in st) setModelTitle(st.model, st.base_url);
     workspaces = st.workspaces || [];
     dv.reset();
+    hv.reset();
     cards.forEach((c) => { if (c.renderer) c.renderer.dispose(); c.el.remove(); });
     cards.clear();
     pending.clear();
-    unseen.clear();
     Object.keys(payloads).forEach((k) => delete payloads[k]);
     Object.assign(payloads, st.payloads || {});
     board = st.board;
@@ -946,6 +920,83 @@
     addMsg("sys", "Guardado en " + res.path + ".");
   }
 
+
+  // ------------------------------------------------- histórico (layout «tabs»): pila de gráficos, el más nuevo primero
+  // Python lo guarda con el chat de cada CSV y lo reconstruye sin recalcular. Aquí solo se dibuja; el agente no lo organiza.
+  const hv = (() => {
+    const list = $("#hv-list"), scroller = $("#hv-scroll"), empty = $("#hv-empty");
+    const items = new Map();   // id -> { el, renderer, payload }
+    let loaded = false, dirty = true, shown = false, seq = 0, total = 0;
+    const fmt = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) draw(e.target.dataset.id); }),
+                                        { root: scroller, rootMargin: "200px" });
+
+    function draw(id) {   // el gráfico se dibuja al acercarse a la vista (el histórico puede tener cientos)
+      const it = items.get(id);
+      if (!it || it.renderer || !it.payload) return;
+      const wsId = (workspaces.find((w) => w.active) || {}).id || "";
+      it.renderer = makeRenderer($(".plot", it.el), {
+        embedded: true, key: wsId + ":h:" + id,
+        onError(err) { it.el.classList.add("hv-bad"); $(".hv-err", it.el).textContent = err.title + "\n" + err.detail; },
+        onOk() { it.el.classList.remove("hv-bad"); },
+        onLegend(its) { renderLegend({ el: it.el }, its); },
+      });
+      it.renderer.draw(it.payload);
+    }
+    function makeItem(e) {
+      const el = document.createElement("div");
+      el.className = "card hv-card" + (e.stale ? " stale" : "");
+      el.dataset.id = e.id;
+      el.innerHTML = `<div class="card-h"><div class="tt"><div class="t"><span></span><em class="hv-stale" title="El CSV cambió desde que se hizo este gráfico (p. ej. se limpió). Se ve tal como era." hidden>desactualizado</em></div><div class="s"></div></div>
+        <div class="lg"></div><time class="hv-time"></time></div>
+        <div class="card-b"><div class="plot"></div><div class="hv-err card-err"></div></div>`;
+      $(".t span", el).textContent = e.title;
+      $(".s", el).textContent = e.subtitle || "";
+      $(".hv-stale", el).hidden = !e.stale;
+      if (e.ts) $(".hv-time", el).textContent = fmt.format(new Date(e.ts * 1000));
+      el.addEventListener("click", (ev) => {
+        const lg = ev.target.closest(".lg button");
+        const it = items.get(e.id);
+        if (lg && it && it.renderer) { lg.classList.toggle("off"); it.renderer.toggleSeries(lg.dataset.name); }
+      });
+      const it = { el, renderer: null, payload: e.payload };
+      if (!e.payload) { el.classList.add("hv-bad"); $(".hv-err", el).textContent = "No se pudo reconstruir este gráfico."; }
+      items.set(e.id, it);
+      io.observe(el);
+      return el;
+    }
+    function sync() { total = items.size; empty.hidden = total > 0; }
+    function clear() {
+      items.forEach((it) => { io.unobserve(it.el); if (it.renderer) it.renderer.dispose(); it.el.remove(); });
+      items.clear();
+      sync();
+    }
+    async function load() {
+      const my = ++seq;
+      let res;
+      try { res = await api().get_historial(); } catch (e) { return; }
+      if (my !== seq || !res || !res.ok) return;
+      clear();
+      (res.items || []).forEach((e) => list.appendChild(makeItem(e)));   // ya viene del más nuevo al más viejo
+      loaded = true; dirty = false;
+      sync();
+      if (shown) renderBoard();
+    }
+    return {
+      count: () => total,
+      show() { shown = true; if (dirty || !loaded) load(); },
+      hide() { shown = false; },
+      reset() { seq++; loaded = false; dirty = true; clear(); },
+      // gráficos nuevos de un turno (del más viejo al más nuevo en la lista del turno): se apilan arriba
+      add(news) {
+        if (!news || !news.length) return;
+        if (!loaded) { dirty = true; return; }
+        news.slice().reverse().forEach((e) => { if (!items.has(e.id)) list.prepend(makeItem(e)); });
+        sync();
+        if (shown) scroller.scrollTo({ top: 0, behavior: "smooth" });
+      },
+    };
+  })();
   // ------------------------------------------------- vista «Datos»: la tabla del CSV, a páginas de 200 filas
   const dv = (() => {
     const PAGE = 200;
@@ -1315,7 +1366,7 @@
       else if (/^[1-6]$/.test(k)) {
         const ids = board.charts.map((c) => c.id).filter((id) => !pending.has(id));
         const id = ids[Number(k) - 1];
-        if (id) { ev.preventDefault(); if (board.layout === "tabs") switchTab(id); else toggleMax(id); }
+        if (id) { ev.preventDefault(); toggleMax(id); }
       }
     });
 

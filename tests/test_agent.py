@@ -57,7 +57,7 @@ def test_schema_pins_columns_as_enums_per_dataset():
     assert props["x"]["enum"] == ["fecha", "region", "producto", "unidades", "importe"]
     assert props["y"]["enum"] == ["unidades", "importe"]  # y solo admite numéricas
     assert props["group"]["enum"] == ["region", "producto"]  # group solo categóricas
-    assert len(str(response_schema(ds))) < 3500  # compacto (incluye acciones y consultas)
+    assert len(str(response_schema(ds))) < 5200  # compacto (incluye acciones, consultas y tests)
 
 
 def test_to_draft_expands_flat_template():
@@ -384,7 +384,7 @@ def test_profile_has_fixed_budget_for_wide_and_huge_csv(tmp_path):
     ds = load_dataset(tmp_path / "ancho.csv")
     txt = profile_text(ds)
     assert len(txt) < 8000 and "columnas más" in txt and len(ds.columns) == 400
-    assert len(system_prompt(ds)) < 12000           # el prompt NO crece con el nº de columnas
+    assert len(system_prompt(ds)) < 15500           # el prompt NO crece con el nº de columnas (el catálogo de tests suma ~2 KB fijos)
     schema = response_schema(ds)["properties"]["charts"]["items"]["properties"]
     assert schema["x"] == {"type": "string"}        # >150 columnas: sin enum gigante (se valida después)
 

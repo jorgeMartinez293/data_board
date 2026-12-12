@@ -69,7 +69,12 @@ def _series_list(spec: ChartSpec, df: pl.DataFrame) -> tuple[list, list[tuple[st
     return cats, out
 
 
-def build_payload(spec: ChartSpec, df: pl.DataFrame) -> dict:
+def build_payload(spec: ChartSpec, df: pl.DataFrame, raw: pl.DataFrame | None = None) -> dict:
+    """``raw`` (opcional) es la tabla original sin preparar: con ella la tarjeta de cifras puede dar n, nulos,
+    media... de la columna (histogramas, barras)."""
+    if spec.analisis is not None:   # gráfico de un test: lo dibuja stats/ (import tardío: stats importa builder)
+        from .stats.enlace import payload as payload_analisis
+        return payload_analisis(spec, raw if raw is not None else df)
     st, an = spec.style, spec.animation
     theme = THEME[st.theme]
     palette = st.palette or PALETTE[st.theme]
@@ -117,7 +122,26 @@ def build_payload(spec: ChartSpec, df: pl.DataFrame) -> dict:
     option["animation"] = an.enabled
     option["animationDuration"] = an.duration_ms
     option["animationEasing"] = anim["easing"]
-    return {"option": option, "theme": theme, "anim": anim}
+    payload = {"option": option, "theme": theme, "anim": anim}
+    tarjeta = _tarjeta(spec, df, raw)
+    if tarjeta:
+        payload["tarjeta"] = tarjeta
+    return payload
+
+
+def _tarjeta(spec: ChartSpec, df: pl.DataFrame, raw: pl.DataFrame | None) -> dict | None:
+    """Tarjeta de cifras del gráfico (stats/tarjeta.py). Si scipy no está, el gráfico sale sin ella."""
+    if spec.view:   # propiedades del dataset (nulos/distintos por columna): sin cifras que resumir
+        return None
+    try:
+        from .stats.tarjeta import tarjeta_grafico
+    except Exception:  # noqa: BLE001
+        return None
+    if raw is not None and spec.transform.filters:
+        from .data import _filter_expr
+        for f in spec.transform.filters:
+            raw = raw.filter(_filter_expr(f))
+    return tarjeta_grafico(spec, df, raw)
 
 
 # --------------------------------------------------------------- por tipo

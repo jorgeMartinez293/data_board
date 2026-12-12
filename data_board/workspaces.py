@@ -8,6 +8,8 @@ Todo vive en ``~/.data_board/workspaces/<id>/`` (o ``$DATA_BOARD_HOME/workspaces
     board.json     gráficos (specs, tamaños, fijados, vista) sin payloads: se recalculan al abrir
     chat.json      la conversación tal y como se ve en la ventana
     history.json   el historial compacto que el agente manda al modelo (contexto de las preguntas siguientes)
+    familia.json   contrastes de la conversación (corrección de falsos descubrimientos, Benjamini-Hochberg)
+    historial.json histórico de gráficos (modo pestañas: pila, el más nuevo primero)
     chats/         conversaciones anteriores (al pulsar «Nueva conversación» no se borra nada)
 
 ``index.json`` (en la carpeta workspaces) guarda qué espacios están abiertos, en qué orden, y cuál está activo.
@@ -147,7 +149,8 @@ class WorkspaceStore:
     def save_part(self, ws_id: str, part: str, data: Any) -> None:
         _write_json(self.dir(ws_id) / f"{part}.json", data)
 
-    def archive_chat(self, ws_id: str, chat: list, history: list) -> None:
+    def archive_chat(self, ws_id: str, chat: list, history: list, extra: dict | None = None) -> None:
+        """``extra``: lo demás que pertenece a la conversación (familia de contrastes, histórico de gráficos)."""
         if chat:
             _write_json(self.dir(ws_id) / "chats" / f"{time.strftime('%Y%m%d-%H%M%S')}.json",
-                        {"chat": chat, "history": history})
+                        {"chat": chat, "history": history, **(extra or {})})

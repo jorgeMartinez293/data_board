@@ -20,7 +20,7 @@ WEB_DIR = Path(__file__).parent / "web"
 
 def payload_from_spec(spec: ChartSpec, base_dir: Path) -> dict:
     df = load_frame(spec.source, base_dir)
-    return build_payload(spec, prepare(spec, df))
+    return build_payload(spec, prepare(spec, df), df)
 
 
 def payload_from_file(spec_path: str | Path) -> dict:
@@ -61,6 +61,8 @@ def export_html(payload: dict, out: str | Path) -> Path:
         "<script>" + (WEB_DIR / "chart.js").read_text(encoding="utf-8") + "</script>\n"
         "<script>window.renderChart(" + json.dumps(payload).replace("</", "<\\/") + ");</script>"
     )
+    html = html.replace('<link rel="stylesheet" href="stats.css">',
+                        "<style>" + (WEB_DIR / "stats.css").read_text(encoding="utf-8") + "</style>")
     html = html.replace('<script src="echarts.min.js"></script>', "").replace(
         '<script src="chart.js"></script>', inline
     )
