@@ -9,6 +9,7 @@ import pytest
 from data_board.agent import ChartAgent, auto_queries, mentioned_columns, merge_queries, table_digest
 from data_board.data import prepare
 from data_board.facts import chart_facts
+from data_board.stats.formato import num
 from data_board.llm import LLMClient
 from data_board.profile import load_dataset
 from data_board.quality import quality_issues, quality_text
@@ -159,7 +160,7 @@ def test_facts_for_categories_are_exact(ventas):
     total = df["importe"].sum()
     assert facts.startswith("Cifras clave")
     assert f"máximo {top['region']}" in facts
-    assert f"{top['importe'] / total * 100:.1f}%" in facts
+    assert f"{num(top['importe'] / total * 100, 3)} %" in facts
     assert f"{df.height} categorías" in facts
 
 
@@ -168,14 +169,14 @@ def test_facts_for_time_series(ventas):
     facts = chart_facts(spec, df)
     assert "primero" in facts and "último" in facts and "pico" in facts and "valle" in facts
     first, last = df["importe"][0], df["importe"][-1]
-    assert f"{(last - first) / abs(first) * 100:.1f}%" in facts
+    assert f"{num((last - first) / abs(first) * 100, 3)} %" in facts
 
 
 def test_facts_scatter_and_histogram():
     ds = load_dataset(EX / "medidas_es.csv")
     spec, df = _spec_df({"type": "scatter", "title": "t", "x": "altura_cm", "y": "peso_kg"}, ds)
     r = ds.df.select(pl.corr("altura_cm", "peso_kg")).item()
-    assert f"r={r:.4g}" in chart_facts(spec, df) or f"r={r:.2f}" in chart_facts(spec, df)
+    assert f"r={num(r, 3)}" in chart_facts(spec, df)
     spec, df = _spec_df({"type": "histogram", "title": "t", "x": "altura_cm"}, ds)
     assert "intervalo más frecuente" in chart_facts(spec, df)
 

@@ -231,7 +231,7 @@ def test_familia_y_verificador():
     bien, raras = verificar(r.texto["efectos"] + " " + r.texto["validacion"], [r])
     assert bien, raras
     mal, raras = verificar("cada grado suma 7,77 euros", [r])
-    assert not mal and "7.77" in raras
+    assert not mal and "7,77" in raras
 
 
 def test_resultado_serializable_y_esquema():

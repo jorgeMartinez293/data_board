@@ -249,7 +249,7 @@ def test_question_triggers_analysis_with_the_computed_tables(fake):
     out = agent.analyze("¿qué región factura más?", ds, plan, progress=seen.append, on_text=lambda t: None)
     assert out.message.startswith("La región con más importe") and seen == ["analyze", "write"]
     asked = f.requests[1]["messages"][-1]["content"]
-    assert asked.startswith("[ANALISIS]") and "region,importe" in asked and "response_format" not in f.requests[1]
+    assert asked.startswith("[ANALISIS]") and "region | importe" in asked and "response_format" not in f.requests[1]
     # la respuesta queda en el historial para las preguntas siguientes
     assert "Centro" in agent._history[-1]["content"] and agent._history[-2]["content"].startswith("[ANALISIS]")
 

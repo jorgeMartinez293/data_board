@@ -756,7 +756,7 @@ class DashboardApi:
                 self._set_phase(None)
             if cited:  # la tabla del gráfico citado, primero, para que el análisis hable de ESE gráfico
                 try:
-                    reply.tables.insert(0, table_digest(cited.spec, prepare(cited.spec, ds.df)))
+                    reply.tables.insert(0, table_digest(cited.spec, prepare(cited.spec, ds.df, sample=False), ds.df))
                 except Exception:  # noqa: BLE001
                     pass
                 reply.analyze = True
@@ -887,11 +887,14 @@ class DashboardApi:
             if plan.brief and ws.chat and ws.chat[-1].get("kind") == "plan":   # una sola burbuja: la frase corta lleva las notas
                 prev = ws.chat.pop()
                 extra = {k: prev[k] for k in ("notes", "errors") if k in prev}
-            if plan.verificacion and not plan.verificacion["ok"]:
-                extra["verificacion"] = plan.verificacion   # la respuesta se sustituyó por la conclusión del código
+            # (la verificación va en `out`, no en `plan`: merge() solo suma tiempos y tokens)
+            verif = out.verificacion if out.verificacion and out.verificacion.get("modo") in ("sustituida", "sin_comprobar") else None
+            if verif:
+                extra["verificacion"] = verif   # el chat lo marca: texto sustituido por la conclusión, o cifras sin comprobar
             entry = self._log(ws, "assistant", out.message, "analysis", stats=plan.stats(), **extra)
             self._save(ws, ("chat", "history", "meta"))
-            return {"ok": True, "message": out.message, "stats": plan.stats(), "workspace": ws.id, "entry": entry}
+            return {"ok": True, "message": out.message, "stats": plan.stats(), "workspace": ws.id, "entry": entry,
+                    "verificacion": verif}
         finally:
             self._sending = False
 

@@ -90,7 +90,7 @@ class MockLLM:
                 ls = [ln for ln in t.splitlines()[1:] if not ln.startswith("modo:")]
                 return f"(modo demo) {ls[0] if ls else t.splitlines()[0][3:]}"
         lines = tables[0].splitlines()
-        title, header, first = lines[0].lstrip("# "), lines[1].split(","), lines[2].split(",") if len(lines) > 2 else []
+        title, header, first = lines[0].lstrip("# "), lines[1].split(" | "), lines[2].split(" | ") if len(lines) > 2 else []
         row = ", ".join(f"{h} = {v}" for h, v in zip(header, first))
         return f"(modo demo) En «{title}» el primer resultado es {row}."
 
