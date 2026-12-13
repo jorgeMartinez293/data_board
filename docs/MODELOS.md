@@ -150,3 +150,15 @@ probó y fue más lento y no mejor.
   `prediccion.horizonte` y `agregacion` solo si el usuario los pide. El mock responde «predice … próximos meses».
 - Galería: `uv run python -m data_board.modelos.galeria --series --abrir` (o con un CSV y `--fecha`).
 - Tests: `tests/test_modelos_series_s2.py`.
+
+### Revisión tras la primera prueba real (2026-12-13)
+
+- La predicción de un modelo nuevo pasa a ser el gráfico principal del tablero (arriba y a todo lo ancho en series);
+  lo grande que hubiera vuelve al reparto automático.
+- `checkresiduals` sustituye a residuos en el tiempo + ACF de residuos + histograma: los tres paneles de
+  `forecast::checkresiduals()` y su test, con las mismas cifras que R (Ljung-Box con df = retardos − parámetros
+  ARMA y retardos = máx(df + 3, mín(2m o 10, n/5)); Breusch-Godfrey para tslm, como `lmtest::bgtest`). En la
+  regresión dinámica, además, `checkresiduals_regresion`: el de la regresión lineal sin ARIMA, que enseña si hacen
+  falta los errores ARIMA. Va al tablero junto a la predicción.
+- `train_test`: la última partición de la validación (entrenar hasta el origen, predecir los h siguientes sin
+  verlos) junto a lo que pasó de verdad. El rolling origin repite esa partición en varios orígenes.

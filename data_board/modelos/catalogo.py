@@ -30,8 +30,7 @@ class Modelo:
 
 
 _COMUNES = ("prediccion", "coeficientes", "validacion", "error_folds")
-_SERIES = ("prediccion_serie", "acf_pacf_diferenciada", "residuos_tiempo", "acf_residuos", "histograma_residuos",
-           "error_horizonte")
+_SERIES = ("prediccion_serie", "train_test", "checkresiduals", "acf_pacf_diferenciada", "error_horizonte")
 
 MODELOS: dict[str, Modelo] = {m.id: m for m in [
     Modelo("lineal", "Regresión lineal (MCO)", "M", (CONTINUA, POSITIVA, RECUENTO, BINARIA), "coef",
@@ -62,10 +61,11 @@ MODELOS: dict[str, Modelo] = {m.id: m for m in [
     Modelo("arima", "ARIMA con órdenes fijos", "S", (CONTINUA, POSITIVA, RECUENTO), "coef", _SERIES,
            descripcion="ARIMA(p,d,q)(P,D,Q)[m] con los órdenes indicados."),
     Modelo("auto_arima", "ARIMA automático (auto.arima)", "S", (CONTINUA, POSITIVA, RECUENTO), "coef",
-           _SERIES[:1] + ("candidatos_aic",) + _SERIES[1:],
+           _SERIES[:3] + ("candidatos_aic",) + _SERIES[3:],
            descripcion="El código elige diferencias y órdenes (algoritmo de Hyndman-Khandakar). Por defecto."),
     Modelo("regresion_dinamica", "Regresión con errores ARIMA", "S", (CONTINUA, POSITIVA, RECUENTO), "coef",
-           _SERIES, descripcion="Efecto de regresores con errores ARIMA elegidos automáticamente."),
+           _SERIES[:3] + ("checkresiduals_regresion",) + _SERIES[3:],
+           descripcion="Efecto de regresores con errores ARIMA elegidos automáticamente."),
 ]}
 
 TRANSFORMACIONES = ("ninguna", "log", "sqrt", "cuadratica", "estandarizar")

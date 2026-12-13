@@ -69,8 +69,7 @@ def client(f):
 
 # ───────────────────────────────────────────────────────────────── gráficos
 def test_juego_completo_de_series(res):
-    comunes = ["prediccion_serie", "acf_pacf_diferenciada", "residuos_tiempo", "acf_residuos",
-               "histograma_residuos", "error_horizonte"]
+    comunes = ["prediccion_serie", "train_test", "checkresiduals", "acf_pacf_diferenciada", "error_horizonte"]
     for k, extra in (("auto", ["candidatos_aic"]), ("ets", ["componentes"]), ("tslm", [])):
         d = res[k]
         assert d["estado"] == "ok", d.get("motivo")
@@ -105,7 +104,7 @@ def test_error_horizonte_deja_ver_la_referencia(res):
 
 
 def test_tarjeta_series(res):
-    t = tarjeta_modelo(res["auto"], "acf_residuos")
+    t = tarjeta_modelo(res["auto"], "checkresiduals")
     texto = " ".join(t["lineas"])
     assert "MASE fuera de muestra" in texto and "rolling" in texto and "AICc" in texto
     assert "Ljung-Box" in texto
@@ -124,7 +123,7 @@ def test_vista_comparacion_series(res):
 
 
 def test_tablero_por_defecto_y_columnas(res):
-    assert enlace.graficos_tablero(res["auto"]) == ["prediccion_serie", "acf_residuos"]
+    assert enlace.graficos_tablero(res["auto"]) == ["prediccion_serie", "checkresiduals"]
     pet = res["auto"]["extra"]["peticion"]
     assert "mes" in enlace.columnas_usadas(pet) and "ventas" in enlace.columnas_usadas(pet)
 
@@ -146,7 +145,7 @@ def test_qwen_pide_serie_automatica_y_luego_un_cambio(fake, csv):
     reply = agent.ask("¿Cuánto venderemos los próximos meses?", ds)
     r = reply.modelo_resultado
     assert r["estado"] == "ok" and r["modo"] == "auto" and r["spec"]["elegido_por"] == "auto_arima"
-    assert [s.modelo.grafico for s, _ in reply.charts] == ["prediccion_serie", "acf_residuos"]
+    assert [s.modelo.grafico for s, _ in reply.charts] == ["prediccion_serie", "checkresiduals"]
     assert any("MASE" in t for t in reply.tables if t.startswith("## MODELO"))
     f2 = fake([{"charts": [], "modelo": {"accion": "ajustar", "modo": "manual", "base": r["id"], "modelo": "ets"},
                 "analyze": True}])
@@ -175,6 +174,9 @@ def test_dashboard_mock_apila_la_vista_de_la_serie(tmp_path, csv):
     assert len(vistas) == 1
     assert [g["grafico"] for g in vistas[0]["vista"]["graficos"]][0] == "prediccion_serie"
     assert any(c["type"] == "modelo" for c in r["board"]["charts"])
+    primero = r["board"]["charts"][0]   # la predicción manda: arriba y a todo lo ancho
+    assert primero["type"] == "modelo" and primero["size"] == "w" and primero["title"].startswith("Predicción")
+    assert not any(c["size"] in ("w", "l", "g", "f") for c in r["board"]["charts"][1:])
 
 
 def test_busqueda_lenta_valida_con_el_modelo_elegido_fijo(df, monkeypatch):
@@ -188,3 +190,38 @@ def test_busqueda_lenta_valida_con_el_modelo_elegido_fijo(df, monkeypatch):
     assert r["estado"] == "ok" and "sin repetirla" in v["aviso_origenes"]
     assert len(v["orígenes"]) >= 3 and v["orígenes"] == sorted(v["orígenes"])
     assert all(o["modelo"].startswith("ARIMA") for o in v["por_origen"])
+
+
+def test_checkresiduals_como_en_r(df):
+    # mismos números que forecast::checkresiduals / lmtest::bgtest (comprobado con R 4.3.3 en AirPassengers:
+    # tslm BG LM = 115,06 con 24 retardos; ARIMA(1,1,0)(0,1,0)[12] Q* = 41,39, df = 23, df del modelo = 1)
+    import numpy as np
+    from data_board.modelos import series as S
+    from data_board.modelos.motor_series import checkresiduals, _df_arma
+
+    ap = np.array([112, 118, 132, 129, 121, 135, 148, 148, 136, 119, 104, 118, 115, 126, 141, 135, 125, 149, 170, 170,
+                   158, 133, 114, 140, 145, 150, 178, 163, 172, 178, 199, 199, 184, 162, 146, 166, 171, 180, 193, 181,
+                   183, 218, 230, 242, 209, 191, 172, 194, 196, 196, 236, 235, 229, 243, 264, 272, 237, 211, 180, 201,
+                   204, 188, 235, 227, 234, 264, 302, 293, 259, 229, 203, 229, 242, 233, 267, 269, 270, 315, 364, 347,
+                   312, 274, 237, 278, 284, 277, 317, 313, 318, 374, 413, 405, 355, 306, 271, 306, 315, 301, 356, 348,
+                   355, 422, 465, 467, 404, 347, 305, 336, 340, 318, 362, 348, 363, 435, 491, 505, 404, 359, 310, 337,
+                   360, 342, 406, 396, 420, 472, 548, 559, 463, 407, 362, 405, 417, 391, 419, 461, 472, 535, 622, 606,
+                   508, 461, 390, 432], float)
+    t = S.ajustar(ap, 12, {"modelo": "tslm"}, 12, (80, 95), None, None)
+    bg = checkresiduals(t.residuos, 12, 0, S.diseno_tslm(np.arange(144), 12))
+    assert bg["test"] == "Breusch-Godfrey" and bg["df"] == 24 and abs(bg["estadistico"] - 115.06) < 0.01
+    a = S.ajustar(ap, 12, {"modelo": "arima", "orden": [1, 1, 0], "estacional": [0, 1, 0], "constante": False},
+                  12, (80, 95), None, None)
+    lb = checkresiduals(a.residuos, 12, _df_arma(a))
+    assert lb["test"] == "Ljung-Box" and lb["df"] == 23 and lb["df_modelo"] == 1 and lb["retardos"] == 24
+    assert abs(lb["estadistico"] - 41.39) < 0.5
+
+
+def test_dinamica_ensena_la_regresion_sin_arima(df):
+    r = ejecutar_modelo(df, {**BASE, "predictores": ["temperatura"]}, almacen=Almacen()).to_dict()
+    assert r["modelo"] == "regresion_dinamica" and "checkresiduals_regresion" in graficos.ids_graficos(r)
+    k = r["tablas"]["checkresiduals_regresion"]
+    assert k["test"] == "Breusch-Godfrey" and k["p"] < 0.05      # la serie con AR(1): hace falta el ARIMA
+    linea = " ".join(tarjeta_modelo(r, "checkresiduals_regresion")["lineas"])
+    assert "hacen falta los errores ARIMA" in linea
+    assert graficos.construir(r, "checkresiduals_regresion")["option"]

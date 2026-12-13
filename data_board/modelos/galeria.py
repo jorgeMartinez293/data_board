@@ -72,6 +72,7 @@ PETICIONES_SERIE = [
     {"respuesta": "ventas", "fecha": "mes"},
     {"modo": "manual", "modelo": "ets", "respuesta": "ventas", "fecha": "mes"},
     {"modo": "manual", "modelo": "tslm", "respuesta": "ventas", "fecha": "mes"},
+    {"respuesta": "ventas", "fecha": "mes", "predictores": ["temperatura"]},
 ]
 COMPARAR_SERIE = {"accion": "comparar", "respuesta": "ventas", "fecha": "mes",
                   "candidatos": [{"modelo": "auto_arima"}, {"modelo": "ets"}]}

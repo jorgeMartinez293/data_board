@@ -65,6 +65,13 @@ class _CtxM(_Ctx):
         if self.g == "acf_pacf_diferenciada":
             a = (self.d.get("tablas") or {}).get("acf_diferenciada") or {}
             return f"{base} (d = {a.get('d', '?')}, D = {a.get('D', '?')})"
+        if self.g == "checkresiduals":
+            k = (self.d.get("tablas") or {}).get("checkresiduals") or {}
+            return f"Residuos de {k.get('modelo') or self.d.get('formula', '')}"
+        if self.g == "train_test":
+            po = [p for p in (self.d.get("validacion") or {}).get("por_origen") or [] if p.get("prediccion")]
+            if po:
+                return f"Train/test · {self.resp}"
         if self.g == "prediccion" and (self.d.get("prediccion") or {}).get("variar"):
             return f"{base} · {self.resp} según {self.d['prediccion']['variar']}"
         return f"{base} · {self.resp}" if self.resp else base
@@ -558,6 +565,8 @@ NOMBRES.update({
     "residuos_tiempo": "Residuos en el tiempo", "acf_residuos": "ACF de los residuos",
     "histograma_residuos": "Histograma de residuos", "error_horizonte": "Error por horizonte",
     "componentes": "Componentes del ETS", "candidatos_aic": "Órdenes cercanos por AICc",
+    "checkresiduals": "Residuos (checkresiduals)", "checkresiduals_regresion": "Residuos de la regresión sin ARIMA",
+    "train_test": "Validación train/test",
 })
 
 
@@ -748,3 +757,84 @@ def _superpuestas_serie(c: dict, tema: str) -> dict | None:
     return {"theme": ctx.theme, "grafico": "predicciones_superpuestas", "resultado": c.get("id"),
             "titulo": f"{NOMBRES['predicciones_superpuestas']} · {ctx.resp}", "tarjeta": tarjeta_comparacion(c),
             "option": ctx.option(cuerpo), "anim": ctx.anim("line")}
+
+
+# ──────────────────────────────────────────────────── checkresiduals y train/test
+def _checkres(c: _CtxM, k: dict | None) -> dict | None:
+    """Los tres paneles de checkresiduals() de R: residuos en el tiempo arriba; ACF y histograma con la normal abajo."""
+    if not k or not k.get("residuo"):
+        return None
+    r = np.asarray([v for v in k["residuo"] if v is not None], float)
+    r = r[np.isfinite(r)]
+    if len(r) < 8:
+        return None
+    grids = [{"left": 56, "right": 24, "top": 64, "height": "27%", "containLabel": False},
+             {"left": 56, "right": "54%", "top": "60%", "bottom": 40, "containLabel": False},
+             {"left": "54%", "right": 24, "top": "60%", "bottom": 40, "containLabel": False}]
+    a = k.get("acf") or {}
+    cats = [str(x) for x in a.get("retardos", [])]
+    xs = [{**c.axis("time", ""), "gridIndex": 0},
+          {**c.axis("category", "retardo", data=cats, splitLine={"show": False}), "gridIndex": 1,
+           "axisLabel": {"color": c.theme["muted"], "hideOverlap": True}},
+          {**c.axis("value", "residuo"), "gridIndex": 2}]
+    ys = [{**c.yaxis("value", ""), "gridIndex": 0, "splitNumber": 3},      # como en R: sin nombres arriba
+          {**c.yaxis("value", "", scale=False), "gridIndex": 1, "splitNumber": 2},
+          {**c.yaxis("value", "", scale=False), "gridIndex": 2, "splitNumber": 2}]
+    xs[1]["name"], xs[2]["name"] = "ACF por retardo", "histograma de residuos"
+    linea = {"type": "line", "name": "residuo", "symbol": "none", "lineStyle": {"width": 1, "color": c.azul},
+             "itemStyle": {"color": c.azul}, "data": _pares(k["fecha"], k["residuo"]), "markLine": c.cero(),
+             "xAxisIndex": 0, "yAxisIndex": 0}
+    series = [linea]
+    if a.get("acf"):
+        series.append(_correlo(c, a["acf"], a["banda"], "ACF", 1))
+    nb = int(np.clip(np.ceil(np.log2(len(r)) + 1), 6, 40))
+    cuentas, bordes = np.histogram(r, bins=nb)
+    mu, sd = float(r.mean()), float(r.std(ddof=1))
+    xs_ = np.linspace(bordes[0], bordes[-1], 80)
+    dens = stats.norm.pdf(xs_, mu, sd) * len(r) * (bordes[1] - bordes[0]) if sd > 0 else np.zeros_like(xs_)
+    hb = c.bins(bordes.tolist(), cuentas.tolist(), "residuos")
+    hb.update(xAxisIndex=2, yAxisIndex=2)
+    hn = c.linea(xs_.tolist(), dens.tolist(), "normal", ancho=2)
+    hn.update(xAxisIndex=2, yAxisIndex=2)
+    series += [hb, hn]
+    return {"grid": grids, "xAxis": xs, "yAxis": ys, "series": series, "_anim": "line",
+            "tooltip": {"trigger": "axis", "confine": True}}
+
+
+@_grafico("checkresiduals")
+def _checkresiduals(c: _CtxM, t: dict) -> dict | None:
+    return _checkres(c, t.get("checkresiduals"))
+
+
+@_grafico("checkresiduals_regresion")
+def _checkresiduals_regresion(c: _CtxM, t: dict) -> dict | None:
+    return _checkres(c, t.get("checkresiduals_regresion"))
+
+
+@_grafico("train_test")
+def _train_test(c: _CtxM, t: dict) -> dict | None:
+    """La última partición de la validación: se entrena hasta el origen y se predicen los h periodos siguientes,
+    que el modelo no vio; se ven junto a lo que pasó de verdad."""
+    s, v = t.get("serie"), c.d.get("validacion") or {}
+    po = [p for p in v.get("por_origen") or [] if p.get("prediccion")]
+    if not s or not po:
+        return None
+    ult = po[-1]
+    o, pr = ult["origen"], ult["prediccion"]
+    f, y = s["fecha"], s["y"]
+    h = len(pr)
+    if o + h > len(y):
+        return None
+    ini = max(0, o - 6 * h)
+    series = [{"type": "line", "name": "entrenamiento", "symbol": "none", "lineStyle": {"width": 1.4, "color": c.azul},
+               "itemStyle": {"color": c.azul}, "data": _pares(f[ini:o], y[ini:o])},
+              {"type": "line", "name": "test (real)", "symbol": "none", "z": 3,
+               "lineStyle": {"width": 2, "color": c.theme["text"]}, "itemStyle": {"color": c.theme["text"]},
+               "data": _pares(f[o - 1:o + h], y[o - 1:o + h])}]
+    pl = c.linea(f[o - 1:o + h], [y[o - 1]] + list(pr), "predicción del modelo")
+    pl["markArea"] = {"silent": True, "itemStyle": {"color": c.theme["text"], "opacity": 0.05},
+                      "label": {"show": True, "formatter": "test", "color": c.theme["muted"], "fontSize": 11,
+                                "position": "insideTop"}, "data": [[{"xAxis": f[o - 1]}, {"xAxis": f[o + h - 1]}]]}
+    series.append(pl)
+    return {"xAxis": c.axis("time", ""), "yAxis": c.yaxis("value", c.resp), "series": series, "_anim": "line",
+            "tooltip": {"trigger": "axis", "confine": True}, "_leyenda": [x["name"] for x in series]}

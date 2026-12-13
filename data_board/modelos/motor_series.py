@@ -243,9 +243,23 @@ def ajustar_serie(df: pl.DataFrame, d: dict, fh: str, ids, base_id: str | None =
                 if v is not None}
     # validación rolling origin (se reajusta TODO en cada origen: también la selección automática)
     r.validacion = _validar(y, m, spec, h, xreg, motor, d, origenes_fijos, time.perf_counter() - t0, sr)
-    r.supuestos = _supuestos(a, y, m, r.validacion)
+    fechas_txt = [_txt_fecha(f) for f in s.fechas]
+    es_tslm = a.descripcion == "tslm"
+    chk = checkresiduals(a.residuos, m, 0 if es_tslm else _df_arma(a),
+                         S.diseno_tslm(np.arange(n), m) if es_tslm else None, fechas_txt)
+    r.supuestos = _supuestos(a, y, m, r.validacion, chk)
     r.prediccion = _prediccion(s, a, h, niveles)
     r.tablas = _tablas(s, y, m, a, r)
+    if chk:
+        r.tablas["checkresiduals"] = {**chk, "modelo": a.descripcion}
+    if xreg is not None and spec["modelo"] in ("regresion_dinamica", "arima"):
+        # la regresión SIN errores ARIMA (lm de y sobre los regresores): su checkresiduals enseña si hace falta
+        # el ARIMA (residuos autocorrelacionados) o no
+        Xl = np.column_stack([np.ones(n), np.asarray(xreg, float)[:n]])
+        beta, *_ = np.linalg.lstsq(Xl, y, rcond=None)
+        chk_r = checkresiduals(y - Xl @ beta, m, 0, Xl, fechas_txt)
+        if chk_r:
+            r.tablas["checkresiduals_regresion"] = {**chk_r, "modelo": "Regresión lineal sin ARIMA"}
     if spec["modelo"] == "auto_arima" and a.orden and motor == "python":
         r.tablas["candidatos_aic"] = _candidatos(y, m, a, xreg)
     r.id = f"m{next(ids)}"
@@ -347,22 +361,70 @@ def _coeficientes(a: S.AjusteSerie) -> list[dict]:
     return out
 
 
-def _supuestos(a: S.AjusteSerie, y, m, val) -> list[Supuesto]:
+def _retardos_check(n: int, m: int, df_modelo: int) -> int:
+    """La regla de forecast::checkresiduals: 2m (10 sin estación), como mucho n/5, y al menos df + 3."""
+    lag = 2 * m if m > 1 else 10
+    lag = min(lag, max(1, round(n / 5)))
+    return max(df_modelo + 3, lag)
+
+
+def checkresiduals(res, m: int, df_modelo: int = 0, X=None, fechas=None) -> dict | None:
+    """Lo que enseña checkresiduals() de R: los residuos en el tiempo, su ACF, el histograma y el test.
+    Con un modelo de regresión (X, como tslm o lm) el test es Breusch-Godfrey (lmtest::bgtest, huecos a 0);
+    con ARIMA/ETS, Ljung-Box con df = retardos − parámetros ARMA del modelo."""
     from statsmodels.stats.diagnostic import acorr_ljungbox
 
+    res = np.asarray(res, float)
+    ok = np.isfinite(res)
+    if ok.sum() <= 10:
+        return None
+    r = res[ok]
+    n = len(r)
+    lag = _retardos_check(n, m, df_modelo)
+    if X is not None:
+        Xo = np.asarray(X, float)[ok]
+        L = np.column_stack([np.concatenate([np.zeros(k), r[:-k]]) for k in range(1, lag + 1)])
+        Z = np.column_stack([Xo, L])
+        beta, *_ = np.linalg.lstsq(Z, r, rcond=None)
+        e = r - Z @ beta
+        r2 = 1 - (e @ e) / (((r - r.mean()) ** 2).sum() or 1.0)
+        estad, df = float(n * r2), lag
+        test = "Breusch-Godfrey"
+        p = float(stats.chi2.sf(estad, df))
+    else:
+        lb = acorr_ljungbox(r, lags=[lag], model_df=df_modelo)
+        estad, df = float(lb["lb_stat"].iloc[0]), lag - df_modelo
+        test = "Ljung-Box"
+        p = float(lb["lb_pvalue"].iloc[0])
+    out = {"test": test, "estadistico": estad, "df": int(df), "p": p, "df_modelo": int(df_modelo), "retardos": int(lag),
+           "acf": _acf(res, max(lag, 3 * m if m > 1 else 20))}
+    if fechas is not None:
+        out["fecha"] = list(fechas)
+        out["residuo"] = [None if not np.isfinite(v) else float(v) for v in res]
+    return out
+
+
+def _texto_check(c: dict) -> str:
+    nombre = "LM" if c["test"] == "Breusch-Godfrey" else "Q*"
+    return (f"{c['test']}: {nombre} = {F.num(c['estadistico'], 4)}, df = {c['df']}, {F.p(c['p'])}"
+            + (f" (df del modelo = {c['df_modelo']}, {c['retardos']} retardos)" if c["test"] == "Ljung-Box"
+               else f" ({c['retardos']} retardos)"))
+
+
+def _df_arma(a: S.AjusteSerie) -> int:
+    """Grados de libertad que descuenta checkresiduals: los coeficientes ARMA, no media, deriva ni regresores."""
+    return sum(1 for c in a.coef if c[:2] in ("ar", "ma") or c[:3] in ("sar", "sma"))
+
+
+def _supuestos(a: S.AjusteSerie, y, m, val, chk: dict | None = None) -> list[Supuesto]:
     out = []
     res = np.asarray(a.residuos, float)
     res = res[np.isfinite(res)]
     if len(res) > 10:
-        lag = min(2 * m if m > 1 else 10, len(res) // 5)
-        # grados de libertad del modelo (como checkresiduals): los coeficientes ARMA, no media ni deriva
-        k = sum(1 for c in a.coef if c[:2] in ("ar", "ma") or c[:3] in ("sar", "sma"))
-        lag = max(lag, k + 1, 1)
-        lb = acorr_ljungbox(res, lags=[lag], model_df=k)
-        p = float(lb["lb_pvalue"].iloc[0])
-        out.append(Supuesto("Residuos sin autocorrelación", VERDE if p >= 0.05 else AMARILLO,
-                            f"Ljung-Box con {lag} retardos: {F.p(p)}"
-                            + ("" if p >= 0.05 else "; queda estructura sin explicar")))
+        if chk:
+            p = chk["p"]
+            out.append(Supuesto("Residuos sin autocorrelación", VERDE if p >= 0.05 else AMARILLO,
+                                _texto_check(chk) + ("" if p >= 0.05 else "; queda estructura sin explicar")))
         if len(res) >= 8:
             pn = float(stats.shapiro(res[-5000:]).pvalue)
             out.append(Supuesto("Residuos normales", VERDE if pn >= 0.05 else AMARILLO,

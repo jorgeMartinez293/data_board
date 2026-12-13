@@ -102,6 +102,18 @@ def _linea_grafico(d: dict, g: str) -> str | None:
         mh = (d.get("validacion") or {}).get("mase_h") or []
         if mh and mh[0] is not None and mh[-1] is not None:
             return f"MASE a 1 paso = {F.num(mh[0], 3)} · a {len(mh)} pasos = {F.num(mh[-1], 3)}"
+    if g in ("checkresiduals", "checkresiduals_regresion") and tb.get(g):
+        k = tb[g]
+        nombre = "LM" if k["test"] == "Breusch-Godfrey" else "Q*"
+        txt = f"{k['test']}: {nombre} = {F.num(k['estadistico'], 4)}, df = {k['df']}, {F.p(k['p'])}"
+        if g == "checkresiduals_regresion":
+            txt += (" · residuos autocorrelacionados: hacen falta los errores ARIMA" if k["p"] < 0.05
+                    else " · sin autocorrelación: bastaría la regresión lineal")
+        return txt
+    if g == "train_test":
+        po = [p for p in (d.get("validacion") or {}).get("por_origen") or [] if p.get("prediccion")]
+        if po:
+            return f"entrenado hasta el periodo {po[-1]['origen']}; el test son los {len(po[-1]['prediccion'])} siguientes"
     if g == "componentes":
         return "descomposición del ETS: nivel, pendiente y estacionalidad"
     if g in ("validacion", "error_folds"):

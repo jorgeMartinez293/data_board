@@ -149,6 +149,16 @@ def _componentes_ets(md: dict) -> dict[str, np.ndarray] | None:
         return None
 
 
+def diseno_tslm(idx, m: int) -> np.ndarray:
+    """Matriz de tslm: constante, tendencia (1..n) y dummies de la estación 2 a la m."""
+    idx = np.asarray(idx)
+    cols = [np.ones(len(idx)), idx + 1.0]
+    if m > 1:
+        est = idx % m
+        cols += [(est == k).astype(float) for k in range(1, m)]
+    return np.column_stack(cols)
+
+
 def _tslm(y, m, spec, h, niveles) -> AjusteSerie:
     """y ~ tendencia + estación (dummies de la 2 a la m), como forecast::tslm."""
     import statsmodels.api as sm
@@ -157,11 +167,7 @@ def _tslm(y, m, spec, h, niveles) -> AjusteSerie:
     n = len(y)
 
     def diseno(idx):
-        cols = [np.ones(len(idx)), idx + 1.0]
-        if m > 1:
-            est = idx % m
-            cols += [(est == k).astype(float) for k in range(1, m)]
-        return np.column_stack(cols)
+        return diseno_tslm(idx, m)
 
     X = diseno(np.arange(n))
     if n <= X.shape[1] + 1:

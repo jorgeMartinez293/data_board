@@ -803,8 +803,18 @@ class DashboardApi:
                 notes += self._choose_main(ws, text)
                 added = [(it, p) for it, p in added if board.get(it.id)]
                 shown_now = [it for it in shown_now if board.get(it.id)]
+            pred = next((it for it in shown_now if it.spec.modelo is not None
+                         and it.spec.modelo.grafico in ("prediccion", "prediccion_serie")), None)
+            if pred is not None:
+                # un modelo nuevo: su predicción es la respuesta y manda en el tablero (ancho completo arriba);
+                # lo grande que hubiera antes vuelve al reparto automático para dejarle sitio
+                for c in board.charts:
+                    if c.id != pred.id and c.size in ("w", "l", "g", "f"):
+                        board.set_size(c.id, None)
+                board.set_size(pred.id, "w" if pred.spec.modelo.grafico == "prediccion_serie" else "l")
+                board.move(pred.id, 1)
             # Red de seguridad: en una pregunta, si el modelo no tocó el tablero, destacamos lo que responde.
-            if reply.analyze and shown_now and not reply.actions and not any(reply.panels):
+            elif reply.analyze and shown_now and not reply.actions and not any(reply.panels):
                 top = shown_now[0]
                 if top.size not in ("l", "w"):
                     board.set_size(top.id, "l")

@@ -65,8 +65,8 @@ def graficos_tablero(r: ResultadoModelo | dict) -> list[str]:
     principal = {"lineal": "residuos_ajustados", "lineal_robusta": "residuos_ajustados", "logistica": "roc",
                  "poisson": "rootograma", "binomial_negativa": "rootograma", "gamma": "residuos_devianza"}
     d = r.to_dict() if hasattr(r, "to_dict") else r
-    if "prediccion_serie" in ids:   # series: la predicción con bandas y la ACF de los residuos (Ljung-Box)
-        return [g for g in ("prediccion_serie", "acf_residuos") if g in ids][:GRAFICOS_TABLERO]
+    if "prediccion_serie" in ids:   # series: la predicción con bandas y el checkresiduals (residuos, ACF, histograma y test)
+        return [g for g in ("prediccion_serie", "checkresiduals") if g in ids][:GRAFICOS_TABLERO]
     out = [g for g in ("prediccion", principal.get(d.get("modelo", ""))) if g in ids]
     return out[:GRAFICOS_TABLERO]
 
