@@ -249,7 +249,7 @@ def test_question_triggers_analysis_with_the_computed_tables(fake):
     out = agent.analyze("¿qué región factura más?", ds, plan, progress=seen.append, on_text=lambda t: None)
     assert out.message.startswith("La región con más importe") and seen == ["analyze", "write"]
     asked = f.requests[1]["messages"][-1]["content"]
-    assert asked.startswith("[ANALISIS]") and "region,importe" in asked and "response_format" not in f.requests[1]
+    assert asked.startswith("[ANALISIS]") and "region | importe" in asked and "response_format" not in f.requests[1]
     # la respuesta queda en el historial para las preguntas siguientes
     assert "Centro" in agent._history[-1]["content"] and agent._history[-2]["content"].startswith("[ANALISIS]")
 
@@ -409,7 +409,7 @@ def test_profile_has_fixed_budget_for_wide_and_huge_csv(tmp_path):
     ds = load_dataset(tmp_path / "ancho.csv")
     txt = profile_text(ds)
     assert len(txt) < 8000 and "columnas más" in txt and len(ds.columns) == 400
-    assert len(system_prompt(ds)) < 17500           # el prompt NO crece con el nº de columnas (tests ~2 KB y modelos ~1,5 KB fijos)
+    assert len(system_prompt(ds)) < 20500           # el prompt NO crece con el nº de columnas (tests ~2 KB, modelos ~1,5 KB y estudio ~2,5 KB fijos)
     schema = response_schema(ds)["properties"]["charts"]["items"]["properties"]
     assert schema["x"] == {"type": "string"}        # >150 columnas: sin enum gigante (se valida después)
 

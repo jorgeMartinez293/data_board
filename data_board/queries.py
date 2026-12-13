@@ -18,6 +18,7 @@ from typing import Any
 import polars as pl
 
 from .profile import Dataset
+from .stats.formato import num
 
 OPS = ["describe", "top", "agg", "corr", "missing", "unique", "quantiles", "sample", "quality"]
 AGGS = ["sum", "mean", "median", "count", "min", "max"]
@@ -48,10 +49,12 @@ def query_schema(ds: Dataset) -> dict:
 
 
 def _fmt(v: Any) -> str:
+    """4 cifras significativas y coma decimal, como stats/ y facts.py (Qwen copia, no reformatea).
+    Formato español fijo por ahora: si el proyecto pasa a varios idiomas, debe depender de él."""
     if v is None:
         return "—"
-    if isinstance(v, float):
-        return f"{v:.4g}"
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        return num(v, 4)
     return str(v)[:40]
 
 
@@ -145,7 +148,7 @@ def _missing(ds: Dataset, q: dict) -> str:
     rows = sorted(((c, k) for c, k in zip(ds.df.columns, nulls) if k), key=lambda t: -t[1])[:15]
     if not rows:
         return "nulos: ninguna columna tiene valores vacíos"
-    return "nulos por columna\n" + "\n".join(f"{c} | {k} | {k / n * 100:.1f}%" for c, k in rows)
+    return "nulos por columna\n" + "\n".join(f"{c} | {k} | {num(k / n * 100, 3)} %" for c, k in rows)
 
 
 def _unique(ds: Dataset, q: dict) -> str:

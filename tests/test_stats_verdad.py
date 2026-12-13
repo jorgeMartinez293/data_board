@@ -296,4 +296,4 @@ def test_verificador():
     bueno = f"La diferencia es {r.texto['diferencia']} con IC {r.texto['ic']} ({r.texto['p']})."
     assert verificar(bueno, [r])[0]
     ok, raras = verificar("La diferencia es 7,35 y el efecto enorme.", [r])
-    assert not ok and raras == ["7.35"]
+    assert not ok and raras == ["7,35"]
