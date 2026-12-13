@@ -176,7 +176,13 @@ def _serie(df: pl.DataFrame, d: dict[str, Any], fh: str, almacen: Almacen, base:
             d.pop("ets", None)
             d.pop("amortiguada", None)
     d.pop("elegido_por", None)
-    r = MS.ajustar_serie(df, d, fh, _ids_ref(), base_id=bid if base is not None else None)
+    if base is None and d.get("modo", "auto") != "manual" and d.get("modelo") in (None, "", "sugerir") \
+            and not d.get("predictores"):
+        # automático: auto.arima frente a la regresión dinámica con lo que se conoce del futuro (calendario...)
+        r = MS.ajustar_auto(df, d, fh, _ids_ref())
+        d = r.extra.pop("peticion_auto", d)
+    else:
+        r = MS.ajustar_serie(df, d, fh, _ids_ref(), base_id=bid if base is not None else None)
     r.extra["peticion"] = {k: v for k, v in copy.deepcopy(d).items() if k not in ("base", "pregunta")}
     return r
 

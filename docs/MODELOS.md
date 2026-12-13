@@ -162,3 +162,10 @@ probó y fue más lento y no mejor.
   falta los errores ARIMA. Va al tablero junto a la predicción.
 - `train_test`: la última partición de la validación (entrenar hasta el origen, predecir los h siguientes sin
   verlos) junto a lo que pasó de verdad. El rolling origin repite esa partición en varios orígenes.
+- Automático en series sin predictores nombrados (decisión de jorge, 2026-12-13): además de auto.arima se ajusta la
+  regresión dinámica con las columnas que se conocen de antemano (filas futuras del CSV, funciones del calendario
+  como dummies de día de la semana, hora o mes, e indicadores de festivo, que se suponen 0 en el futuro con aviso);
+  las dos se validan en los mismos orígenes y se queda la de menor MASE. La temperatura y similares nunca entran
+  solas. Los valores futuros de columnas de calendario se deducen de la fecha también en modo manual.
+- Errores estándar de regresores, media y deriva: statsforecast los da casi nulos; se recalculan por MCG con los
+  errores ARIMA estimados (coinciden con forecast::Arima a menos de un 5 %).

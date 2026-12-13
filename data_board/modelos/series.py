@@ -103,6 +103,7 @@ def _sf_arima(y, m, spec, h, niveles, xreg, xfut) -> AjusteSerie:
     se = {}
     if var is not None and var.ndim == 2 and var.shape[0] == len(coef):
         se = {k: float(np.sqrt(max(var[i, i], 0.0))) for i, k in enumerate(coef)}
+    _se_regresion(se, coef, md, len(y), m, xreg)
     desc, orden, estacional = _arima_desc(md["arma"], coef)
     return AjusteSerie(desc, np.asarray(pred["mean"], float), _sf_bandas(pred, niveles), ajust,
                        np.asarray(y, float) - ajust, coef, se, _f(md.get("aic")), _f(md.get("aicc")),
@@ -186,6 +187,59 @@ def _tslm(y, m, spec, h, niveles) -> AjusteSerie:
                        dict(zip(nombres, map(float, fit.params))), dict(zip(nombres, map(float, fit.bse))),
                        -2 * ll + 2 * k, -2 * ll + 2 * k + 2 * k * (k + 1) / max(n - k - 1, 1),
                        -2 * ll + np.log(n) * k, float(fit.scale))
+
+
+def _se_regresion(se: dict, coef: dict, md: dict, n: int, m: int, xreg) -> None:
+    """statsforecast da errores estándar casi nulos para los regresores, la media y la deriva (0,02 donde R da 28).
+    Se recalculan por mínimos cuadrados generalizados con los errores ARIMA ya estimados: se diferencian y se filtran
+    con los polinomios AR/MA la columna de cada término y se usa σ²·(X̃'X̃)⁻¹, que es la parte de la información
+    de Fisher de esos coeficientes. Coincide con forecast::Arima (comprobado: 28,04 frente a 28,13)."""
+    from scipy.signal import lfilter
+
+    nombres = [k for k in coef if k.startswith("ex_") or k in ("drift", "intercept")]
+    sigma2 = _f(md.get("sigma2"))
+    if not nombres or not sigma2:
+        return
+    p, q, P, Q, mm, d, D = (list(md["arma"]) + [0] * 7)[:7]
+    mm = mm or m or 1
+
+    def pol(pre: list, est: list, signo: float) -> np.ndarray:
+        a1 = np.r_[1.0, [signo * v for v in pre]]
+        a2 = np.zeros(mm * len(est) + 1)
+        a2[0] = 1.0
+        for i, v in enumerate(est):
+            a2[(i + 1) * mm] = signo * v
+        return np.convolve(a1, a2)
+
+    orden_c = lambda pref: [coef[f"{pref}{i}"] for i in range(1, 100) if f"{pref}{i}" in coef]  # noqa: E731
+    num = pol(orden_c("ar"), orden_c("sar"), -1.0)
+    den = pol(orden_c("ma"), orden_c("sma"), 1.0)
+    dif = np.array([1.0])
+    for _ in range(int(d)):
+        dif = np.convolve(dif, [1.0, -1.0])
+    for _ in range(int(D)):
+        sd = np.zeros(mm + 1)
+        sd[0], sd[-1] = 1.0, -1.0
+        dif = np.convolve(dif, sd)
+    cols = []
+    for k in nombres:
+        if k == "drift":
+            cols.append(np.arange(1, n + 1, dtype=float))
+        elif k == "intercept":
+            cols.append(np.ones(n))
+        else:
+            j = int(k[3:]) - 1
+            if xreg is None or j >= np.asarray(xreg).shape[1]:
+                return
+            cols.append(np.asarray(xreg, float)[:n, j])
+    try:
+        Zt = np.column_stack([lfilter(num, den, lfilter(dif, [1.0], c)[len(dif) - 1:]) for c in cols])
+        cov = sigma2 * np.linalg.inv(Zt.T @ Zt)
+    except (np.linalg.LinAlgError, ValueError):
+        return
+    for k, v in zip(nombres, np.diag(cov)):
+        if np.isfinite(v) and v > 0:
+            se[k] = float(np.sqrt(v))
 
 
 def _f(v) -> float | None:

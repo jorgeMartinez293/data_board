@@ -286,6 +286,76 @@ def _nombrar_regresores(a: S.AjusteSerie, nombres: list[str]) -> None:
         a.descripcion = f"Regresión con errores ARIMA({p},{d},{q})" + (f"({P},{D},{Q})" if (P or D or Q) else "")
 
 
+def _claves(fechas, frecuencia: str) -> dict[str, list]:
+    """Claves de calendario de cada fecha, según la frecuencia de la serie."""
+    f = pl.Series(list(fechas))
+    if f.dtype == pl.Date:
+        f = f.cast(pl.Datetime("us"))
+    k = {"dia_semana": f.dt.weekday().to_list(), "mes": f.dt.month().to_list()}
+    if frecuencia in ("hora", "minuto", "segundo"):
+        k["hora"] = f.dt.hour().to_list()
+        k["dia_semana_hora"] = list(zip(k["dia_semana"], k["hora"]))
+    return k
+
+
+def calendario(x: np.ndarray, fechas, frecuencia: str) -> tuple[str, dict] | None:
+    """¿La columna es una función del calendario (p. ej. dummies de día de la semana)? Devuelve la clave y el
+    mapa clave -> valor, con lo que se conoce su valor en cualquier fecha futura."""
+    if np.nanstd(x) == 0:
+        return None
+    claves = _claves(fechas, frecuencia)
+    for nombre in ("dia_semana", "hora", "mes", "dia_semana_hora"):
+        ks = claves.get(nombre)
+        if ks is None:
+            continue
+        mapa: dict = {}
+        for kk, v in zip(ks, x):
+            if mapa.setdefault(kk, v) != v:
+                break
+        else:
+            if len(mapa) < len(ks):   # la clave se repite: de verdad la determina
+                return nombre, mapa
+    return None
+
+
+def es_festivo(x: np.ndarray, fechas, frecuencia: str) -> bool:
+    """Indicador 0/1 de días sueltos (festivos): igual en todo el día y en pocos días (≤ 10 %)."""
+    v = set(np.unique(x[np.isfinite(x)]).tolist())
+    if not v <= {0.0, 1.0} or v != {0.0, 1.0}:
+        return False
+    f = pl.Series(list(fechas))
+    if f.dtype == pl.Date:
+        f = f.cast(pl.Datetime("us"))
+    dias = pl.DataFrame({"d": f.dt.date(), "x": x}).group_by("d").agg(pl.col("x").n_unique().alias("u"),
+                                                                       pl.col("x").max().alias("m"))
+    return bool(dias["u"].max() == 1 and dias["m"].mean() <= 0.10)
+
+
+def conocibles(df: pl.DataFrame, d: dict, s) -> list[str]:
+    """Columnas numéricas cuyo valor futuro se sabe de antemano: filas futuras en el CSV, funciones del calendario
+    (días de la semana, horas, meses) o indicadores de festivo (se suponen 0 en el futuro, con aviso)."""
+    from .diseno import es_numerica
+
+    resp, fecha = d.get("respuesta") or d.get("valor"), d.get("fecha")
+    out = []
+    for c in df.columns:
+        if c in (resp, fecha) or not es_numerica(df, c):
+            continue
+        try:
+            x, _ = _regresores(df, fecha, [c], s)
+        except (SpecInvalida, NoAplica):
+            continue
+        x = x[:, 0]
+        if np.nanstd(x) == 0:
+            continue
+        fut = getattr(s, "extra_futuro", None)
+        if fut is not None and fut.height and fut[c].null_count() == 0:
+            out.append(c)
+        elif calendario(x, s.fechas, s.frecuencia) or es_festivo(x, s.fechas, s.frecuencia):
+            out.append(c)
+    return out
+
+
 def _futuro_regresores(s, nombres, xreg, h, fijar) -> tuple[np.ndarray, list[str]]:
     avisos = []
     fut = getattr(s, "extra_futuro", None)
@@ -293,17 +363,63 @@ def _futuro_regresores(s, nombres, xreg, h, fijar) -> tuple[np.ndarray, list[str
     if len(filas) >= h:
         return filas[:h], avisos
     faltan = h - len(filas)
-    relleno = []
+    fechas_f = _fechas_futuras(s, h)[len(filas):]
+    claves_f = _claves(fechas_f, s.frecuencia)
+    relleno, ultimo, festivos = [], [], []
     for j, c in enumerate(nombres):
+        cal = None if c in fijar else calendario(xreg[:, j], s.fechas, s.frecuencia)
         if c in fijar:
             relleno.append(np.full(faltan, float(fijar[c])))
+        elif cal and all(k in cal[1] for k in claves_f[cal[0]]):
+            relleno.append(np.array([cal[1][k] for k in claves_f[cal[0]]], float))   # se deduce de la fecha
+        elif es_festivo(xreg[:, j], s.fechas, s.frecuencia):
+            relleno.append(np.zeros(faltan))
+            festivos.append(c)
         else:
             relleno.append(np.full(faltan, xreg[-1, j]))
-    sin_dato = [c for c in nombres if c not in fijar]
-    if sin_dato:
-        avisos.append("Para predecir hacen falta los valores futuros de " + ", ".join(sin_dato)
+            ultimo.append(c)
+    if festivos:
+        avisos.append(f"Se supone que en los periodos predichos no hay festivos ({', '.join(festivos)} = 0); "
+                      "si alguno lo es, dilo y se repite la predicción.")
+    if ultimo:
+        avisos.append("Para predecir hacen falta los valores futuros de " + ", ".join(ultimo)
                       + f"; se repite el último valor observado en {faltan} periodos.")
     return np.vstack([filas, np.column_stack(relleno)]) if len(filas) else np.column_stack(relleno), avisos
+
+
+def ajustar_auto(df: pl.DataFrame, d: dict, fh: str, ids) -> ResultadoModelo:
+    """Modo automático sin predictores nombrados: auto.arima y, si hay columnas conocibles a futuro, también la
+    regresión dinámica con ellas; se queda la que mejor predice con datos no vistos (MASE en los mismos orígenes)."""
+    import itertools
+
+    s, _, _, _, _ = _datos(df, d)
+    cols = conocibles(df, d, s)
+    prueba = itertools.count(1)
+    r_a = ajustar_serie(df, d, fh, prueba)
+    if not cols:
+        return _con_id(r_a, ids)
+    d_din = {**d, "predictores": cols}
+    try:
+        r_d = ajustar_serie(df, d_din, fh, prueba, origenes_fijos=(r_a.validacion or {}).get("orígenes"))
+    except (SpecInvalida, NoAplica):
+        return _con_id(r_a, ids)
+    ma, md = (r_a.validacion or {}).get("mase"), (r_d.validacion or {}).get("mase")
+    gana_d = md is not None and (ma is None or md < ma)
+    r, otro = (r_d, r_a) if gana_d else (r_a, r_d)
+    txt = (f"Con datos no vistos se compararon auto.arima (MASE = {F.num(ma, 3) if ma is not None else '—'}) y la "
+           f"regresión dinámica con las columnas que se conocen de antemano ({', '.join(cols)}; MASE = "
+           f"{F.num(md, 3) if md is not None else '—'}): se queda {'la regresión dinámica' if gana_d else 'auto.arima'}.")
+    r.eleccion = {**r.eleccion, "comparacion_auto": txt}
+    r.texto["eleccion"] = " ".join(r.eleccion.values())
+    r.extra["alternativa_auto"] = {"modelo": otro.modelo, "formula": otro.formula, "mase": ma if gana_d else md}
+    r.extra["peticion_auto"] = d_din if gana_d else d
+    return _con_id(r, ids)
+
+
+def _con_id(r: ResultadoModelo, ids) -> ResultadoModelo:
+    r.id = f"m{next(ids)}"
+    r.graficos = [f"{r.id}.{g.split('.', 1)[1]}" for g in r.graficos]
+    return r
 
 
 def _validar(y, m, spec, h, xreg, motor, d, origenes_fijos, t_ajuste: float = 0.0, resuelta: dict | None = None) -> dict:
@@ -313,7 +429,8 @@ def _validar(y, m, spec, h, xreg, motor, d, origenes_fijos, t_ajuste: float = 0.
         return {"tipo": "ninguna"}
     k = int(v.get("origenes") or S.ORIGENES)
     recorte = fijos = None
-    if (origenes_fijos is None and not v.get("origenes") and t_ajuste * k > PRESUPUESTO_S and resuelta
+    k_ef = len(origenes_fijos) if origenes_fijos is not None else k
+    if (not v.get("origenes") and t_ajuste * k_ef > PRESUPUESTO_S and resuelta
             and spec["modelo"] in ("auto_arima", "regresion_dinamica") and resuelta.get("orden")):
         # la selección automática es lo lento (series largas con periodo alto: más de un minuto con m = 24):
         # en cada origen se reajusta el modelo elegido, sin repetir la búsqueda, con un tope de tiempo

@@ -225,3 +225,72 @@ def test_dinamica_ensena_la_regresion_sin_arima(df):
     linea = " ".join(tarjeta_modelo(r, "checkresiduals_regresion")["lineas"])
     assert "hacen falta los errores ARIMA" in linea
     assert graficos.construir(r, "checkresiduals_regresion")["option"]
+
+
+# ───────────────────────────────────── automático: dinámica con columnas conocibles a futuro
+@pytest.fixture(scope="module")
+def diaria():
+    import datetime as dt
+    import numpy as np
+    import polars as pl
+
+    rng = np.random.default_rng(3)
+    n = 420
+    fechas = [dt.date(2023, 1, 2) + dt.timedelta(days=i) for i in range(n)]
+    wd = np.array([f.weekday() for f in fechas])
+    fest = np.zeros(n)
+    fest[rng.choice(n, 14, replace=False)] = 1.0
+    e = np.zeros(n)
+    for i in range(1, n):
+        e[i] = 0.6 * e[i - 1] + rng.normal(0, 4)
+    y = 200 + 25 * (wd >= 5) - 80 * fest + e
+    return pl.DataFrame({"dia": fechas, "ventas": y, "finde": (wd >= 5).astype(float), "festivo": fest,
+                         "lluvia": rng.gamma(2, 3, n)})
+
+
+def test_columnas_conocibles_a_futuro(diaria):
+    from data_board.modelos.motor_series import _datos, conocibles
+
+    d = {"respuesta": "ventas", "fecha": "dia"}
+    s, *_ = _datos(diaria, d)
+    assert conocibles(diaria, d, s) == ["finde", "festivo"]     # la lluvia no se sabe de antemano
+
+
+def test_automatico_prueba_la_dinamica_y_se_queda_la_mejor(diaria):
+    r = ejecutar_modelo(diaria, {"respuesta": "ventas", "fecha": "dia", "prediccion": {"horizonte": 14}},
+                        almacen=Almacen()).to_dict()
+    assert r["estado"] == "ok" and r["modelo"] == "regresion_dinamica"   # los festivos pesan mucho
+    assert r["columnas"]["predictores"] == ["finde", "festivo"]
+    assert "se queda la regresión dinámica" in r["texto"]["eleccion"]
+    assert any("no hay festivos" in a for a in r["avisos"])
+    assert r["extra"]["peticion"]["predictores"] == ["finde", "festivo"]   # reproducible al reabrir
+    # el fin de semana futuro se deduce de la fecha: la predicción sube en sábado y domingo
+    pts = r["prediccion"]["puntos"]
+    import datetime as dt
+    finde = [p["media"] for p in pts if dt.date.fromisoformat(p["fecha"]).weekday() >= 5]
+    labor = [p["media"] for p in pts if dt.date.fromisoformat(p["fecha"]).weekday() < 5]
+    assert min(finde) > max(labor)
+    assert "checkresiduals_regresion" in graficos.ids_graficos(r)
+
+
+def test_errores_estandar_de_regresores_como_en_r():
+    # statsforecast daba ~0,02 para regresores y deriva; se recalculan por MCG con los errores ARIMA.
+    # Referencia R 4.3.3: Arima(AirPassengers, c(1,0,0), seasonal=c(0,1,1), include.drift=TRUE, xreg=x)
+    import numpy as np
+    from data_board.modelos import series as S
+
+    ap = np.array([112, 118, 132, 129, 121, 135, 148, 148, 136, 119, 104, 118, 115, 126, 141, 135, 125, 149, 170, 170,
+                   158, 133, 114, 140, 145, 150, 178, 163, 172, 178, 199, 199, 184, 162, 146, 166, 171, 180, 193, 181,
+                   183, 218, 230, 242, 209, 191, 172, 194, 196, 196, 236, 235, 229, 243, 264, 272, 237, 211, 180, 201,
+                   204, 188, 235, 227, 234, 264, 302, 293, 259, 229, 203, 229, 242, 233, 267, 269, 270, 315, 364, 347,
+                   312, 274, 237, 278, 284, 277, 317, 313, 318, 374, 413, 405, 355, 306, 271, 306, 315, 301, 356, 348,
+                   355, 422, 465, 467, 404, 347, 305, 336, 340, 318, 362, 348, 363, 435, 491, 505, 404, 359, 310, 337,
+                   360, 342, 406, 396, 420, 472, 548, 559, 463, 407, 362, 405, 417, 391, 419, 461, 472, 535, 622, 606,
+                   508, 461, 390, 432], float)
+    t = np.arange(1, 145)
+    X = np.column_stack([np.cos(2 * np.pi * t / 7), (t % 5 == 0) * 1.0])
+    a = S.ajustar(ap, 12, {"modelo": "arima", "orden": [1, 0, 0], "estacional": [0, 1, 1], "constante": True},
+                  12, (80,), X, X[-12:])
+    r = {"drift": 0.2981, "ex_1": 1.1537, "ex_2": 1.2830}
+    for k, v in r.items():
+        assert abs(a.se[k] / v - 1) < 0.15, (k, a.se[k], v)
