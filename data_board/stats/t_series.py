@@ -50,7 +50,9 @@ def _frecuencia(seg: float) -> int:
     return int(np.argmin([abs(np.log(seg / f[0])) for f in FRECUENCIAS]))
 
 
-def serie(df: pl.DataFrame, fecha: str | None, valor: str | None) -> Serie:
+def serie(df: pl.DataFrame, fecha: str | None, valor: str | None, agregacion: str = "media") -> Serie:
+    """`agregacion`: cómo se juntan varias filas del mismo periodo («media» o «suma»; los modelos de series
+    usan «suma» para totales como ventas por día)."""
     if not fecha or not valor:
         raise NoAplica("Faltan columnas: `fecha` (fecha) y `col` (numérica).")
     for c in (fecha, valor):
@@ -84,7 +86,8 @@ def serie(df: pl.DataFrame, fecha: str | None, valor: str | None) -> Serie:
     while True:
         seg, regla, nombre, periodo = FRECUENCIAS[i]
         # siempre se alinea a la rejilla (un dato regular a fin de mes cae en su mes); si ya era regular, no cambia
-        sub = base.with_columns(pl.col("t").dt.truncate(regla)).group_by("t").agg(pl.col("v").mean()).sort("t")
+        agg = pl.col("v").sum() if agregacion == "suma" else pl.col("v").mean()
+        sub = base.with_columns(pl.col("t").dt.truncate(regla)).group_by("t").agg(agg).sort("t")
         rejilla = pl.datetime_range(sub["t"].min(), sub["t"].max(), interval=regla, eager=True).alias("t")
         completo = pl.DataFrame({"t": rejilla}).join(sub, on="t", how="left")
         interpolados = int(completo["v"].null_count())

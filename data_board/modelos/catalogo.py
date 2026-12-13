@@ -30,6 +30,8 @@ class Modelo:
 
 
 _COMUNES = ("prediccion", "coeficientes", "validacion", "error_folds")
+_SERIES = ("prediccion_serie", "acf_pacf_diferenciada", "residuos_tiempo", "acf_residuos", "histograma_residuos",
+           "error_horizonte")
 
 MODELOS: dict[str, Modelo] = {m.id: m for m in [
     Modelo("lineal", "Regresión lineal (MCO)", "M", (CONTINUA, POSITIVA, RECUENTO, BINARIA), "coef",
@@ -52,16 +54,18 @@ MODELOS: dict[str, Modelo] = {m.id: m for m in [
     Modelo("gamma", "GLM Gamma (enlace log)", "M", (POSITIVA,), "multiplicativo",
            _COMUNES + ("observado_predicho", "residuos_devianza", "efectos_parciales"),
            descripcion="Respuesta positiva y asimétrica (importes, tiempos); efectos multiplicativos."),
-    # Fase S (series): llegan en S1. Están en el catálogo para que el esquema y los mensajes sean estables.
-    Modelo("tslm", "Tendencia + estacionalidad (tslm)", "S", (CONTINUA, POSITIVA, RECUENTO), "coef", (),
-           disponible=False),
-    Modelo("ets", "Suavizado exponencial (ETS / Holt-Winters)", "S", (CONTINUA, POSITIVA, RECUENTO), "coef", (),
-           disponible=False),
-    Modelo("arima", "ARIMA con órdenes fijos", "S", (CONTINUA, POSITIVA, RECUENTO), "coef", (), disponible=False),
-    Modelo("auto_arima", "ARIMA automático (auto.arima)", "S", (CONTINUA, POSITIVA, RECUENTO), "coef", (),
-           disponible=False),
-    Modelo("regresion_dinamica", "Regresión con errores ARIMA", "S", (CONTINUA, POSITIVA, RECUENTO), "coef", (),
-           disponible=False),
+    # Fase S (series): motor en motor_series.py / series.py. Gráficos (los construye la fase S2), por importancia.
+    Modelo("tslm", "Tendencia + estacionalidad (tslm)", "S", (CONTINUA, POSITIVA, RECUENTO), "coef", _SERIES,
+           descripcion="Tendencia lineal y un efecto fijo por estación (regresión sobre el tiempo)."),
+    Modelo("ets", "Suavizado exponencial (ETS / Holt-Winters)", "S", (CONTINUA, POSITIVA, RECUENTO), "coef",
+           _SERIES + ("componentes",), descripcion="Nivel, tendencia y estación que se actualizan con cada dato."),
+    Modelo("arima", "ARIMA con órdenes fijos", "S", (CONTINUA, POSITIVA, RECUENTO), "coef", _SERIES,
+           descripcion="ARIMA(p,d,q)(P,D,Q)[m] con los órdenes indicados."),
+    Modelo("auto_arima", "ARIMA automático (auto.arima)", "S", (CONTINUA, POSITIVA, RECUENTO), "coef",
+           _SERIES[:1] + ("candidatos_aic",) + _SERIES[1:],
+           descripcion="El código elige diferencias y órdenes (algoritmo de Hyndman-Khandakar). Por defecto."),
+    Modelo("regresion_dinamica", "Regresión con errores ARIMA", "S", (CONTINUA, POSITIVA, RECUENTO), "coef",
+           _SERIES, descripcion="Efecto de regresores con errores ARIMA elegidos automáticamente."),
 ]}
 
 TRANSFORMACIONES = ("ninguna", "log", "sqrt", "cuadratica", "estandarizar")

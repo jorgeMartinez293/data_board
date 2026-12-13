@@ -194,7 +194,7 @@ def test_transformaciones_y_extrapolacion():
     ({"modo": "manual", "modelo": "poisson", "respuesta": "gasto", "predictores": ["temperatura"]}, "no admite"),
     ({"modo": "manual", "modelo": "magia", "respuesta": "gasto"}, "desconocido"),
     ({"modo": "manual", "modelo": "lineal", "respuesta": "gasto", "predictores": ["gasto"]}, "respuesta"),
-    ({"accion": "ajustar", "fecha": "temperatura", "valor": "gasto"}, "S1"),
+    ({"accion": "ajustar", "fecha": "temperatura", "valor": "gasto"}, "no es una columna de fecha"),
     ({"accion": "predecir"}, "base"),
     ({"accion": "ajustar", "modo": "manual", "modelo": "lineal", "respuesta": "gasto",
       "predictores": [{"col": "temperatura", "transformacion": "log"}, "zona"], "interacciones": [["zona", "x"]]}, "interacción"),

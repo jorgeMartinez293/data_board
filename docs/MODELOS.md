@@ -95,3 +95,39 @@ efecto multiplicativo), `ajuste`, `estadistico` + `p` (contraste global, entra e
 - El almacén se guarda con el chat (`modelos.json`), se archiva con «Nueva conversación» y al cargarlo los ids
   nuevos siguen tras los guardados.
 - Tests: `tests/test_agent_modelos.py` (Qwen simulado y la app en modo demo: «predice las unidades»).
+
+## Series temporales (fase S1)
+
+- `modelos/series.py`: tslm, ETS (fijo o automático), ARIMA con órdenes fijos, auto.arima y regresión con
+  errores ARIMA. Motor Python = statsforecast (porta los algoritmos de `forecast`) y statsmodels para tslm;
+  motor R = `modelos/r/series.R` (Rscript + `forecast`, JSON de entrada y salida). Box-Cox / log con `lambda`.
+- `modelos/motor_series.py`: la misma petición [MODELO] con `fecha`. La serie se prepara con
+  `stats.t_series.serie` (rejilla regular; `agregacion` media|suma para varias filas por periodo), el periodo
+  estacional sale de la frecuencia (o `periodo`). Por defecto auto.arima (regresión dinámica si hay
+  `predictores`). La spec guardada es lo que se ajustó: un auto.arima queda como `arima` con sus órdenes, para
+  que un cambio manual («quita la estacionalidad» = `estacional: [0,0,0]`) parta de ese modelo.
+- Validación: rolling origin con ventana creciente, 12 orígenes y horizonte h (un ciclo, como mucho 24; 6 sin
+  estacionalidad). En cada origen se reajusta TODO, también la selección automática. MASE (base naive
+  estacional), RMSE, MAE y MAPE (sin ceros), en total y por horizonte. Si cada ajuste es lento se usan menos
+  orígenes (presupuesto de unos 60 s) y se avisa.
+- Predicción con bandas al 80 y al 95 %, con las fechas futuras. Regresores futuros: filas del CSV con fecha
+  posterior y la respuesta vacía; si faltan, `prediccion.fijar` o el último valor (con aviso).
+- Tablas para los gráficos de S2: serie y ajustados, residuos, ACF de residuos y de la serie diferenciada,
+  predicción, coeficientes y error por horizonte.
+- Banco Python frente a R: `tests/referencia_r/series/banco.py` (resultados en `resumen.md` de esa carpeta).
+- Tests: `tests/test_modelos_series.py` (contra R con `referencia_series.json`, rolling, motor).
+
+### Puerta a R: resultado del banco (2026-12-13)
+
+33 series (25 clásicas de R y 8 sintéticas con m = 1, 4, 7, 12, 24, 48 y 52), rolling origin con 12 orígenes:
+
+| modelo | MASE Python / R | media geométrica por serie | fallos Python | fallos R | tiempo Python | tiempo R |
+|---|---|---|---|---|---|---|
+| auto_arima | 1,002 | 0,998 | 0 / 396 | 12 / 396 (taylor, m = 48: más de 10 min) | 346 s | 1 559 s |
+| ets | 1,021 | 0,985 | 0 / 396 | 0 / 396 | 56 s | 179 s |
+
+Con la regla del plan (más de un 5 % peor o más de un 2 % de fallos) ningún modelo pasa a R: el motor por
+defecto es Python y la ruta Rscript queda lista (`"motor": "r"` en la petición). Serie a serie hay diferencias
+en los dos sentidos (ETS: AirPassengers 1,50 y una serie con deriva 1,67 peor en Python; semanal m = 52 3,7 veces
+mejor, porque `ets` de R no admite periodos mayores de 24). statsmodels como alternativa a statsforecast se
+probó y fue más lento y no mejor.

@@ -32,6 +32,7 @@ from ..stats.multiplicidad import Familia
 from ..stats.resultado import ROJO, AMARILLO
 from . import catalogo as C
 from . import extras
+from . import motor_series as MS
 from .ajuste import Ajuste, ajustar, contraste_global
 from .diagnostico import supuestos, tablas
 from .diseno import Diseno, candidatos_predictores, filas_completas, tipo_respuesta
@@ -106,7 +107,10 @@ def ejecutar_modelo(df: pl.DataFrame, peticion: dict[str, Any], *, familia: Fami
             if not d.get("base"):
                 raise SpecInvalida("`explicar` necesita `base`.")
             return almacen.resultado(d["base"])
-        if accion == "predecir":
+        base_spec = almacen.spec(d["base"]) if d.get("base") else None
+        if MS.es_serie(d, base_spec):
+            r = _serie(df, d, fh, almacen, base_spec)
+        elif accion == "predecir":
             if not d.get("base"):
                 raise SpecInvalida("`predecir` necesita `base`.")
             base = almacen.spec(d["base"])
@@ -141,6 +145,49 @@ def ejecutar_modelo(df: pl.DataFrame, peticion: dict[str, Any], *, familia: Fami
             if familia is not None and r.accion == "ajustar":
                 familia.agregar(r)
     return r
+
+
+def _serie(df: pl.DataFrame, d: dict[str, Any], fh: str, almacen: Almacen, base: dict | None):
+    """Series temporales (motor_series): mismas acciones que la regresión."""
+    accion = d.get("accion", "ajustar")
+    if accion == "comparar":
+        return MS.comparar_series(df, d, fh, _ids_ref(), base, NOMBRES)
+    if accion == "predecir":
+        nueva = mezclar(base, {"prediccion": d.get("prediccion") or {}, "modo": base.get("modo", "auto"),
+                               "validacion": {"tipo": "ninguna"}})
+        r = MS.ajustar_serie(df, nueva, fh, _ids_ref(), base_id=d["base"])
+        previo = almacen.resultado(d["base"])
+        r.validacion, r.texto["validacion"] = previo.validacion, previo.texto.get("validacion", "")
+        r.accion = "predecir"
+        r.extra["peticion"] = {k: v for k, v in nueva.items() if k not in ("base", "pregunta")}
+        return r
+    bid = d.get("base")
+    if base is not None and d.get("modo", "manual") == "manual":
+        cambios = d
+        d = mezclar(base, cambios)
+        # órdenes fijados sobre una regresión dinámica: ARIMA fijo con los mismos regresores
+        if d.get("modelo") == "regresion_dinamica" and any(k in cambios for k in ("orden", "estacional")):
+            d["modelo"] = "arima"
+        if cambios.get("modelo") and cambios["modelo"] != "arima":
+            for k in ("orden", "estacional", "constante"):   # otro tipo de modelo: los órdenes del base sobran
+                if k not in cambios:
+                    d.pop(k, None)
+        if cambios.get("modelo") and cambios["modelo"] != "ets" and "ets" not in cambios:
+            d.pop("ets", None)
+            d.pop("amortiguada", None)
+    d.pop("elegido_por", None)
+    r = MS.ajustar_serie(df, d, fh, _ids_ref(), base_id=bid if base is not None else None)
+    r.extra["peticion"] = {k: v for k, v in copy.deepcopy(d).items() if k not in ("base", "pregunta")}
+    return r
+
+
+class _IdsRef:
+    def __next__(self):
+        return next(_ids)
+
+
+def _ids_ref():
+    return _IdsRef()
 
 
 # ====================================================================== resolución de la spec

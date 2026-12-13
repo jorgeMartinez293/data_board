@@ -214,8 +214,7 @@ def validar_datos(s: SpecModelo, df: pl.DataFrame) -> SpecModelo:
 
     cols = set(df.columns)
     if s.fecha or (s.modelo and MODELOS[s.modelo].fase == "S"):
-        raise SpecInvalida("Los modelos de series temporales (auto.arima, ETS...) llegan en la fase S1; de "
-                           "momento solo hay regresión lineal y GLM.")
+        raise SpecInvalida("Esta petición es de series temporales (lleva `fecha`): la resuelve motor_series.")
     if not s.respuesta:
         raise SpecInvalida("Falta `respuesta`: la columna que se quiere predecir.")
     if s.respuesta not in cols:
@@ -245,15 +244,17 @@ def validar_datos(s: SpecModelo, df: pl.DataFrame) -> SpecModelo:
     return s
 
 
-def esquema(columnas: list[str]) -> dict[str, Any]:
-    """Esquema JSON del bloque [MODELO], con las columnas reales del CSV como enum."""
+def esquema(columnas: list[str], fases: tuple[str, ...] = ("M",)) -> dict[str, Any]:
+    """Esquema JSON del bloque [MODELO], con las columnas reales del CSV como enum. Con la fase "S" añade los
+    campos de series (Qwen los recibe en la fase S2)."""
     col = {"type": "string", "enum": list(columnas)}
-    return {
+    out: dict[str, Any] = {
         "type": "object",
         "properties": {
             "accion": {"type": "string", "enum": list(ACCIONES)},
             "modo": {"type": "string", "enum": ["auto", "manual"]},
-            "modelo": {"type": "string", "enum": [m for m in MODELOS if MODELOS[m].disponible] + ["sugerir"]},
+            "modelo": {"type": "string", "enum": [m for m in MODELOS if MODELOS[m].disponible
+                                                  and MODELOS[m].fase in fases] + ["sugerir"]},
             "respuesta": col,
             "exito": {"type": "string"},
             "predictores": {"type": "array", "maxItems": MAX_PREDICTORES, "items": {
@@ -278,3 +279,16 @@ def esquema(columnas: list[str]) -> dict[str, Any]:
         },
         "required": ["accion"],
     }
+    if "S" in fases:
+        p = out["properties"]
+        p["fecha"] = col
+        p["orden"] = {"type": "array", "items": {"type": "integer", "minimum": 0, "maximum": 5}, "minItems": 3, "maxItems": 3}
+        p["estacional"] = {"type": "array", "items": {"type": "integer", "minimum": 0, "maximum": 2}, "minItems": 3, "maxItems": 3}
+        p["constante"] = {"type": "boolean"}
+        p["ets"] = {"type": "string", "pattern": "^[AMZ][ANMZ][ANMZ]$"}
+        p["amortiguada"] = {"type": "boolean"}
+        p["lambda"] = {"anyOf": [{"type": "number", "minimum": -1, "maximum": 2}, {"type": "string", "enum": ["auto"]}]}
+        p["periodo"] = {"type": "integer", "minimum": 1, "maximum": 400}
+        p["agregacion"] = {"type": "string", "enum": ["media", "suma"]}
+        p["prediccion"]["properties"]["horizonte"] = {"type": "integer", "minimum": 1, "maximum": 500}
+    return out
