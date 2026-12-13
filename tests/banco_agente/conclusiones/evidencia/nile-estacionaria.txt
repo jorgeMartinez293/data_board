@@ -1,0 +1,10 @@
+## RESULTADO ADF + KPSS (fecha, valor)
+n = 100
+100 puntos, uno por año
+ADF = −4,05
+p = 0,001
+H0: ADF: la serie tiene raíz unitaria (no es estacionaria) · KPSS: la serie es estacionaria · H1: ADF: es estacionaria · KPSS: no es estacionaria
+ADF p = 0,001
+KPSS p < 0,01
+la serie diferenciada una vez sí es estacionaria
+conclusión: ADF y KPSS se contradicen (ambos rechazan): puede ser estacionaria alrededor de una tendencia o tener un cambio estructural (ADF p = 0,001, KPSS p < 0,01).

@@ -1,0 +1,13 @@
+## MODELO m10 Regresión lineal (MCO)
+modo: auto
+Regresión lineal (MCO) · wage ~ gender + education + experience
+Lineal porque «wage» es numérica continua.
+n = 534
+Coeficientes (IC 95 %): gender[male]: coef = 2,34 [1,58; 3,1], p < 0,001; education: coef = 0,941 [0,786; 1,1], p < 0,001; experience: coef = 0,113 [0,0805; 0,146], p < 0,001
+«gender» = male frente a female suma 2,34 a «wage». Cada unidad más de education suma 0,941 a «wage». Cada unidad más de experience suma 0,113 a «wage».
+R² = 0,253 (ajustado 0,249), error típico residual = 4,45, AIC = 3117
+Contraste global: F(3, 530) = 59,9, p < 0,001
+Selección por AIC hacia atrás: no se quitó ningún predictor.
+Validación 5-fold sobre datos no vistos: RMSE = 4,46 (dentro de muestra 4,43), MAE = 3,2, R² fuera de muestra = 0,249.
+Predicción (valor esperado, IC 95 %) con education = 2: −2,6 [−4,41; −0,796], intervalo de predicción de una observación nueva [−11,5; 6,33]; con education = 10,1: 5,05 [4,32; 5,77], intervalo de predicción de una observación nueva [−3,73; 13,8]; con education = 18: 12,4 [11,5; 13,4], intervalo de predicción de una observación nueva [3,64; 21,2]. Resto fijado en: gender = female, experience = 17,8.
+Normalidad de residuos: Shapiro-Wilk W = 0,903, p < 0,001 (con muchas filas, desviaciones pequeñas salen significativas); Varianza constante: Breusch-Pagan BP = 9,09, p = 0,028; considera la versión con errores robustos (lineal_robusta); Sin multicolinealidad: VIF máximo = 1,15 («experience»); Puntos influyentes: 0 con distancia de Cook > 1; 38 por encima de 4/n

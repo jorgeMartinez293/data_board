@@ -1,0 +1,24 @@
+## RESULTADO t de Welch (Student si varianzas_iguales) (wage, female)
+n = 526
+t(456,3) = 8,44
+p < 0,001
+H0: μ(0) = μ(1) · H1: μ(0) ≠ μ(1)
+[1,93; 3,1]
+2,51
+g = 0,72 [0,54; 0,9] (mediano)
+conclusión: La media de «wage» difiere entre 0 y 1 (p < 0,001; diferencia 2,51 [1,93; 3,1]; g = 0,72 [0,54; 0,9] (mediano)).
+
+## MODELO m3 Regresión lineal (MCO)
+modo: auto
+Regresión lineal (MCO) · wage ~ female + educ + exper
+Lineal porque «wage» es numérica continua.
+n = 526
+Coeficientes (IC 95 %): female: coef = −2,16 [−2,69; −1,62], p < 0,001; educ: coef = 0,603 [0,502; 0,703], p < 0,001; exper: coef = 0,0642 [0,0438; 0,0847], p < 0,001
+Cada unidad más de female resta 2,16 a «wage». Cada unidad más de educ suma 0,603 a «wage». Cada unidad más de exper suma 0,0642 a «wage».
+R² = 0,309 (ajustado 0,305), error típico residual = 3,08, AIC = 2681
+Contraste global: F(3, 522) = 77,9, p < 0,001
+Selección por AIC hacia atrás: no se quitó ningún predictor.
+Validación 5-fold sobre datos no vistos: RMSE = 3,1 (dentro de muestra 3,06), MAE = 2,18, R² fuera de muestra = 0,297.
+Predicción (valor esperado, IC 95 %) con educ = 0: −1,67 [−2,96; −0,385], intervalo de predicción de una observación nueva [−7,86; 4,51]; con educ = 9,15: 3,84 [3,41; 4,27], intervalo de predicción de una observación nueva [−2,22; 9,9]; con educ = 18: 9,17 [8,57; 9,78], intervalo de predicción de una observación nueva [3,1; 15,2]. Resto fijado en: female = 0,479, exper = 17.
+Normalidad de residuos: Shapiro-Wilk W = 0,88, p < 0,001 (con muchas filas, desviaciones pequeñas salen significativas); Varianza constante: Breusch-Pagan BP = 36,9, p < 0,001; considera la versión con errores robustos (lineal_robusta); Sin multicolinealidad: VIF máximo = 1,11 («educ»); Puntos influyentes: 0 con distancia de Cook > 1; 31 por encima de 4/n
+p ajustado < 0,001 (BH, 2 tests)

@@ -1,0 +1,13 @@
+## MODELO m2 Regresión lineal (MCO)
+modo: auto
+Regresión lineal (MCO) · medv ~ lstat + rm + nox + crim + ptratio + dis + zn
+Predictores elegidos automáticamente (10): lstat, rm, indus, nox, tax, crim, ptratio, age, dis, zn. Lineal porque «medv» es numérica continua.
+n = 506
+Coeficientes (IC 95 %): lstat: coef = −0,556 [−0,652; −0,46], p < 0,001; rm: coef = 4,07 [3,26; 4,88], p < 0,001; nox: coef = −16,9 [−23,3; −10,5], p < 0,001; crim: coef = −0,0868 [−0,146; −0,0273], p = 0,004; ptratio: coef = −0,896 [−1,13; −0,662], p < 0,001; dis: coef = −1,48 [−1,86; −1,11], p < 0,001; zn: coef = 0,0402 [0,0133; 0,0671], p = 0,003
+Cada unidad más de lstat resta 0,556 a «medv». Cada unidad más de rm suma 4,07 a «medv». Cada unidad más de nox resta 16,9 a «medv». Cada unidad más de crim resta 0,0868 a «medv». Cada unidad más de ptratio resta 0,896 a «medv». Cada unidad más de dis resta 1,48 a «medv». Cada unidad más de zn suma 0,0402 a «medv».
+R² = 0,716 (ajustado 0,712), error típico residual = 4,93, AIC = 3061
+Contraste global: F(7, 498) = 180, p < 0,001
+Selección por AIC hacia atrás: se quitó age, tax, indus (AIC 3066 → 3061).
+Validación 5-fold sobre datos no vistos: RMSE = 5,06 (dentro de muestra 4,87), MAE = 3,53, R² fuera de muestra = 0,697.
+Predicción (valor esperado, IC 95 %) con lstat = 1,73: 28,6 [27,5; 29,7], intervalo de predicción de una observación nueva [18,9; 38,4]; con lstat = 20,2: 18,4 [17,5; 19,2], intervalo de predicción de una observación nueva [8,63; 28,1]; con lstat = 38: 8,45 [5,99; 10,9], intervalo de predicción de una observación nueva [−1,55; 18,5]. Resto fijado en: rm = 6,28, nox = 0,555, crim = 3,61, ptratio = 18,5, dis = 3,8, zn = 11,4.
+Normalidad de residuos: Shapiro-Wilk W = 0,895, p < 0,001 (con muchas filas, desviaciones pequeñas salen significativas); Varianza constante: Breusch-Pagan BP = 35,4, p < 0,001; considera la versión con errores robustos (lineal_robusta); Sin multicolinealidad: VIF máximo = 3,4 («dis»); Puntos influyentes: 0 con distancia de Cook > 1; 40 por encima de 4/n

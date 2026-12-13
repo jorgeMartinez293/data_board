@@ -1,0 +1,14 @@
+[
+ {
+  "id": "test-chi2-Hmda-pbcr-dmi",
+  "motivo": "chi2 motor p=0.0005073195897822937 scipy p=2.9980880591324314e-05"
+ },
+ {
+  "id": "test-2grupos-taxis-fare-por-color",
+  "motivo": "welch motor p=0.011337791733811714 scipy p=0.010244171378910457"
+ },
+ {
+  "id": "survival_lung",
+  "motivo": "no carga: No se pudo leer survival_lung.csv: no encuentro un separador de columnas"
+ }
+]

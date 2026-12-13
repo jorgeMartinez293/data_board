@@ -1,0 +1,13 @@
+## MODELO m4 Regresión lineal (MCO)
+modo: auto
+Regresión lineal (MCO) · salary ~ rank
+Lineal porque «salary» es numérica continua.
+n = 397
+Coeficientes (IC 95 %): rank[AsstProf]: coef = −13 100 [−21 222; −4979], p = 0,002; rank[Prof]: coef = 32 896 [26 427; 39 365], p < 0,001
+«rank» = AsstProf frente a AssocProf resta 13 100 a «salary». «rank» = Prof frente a AssocProf suma 32 896 a «salary».
+R² = 0,394 (ajustado 0,391), error típico residual = 23 634, AIC = 9128
+Contraste global: F(2, 394) = 128, p < 0,001
+Selección por AIC hacia atrás: se quitó sex, yrs.service (AIC 9128 → 9128).
+Validación 5-fold sobre datos no vistos: RMSE = 23 735 (dentro de muestra 23 466), MAE = 18 241, R² fuera de muestra = 0,386.
+Predicción (valor esperado, IC 95 %) con rank = AssocProf: 93 876 [88 068; 99 684], intervalo de predicción de una observación nueva [47 051; 140 702]; con rank = AsstProf: 80 776 [75 100; 86 452], intervalo de predicción de una observación nueva [33 967; 127 585]; con rank = Prof: 126 772 [123 923; 129 621], intervalo de predicción de una observación nueva [80 221; 173 323].
+Normalidad de residuos: Shapiro-Wilk W = 0,976, p < 0,001 (con muchas filas, desviaciones pequeñas salen significativas); Varianza constante: Breusch-Pagan BP = 35,7, p < 0,001; considera la versión con errores robustos (lineal_robusta); Puntos influyentes: 0 con distancia de Cook > 1; 6 por encima de 4/n

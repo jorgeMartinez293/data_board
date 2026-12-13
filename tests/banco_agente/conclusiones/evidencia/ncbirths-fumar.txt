@@ -1,0 +1,10 @@
+## RESULTADO t de Welch (Student si varianzas_iguales) (weight, habit)
+n = 999
+1 filas excluidas por nulos (0,1 %)
+t(171,3) = 2,36
+p = 0,019
+H0: μ(nonsmoker) = μ(smoker) · H1: μ(nonsmoker) ≠ μ(smoker)
+[0,0515; 0,58]
+0,316
+g = 0,21 [0,023; 0,4] (pequeño)
+conclusión: La media de «weight» difiere entre nonsmoker y smoker (p = 0,019; diferencia 0,316 [0,0515; 0,58]; g = 0,21 [0,023; 0,4] (pequeño)).

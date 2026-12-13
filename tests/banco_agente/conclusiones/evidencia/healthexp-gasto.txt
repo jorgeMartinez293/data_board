@@ -1,0 +1,23 @@
+## RESULTADO Correlación de Spearman (Spending_USD, Life_Expectancy)
+n = 274
+ρ = 0,747
+p < 0,001
+H0: ρ_s = 0 · H1: ρ_s ≠ 0
+ρ = 0,75 [0,68; 0,8] (grande)
+conclusión: «Spending_USD» y «Life_Expectancy» tienen una relación monótona (ρ = 0,75 [0,68; 0,8] (grande); p < 0,001).
+aviso: Muchos valores repetidos en una de las columnas: la correlación se apoya en pocos niveles.
+
+## MODELO m19 Regresión lineal (MCO)
+modo: auto
+Regresión lineal (MCO) · Life_Expectancy ~ Spending_USD
+Lineal porque «Life_Expectancy» es numérica continua.
+n = 274
+Coeficientes (IC 95 %): Spending_USD: coef = 0,000865 [0,00072; 0,00101], p < 0,001
+Cada unidad más de Spending_USD suma 0,000865 a «Life_Expectancy».
+R² = 0,336 (ajustado 0,333), error típico residual = 2,68, AIC = 1321
+Contraste global: F(1, 272) = 137, p < 0,001
+Selección por AIC hacia atrás: no se quitó ningún predictor.
+Validación 5-fold sobre datos no vistos: RMSE = 2,69 (dentro de muestra 2,66), MAE = 2,22, R² fuera de muestra = 0,327.
+Predicción (valor esperado, IC 95 %) con Spending_USD = 124: 75,6 [75,1; 76,1], intervalo de predicción de una observación nueva [70,3; 80,9]; con Spending_USD = 6091: 80,8 [80,2; 81,3], intervalo de predicción de una observación nueva [75,5; 86,1]; con Spending_USD = 11 859: 85,8 [84,4; 87,1], intervalo de predicción de una observación nueva [80,3; 91,2].
+Normalidad de residuos: Shapiro-Wilk W = 0,979, p < 0,001 (con muchas filas, desviaciones pequeñas salen significativas); Varianza constante: Breusch-Pagan BP = 38,5, p < 0,001; considera la versión con errores robustos (lineal_robusta); Puntos influyentes: 0 con distancia de Cook > 1; 16 por encima de 4/n
+p ajustado < 0,001 (BH, 2 tests)

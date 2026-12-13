@@ -1,0 +1,13 @@
+## MODELO m16 Regresión lineal (MCO)
+modo: auto
+Regresión lineal (MCO) · y ~ Po1 + Prob + GDP
+Predictores elegidos automáticamente (4): Po2, Po1, Prob, GDP. Lineal porque «y» es numérica continua.
+n = 47
+Coeficientes (IC 95 %): Po1: coef = 11,4 [6,92; 15,8], p < 0,001; Prob: coef = −3709 [−8024; 606], p = 0,09; GDP: coef = −1,47 [−2,93; −0,0215], p = 0,047
+Cada unidad más de Po1 suma 11,4 a «y». Cada unidad más de Prob resta 3709 a «y» (no significativo). Cada unidad más de GDP resta 1,47 a «y».
+R² = 0,532 (ajustado 0,499), error típico residual = 274, AIC = 666,7
+Contraste global: F(3, 43) = 16,3, p < 0,001
+Selección por AIC hacia atrás: se quitó Po2 (AIC 667,4 → 666,7).
+Validación 5-fold sobre datos no vistos: RMSE = 293 (dentro de muestra 260), MAE = 223, R² fuera de muestra = 0,42.
+Predicción (valor esperado, IC 95 %) con Po1 = 45: 450 [255; 646], intervalo de predicción de una observación nueva [−135; 1036]; con Po1 = 107: 1150 [1025; 1275], intervalo de predicción de una observación nueva [584; 1716]; con Po1 = 166: 1826 [1457; 2196], intervalo de predicción de una observación nueva [1162; 2491]. Resto fijado en: Prob = 0,0471, GDP = 525.
+Normalidad de residuos: Shapiro-Wilk W = 0,955, p = 0,071; Varianza constante: Breusch-Pagan BP = 21,5, p < 0,001; considera la versión con errores robustos (lineal_robusta); Sin multicolinealidad: VIF máximo = 2,97 («GDP»); Puntos influyentes: 0 con distancia de Cook > 1; 4 por encima de 4/n

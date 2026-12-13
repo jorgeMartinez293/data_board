@@ -1,0 +1,8 @@
+## RESULTADO Kruskal-Wallis + Dunn (Holm) (count, spray)
+n = 72
+H(5) = 54,7
+p < 0,001
+H0: «count» se distribuye igual en todos los grupos de «spray» · H1: al menos un grupo tiende a valores distintos
+ε² = 0,77 [0,73; 0,83] (grande)
+Dunn (Holm): A – C, A – D, A – E, B – C, B – D, B – E
+conclusión: «count» no se distribuye igual en todos los grupos de «spray» (p < 0,001; ε² = 0,77 [0,73; 0,83] (grande)).
