@@ -62,6 +62,9 @@ class _CtxM(_Ctx):
         base = NOMBRES.get(self.g, self.g)
         if self.g in ("efecto", "probabilidad_predictor") and self.arg:
             return f"{base} · {self.arg}"
+        if self.g == "acf_pacf_diferenciada":
+            a = (self.d.get("tablas") or {}).get("acf_diferenciada") or {}
+            return f"{base} (d = {a.get('d', '?')}, D = {a.get('D', '?')})"
         if self.g == "prediccion" and (self.d.get("prediccion") or {}).get("variar"):
             return f"{base} · {self.resp} según {self.d['prediccion']['variar']}"
         return f"{base} · {self.resp}" if self.resp else base
@@ -181,7 +184,7 @@ def vista_comparacion(comparacion: Any, tema: str = "dark") -> dict:
     for g in vistos:
         filas.append({"grafico": g, "nombre": NOMBRES.get(g.split(":")[0], g),
                       "celdas": [construir(cand, g, tema) for cand in cands]})
-    cabecera = [p for p in (_tabla_comparacion(c, tema), _superpuestas(c, tema)) if p]
+    cabecera = [p for p in (_tabla_comparacion(c, tema), _superpuestas(c, tema) or _superpuestas_serie(c, tema)) if p]
     return {"tipo": "comparacion", "id": c.get("id"), "estado": "ok", "mejor": c.get("mejor"),
             "columnas": [{"id": k["id"], "nombre": k.get("nombre_modelo"), "formula": k.get("formula")} for k in cands],
             "frase": (c.get("conclusion") or {}).get("frase", ""), "cabecera": cabecera, "filas": filas}
@@ -517,7 +520,9 @@ def _tabla_comparacion(c: dict, tema: str) -> dict | None:
         if f["id"] == c.get("mejor"):
             destacar.append(i)
     metrica = NM.get(c.get("metrica", ""), c.get("metrica", ""))
-    nota = (f"Mismas filas y mismos folds; métricas sobre datos no vistos. Decide la {metrica} "
+    serie = c.get("metrica") == "mase"
+    nota = (("Mismos orígenes de rolling origin y mismo horizonte" if serie else "Mismas filas y mismos folds")
+            + f"; métricas sobre datos no vistos. Decide la {metrica} "
             f"({'mayor' if c.get('metrica') in MAYOR_MEJOR else 'menor'} es mejor).")
     if not c.get("aic_comparable"):
         nota += " Los AIC no son comparables entre estas familias."
@@ -544,4 +549,202 @@ def _superpuestas(c: dict, tema: str) -> dict | None:
               "tooltip": {"trigger": "axis", "confine": True}, "_leyenda": [s["name"] for s in series]}
     return {"theme": ctx.theme, "grafico": "predicciones_superpuestas", "resultado": c.get("id"),
             "titulo": f"{NOMBRES['predicciones_superpuestas']} · {ctx.resp} según {v}", "tarjeta": tarjeta_comparacion(c),
+            "option": ctx.option(cuerpo), "anim": ctx.anim("line")}
+
+
+# ──────────────────────────────────────────────────────────────────── series (fase S2)
+NOMBRES.update({
+    "prediccion_serie": "Predicción", "acf_pacf_diferenciada": "ACF y PACF de la serie diferenciada",
+    "residuos_tiempo": "Residuos en el tiempo", "acf_residuos": "ACF de los residuos",
+    "histograma_residuos": "Histograma de residuos", "error_horizonte": "Error por horizonte",
+    "componentes": "Componentes del ETS", "candidatos_aic": "Órdenes cercanos por AICc",
+})
+
+
+def _pares(x: list, y: list) -> list:
+    return [[a, b] for a, b in zip(x, y) if b is not None]
+
+
+@_grafico("prediccion_serie")
+def _prediccion_serie(c: _CtxM, t: dict) -> dict | None:
+    s, pts = t.get("serie"), (c.d.get("prediccion") or {}).get("puntos") or []
+    if not s or not pts:
+        return None
+    f, y = s["fecha"], s["y"]
+    ff = [p["fecha"] for p in pts]
+    niveles = sorted((c.d.get("prediccion") or {}).get("niveles") or [80, 95], reverse=True)
+    # el último dato real une la línea observada con la predicción
+    xb = [f[-1]] + ff
+    series = []
+    for nv, op in zip(niveles, (0.14, 0.26)):
+        lo = [y[-1]] + [p[f"ip{nv}"][0] for p in pts]
+        hi = [y[-1]] + [p[f"ip{nv}"][1] for p in pts]
+        b = c.banda(xb, lo, hi, f"IP {nv} %", c.naranja)
+        b[-1]["itemStyle"]["opacity"] = op
+        series += b
+    series.append({"type": "line", "name": c.resp or "serie", "symbol": "none", "z": 3,
+                   "lineStyle": {"width": 1.6, "color": c.azul}, "itemStyle": {"color": c.azul}, "data": _pares(f, y)})
+    if s.get("ajustado"):
+        series.append({"type": "line", "name": "ajustado", "symbol": "none", "z": 2,
+                       "lineStyle": {"width": 1, "color": c.theme["muted"], "type": "dashed"},
+                       "itemStyle": {"color": c.theme["muted"]}, "data": _pares(f, s["ajustado"])})
+    pred = c.linea(xb, [y[-1]] + [p["media"] for p in pts], "predicción")
+    pred["markArea"] = {"silent": True, "itemStyle": {"color": c.theme["text"], "opacity": 0.05},
+                        "label": {"show": True, "formatter": "predicción", "color": c.theme["muted"], "fontSize": 11,
+                                  "position": "insideTop"}, "data": [[{"xAxis": f[-1]}, {"xAxis": ff[-1]}]]}
+    series.append(pred)
+    return {"xAxis": c.axis("time", ""), "yAxis": c.yaxis("value", c.resp), "series": series, "_anim": "line",
+            "tooltip": {"trigger": "axis", "confine": True},
+            "dataZoom": [{"type": "inside", "startValue": f[max(0, len(f) - 6 * len(pts))]}] if len(f) > 8 * len(pts) else [],
+            "_leyenda": [x["name"] for x in series]}
+
+
+def _correlo(c: _CtxM, vals: list, banda: float, nombre: str, grid: int | None = None) -> dict:
+    datos = [{"value": v, "itemStyle": {"color": c.naranja if v is not None and abs(v) > banda else c.azul}} for v in vals]
+    s = {"type": "bar", "name": nombre, "data": datos, "barMaxWidth": 10,
+         "markArea": {"silent": True, "itemStyle": {"color": c.theme["text"], "opacity": 0.07},
+                      "data": [[{"yAxis": -banda}, {"yAxis": banda}]]}}
+    if grid is not None:
+        s.update(xAxisIndex=grid, yAxisIndex=grid)
+    return s
+
+
+@_grafico("acf_residuos")
+def _acf_residuos(c: _CtxM, t: dict) -> dict | None:
+    a = t.get("acf_residuos")
+    if not a:
+        return None
+    return {"xAxis": c.axis("category", "retardo", data=[str(k) for k in a["retardos"]], splitLine={"show": False}),
+            "yAxis": c.yaxis("value", "ACF", min=-1, max=1, scale=False),
+            "series": [_correlo(c, a["acf"], a["banda"], "ACF")], "_anim": "bar",
+            "tooltip": {"trigger": "axis", "confine": True, "axisPointer": {"type": "shadow"}}}
+
+
+@_grafico("acf_pacf_diferenciada")
+def _acf_pacf(c: _CtxM, t: dict) -> dict | None:
+    a = t.get("acf_diferenciada")
+    if not a:
+        return None
+    cats = [str(k) for k in a["retardos"]]
+    grids = [{"left": 56, "right": 32, "top": 84, "height": "32%", "containLabel": False},
+             {"left": 56, "right": 32, "top": "62%", "height": "28%", "containLabel": False}]
+    xs = [{**c.axis("category", "", data=cats, splitLine={"show": False}), "gridIndex": i,
+           "axisLabel": {"show": i == 1, "color": c.theme["muted"], "hideOverlap": True}} for i in range(2)]
+    ys = [{**c.yaxis("value", n, min=-1, max=1, scale=False), "gridIndex": i, "splitNumber": 2}
+          for i, n in enumerate(("ACF", "PACF"))]
+    for y in ys:   # el −1 de arriba y el 1 de abajo se pisaban
+        y["axisLabel"] = {**(y.get("axisLabel") or {}), "showMinLabel": y is not ys[0], "showMaxLabel": y is ys[0]}
+    return {"grid": grids, "xAxis": xs, "yAxis": ys, "_anim": "bar",
+            "series": [_correlo(c, a["acf"], a["banda"], "ACF", 0), _correlo(c, a["pacf"], a["banda"], "PACF", 1)],
+            "tooltip": {"trigger": "axis", "confine": True, "axisPointer": {"type": "shadow"}}}
+
+
+@_grafico("residuos_tiempo")
+def _residuos_tiempo(c: _CtxM, t: dict) -> dict | None:
+    r = t.get("residuos")
+    if not r:
+        return None
+    s = {"type": "line", "name": "residuo", "symbol": "none", "lineStyle": {"width": 1.2, "color": c.azul},
+         "itemStyle": {"color": c.azul}, "data": _pares(r["fecha"], r["residuo"]), "markLine": c.cero()}
+    return {"xAxis": c.axis("time", ""), "yAxis": c.yaxis("value", "residuo"), "series": [s], "_anim": "line",
+            "tooltip": {"trigger": "axis", "confine": True}}
+
+
+@_grafico("histograma_residuos")
+def _histograma_residuos(c: _CtxM, t: dict) -> dict | None:
+    r = np.asarray([v for v in (t.get("residuos") or {}).get("residuo", []) if v is not None], float)
+    r = r[np.isfinite(r)]
+    if len(r) < 8:
+        return None
+    k = int(np.clip(np.ceil(np.log2(len(r)) + 1), 6, 40))
+    cuentas, bordes = np.histogram(r, bins=k)
+    mu, sd = float(r.mean()), float(r.std(ddof=1))
+    xs = np.linspace(bordes[0], bordes[-1], 80)
+    dens = stats.norm.pdf(xs, mu, sd) * len(r) * (bordes[1] - bordes[0]) if sd > 0 else np.zeros_like(xs)
+    return {"xAxis": c.axis("value", "residuo"), "yAxis": c.yaxis("value", "frecuencia", scale=False),
+            "series": [c.bins(bordes.tolist(), cuentas.tolist(), "residuos"),
+                       c.linea(xs.tolist(), dens.tolist(), "normal", ancho=2)],
+            "_anim": "bar", "_leyenda": ["residuos", "normal"]}
+
+
+@_grafico("error_horizonte")
+def _error_horizonte(c: _CtxM, t: dict) -> dict | None:
+    e = t.get("error_horizonte")
+    if not e:
+        return None
+    cats = [str(h) for h in e["h"]]
+    datos = [{"value": v, "itemStyle": {"color": c.naranja if v is not None and v > 1 else c.azul}} for v in e["mase"]]
+    s = {"type": "bar", "name": "MASE", "data": datos, "barMaxWidth": 36}
+    s["markLine"] = c.lineas([c.marca("yAxis", 1.0, "naive", c.theme["muted"], "dashed")])
+    return {"xAxis": c.axis("category", "pasos por delante", data=cats, splitLine={"show": False}),
+            "yAxis": c.yaxis("value", "MASE fuera de muestra", scale=False,   # la referencia 1 siempre a la vista
+                             max=round(max([1.1] + [1.08 * v for v in e["mase"] if v is not None]), 2)),
+            "series": [s], "_anim": "bar",
+            "tooltip": {"trigger": "axis", "confine": True, "axisPointer": {"type": "shadow"}}}
+
+
+@_grafico("componentes")
+def _componentes(c: _CtxM, t: dict) -> dict | None:
+    comp = t.get("componentes")
+    if not comp:
+        return None
+    partes = [(k, n, col) for k, n, col in (("nivel", "nivel", c.azul), ("pendiente", "pendiente", c.naranja),
+                                           ("estacion", "estación", c.verde)) if k in comp]
+    f = comp["fecha"]
+    alto = 100 / len(partes)
+    grids, xs, ys, series = [], [], [], []
+    for i, (k, nombre, color) in enumerate(partes):
+        grids.append({"left": 56, "right": 24, "top": f"{12 + i * alto * 0.85:.1f}%", "height": f"{alto * 0.62:.1f}%",
+                      "containLabel": False})
+        xs.append({**c.axis("time", ""), "gridIndex": i,
+                   "axisLabel": {"show": i == len(partes) - 1, "color": c.theme["muted"], "hideOverlap": True}})
+        ys.append({**c.yaxis("value", nombre), "gridIndex": i, "splitNumber": 2})
+        series.append({"type": "line", "name": nombre, "xAxisIndex": i, "yAxisIndex": i, "symbol": "none",
+                       "lineStyle": {"width": 1.5, "color": color}, "itemStyle": {"color": color},
+                       "data": _pares(f, comp[k])})
+    return {"grid": grids, "xAxis": xs, "yAxis": ys, "series": series, "_anim": "line",
+            "tooltip": {"trigger": "axis", "confine": True}, "axisPointer": {"link": [{"xAxisIndex": "all"}]}}
+
+
+@_grafico("candidatos_aic")
+def _candidatos_aic(c: _CtxM, t: dict) -> dict | None:
+    cand = [k for k in t.get("candidatos_aic") or [] if k.get("aicc") is not None]
+    if len(cand) < 2:
+        return None
+    mejor = min(k["aicc"] for k in cand)
+    cand = cand[:10][::-1]
+    cats = [k["descripcion"].replace(" con media no nula", "").replace(" con deriva", " + deriva") for k in cand]
+    datos = [{"value": k["aicc"] - mejor, "itemStyle": {"color": c.naranja if k["elegido"] else c.azul}} for k in cand]
+    for k, x in zip(cand, datos):
+        x["label"] = {"show": True, "position": "right", "color": c.theme["muted"], "fontSize": 11,
+                      "formatter": "elegido" if k["elegido"] else f"+{k['aicc'] - mejor:.1f}".replace(".", ",")}
+    s = {"type": "bar", "name": "ΔAICc", "data": datos, "barMaxWidth": 22, "barMinHeight": 3}
+    s["markLine"] = c.lineas([c.marca("xAxis", 2.0, "ΔAICc = 2", c.theme["muted"], "dashed")])
+    return {"xAxis": c.axis("value", "ΔAICc frente al mejor (menos es mejor)", scale=False),
+            "yAxis": c.axis("category", "", data=cats, splitLine={"show": False}),
+            "series": [s], "_anim": "bar", "grid": {"left": 56, "right": 32, "top": 80, "bottom": 48, "containLabel": True},
+            "tooltip": {"trigger": "axis", "confine": True, "axisPointer": {"type": "shadow"}}}
+
+
+def _superpuestas_serie(c: dict, tema: str) -> dict | None:
+    cands = c.get("candidatos") or []
+    if not cands or any((k.get("prediccion") or {}).get("modo") != "horizonte" for k in cands):
+        return None
+    ctx = _CtxM(cands[0], "predicciones_superpuestas", tema)
+    s = (cands[0].get("tablas") or {}).get("serie") or {}
+    h = len(cands[0]["prediccion"]["puntos"])
+    f, y = s.get("fecha", [])[-4 * h:], s.get("y", [])[-4 * h:]
+    series = [{"type": "line", "name": ctx.resp or "serie", "symbol": "none", "lineStyle": {"width": 1.6, "color": ctx.azul},
+               "itemStyle": {"color": ctx.azul}, "data": _pares(f, y)}]
+    for i, k in enumerate(cands):
+        pts = k["prediccion"]["puntos"]
+        color = ctx.pal[(i + 1) % len(ctx.pal)]
+        mejor = k["id"] == c.get("mejor")
+        series.append(ctx.linea(([f[-1]] if f else []) + [p["fecha"] for p in pts], ([y[-1]] if y else []) + [p["media"] for p in pts],
+                                f"{k.get('formula') or k['nombre_modelo']} ({k['id']})", color, 3 if mejor else 2,
+                                "solid" if mejor else "dashed"))
+    cuerpo = {"xAxis": ctx.axis("time", ""), "yAxis": ctx.yaxis("value", ctx.resp), "series": series, "_anim": "line",
+              "tooltip": {"trigger": "axis", "confine": True}, "_leyenda": [x["name"] for x in series]}
+    return {"theme": ctx.theme, "grafico": "predicciones_superpuestas", "resultado": c.get("id"),
+            "titulo": f"{NOMBRES['predicciones_superpuestas']} · {ctx.resp}", "tarjeta": tarjeta_comparacion(c),
             "option": ctx.option(cuerpo), "anim": ctx.anim("line")}

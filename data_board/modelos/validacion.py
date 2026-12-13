@@ -23,9 +23,10 @@ from .spec import SpecModelo
 
 # métrica principal por tipo de respuesta (la que decide «mejor» y el aviso de sobreajuste); menor es mejor
 PRINCIPAL = {BINARIA: "log_loss", RECUENTO: "devianza_media"}
-NOMBRES = {"rmse": "RMSE", "mae": "MAE", "r2": "R² fuera de muestra", "auc": "AUC", "brier": "Brier",
+NOMBRES = {"mase": "MASE", "rmse": "RMSE", "mae": "MAE", "r2": "R² fuera de muestra", "auc": "AUC", "brier": "Brier",
            "log_loss": "log-loss", "exactitud": "exactitud (umbral 0,5)", "sensibilidad": "sensibilidad (umbral 0,5)",
-           "especificidad": "especificidad (umbral 0,5)", "devianza_media": "devianza de Poisson media"}
+           "especificidad": "especificidad (umbral 0,5)", "devianza_media": "devianza de Poisson media",
+           "mape": "MAPE (%)"}
 MAYOR_MEJOR = {"auc", "r2", "exactitud", "sensibilidad", "especificidad"}
 
 

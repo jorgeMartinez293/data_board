@@ -55,6 +55,7 @@ class AjusteSerie:
     orden: tuple[int, int, int] | None = None
     estacional: tuple[int, int, int] | None = None
     motor: str = "python"
+    componentes: dict[str, np.ndarray] | None = None  # ETS: nivel, pendiente, estación (en cada periodo)
 
 
 # ======================================================================= motor Python
@@ -123,9 +124,28 @@ def _sf_ets(y, m, spec, h, niveles) -> AjusteSerie:
     nombres = ["alpha", "beta", "gamma", "phi"]
     par = list(np.asarray(md.get("par"), float))
     coef = {k: v for k, v in zip(nombres, par) if np.isfinite(v)}
-    return AjusteSerie(str(md["method"]), np.asarray(pred["mean"], float), _sf_bandas(pred, niveles), ajust,
-                       np.asarray(y, float) - ajust, coef, {}, _f(md.get("aic")), _f(md.get("aicc")),
-                       _f(md.get("bic")), _f(md.get("sigma2")))
+    a = AjusteSerie(str(md["method"]), np.asarray(pred["mean"], float), _sf_bandas(pred, niveles), ajust,
+                    np.asarray(y, float) - ajust, coef, {}, _f(md.get("aic")), _f(md.get("aicc")),
+                    _f(md.get("bic")), _f(md.get("sigma2")))
+    a.componentes = _componentes_ets(md)
+    return a
+
+
+def _componentes_ets(md: dict) -> dict[str, np.ndarray] | None:
+    """Estados del ETS tras cada dato: nivel, pendiente (si hay tendencia) y estación del periodo en curso."""
+    try:
+        st = np.asarray(md["states"], float)[1:]
+        comp = str(md.get("components") or "")
+        out = {"nivel": st[:, 0]}
+        i = 1
+        if len(comp) > 1 and comp[1] != "N":
+            out["pendiente"] = st[:, i]
+            i += 1
+        if len(comp) > 2 and comp[2] != "N" and st.shape[1] > i:
+            out["estacion"] = st[:, i]
+        return out
+    except (KeyError, IndexError, TypeError, ValueError):
+        return None
 
 
 def _tslm(y, m, spec, h, niveles) -> AjusteSerie:

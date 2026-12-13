@@ -2,6 +2,8 @@
 
     uv run python -m data_board.modelos.galeria                       # datos de ejemplo
     uv run python -m data_board.modelos.galeria ventas.csv --respuesta importe --abrir
+    uv run python -m data_board.modelos.galeria --series --abrir      # series temporales de ejemplo
+    uv run python -m data_board.modelos.galeria ventas.csv --respuesta importe --fecha dia --abrir
 
 Cada modelo es una fila con su conclusión y su juego completo de gráficos (sin descarte), y al final una
 comparación con los candidatos en columnas. Es una herramienta de revisión, como la de la etapa 7.
@@ -50,6 +52,31 @@ COMPARAR_DEMO = {"accion": "comparar", "respuesta": "incidencias", "exposicion":
                                 {"modelo": "binomial_negativa", "predictores": ["temperatura", "zona"]}]}
 
 
+def serie_demo(n: int = 132, semilla: int = 5) -> pl.DataFrame:
+    """Mensual con tendencia, estacionalidad que crece con el nivel y ruido AR(1)."""
+    import datetime as dt
+
+    rng = np.random.default_rng(semilla)
+    t = np.arange(n)
+    e = np.zeros(n)
+    for i in range(1, n):
+        e[i] = 0.5 * e[i - 1] + rng.normal(0, 6)
+    nivel = 200 + 1.8 * t
+    ventas = nivel * (1 + 0.18 * np.sin(2 * np.pi * t / 12) + 0.08 * np.cos(4 * np.pi * t / 12)) + e
+    temp = 15 + 8 * np.sin(2 * np.pi * (t - 3) / 12) + rng.normal(0, 1.5, n)
+    meses = pl.Series("mes", [dt.date(2014 + (i // 12), 1 + i % 12, 1) for i in t])
+    return pl.DataFrame({"mes": meses, "ventas": ventas, "temperatura": temp})
+
+
+PETICIONES_SERIE = [
+    {"respuesta": "ventas", "fecha": "mes"},
+    {"modo": "manual", "modelo": "ets", "respuesta": "ventas", "fecha": "mes"},
+    {"modo": "manual", "modelo": "tslm", "respuesta": "ventas", "fecha": "mes"},
+]
+COMPARAR_SERIE = {"accion": "comparar", "respuesta": "ventas", "fecha": "mes",
+                  "candidatos": [{"modelo": "auto_arima"}, {"modelo": "ets"}]}
+
+
 def calcular(df: pl.DataFrame, peticiones: list[dict], comparar: dict | None = None) -> list[dict]:
     alm, fam = Almacen(), Familia()
     salida = []
@@ -74,6 +101,8 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="Galería de la vista de modelo (etapa 8).")
     ap.add_argument("csv", nargs="?")
     ap.add_argument("--respuesta", help="columna a predecir (con CSV); modo automático")
+    ap.add_argument("--fecha", help="columna de fechas (con CSV): modelo de series")
+    ap.add_argument("--series", action="store_true", help="demo de series temporales")
     ap.add_argument("--salida", default="galeria_modelos.html")
     ap.add_argument("--tam", default="m", choices=list(TAMANOS))
     ap.add_argument("--abrir", action="store_true")
@@ -84,7 +113,10 @@ def main(argv: list[str] | None = None) -> None:
         df = load_dataset(a.csv).df
         if not a.respuesta:
             ap.error("con un CSV hace falta --respuesta")
-        pets, comp, titulo = [{"respuesta": a.respuesta}], None, f"Modelos de {Path(a.csv).name}"
+        pet = {"respuesta": a.respuesta, **({"fecha": a.fecha} if a.fecha else {})}
+        pets, comp, titulo = [pet], None, f"Modelos de {Path(a.csv).name}"
+    elif a.series:
+        df, pets, comp, titulo = serie_demo(), PETICIONES_SERIE, COMPARAR_SERIE, "Galería de series (datos de ejemplo)"
     else:
         df, pets, comp, titulo = datos_demo(), PETICIONES_DEMO, COMPARAR_DEMO, "Galería de modelos (datos de ejemplo)"
     res = calcular(df, pets, comp)

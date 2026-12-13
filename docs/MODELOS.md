@@ -1,4 +1,4 @@
-# Modelos predictivos (etapa 8, fase M1)
+# Modelos predictivos (etapa 8: regresión, GLM y series)
 
 Paquete `data_board/modelos/`: regresión lineal y GLM. Las series temporales llegan en la fase S1.
 
@@ -131,3 +131,22 @@ defecto es Python y la ruta Rscript queda lista (`"motor": "r"` en la petición)
 en los dos sentidos (ETS: AirPassengers 1,50 y una serie con deriva 1,67 peor en Python; semanal m = 52 3,7 veces
 mejor, porque `ets` de R no admite periodos mayores de 24). statsmodels como alternativa a statsforecast se
 probó y fue más lento y no mejor.
+
+## Gráficos y Qwen para series (fase S2)
+
+- Juego completo de un modelo de series (todos en la vista del histórico, sin descarte):
+  `prediccion_serie` (serie, ajuste discontinuo y predicción con bandas IP 80/95 % desde la última observación;
+  zoom en series largas), `candidatos_aic` (solo auto.arima: el orden elegido y sus vecinos ±1 en p, q, P, Q con
+  ΔAICc; la línea en 2 marca «empate»), `acf_pacf_diferenciada` (con las d y D del modelo), `residuos_tiempo`,
+  `acf_residuos` (Ljung-Box en la tarjeta), `histograma_residuos` (con la normal), `error_horizonte` (MASE fuera
+  de muestra por pasos, con la referencia 1 = naive estacional siempre a la vista) y `componentes` (solo ETS:
+  nivel, pendiente y estación).
+- Tablero por defecto: `prediccion_serie` + `acf_residuos`. Comparación: tabla de métricas (MASE manda, mismos
+  orígenes), predicciones superpuestas y una fila por gráfico (celda vacía si el candidato no lo tiene).
+- Tarjeta: MASE de rolling (orígenes y pasos), AICc y σ², y la línea propia de cada gráfico.
+- Qwen: el bloque `modelo` del [PLAN] ofrece los campos de series solo si el CSV tiene columnas de fecha (`fecha`
+  es un enum con ellas). Por defecto `{"accion":"ajustar","respuesta":col,"fecha":col}` = auto.arima; los cambios
+  a mano (`modelo` ets|arima|tslm, `orden`, `estacional`, `ets`, `amortiguada`, `lambda`) van con `base`.
+  `prediccion.horizonte` y `agregacion` solo si el usuario los pide. El mock responde «predice … próximos meses».
+- Galería: `uv run python -m data_board.modelos.galeria --series --abrir` (o con un CSV y `--fecha`).
+- Tests: `tests/test_modelos_series_s2.py`.

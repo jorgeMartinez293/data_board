@@ -57,7 +57,7 @@ def test_schema_pins_columns_as_enums_per_dataset():
     assert props["x"]["enum"] == ["fecha", "region", "producto", "unidades", "importe"]
     assert props["y"]["enum"] == ["unidades", "importe"]  # y solo admite numéricas
     assert props["group"]["enum"] == ["region", "producto"]  # group solo categóricas
-    assert len(str(response_schema(ds))) < 7000  # compacto (incluye acciones, consultas, tests y el bloque modelo)
+    assert len(str(response_schema(ds))) < 8000  # compacto (incluye acciones, consultas, tests y el bloque modelo con series)
 
 
 def test_to_draft_expands_flat_template():

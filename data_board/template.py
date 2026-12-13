@@ -129,13 +129,16 @@ def modelo_schema(ds: Dataset, model_ids: list[str] | None = None) -> dict:
     en esta conversación (sin ninguno, no se ofrece)."""
     from .modelos.spec import esquema as modelo_esquema
 
-    item = modelo_esquema([c.name for c in ds.columns])
+    fechas = [c.name for c in ds.columns if c.kind == "date"]
+    item = modelo_esquema([c.name for c in ds.columns], fases=("M", "S") if fechas else ("M",))
     props = item["properties"]
     if model_ids:
         props["base"] = {"type": "string", "enum": list(model_ids)}
     else:
         props.pop("base", None)
-    for k in ("fecha", "valor", "pregunta"):   # series (fase S) y lo que pone el programa
+    if fechas:   # series: solo columnas de fecha
+        props["fecha"] = {"type": "string", "enum": fechas}
+    for k in ("valor", "pregunta") + (() if fechas else ("fecha",)):   # lo que pone el programa
         props.pop(k, None)
     return item
 

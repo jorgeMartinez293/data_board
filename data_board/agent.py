@@ -91,7 +91,10 @@ ajustado (sin reajustar). Los modelos ya ajustados vienen en la línea MODELOS d
 lineal, lineal_robusta, logistica (respuesta sí/no, con "exito"), poisson y binomial_negativa (recuentos), gamma \
 (positiva y asimétrica). Transformación de un predictor: log|sqrt|cuadratica|estandarizar. El programa dibuja TODAS \
 las gráficas del modelo (en el histórico) y pone en el tablero la predicción y el diagnóstico principal: NO hagas \
-tú gráficos equivalentes en charts.
+tú gráficos equivalentes en charts. SERIES (predecir el futuro de una columna en el tiempo): añade "fecha"; por \
+defecto usa auto.arima. Solo si el usuario lo pide: "prediccion":{"horizonte":n}, "agregacion":"suma" (totales), \
+"predictores" (regresión dinámica) y, en manual con base, "modelo" ets|arima|tslm, "orden":[p,d,q], \
+"estacional":[P,D,Q], "ets":"AAA" (error/tendencia/estación: A|M|N), "amortiguada", "lambda" (Box-Cox).
 - missing: si la pregunta necesita una columna o magnitud que NO existe en el dataset, escribe aquí qué falta (una \
 frase). Comprueba las columnas; no sustituyas una magnitud por otra parecida ni dibujes un gráfico sustituto. Si no falta nada, omítelo.
 - analyze: true si el usuario pide información, una explicación, una cifra, una conclusión o hace una pregunta (aunque \
@@ -109,7 +112,7 @@ Los bloques «RESULTADO» son tests ya calculados: da la conclusión en palabras
 explica el motivo y la alternativa. Los gráficos del test ya están en el tablero. \
 Los bloques «MODELO» son modelos ya ajustados: di qué influye y cuánto (efectos copiados tal cual), lo bien que \
 predice con datos no vistos y, si la hay, la predicción con su intervalo; menciona los avisos importantes. Si el modo \
-es automático, di en pocas palabras qué modelo se eligió y por qué. Una «COMPARACIÓN DE MODELOS»: cuál predice mejor y por cuánto.
+es automático, di en pocas palabras qué modelo se eligió y por qué. En series, el MASE < 1 es mejor que repetir el último ciclo. Una «COMPARACIÓN DE MODELOS»: cuál predice mejor y por cuánto.
 [LIMPIEZA] Recibes arreglos propuestos para el CSV ("id [tipo] descripción"). Responde SOLO con JSON \
 {"approve":["f1",...],"message":"..."}: aprueba los que corrigen errores reales y rechaza los que cambiarían datos \
 legítimos (dos categorías parecidas que de verdad son distintas, códigos que deben seguir siendo texto, valores \

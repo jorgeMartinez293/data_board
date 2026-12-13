@@ -21,15 +21,14 @@ Herramientas deterministas (`stats.py`) que el modelo invoca como `queries`, con
 - Nuevos gráficos: ACF/PACF (barras con banda), QQ, boxplot, descomposición en paneles, residuos.
 - Cada resultado lleva `n`, el nombre del test y la conclusión a nivel α; el modelo interpreta, no calcula.
 
-## Etapa 8 (propuesta): modelos y predicción
+## Etapa 8: modelos y predicción (hecha: regresión/GLM M1-M3 y series S1-S2, ver docs/MODELOS.md)
 - Partición entrenamiento/test temporal (como tu P3/P5), RMSE/MAE/MAPE, AIC/AICc/BIC, comparación de modelos.
 - Modelos: tendencia + estacionalidad con dummies o Fourier (tslm), Holt-Winters/ETS, ARIMA/SARIMA, regresión
   dinámica con variables exógenas (auto.arima con xreg: temperatura, festivos, dummies de día), regresión lineal.
 - Predicciones con intervalos de confianza (80/95 %), gráfico real/ajustado/predicho con banda, diagnóstico de residuos
   (checkresiduals: ACF + Ljung-Box + histograma).
-- Pregunta abierta para decidir: motor estadístico. Opción A: Python (statsmodels + scipy): todo en uv, sin R.
-  Opción B: llamar a R (`forecast::auto.arima`, `tslm`) por subproceso: resultados idénticos a los de las prácticas,
-  pero añade R como dependencia. Opción C: Python por defecto y R opcional para contrastar.
+- Motor decidido: Python por defecto (statsmodels, statsforecast) con puerta a R (`"motor": "r"`, Rscript +
+  `forecast`); R hace de oráculo en los tests. El banco de 33 series no justificó pasar ningún modelo a R.
 - Más adelante (ideas de tus prácticas de Markov): matrices de transición estimadas desde una columna de estados,
   clases, tiempos de absorción.
 

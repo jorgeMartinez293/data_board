@@ -14,6 +14,13 @@ from .validacion import NOMBRES as METRICAS
 
 def _metrica(d: dict, corto: bool = False) -> str | None:
     v = d.get("validacion") or {}
+    if v.get("tipo") == "rolling":
+        if v.get("mase") is None:
+            return None
+        if corto:
+            return f"MASE = {F.num(v['mase'], 3)}"
+        return (f"MASE fuera de muestra = {F.num(v['mase'], 3)} (rolling, {v.get('origenes')} orígenes, "
+                f"{v.get('h')} pasos)")
     k = v.get("principal")
     if not v.get("fuera") or not k or v["fuera"].get(k) is None:
         return None
@@ -36,6 +43,8 @@ def _ajuste(d: dict) -> str | None:
         partes.append(f"pseudo-R² = {F.num(a['pseudo_r2'], 3)}")
     if a.get("aic") is not None:
         partes.append(f"AIC = {F.num(a['aic'], 4)}")
+    if a.get("aicc") is not None and a.get("aic") is not None and not partes[1:]:
+        partes = [f"AICc = {F.num(a['aicc'], 4)}"] + ([f"σ² = {F.num(a['sigma2'], 3)}"] if a.get("sigma2") is not None else [])
     if a.get("theta") is not None:
         partes.append(f"θ = {F.num(a['theta'], 3)}")
     return " · ".join(partes) or None
@@ -72,6 +81,29 @@ def _linea_grafico(d: dict, g: str) -> str | None:
         return f"Brier = {F.num(b, 3)} (fuera de muestra)" if b is not None else None
     if g in ("efecto", "probabilidad_predictor"):
         return "resto de predictores en su valor típico"
+    sup = {s["nombre"]: s for s in d.get("supuestos") or []}
+    if g == "prediccion_serie" and pr.get("puntos"):
+        return f"bandas IP 80 % y 95 % · {pr.get('horizonte', len(pr['puntos']))} periodos por delante"
+    if g in ("acf_residuos", "residuos_tiempo") and "Residuos sin autocorrelación" in sup:
+        return sup["Residuos sin autocorrelación"]["detalle"]
+    if g == "histograma_residuos" and "Residuos normales" in sup:
+        return sup["Residuos normales"]["detalle"]
+    if g == "acf_pacf_diferenciada":
+        a = tb.get("acf_diferenciada") or {}
+        return f"serie con d = {a.get('d', 0)}, D = {a.get('D', 0)} diferencias" if a else None
+    if g == "candidatos_aic" and tb.get("candidatos_aic"):
+        cs = tb["candidatos_aic"]
+        otros = [x for x in cs if not x.get("elegido") and x.get("delta") is not None]
+        mejores = sum(x["delta"] < 0 for x in otros)
+        cerca = sum(0 <= x["delta"] < 2 for x in otros)
+        txt = f"{len(otros)} órdenes vecinos · {cerca} a menos de 2 puntos de AICc del elegido"
+        return txt + (f" · {mejores} con AICc menor" if mejores else "")
+    if g == "error_horizonte":
+        mh = (d.get("validacion") or {}).get("mase_h") or []
+        if mh and mh[0] is not None and mh[-1] is not None:
+            return f"MASE a 1 paso = {F.num(mh[0], 3)} · a {len(mh)} pasos = {F.num(mh[-1], 3)}"
+    if g == "componentes":
+        return "descomposición del ETS: nivel, pendiente y estacionalidad"
     if g in ("validacion", "error_folds"):
         return t.get("validacion", "")[:160] or None
     return None

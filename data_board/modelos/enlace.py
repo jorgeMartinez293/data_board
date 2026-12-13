@@ -65,6 +65,8 @@ def graficos_tablero(r: ResultadoModelo | dict) -> list[str]:
     principal = {"lineal": "residuos_ajustados", "lineal_robusta": "residuos_ajustados", "logistica": "roc",
                  "poisson": "rootograma", "binomial_negativa": "rootograma", "gamma": "residuos_devianza"}
     d = r.to_dict() if hasattr(r, "to_dict") else r
+    if "prediccion_serie" in ids:   # series: la predicción con bandas y la ACF de los residuos (Ljung-Box)
+        return [g for g in ("prediccion_serie", "acf_residuos") if g in ids][:GRAFICOS_TABLERO]
     out = [g for g in ("prediccion", principal.get(d.get("modelo", ""))) if g in ids]
     return out[:GRAFICOS_TABLERO]
 
@@ -150,7 +152,7 @@ def graficos(r: Any) -> list[tuple[dict, str, dict]]:
 
 
 def columnas_usadas(pet: dict) -> list[str]:
-    cols = [pet[k] for k in ("respuesta", "exposicion") if pet.get(k)]
+    cols = [pet[k] for k in ("respuesta", "exposicion", "fecha") if pet.get(k)]
     for p in pet.get("predictores") or []:
         c = p.get("col") if isinstance(p, dict) else p
         if c and c not in cols:

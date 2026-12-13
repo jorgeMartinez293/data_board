@@ -245,6 +245,8 @@ def ajustar_serie(df: pl.DataFrame, d: dict, fh: str, ids, base_id: str | None =
     r.supuestos = _supuestos(a, y, m, r.validacion)
     r.prediccion = _prediccion(s, a, h, niveles)
     r.tablas = _tablas(s, y, m, a, r)
+    if spec["modelo"] == "auto_arima" and a.orden and motor == "python":
+        r.tablas["candidatos_aic"] = _candidatos(y, m, a, xreg)
     r.id = f"m{next(ids)}"
     r.graficos = [f"{r.id}.{g}" for g in mod.graficos]
     _textos(r, a, m, h)
@@ -398,22 +400,58 @@ def _acf(x, nlags):
 def _tablas(s, y, m, a: S.AjusteSerie, r: ResultadoModelo) -> dict:
     fechas = [_txt_fecha(f) for f in s.fechas]
     lag = 3 * m if m > 1 else 20
-    d1 = np.diff(y)
-    if m > 1 and len(y) > m + 2:
-        d1 = d1[m:] - d1[:-m]   # diferencia regular y estacional (orientativa para elegir órdenes a mano)
+    # serie con las diferencias del modelo (las que elige auto.arima o las fijadas): de ahí se leen p, q, P, Q
+    d_, D_ = (a.orden[1], (a.estacional or (0, 0, 0))[1]) if a.orden else (1, 1 if m > 1 else 0)
+    d1 = np.asarray(y, float)
+    for _ in range(D_ if m > 1 else 0):
+        d1 = d1[m:] - d1[:-m] if len(d1) > m + 2 else d1
+    for _ in range(d_):
+        d1 = np.diff(d1)
     t = {
         "serie": {"fecha": fechas, "y": [float(v) for v in y],
                   "ajustado": [None if not np.isfinite(v) else float(v) for v in a.ajustados]},
         "residuos": {"fecha": fechas, "residuo": [None if not np.isfinite(v) else float(v) for v in a.residuos]},
         "acf_residuos": _acf(a.residuos, lag) if len(y) > 10 else None,
-        "acf_diferenciada": _acf(d1, lag) if len(d1) > 10 else None,
+        "acf_diferenciada": ({**_acf(d1, lag), "d": int(d_), "D": int(D_)} if len(d1) > 10 and _acf(d1, lag) else None),
         "prediccion": r.prediccion["puntos"],
         "coeficientes": r.coeficientes,
     }
     if r.validacion.get("mase_h"):
         t["error_horizonte"] = {"h": list(range(1, len(r.validacion["mase_h"]) + 1)), "mase": r.validacion["mase_h"],
                                 "rmse": r.validacion["rmse_h"], "mae": r.validacion["mae_h"]}
+    if a.componentes:
+        t["componentes"] = {"fecha": fechas, **{k: [float(x) for x in v[:len(fechas)]] for k, v in a.componentes.items()}}
     return {k: v for k, v in t.items() if v is not None}
+
+
+def _candidatos(y, m, a: S.AjusteSerie, xreg) -> list[dict]:
+    """El orden elegido y sus vecinos (±1 en p, q, P, Q con las mismas diferencias), con su AICc: para ver si la
+    elección estuvo reñida."""
+    p, d, q = a.orden
+    P, D, Q = a.estacional or (0, 0, 0)
+    vistos = {(p, q, P, Q)}
+    cand = [{"orden": [p, d, q], "estacional": [P, D, Q], "aicc": a.aicc, "elegido": True, "descripcion": a.descripcion}]
+    pasos = [(1, 0, 0, 0), (-1, 0, 0, 0), (0, 1, 0, 0), (0, -1, 0, 0)]
+    if m > 1:
+        pasos += [(0, 0, 1, 0), (0, 0, -1, 0), (0, 0, 0, 1), (0, 0, 0, -1)]
+    cte = any(k in a.coef for k in ("drift", "intercept"))
+    for dp, dq, dP, dQ in pasos:
+        o = (p + dp, q + dq, P + dP, Q + dQ)
+        if min(o) < 0 or o[0] > 5 or o[1] > 5 or o[2] > 2 or o[3] > 2 or o in vistos:
+            continue
+        vistos.add(o)
+        try:
+            b = S.ajustar(y, m, {"modelo": "arima", "orden": [o[0], d, o[1]], "estacional": [o[2], D, o[3]],
+                                 "constante": cte}, 1, (80,), xreg, None if xreg is None else xreg[-1:])
+        except S.ErrorSerie:
+            continue
+        if b.aicc is not None:
+            cand.append({"orden": [o[0], d, o[1]], "estacional": [o[2], D, o[3]], "aicc": b.aicc, "elegido": False,
+                         "descripcion": b.descripcion})
+    for c in cand:
+        c["delta"] = None if c["aicc"] is None or a.aicc is None else c["aicc"] - a.aicc
+    cand.sort(key=lambda c: (c["aicc"] is None, c["aicc"]))
+    return cand
 
 
 # ======================================================================= textos

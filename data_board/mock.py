@@ -128,7 +128,12 @@ class MockLLM:
         modelo: dict = {}
         if want("predic", "predice", "modelo", "influye", "estima") and num:
             modelo = {"accion": "ajustar", "respuesta": num[0]}
-            if want("compara") and len(num) >= 2:
+            if date and want("futuro", "próxim", "proxim", "siguiente", "serie", "por mes", "mensual"):
+                modelo["fecha"] = date[0]   # serie temporal: auto.arima
+                if want("compara"):
+                    modelo = {"accion": "comparar", "respuesta": num[0], "fecha": date[0],
+                              "candidatos": [{"modelo": "auto_arima"}, {"modelo": "ets"}]}
+            elif want("compara") and len(num) >= 2:
                 modelo = {"accion": "comparar", "respuesta": num[0],
                           "candidatos": [{"modelo": "lineal"}, {"modelo": "lineal_robusta"}]}
         controlling = bool(actions) or bool(modelo)
