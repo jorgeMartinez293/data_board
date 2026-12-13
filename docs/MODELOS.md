@@ -1,0 +1,61 @@
+# Modelos predictivos (etapa 8, fase M1)
+
+Paquete `data_board/modelos/`: regresión lineal y GLM. Las series temporales llegan en la fase S1.
+
+## Uso
+
+```python
+from data_board.modelos import Almacen, ejecutar_modelo
+from data_board.stats import Familia
+
+alm, fam = Almacen(), Familia()
+# Modo automático (por defecto): el código elige la familia y los predictores
+r = ejecutar_modelo(df, {"respuesta": "incidencias"}, almacen=alm, familia=fam)
+# Cambio pedido por el usuario: Qwen define el modelo a mano partiendo del automático
+r2 = ejecutar_modelo(df, {"modo": "manual", "base": r.id, "modelo": "poisson"}, almacen=alm)
+# Predicción con un modelo ya ajustado
+p = ejecutar_modelo(df, {"accion": "predecir", "base": r.id,
+                         "prediccion": {"filas": [{"temperatura": 30, "zona": "Sur"}]}}, almacen=alm)
+# Comparar candidatos con las mismas filas y los mismos folds
+c = ejecutar_modelo(df, {"accion": "comparar", "base": r.id,
+                         "candidatos": [{"modelo": "poisson"}, {"modelo": "binomial_negativa"}]}, almacen=alm)
+```
+
+`ejecutar_modelo` nunca lanza: devuelve `estado = "ok" | "no_aplica" | "error"` con `motivo`.
+
+## Modo automático
+
+| Respuesta | Modelo |
+| --- | --- |
+| Dos valores (sí/no, 0/1) | `logistica` |
+| Recuentos (enteros ≥ 0, mediana ≤ 100) | `poisson`; `binomial_negativa` si la dispersión > 1,5 o el test de sobredispersión da p < 0,05 |
+| Resto numérico | `lineal` |
+
+Sin `predictores`, se toman las columnas útiles (sin identificadores, fechas ni pesos) ordenadas por su
+relación con la respuesta, como mucho min(10, n/10). La selección por AIC hacia atrás está activada.
+
+## Catálogo
+
+`lineal`, `lineal_robusta` (HC3), `logistica`, `poisson`, `binomial_negativa`, `gamma` (enlace log).
+Transformaciones de predictores: `log`, `sqrt`, `cuadratica`, `estandarizar`. Hasta 10 predictores y 2
+interacciones. `exposicion` = offset log (Poisson y binomial negativa).
+
+## Validación
+
+5-fold por defecto (estratificado en respuestas binarias), `holdout` o `ninguna`. Niveles, estandarización y
+selección por AIC se aprenden dentro de cada fold. Métricas por tipo de respuesta: RMSE, MAE, R² fuera de
+muestra; AUC, Brier, log-loss, exactitud; devianza de Poisson media en recuentos. Aviso de sobreajuste si la
+métrica principal fuera de muestra es más de un 25 % peor que dentro. Con menos de 30 filas no hay validación.
+
+## Resultado
+
+`ResultadoModelo` (subclase de `ResultadoTest`): `coeficientes` (con IC y, en GLM, odds ratio / IRR /
+efecto multiplicativo), `ajuste`, `estadistico` + `p` (contraste global, entra en la familia BH-FDR),
+`supuestos` (semáforo), `validacion`, `prediccion` (puntos con IC de la media e intervalo de predicción),
+`texto` (frases ya formateadas para Qwen y el verificador de cifras) y `tablas` (datos de los gráficos).
+
+## Tests
+
+- `tests/test_modelos_verdad.py`: verdad conocida, modos, validación, spec inválida.
+- `tests/test_modelos_contra_r.py`: mismas cifras que R 4.3.3 (`lm`, `glm`, `MASS::glm.nb`, `sandwich`,
+  `lmtest`, `car::vif`, `step`). Referencias en `tests/referencia_r/modelos/` (no hace falta R para pasarlos).
