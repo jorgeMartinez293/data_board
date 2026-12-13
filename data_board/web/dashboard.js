@@ -228,14 +228,14 @@
     renderBoard();                       // un único reparto: los nuevos entran uno tras otro y el resto se recoloca
     const queue = sleep(res.new.length * 140 + DUR);
 
-    let message = res.message, stats = res.stats;
+    let message = res.message, stats = res.stats, verif = null;
     if (res.analyze) {
       status.setPhase(PHASES.analyze);
       let ans;
       try { ans = await api().answer(); }
       catch (e) { ans = { ok: false, error: { title: "Error interno", detail: String(e) } }; }
       if (ans.cancelled) { stopPoll(); status.stop(); await endStopped(turn, typer, ans.message); await queue; setBusy(false); return; }
-      if (ans.ok) { message = ans.message; stats = ans.stats; }
+      if (ans.ok) { message = ans.message; stats = ans.stats; verif = ans.verificacion; }
       else showLlmError(ans.error, ans.can_configure);
     }
     stopPoll();
@@ -244,6 +244,7 @@
     if (!turn) { turn = addTurn(); typer = makeTyper(turn.bubble); }
     await typer.finish(message || "Hecho.");
     if (res.errors && res.errors.length) turn.bubble.appendChild(warnBox(res.errors));
+    if (verif) turn.bubble.appendChild(verifBox(verif));
     const meta = makeMeta(stats, res.notes);
     turn.wrap.appendChild(meta);
     scrollDown();
@@ -282,6 +283,20 @@
     turn.wrap.appendChild(m);
     scrollDown();
   }
+  // Cifras de la respuesta que no salen de lo calculado: o se puso la conclusión del test (sustituida) o el texto
+  // del modelo se muestra tal cual, marcado (sin_comprobar).
+  function verifBox(v) {
+    const w = document.createElement("div");
+    w.className = "warn";
+    w.innerHTML = ic("warn");
+    const wt = document.createElement("span");
+    const raras = (v.extrañas || []).slice(0, 6).join(", ");
+    wt.textContent = v.modo === "sustituida"
+      ? "Algunas cifras de la respuesta no salían del test" + (raras ? " (" + raras + ")" : "") + ": se muestra la conclusión calculada."
+      : "Cifras sin comprobar" + (raras ? ": " + raras + " no aparece" + ((v.extrañas || []).length > 1 ? "n" : "") + " en lo calculado." : ".");
+    w.appendChild(wt);
+    return w;
+  }
   function warnBox(errors) {
     const w = document.createElement("div");
     w.className = "warn";
@@ -310,6 +325,7 @@
       renderMd(turn.bubble, e.text || "Hecho.");
       const errs = e.errors || e._errors;
       if (errs && errs.length) turn.bubble.appendChild(warnBox(errs));
+      if (e.verificacion) turn.bubble.appendChild(verifBox(e.verificacion));
       if (e.stats || (e.notes || e._notes || []).length) turn.wrap.appendChild(makeMeta(e.stats, e.notes || e._notes));
     });
     scrollDown();
