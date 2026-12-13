@@ -215,13 +215,14 @@ class DashboardApi:
         ws.chat = self._store.load_part(ws.id, "chat", [])
         _set_history(ws.agent, self._store.load_part(ws.id, "history", []))
         ws.agent.load_familia(self._store.load_part(ws.id, "familia", {}))
+        ws.agent.load_almacen(self._store.load_part(ws.id, "modelos", {}))
         ws.historial = Historial.from_list(self._store.load_part(ws.id, "historial", []))
         ws.meta.rows, ws.meta.columns = ds.n_rows, len(ds.columns)
         ws.loaded = True
         return None
 
     def _save(self, ws: _Workspace | None,
-              parts: tuple[str, ...] = ("board", "chat", "history", "familia", "historial", "meta")) -> None:
+              parts: tuple[str, ...] = ("board", "chat", "history", "familia", "modelos", "historial", "meta")) -> None:
         if ws is None or not ws.loaded:
             return
         with self._io_lock:
@@ -234,6 +235,8 @@ class DashboardApi:
                 self._store.save_part(ws.id, "history", _get_history(ws.agent))
             if "familia" in parts:
                 self._store.save_part(ws.id, "familia", ws.agent.export_familia())
+            if "modelos" in parts:
+                self._store.save_part(ws.id, "modelos", ws.agent.export_almacen())
             if "historial" in parts:
                 self._store.save_part(ws.id, "historial", ws.historial.to_list())
             self._store.save_meta(ws.meta)
@@ -452,6 +455,9 @@ class DashboardApi:
             if item.spec.analisis is not None:   # test: las columnas que usa, tal cual
                 from .stats.enlace import columnas_usadas
                 df = df.select([c for c in columnas_usadas(item.spec.analisis.peticion) if c in df.columns] or df.columns)
+            if item.spec.modelo is not None:     # modelo: respuesta, predictores y exposición
+                from .modelos.enlace import columnas_usadas as columnas_modelo
+                df = df.select([c for c in columnas_modelo(item.spec.modelo.peticion) if c in df.columns] or df.columns)
         except Exception as exc:  # noqa: BLE001
             return _err("No se pudieron calcular los datos", str(exc))
         t = _table(df.head(CHART_DATA_ROWS))
@@ -582,11 +588,12 @@ class DashboardApi:
         if self._sending:
             return _err("Estoy ocupado", "Espera a que termine la respuesta.")
         self._store.archive_chat(ws.id, ws.chat, _get_history(ws.agent),
-                                 {"familia": ws.agent.export_familia(), "historial": ws.historial.to_list()})
+                                 {"familia": ws.agent.export_familia(), "modelos": ws.agent.export_almacen(),
+                                  "historial": ws.historial.to_list()})
         ws.chat = []
         ws.agent.reset()   # vacía también la familia de contrastes: la corrección es por conversación
         ws.historial = Historial()
-        self._save(ws, ("chat", "history", "familia", "historial", "meta"))
+        self._save(ws, ("chat", "history", "familia", "modelos", "historial", "meta"))
         return {"ok": True, "chat": []}
 
     # -- histórico de gráficos (modo «pestañas»)
@@ -766,8 +773,19 @@ class DashboardApi:
             added = []
             stacked: list[str] = []   # ids del histórico creados en este turno
             fichero, huella = self._datos_en_uso(ws)
+            if reply.modelo_resultado:   # la vista del modelo (todos sus gráficos) siempre va al histórico
+                entry_h = ws.historial.agregar_modelo(reply.modelo_resultado, fichero, huella)
+                if entry_h is not None:
+                    stacked.append(entry_h["id"])
+                    if hist_mode:
+                        notes.append(f"Añadido al histórico «{entry_h['title']}».")
             for i, spec, payload in candidates:
-                entry_h = ws.historial.agregar(spec, payload, fichero, huella, reply.resultados.get(chart_key(spec)))
+                if spec.modelo is not None:   # ya están en la vista del modelo: no se apilan sueltos
+                    entry_h = None
+                    if hist_mode:
+                        continue
+                else:
+                    entry_h = ws.historial.agregar(spec, payload, fichero, huella, reply.resultados.get(chart_key(spec)))
                 if entry_h is not None:
                     stacked.append(entry_h["id"])
                 if hist_mode:   # solo se apila: el tablero no se toca
@@ -785,8 +803,18 @@ class DashboardApi:
                 notes += self._choose_main(ws, text)
                 added = [(it, p) for it, p in added if board.get(it.id)]
                 shown_now = [it for it in shown_now if board.get(it.id)]
+            pred = next((it for it in shown_now if it.spec.modelo is not None
+                         and it.spec.modelo.grafico in ("prediccion", "prediccion_serie")), None)
+            if pred is not None:
+                # un modelo nuevo: su predicción es la respuesta y manda en el tablero (ancho completo arriba);
+                # lo grande que hubiera antes vuelve al reparto automático para dejarle sitio
+                for c in board.charts:
+                    if c.id != pred.id and c.size in ("w", "l", "g", "f"):
+                        board.set_size(c.id, None)
+                board.set_size(pred.id, "w" if pred.spec.modelo.grafico == "prediccion_serie" else "l")
+                board.move(pred.id, 1)
             # Red de seguridad: en una pregunta, si el modelo no tocó el tablero, destacamos lo que responde.
-            if reply.analyze and shown_now and not reply.actions and not any(reply.panels):
+            elif reply.analyze and shown_now and not reply.actions and not any(reply.panels):
                 top = shown_now[0]
                 if top.size not in ("l", "w"):
                     board.set_size(top.id, "l")

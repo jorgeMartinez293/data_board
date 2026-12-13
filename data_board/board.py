@@ -342,6 +342,11 @@ class Board:
         out = []
         for c in self.charts:
             flags = ", ".join(f for f in (f"tamaño {c.size}" if c.size else "", "fijado" if c.pinned else "", "ampliado" if c.id == self.focus else "") if f)
+            if c.spec.modelo is not None:
+                pet = c.spec.modelo.peticion
+                out.append(f"{c.id} [modelo {pet.get('modelo') or 'auto'} de {pet.get('respuesta')}] {c.title} "
+                           f"({c.spec.modelo.grafico}" + (f"; {flags}" if flags else "") + ")")
+                continue
             if c.spec.analisis is not None:
                 pet = c.spec.analisis.peticion
                 cols = ",".join(str(pet[k]) for k in ("col", "col2", "grupo") if pet.get(k)) or "-"

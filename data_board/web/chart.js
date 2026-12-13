@@ -95,6 +95,7 @@
   //   intervalo   [categoría, lo, hi] -> barra de error vertical con remates
   //   intervalo_h [categoría, lo, hi] -> horizontal
   //   bin         [x0, x1, cuenta]    -> barra de histograma sobre un eje de valores
+  //   flotante    [x0, x1, lo, hi]    -> rectángulo flotante (rootograma)
   const RENDER = {
     intervalo(params, api) {
       const a = api.coord([api.value(0), api.value(1)]), b = api.coord([api.value(0), api.value(2)]);
@@ -125,6 +126,14 @@
       }
       if (top.length < 2) return null;
       return { type: "polygon", shape: { points: top.concat(bot.reverse()) }, style: api.style(), silent: true };
+    },
+    // flotante [x0, x1, lo, hi] -> rectángulo de lo a hi (barras colgantes del rootograma)
+    flotante(params, api) {
+      const p0 = api.coord([api.value(0), api.value(2)]), p1 = api.coord([api.value(1), api.value(3)]);
+      const x = Math.min(p0[0], p1[0]) + 0.5, w = Math.max(Math.abs(p1[0] - p0[0]) - 1, 0.5);
+      const y = Math.min(p0[1], p1[1]), h = Math.abs(p0[1] - p1[1]);
+      const shape = echarts.graphic.clipRectByRect({ x, y, width: w, height: h }, params.coordSys);
+      return shape && { type: "rect", shape, style: api.style() };
     },
     bin(params, api) {
       const p0 = api.coord([api.value(0), 0]), p1 = api.coord([api.value(1), api.value(2)]);
@@ -259,7 +268,10 @@
           if (!Array.isArray(v) && data.getValues) v = data.getValues(i);
           if (!Array.isArray(v)) continue;
           try {
-            if (type === "custom" && opt.renderItem === RENDER.bin) {
+            if (type === "custom" && opt.renderItem === RENDER.flotante) {
+              const a = chart.convertToPixel({ seriesIndex: si }, [v[0], v[2]]), b = chart.convertToPixel({ seriesIndex: si }, [v[1], v[3]]);
+              r = { x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(b[0] - a[0]), h: Math.abs(b[1] - a[1]) };
+            } else if (type === "custom" && opt.renderItem === RENDER.bin) {
               const a = chart.convertToPixel({ seriesIndex: si }, [v[0], 0]), b = chart.convertToPixel({ seriesIndex: si }, [v[1], v[2]]);
               r = { x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(b[0] - a[0]), h: Math.abs(b[1] - a[1]) };
             } else if (type === "custom") {

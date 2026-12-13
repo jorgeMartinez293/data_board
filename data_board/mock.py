@@ -85,6 +85,10 @@ class MockLLM:
             if t.startswith("## RESULTADO"):
                 frase = next((ln.split(": ", 1)[1] for ln in t.splitlines() if ln.startswith(("conclusión:", "NO APLICA:"))), "")
                 return f"(modo demo) {frase or t.splitlines()[0][3:]}"
+        for t in tables:   # modelo: la primera frase del motor (qué modelo y por qué)
+            if t.startswith(("## MODELO", "## COMPARACIÓN")):
+                ls = [ln for ln in t.splitlines()[1:] if not ln.startswith("modo:")]
+                return f"(modo demo) {ls[0] if ls else t.splitlines()[0][3:]}"
         lines = tables[0].splitlines()
         title, header, first = lines[0].lstrip("# "), lines[1].split(","), lines[2].split(",") if len(lines) > 2 else []
         row = ", ".join(f"{h} = {v}" for h, v in zip(header, first))
@@ -121,7 +125,18 @@ class MockLLM:
             actions.append({"op": "layout", "layout": "grid"})
         if want("estad", "describe", "cuantiles"):
             queries.append({"op": "describe"})
-        controlling = bool(actions)
+        modelo: dict = {}
+        if want("predic", "predice", "modelo", "influye", "estima") and num:
+            modelo = {"accion": "ajustar", "respuesta": num[0]}
+            if date and want("futuro", "próxim", "proxim", "siguiente", "serie", "por mes", "mensual"):
+                modelo["fecha"] = date[0]   # serie temporal: auto.arima
+                if want("compara"):
+                    modelo = {"accion": "comparar", "respuesta": num[0], "fecha": date[0],
+                              "candidatos": [{"modelo": "auto_arima"}, {"modelo": "ets"}]}
+            elif want("compara") and len(num) >= 2:
+                modelo = {"accion": "comparar", "respuesta": num[0],
+                          "candidatos": [{"modelo": "lineal"}, {"modelo": "lineal_robusta"}]}
+        controlling = bool(actions) or bool(modelo)
         if want("resumen", "todo", "dashboard", "varios"):
             q += " barra línea tarta dispersión"
         if want("tarta", "pie", "reparto", "donut", "porcentaje") and cat and num:
@@ -152,7 +167,9 @@ class MockLLM:
             out["actions"] = actions
         if queries:
             out["queries"] = queries
-        out["analyze"] = question
+        if modelo:
+            out["modelo"] = modelo
+        out["analyze"] = question or bool(modelo)
         return json.dumps(out, ensure_ascii=False)
 
     def model(self) -> str:

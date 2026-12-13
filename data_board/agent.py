@@ -7,6 +7,8 @@ la primera petición paga el prompt entero y las demás solo lo nuevo.
   [PLAN]        frase -> {"charts": [plantilla...], "analyze": bool, "message": "..."}   (JSON forzado)
                 Cada gráfico se expande (template.to_draft), se valida con pydantic y se ejecuta de verdad.
                 Si falla, el error exacto vuelve al modelo: reintento solo de los fallidos.
+                Opcionales: "tests" (motor stats/) y "modelo" (bloque [MODELO], motor modelos/: automático por
+                defecto; manual con `base` solo cuando el usuario pide cambiar un modelo ya ajustado).
   [ANALISIS]    si el usuario hizo una PREGUNTA ("¿cuál es el producto más vendido?"): se pasan al modelo
                 las tablas YA calculadas de los gráficos y redacta la respuesta en texto (en streaming).
   [PROPUESTAS]  2 peticiones de ejemplo pensadas para este CSV.
@@ -35,12 +37,14 @@ from .repair import repair
 from .spec import ChartSpec, chart_key
 from .stats import Familia, para_qwen, verificar
 from .stats import enlace as stats_link
+from .modelos import Almacen
+from .modelos import enlace as modelos_link
 from .template import MAX_CHARTS, response_schema, suggestions_schema, to_draft
 
 TABLE_ROWS = 30
 
 GUIDE = """Eres el asistente de gráficos de Data board. Cada mensaje del usuario empieza con una etiqueta de tarea.
-[PLAN] Responde SOLO con JSON {"charts":[...],"actions":[...],"queries":[...],"tests":[...],"analyze":bool} (actions, queries y tests solo si hacen falta).
+[PLAN] Responde SOLO con JSON {"charts":[...],"actions":[...],"queries":[...],"tests":[...],"modelo":{...},"analyze":bool} (actions, queries, tests y modelo solo si hacen falta).
 - charts: de 0 a 4 gráficos NUEVOS (no repitas los del tablero). Cada uno rellena esta plantilla (omite lo que no uses; \
 las columnas son las del dataset, con su nombre exacto):
 {"type": bar|line|area|scatter|pie|histogram, "title": "...", "x": columna, "y": columna numérica, \
@@ -73,6 +77,24 @@ con la normal, QQ, cajas...): NO hagas tú un gráfico equivalente en charts. Fo
 los parámetros obligatorios entre corchetes. Catálogo (id: para qué [obligatorios]):
 @@TESTS@@
 Parámetros: @@PARAMS@@.
+- modelo: UN modelo predictivo (regresión) cuando el usuario quiere PREDECIR o ESTIMAR una variable, saber QUÉ \
+INFLUYE en ella o CUÁNTO cambia si cambia otra. Por defecto deja que el programa lo decida todo (modo automático: \
+elige el tipo de modelo según la respuesta, los predictores, la selección por AIC y lo valida con datos no vistos): \
+{"accion":"ajustar","respuesta":col}. Añade "predictores" solo si el usuario los nombra, y "prediccion" si pide un \
+valor: {"fijar":{col:valor}} o {"filas":[{...}]} (un caso concreto) o {"variar":col,"desde":n,"hasta":n} (una curva). \
+SOLO si el usuario pide CAMBIAR un modelo ya ajustado (otro tipo, quitar o añadir variables, transformar, interacción): \
+{"accion":"ajustar","modo":"manual","base":id,...solo lo que cambia}; lo demás se hereda del base. «Vuelve al \
+automático» -> {"accion":"ajustar","respuesta":col} sin modo. "comparar" ({"accion":"comparar","respuesta":col,\
+"candidatos":[{...},{...}]}, 2-4) solo si el usuario quiere ver varias opciones o comprobar si un cambio mejora. \
+"predecir" con base: otra predicción con un modelo ya ajustado. "explicar" con base: preguntas sobre un modelo ya \
+ajustado (sin reajustar). Los modelos ya ajustados vienen en la línea MODELOS de la petición. Tipos ("modelo"): \
+lineal, lineal_robusta, logistica (respuesta sí/no, con "exito"), poisson y binomial_negativa (recuentos), gamma \
+(positiva y asimétrica). Transformación de un predictor: log|sqrt|cuadratica|estandarizar. El programa dibuja TODAS \
+las gráficas del modelo (en el histórico) y pone en el tablero la predicción y el diagnóstico principal: NO hagas \
+tú gráficos equivalentes en charts. SERIES (predecir el futuro de una columna en el tiempo): añade "fecha"; por \
+defecto auto.arima o dinámica con calendario si predice mejor. Solo si el usuario lo pide: "prediccion":{"horizonte":n}, "agregacion":"suma" (totales), \
+"predictores" (regresión dinámica) y, en manual con base, "modelo" ets|arima|tslm, "orden":[p,d,q], \
+"estacional":[P,D,Q], "ets":"AAA" (error/tendencia/estación: A|M|N), "amortiguada", "lambda" (Box-Cox).
 - missing: si la pregunta necesita una columna o magnitud que NO existe en el dataset, escribe aquí qué falta (una \
 frase). Comprueba las columnas; no sustituyas una magnitud por otra parecida ni dibujes un gráfico sustituto. Si no falta nada, omítelo.
 - analyze: true si el usuario pide información, una explicación, una cifra, una conclusión o hace una pregunta (aunque \
@@ -87,7 +109,10 @@ después, si procede, ofrece lo más cercano que SÍ hay, dejando claro que NO e
 Las líneas «Cifras clave» ya están calculadas: úsalas tal cual, no hagas cuentas. \
 Los bloques «RESULTADO» son tests ya calculados: da la conclusión en palabras sencillas con sus cifras copiadas tal cual \
 (p, estadístico, IC, efecto; si hay p ajustada, esa manda) y menciona los avisos importantes; si dice «NO APLICA», \
-explica el motivo y la alternativa. Los gráficos del test ya están en el tablero.
+explica el motivo y la alternativa. Los gráficos del test ya están en el tablero. \
+Los bloques «MODELO» son modelos ya ajustados: di qué influye y cuánto (efectos copiados tal cual), lo bien que \
+predice con datos no vistos y, si la hay, la predicción con su intervalo; menciona los avisos importantes. Si el modo \
+es automático, di en pocas palabras qué modelo se eligió y por qué. En series, el MASE < 1 es mejor que repetir el último ciclo. Una «COMPARACIÓN DE MODELOS»: cuál predice mejor y por cuánto.
 [LIMPIEZA] Recibes arreglos propuestos para el CSV ("id [tipo] descripción"). Responde SOLO con JSON \
 {"approve":["f1",...],"message":"..."}: aprueba los que corrigen errores reales y rechaza los que cambiarían datos \
 legítimos (dos categorías parecidas que de verdad son distintas, códigos que deben seguir siendo texto, valores \
@@ -243,7 +268,9 @@ class AgentReply:
     actions: list[dict] = field(default_factory=list)  # acciones sobre el tablero que pidió el modelo
     queries: list[dict] = field(default_factory=list)
     tests: list[dict] = field(default_factory=list)  # peticiones al motor estadístico (bloque tests del [PLAN])
-    results: list = field(default_factory=list)  # ResultadoTest de esas peticiones
+    results: list = field(default_factory=list)  # ResultadoTest de esas peticiones (y el del modelo)
+    modelo: dict = field(default_factory=dict)  # bloque [MODELO] del [PLAN], ya limpio
+    modelo_resultado: dict | None = None  # resultado (dict) del modelo o la comparación, para la vista del histórico
     resultados: dict[str, dict] = field(default_factory=dict)  # chart_key del gráfico de un test -> su resultado (dict), para el histórico
     verificacion: dict | None = None  # {"ok", "extrañas"} si las cifras de la respuesta se comprobaron contra los tests
     panels: list[str | None] = field(default_factory=list)  # tamaño pedido para cada gráfico nuevo (alineado con charts)
@@ -284,6 +311,8 @@ def table_digest(spec: ChartSpec, df: pl.DataFrame) -> str:
     """La tabla que dibuja un gráfico, en CSV corto, para que el modelo pueda leer los números."""
     if spec.analisis is not None:   # gráfico de un test: lo que cuenta es su resultado, no las filas
         return stats_link.digest(stats_link.ejecutar_cacheado(df, spec.analisis.peticion))
+    if spec.modelo is not None:     # gráfico de un modelo: igual, sus cifras
+        return modelos_link.digest(modelos_link.ejecutar_cacheado(df, spec.modelo.peticion))
     body = df.head(TABLE_ROWS).write_csv(float_precision=2).strip()
     more = f"\n... ({df.height} filas en total)" if df.height > TABLE_ROWS else ""
     facts = chart_facts(spec, df)
@@ -297,10 +326,19 @@ class ChartAgent:
         self.max_retries = max_retries
         self._history: list[dict] = []  # pares user/assistant recientes
         self.familia = Familia()  # contrastes de esta conversación (corrección de Benjamini-Hochberg)
+        self.almacen = Almacen()  # modelos ajustados en esta conversación (para `base`)
 
     def reset(self) -> None:
         self._history.clear()
         self.familia = Familia()
+        self.almacen = Almacen()
+
+    def export_almacen(self) -> dict:
+        """Los modelos de esta conversación (para guardarlos en disco con el chat)."""
+        return self.almacen.to_dict()
+
+    def load_almacen(self, data: dict | None) -> None:
+        self.almacen = Almacen.from_dict(data)
 
     def export_familia(self) -> dict:
         """La familia de contrastes de esta conversación (para guardarla en disco con el chat)."""
@@ -399,6 +437,35 @@ class ChartAgent:
         reply.panels[:0] = [None] * len(new)
         reply.build_s += time.perf_counter() - t0
 
+    def _run_modelo(self, reply: "AgentReply", dataset: Dataset, text: str) -> None:
+        """Ajusta (o compara, predice, explica) el modelo pedido. Su resultado va al [ANALISIS] y al histórico (vista
+        con todos los gráficos); al tablero, la predicción y el diagnóstico principal, delante de todo."""
+        cols = [c.name for c in dataset.columns]
+        pet = modelos_link.limpiar(reply.modelo, cols, list(self.almacen.modelos))
+        reply.modelo = pet
+        if not pet:
+            return
+        reply.analyze = True
+        t0 = time.perf_counter()
+        r = modelos_link.ejecutar_cacheado(dataset.df, {**pet, "pregunta": text}, familia=self.familia,
+                                           almacen=self.almacen)
+        reply.results.append(r)
+        reply.tables.append(modelos_link.digest(r))
+        if r.estado == "ok" and pet.get("accion") != "explicar":   # explicar no reajusta: sus gráficos ya existen
+            reply.modelo_resultado = r.to_dict()
+            seen = {chart_key(s) for s, _ in reply.charts}
+            new = []
+            for peticion, g, payload in modelos_link.graficos(r):
+                spec = ChartSpec(type="modelo", title=payload.get("titulo"), source=dataset.source,
+                                 modelo={"peticion": peticion, "grafico": g})
+                if chart_key(spec) not in seen:
+                    seen.add(chart_key(spec))
+                    new.append((spec, payload))
+            reply.charts[:0] = new
+            reply.templates[:0] = [{"modelo": s.modelo.model_dump()} for s, _ in new]
+            reply.panels[:0] = [None] * len(new)
+        reply.build_s += time.perf_counter() - t0
+
     @staticmethod
     def _error_text(exc: Exception) -> str:
         if isinstance(exc, ValidationError):
@@ -413,13 +480,15 @@ class ChartAgent:
         t_all = time.perf_counter()
         progress = progress or (lambda _p: None)
         board = "\n".join(board_summary or []) or "(vacío)"
+        modelos = self.almacen.lineas()
+        extra = ("MODELOS:\n" + "\n".join(modelos) + "\n") if modelos else ""
         messages = [{"role": "system", "content": system_prompt(dataset)}, *self._history,
-                    {"role": "user", "content": f"[PLAN] TABLERO ACTUAL:\n{board}\nPETICIÓN: {text}"}]
+                    {"role": "user", "content": f"[PLAN] TABLERO ACTUAL:\n{board}\n{extra}PETICIÓN: {text}"}]
 
         reply = AgentReply(message="")
         pending_errors: list[str] = []
         seen: set[str] = set()
-        schema = response_schema(dataset, board_ids)  # columnas reales como enum: no puede inventar nombres
+        schema = response_schema(dataset, board_ids, list(self.almacen.modelos)[-6:])  # columnas reales como enum: no puede inventar nombres
 
         for attempt in range(1, self.max_retries + 2):
             # Hasta el primer token el modelo solo está leyendo el prompt (prefill): no es "crear el gráfico" aún.
@@ -447,6 +516,7 @@ class ChartAgent:
                 reply.actions = [a for a in (obj.get("actions") or []) if isinstance(a, dict)][:6]
                 reply.queries = [q for q in (obj.get("queries") or []) if isinstance(q, dict)][:4]
                 reply.tests = [q for q in (obj.get("tests") or []) if isinstance(q, dict)][:stats_link.MAX_TESTS]
+                reply.modelo = obj.get("modelo") if isinstance(obj.get("modelo"), dict) else {}
             failed: list[tuple[dict, str]] = []
             t_b = time.perf_counter()
             tpls = list(obj.get("charts") or [])
@@ -491,6 +561,7 @@ class ChartAgent:
         reply.queries = merge_queries(auto_queries(text, dataset), reply.queries)
         self._profile_charts(reply, dataset)
         self._run_tests(reply, dataset, text)
+        self._run_modelo(reply, dataset, text)
         if reply.queries:  # resúmenes sobre todos los datos -> al [ANALISIS] (de ahí que se fuerce el análisis)
             reply.tables += run_queries(dataset, reply.queries)
             reply.analyze = True
@@ -660,10 +731,13 @@ class ChartAgent:
 
     def _remember(self, text: str, reply: AgentReply) -> None:
         # Historial compacto: la petición y las plantillas que funcionaron (cortas).
-        obj: dict = {"charts": [t for t in reply.templates if not (isinstance(t, dict) and "analisis" in t)],
+        obj: dict = {"charts": [t for t in reply.templates
+                                if not (isinstance(t, dict) and ("analisis" in t or "modelo" in t))],
                      "analyze": reply.analyze}
         if reply.tests:
             obj["tests"] = reply.tests
+        if reply.modelo:
+            obj["modelo"] = reply.modelo
         if reply.actions:
             obj["actions"] = reply.actions
         if reply.queries:

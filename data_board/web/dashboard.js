@@ -933,6 +933,7 @@
 
     function draw(id) {   // el gráfico se dibuja al acercarse a la vista (el histórico puede tener cientos)
       const it = items.get(id);
+      if (it && it.vista) return drawVista(it, id);
       if (!it || it.renderer || !it.payload) return;
       const wsId = (workspaces.find((w) => w.active) || {}).id || "";
       it.renderer = makeRenderer($(".plot", it.el), {
@@ -943,7 +944,70 @@
       });
       it.renderer.draw(it.payload);
     }
+    // Vista de modelo: todos sus gráficos en rejilla (sin descarte). Comparación: candidatos en columnas.
+    function drawVista(it, id) {
+      if (it.renderers) return;
+      const wsId = (workspaces.find((w) => w.active) || {}).id || "";
+      it.renderers = [];
+      it.el.querySelectorAll(".hv-sub").forEach((sub, j) => {
+        const p = it.subs[j];
+        if (!p) return;
+        const r = makeRenderer($(".plot", sub), {
+          embedded: true, key: wsId + ":h:" + id + ":" + j,
+          onError(err) { sub.classList.add("hv-bad"); $(".hv-err", sub).textContent = err.title + "\n" + err.detail; },
+          onOk() { sub.classList.remove("hv-bad"); },
+          onLegend(its) { renderLegend({ el: sub }, its); },
+        });
+        r.draw(p);
+        it.renderers.push(r);
+      });
+    }
+    function subCard(p, extra) {
+      const sub = document.createElement("div");
+      sub.className = "hv-sub" + (extra ? " " + extra : "") + (p && p.tabla ? " hv-tabla" : "");
+      sub.innerHTML = `<div class="card-h"><div class="tt"><div class="t"><span></span></div></div><div class="lg"></div></div>
+        <div class="card-b"><div class="plot"></div><div class="hv-err card-err"></div></div>`;
+      $(".t span", sub).textContent = p ? p.titulo : "no aplica";
+      if (!p) sub.classList.add("hv-empty-sub");
+      return sub;
+    }
+    function makeVista(e) {
+      const v = e.vista, el = document.createElement("div");
+      el.className = "card hv-card hv-modelo" + (e.stale ? " stale" : "");
+      el.dataset.id = e.id;
+      el.innerHTML = `<div class="card-h"><div class="tt"><div class="t"><span></span><em class="hv-stale" hidden>desactualizado</em></div><div class="s"></div></div>
+        <time class="hv-time"></time></div><p class="hv-frase"></p><div class="hv-grid"></div>`;
+      $(".t span", el).textContent = e.title;
+      $(".s", el).textContent = e.subtitle || "";
+      $(".hv-stale", el).hidden = !e.stale;
+      $(".hv-frase", el).textContent = v.estado === "ok" ? (v.frase || "") : ("No se pudo reconstruir: " + (v.motivo || ""));
+      if (e.ts) $(".hv-time", el).textContent = fmt.format(new Date(e.ts * 1000));
+      const grid = $(".hv-grid", el), subs = [];
+      if (v.tipo === "comparacion") {
+        const n = (v.columnas || []).length || 1;
+        grid.classList.add("hv-cmp"); grid.style.setProperty("--n", n);
+        (v.cabecera || []).forEach((p) => { grid.appendChild(subCard(p, "hv-ancho")); subs.push(p); });
+        const cab = document.createElement("div"); cab.className = "hv-cols";
+        (v.columnas || []).forEach((c) => { const d = document.createElement("div"); d.textContent = c.nombre + " (" + c.id + ")" + (c.id === v.mejor ? " ★" : ""); d.title = c.formula || ""; cab.appendChild(d); });
+        grid.appendChild(cab);
+        (v.filas || []).forEach((f) => f.celdas.forEach((p) => { grid.appendChild(subCard(p)); subs.push(p); }));
+      } else {
+        (v.graficos || []).forEach((p) => { grid.appendChild(subCard(p)); subs.push(p); });
+      }
+      el.addEventListener("click", (ev) => {
+        const lg = ev.target.closest(".lg button"), sub = ev.target.closest(".hv-sub");
+        const it = items.get(e.id);
+        if (!lg || !sub || !it || !it.renderers) return;
+        const j = Array.from(el.querySelectorAll(".hv-sub")).indexOf(sub);
+        const r = it.renderers[j];
+        if (r) { lg.classList.toggle("off"); r.toggleSeries(lg.dataset.name); }
+      });
+      items.set(e.id, { el, renderers: null, vista: v, subs });
+      io.observe(el);
+      return el;
+    }
     function makeItem(e) {
+      if (e.vista) return makeVista(e);
       const el = document.createElement("div");
       el.className = "card hv-card" + (e.stale ? " stale" : "");
       el.dataset.id = e.id;
@@ -967,7 +1031,7 @@
     }
     function sync() { total = items.size; empty.hidden = total > 0; }
     function clear() {
-      items.forEach((it) => { io.unobserve(it.el); if (it.renderer) it.renderer.dispose(); it.el.remove(); });
+      items.forEach((it) => { io.unobserve(it.el); if (it.renderer) it.renderer.dispose(); (it.renderers || []).forEach((r) => r.dispose()); it.el.remove(); });
       items.clear();
       sync();
     }
