@@ -38,6 +38,7 @@ from .spec import SpecInvalida
 CAMPOS_SERIE = ("orden", "estacional", "constante", "ets", "amortiguada", "lambda", "periodo", "agregacion")
 MIN_PUNTOS = 8
 PRESUPUESTO_S = 60.0  # tiempo orientativo para la validación rolling (se recortan orígenes si no da)
+PRESUPUESTO_VECINOS_S = 15.0  # tope para ajustar los órdenes vecinos del gráfico «candidatos_aic»
 MAX_ETS_PERIODO = 24  # ETS estacional no admite periodos más largos (como forecast::ets)
 
 
@@ -241,7 +242,7 @@ def ajustar_serie(df: pl.DataFrame, d: dict, fh: str, ids, base_id: str | None =
     r.ajuste = {k: v for k, v in {"aic": a.aic, "aicc": a.aicc, "bic": a.bic, "sigma2": a.sigma2, "n": n}.items()
                 if v is not None}
     # validación rolling origin (se reajusta TODO en cada origen: también la selección automática)
-    r.validacion = _validar(y, m, spec, h, xreg, motor, d, origenes_fijos, time.perf_counter() - t0)
+    r.validacion = _validar(y, m, spec, h, xreg, motor, d, origenes_fijos, time.perf_counter() - t0, sr)
     r.supuestos = _supuestos(a, y, m, r.validacion)
     r.prediccion = _prediccion(s, a, h, niveles)
     r.tablas = _tablas(s, y, m, a, r)
@@ -291,14 +292,21 @@ def _futuro_regresores(s, nombres, xreg, h, fijar) -> tuple[np.ndarray, list[str
     return np.vstack([filas, np.column_stack(relleno)]) if len(filas) else np.column_stack(relleno), avisos
 
 
-def _validar(y, m, spec, h, xreg, motor, d, origenes_fijos, t_ajuste: float = 0.0) -> dict:
+def _validar(y, m, spec, h, xreg, motor, d, origenes_fijos, t_ajuste: float = 0.0, resuelta: dict | None = None) -> dict:
     v = d.get("validacion") or {}
     v = {"tipo": v} if isinstance(v, str) else v
     if v.get("tipo") == "ninguna":
         return {"tipo": "ninguna"}
     k = int(v.get("origenes") or S.ORIGENES)
-    recorte = None
-    if origenes_fijos is None and not v.get("origenes") and t_ajuste * k > PRESUPUESTO_S:
+    recorte = fijos = None
+    if (origenes_fijos is None and not v.get("origenes") and t_ajuste * k > PRESUPUESTO_S and resuelta
+            and spec["modelo"] in ("auto_arima", "regresion_dinamica") and resuelta.get("orden")):
+        # la selección automática es lo lento (series largas con periodo alto: más de un minuto con m = 24):
+        # en cada origen se reajusta el modelo elegido, sin repetir la búsqueda, con un tope de tiempo
+        fijos = t_ajuste
+        spec = {"modelo": "arima", **{c: resuelta[c] for c in ("orden", "estacional", "constante") if c in resuelta},
+                **({"lambda": spec["lambda"]} if spec.get("lambda") is not None else {})}
+    elif origenes_fijos is None and not v.get("origenes") and t_ajuste * k > PRESUPUESTO_S:
         # cada origen reajusta el modelo: con series largas o periodos altos se usan menos orígenes
         k2 = max(3, int(PRESUPUESTO_S / max(t_ajuste, 1e-3)))
         if k2 < k:
@@ -308,9 +316,13 @@ def _validar(y, m, spec, h, xreg, motor, d, origenes_fijos, t_ajuste: float = 0.
     if len(os_) < 3:
         return {"tipo": "rolling", "aviso": f"Serie demasiado corta para validar con rolling origin a {h} pasos "
                                             f"(hacen falta al menos {minimo + h + 2} puntos)."}
-    roll = S.rolling(y, m, spec, h, xreg=xreg, motor=motor, lista=os_)
+    roll = S.rolling(y, m, spec, h, xreg=xreg, motor=motor, lista=os_,
+                     limite_s=PRESUPUESTO_S if fijos and origenes_fijos is None else None)
     met = roll.metricas(y)
-    if recorte:
+    if fijos:
+        met["aviso_origenes"] = (f"La búsqueda automática tardó {fijos:.0f} s: en cada origen se reajustó el modelo "
+                                 f"elegido sin repetirla ({len(roll.origenes)} orígenes).")
+    elif recorte:
         met["aviso_origenes"] = (f"Se validó con {k} orígenes en vez de {recorte}: cada ajuste tarda "
                                  f"{t_ajuste:.1f} s.")
     met.update({"tipo": "rolling", "orígenes": roll.origenes, "base_mase": "naive estacional" if m > 1 else "naive"})
@@ -435,7 +447,10 @@ def _candidatos(y, m, a: S.AjusteSerie, xreg) -> list[dict]:
     if m > 1:
         pasos += [(0, 0, 1, 0), (0, 0, -1, 0), (0, 0, 0, 1), (0, 0, 0, -1)]
     cte = any(k in a.coef for k in ("drift", "intercept"))
+    t0 = time.perf_counter()
     for dp, dq, dP, dQ in pasos:
+        if time.perf_counter() - t0 > PRESUPUESTO_VECINOS_S:   # periodos altos: cada vecino tarda segundos
+            break
         o = (p + dp, q + dq, P + dP, Q + dQ)
         if min(o) < 0 or o[0] > 5 or o[1] > 5 or o[2] > 2 or o[3] > 2 or o in vistos:
             continue

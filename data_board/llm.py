@@ -39,6 +39,16 @@ class LLMError(RuntimeError):
         self.title, self.detail = title, detail
 
 
+class _Degenerada(Exception):
+    """El modelo se quedó escribiendo solo espacios o saltos de línea (pasa con el esquema forzado: si el
+    modelo quiere escribir algo que la gramática no deja, a veces lo único permitido que elige es blanco, y
+    sigue así hasta agotar max_tokens). Se corta en cuanto se ve y la petición se repite sin el esquema."""
+
+
+BLANCO_INICIAL = 32   # caracteres en blanco antes de cualquier otro: respuesta degenerada
+BLANCO_SEGUIDO = 200  # blancos seguidos en mitad de la respuesta (ningún JSON nuestro los tiene)
+
+
 class LLMCancelled(LLMError):
     """El usuario pulsó «parar». ``partial``: lo que el modelo había escrito hasta ese momento."""
 
@@ -129,7 +139,7 @@ class LLMClient:
         return self._resolved_model
 
     # ------------------------------------------------------------------- chat
-    def _payload(self, messages: list[dict], schema: dict | None, mode: int) -> dict:
+    def _payload(self, messages: list[dict], schema: dict | None, mode: int, kwargs_ok: bool = False) -> dict:
         p: dict = {"model": self.model(), "messages": messages, "temperature": self.s.temperature,
                    "max_tokens": self.s.max_tokens, "stream": True,
                    "stream_options": {"include_usage": True}}
@@ -138,7 +148,7 @@ class LLMClient:
                                     "json_schema": {"name": "chart_reply", "strict": True, "schema": schema}}
         elif schema is not None and mode == 2:
             p["response_format"] = {"type": "json_object"}
-        if mode == 0 and self.s.disable_thinking:
+        if (mode == 0 or kwargs_ok) and self.s.disable_thinking:
             # La plantilla de Qwen4 en Strata acepta reasoning_effort = off|low|high|xhigh (no "none").
             p["chat_template_kwargs"] = {"enable_thinking": False, "reasoning_effort": "off"}
         return p
@@ -151,13 +161,16 @@ class LLMClient:
         ("content" o "reasoning"). ``context`` lo ignora el cliente real (el modo demo lo usa)."""
         last_err: LLMError | None = None
         partial: list[str] = []
+        degradada = False  # esta petición bajó de modo por una respuesta en blanco: no se recuerda
         for mode in range(self._mode, 4):
+            if degradada and mode < 2:   # tras una respuesta en blanco, directamente sin esquema
+                continue
             t0 = time.perf_counter()
             if self.cancel_event.is_set():
                 raise LLMCancelled()
             try:
                 with httpx.stream("POST", f"{self.s.base_url}/chat/completions", headers=self._headers(),
-                                  json=self._payload(messages, schema, mode),
+                                  json=self._payload(messages, schema, mode, kwargs_ok=degradada and self._mode == 0),
                                   timeout=httpx.Timeout(self.s.timeout_s, connect=10)) as r:
                     self._resp = r
                     if self.cancel_event.is_set():
@@ -168,6 +181,14 @@ class LLMClient:
                     if r.status_code != 200:
                         raise LLMError("Error del servidor", f"HTTP {r.status_code}: {r.read().decode(errors='replace')[:400]}")
                     res = self._consume(r, t0, mode, on_text, on_first, self.cancel_event, partial)
+            except _Degenerada:
+                partial.clear()
+                if schema is not None and mode < 2:
+                    degradada = True   # se repite con json_object (o texto libre): el modelo puede escribir
+                    last_err = LLMError("Respuesta vacía", "El modelo solo escribió espacios en blanco.")
+                    continue
+                raise LLMError("Respuesta vacía", "El modelo solo escribió espacios en blanco. "
+                               "Prueba a reformular la petición.") from None
             except LLMCancelled:
                 raise
             except Exception as exc:
@@ -181,7 +202,8 @@ class LLMClient:
                 raise
             finally:
                 self._resp = None
-            self._mode = mode
+            if not degradada:
+                self._mode = mode
             return res
         raise last_err or LLMError("Sin respuesta", "Ningún modo de salida funcionó.")
 
@@ -204,6 +226,7 @@ class LLMClient:
         content = [] if content is None else content
         t_first = None
         n_chunks = n_reason = 0
+        blanco, visto = 0, False  # blancos seguidos al final y si ya llegó algo que no lo sea
         usage: dict = {}
         tm: dict = {}
         for line in r.iter_lines():
@@ -218,6 +241,9 @@ class LLMClient:
                 obj = json.loads(data)
             except json.JSONDecodeError:
                 continue
+            if isinstance(obj.get("error"), (dict, str)) and not obj.get("choices"):
+                e = obj["error"]
+                raise LLMError("Error del servidor", str(e.get("message") if isinstance(e, dict) else e)[:400])
             usage = obj.get("usage") or usage
             tm = obj.get("timings") or tm
             for ch in obj.get("choices") or []:
@@ -233,6 +259,12 @@ class LLMClient:
                     n_reason += 1
                 if piece:
                     content.append(piece)
+                    if piece.isspace():
+                        blanco += len(piece)
+                        if blanco >= (BLANCO_SEGUIDO if visto else BLANCO_INICIAL):
+                            raise _Degenerada()
+                    else:
+                        visto, blanco = True, len(piece) - len(piece.rstrip())
                     on_text and on_text("".join(content))
         t_end = time.perf_counter()
         text = "".join(content)

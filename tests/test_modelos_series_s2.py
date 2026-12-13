@@ -175,3 +175,16 @@ def test_dashboard_mock_apila_la_vista_de_la_serie(tmp_path, csv):
     assert len(vistas) == 1
     assert [g["grafico"] for g in vistas[0]["vista"]["graficos"]][0] == "prediccion_serie"
     assert any(c["type"] == "modelo" for c in r["board"]["charts"])
+
+
+def test_busqueda_lenta_valida_con_el_modelo_elegido_fijo(df, monkeypatch):
+    # series horarias largas (m = 24): la búsqueda de auto.arima tarda más de un minuto; repetirla en cada
+    # origen se iba a varios minutos. Se reajusta el orden elegido, con un tope de tiempo.
+    from data_board.modelos import motor_series as MS
+
+    monkeypatch.setattr(MS, "PRESUPUESTO_S", 0.001)
+    r = ejecutar_modelo(df, {**BASE}, almacen=Almacen()).to_dict()
+    v = r["validacion"]
+    assert r["estado"] == "ok" and "sin repetirla" in v["aviso_origenes"]
+    assert len(v["orígenes"]) >= 3 and v["orígenes"] == sorted(v["orígenes"])
+    assert all(o["modelo"].startswith("ARIMA") for o in v["por_origen"])

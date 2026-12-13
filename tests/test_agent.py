@@ -107,6 +107,31 @@ def test_client_falls_back_when_server_rejects_schema(fake):
     assert f.requests[-1]["response_format"] == {"type": "json_object"} and len(f.requests) == 4
 
 
+def test_blank_reply_under_schema_is_cut_and_retried_without_schema_once(fake):
+    # Qwen con el esquema forzado a veces solo escribe saltos de línea hasta agotar max_tokens: se corta en
+    # cuanto se ve y esa petición se repite con json_object (sin olvidar el modo ni el «sin razonamiento»).
+    f = fake([{"__blanco": 500}, {"message": "ok", "charts": []}, {"message": "otra", "charts": []}])
+    c = client(f)
+    res = c.chat([{"role": "user", "content": "x"}], {"type": "object"})
+    assert extract_json(res.content)["message"] == "ok" and res.mode == 2
+    assert f.requests[1]["response_format"] == {"type": "json_object"}
+    assert f.requests[1]["chat_template_kwargs"]["enable_thinking"] is False
+    c.chat([{"role": "user", "content": "x"}], {"type": "object"})
+    assert f.requests[2]["response_format"]["type"] == "json_schema"   # la siguiente vuelve al esquema
+
+
+def test_blank_reply_without_schema_is_a_clear_error(fake):
+    f = fake([{"__blanco": 500}])
+    with pytest.raises(LLMError, match="espacios en blanco"):
+        client(f).chat([{"role": "user", "content": "x"}])
+
+
+def test_error_inside_the_stream_is_shown(fake):
+    f = fake([{"__error": "context size exceeded"}])
+    with pytest.raises(LLMError, match="context size exceeded"):
+        client(f).chat([{"role": "user", "content": "x"}], {"type": "object"})
+
+
 def test_connection_error_is_friendly():
     c = LLMClient(Settings(base_url="http://127.0.0.1:9/v1", timeout_s=2))
     with pytest.raises(LLMError, match="No hay conexión"):

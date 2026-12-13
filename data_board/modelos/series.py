@@ -22,6 +22,7 @@ import json
 import shutil
 import subprocess
 import tempfile
+import time
 import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -363,10 +364,14 @@ def _nan_none(v) -> float | None:
 
 
 def rolling(y, m, spec, h, k: int = ORIGENES, xreg=None, motor: str = "python", minimo: int = 0,
-            lista: list[int] | None = None) -> Rolling:
-    """`lista`: orígenes concretos (comparar: todos los candidatos en los mismos)."""
+            lista: list[int] | None = None, limite_s: float | None = None) -> Rolling:
+    """`lista`: orígenes concretos (comparar: todos los candidatos en los mismos). `limite_s` (solo motor python):
+    se para al pasar ese tiempo, quedándose con los orígenes ya hechos (de los más recientes hacia atrás; al
+    menos 3)."""
     y = np.asarray(y, float)
     os_ = list(lista) if lista is not None else origenes(len(y), h, k, minimo)
+    if limite_s is not None and motor != "r":
+        os_ = sorted(os_, reverse=True)
     preds: list[np.ndarray | None] = []
     fallos, descs = [], []
     if motor == "r":
@@ -381,7 +386,11 @@ def rolling(y, m, spec, h, k: int = ORIGENES, xreg=None, motor: str = "python", 
                 fallos.append(f"origen {o}: {p.get('error')}")
                 descs.append("")
     else:
-        for o in os_:
+        t0 = time.perf_counter()
+        for i, o in enumerate(os_):
+            if limite_s is not None and i >= 3 and time.perf_counter() - t0 > limite_s:
+                os_ = os_[:i]
+                break
             try:
                 xr = None if xreg is None else np.asarray(xreg)[:o]
                 xf = None if xreg is None else np.asarray(xreg)[o:o + h]
@@ -392,6 +401,9 @@ def rolling(y, m, spec, h, k: int = ORIGENES, xreg=None, motor: str = "python", 
                 preds.append(None)
                 fallos.append(f"origen {o}: {e}")
                 descs.append("")
+    if os_ and os_ != sorted(os_):   # se recorrieron de los más recientes hacia atrás
+        orden = np.argsort(os_)
+        os_, preds, descs = [os_[i] for i in orden], [preds[i] for i in orden], [descs[i] for i in orden]
     err = np.full((len(os_), h), np.nan)
     esc = np.array([escala_mase(y[:o], m) for o in os_])
     for i, (o, p) in enumerate(zip(os_, preds)):
