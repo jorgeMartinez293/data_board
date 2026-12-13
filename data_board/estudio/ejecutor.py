@@ -139,6 +139,8 @@ def ejecutar_paso(e: Estudio, p: Paso, ctx: Contexto) -> Paso:
         else:
             p.estado = "hecho"
         if ctx.redactor is not None and p.estado == "hecho":
+            if hasattr(ctx.redactor, "vivos"):
+                ctx.redactor.vivos = ctx.vivos      # el informe comprueba con todos los resultados del estudio
             try:
                 texto, origen, verif = ctx.redactor.paso(e, p, todos)
                 if texto:
