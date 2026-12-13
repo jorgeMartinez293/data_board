@@ -96,7 +96,7 @@ def actions_schema(board_ids: list[str] | None) -> dict:
     }
 
 
-def response_schema(ds: Dataset, board_ids: list[str] | None = None) -> dict:
+def response_schema(ds: Dataset, board_ids: list[str] | None = None, model_ids: list[str] | None = None) -> dict:
     # Orden = orden de generación. Sin "message": cada token de salida cuesta ~60 ms en Strata, así que
     # el aviso "Listo: ..." lo compone el programa con los títulos (agent._local_message).
     # "actions" (gestionar el tablero) y "queries" (pedir resúmenes) son opcionales: casi siempre se omiten.
@@ -109,6 +109,7 @@ def response_schema(ds: Dataset, board_ids: list[str] | None = None) -> dict:
             "actions": actions_schema(board_ids),
             "queries": query_schema(ds),
             "tests": tests_schema(ds),
+            "modelo": modelo_schema(ds, model_ids),
             "analyze": {"type": "boolean"},
         },
         "required": ["charts", "analyze"],
@@ -121,6 +122,22 @@ def tests_schema(ds: Dataset) -> dict:
     item = stats_schema([c.name for c in ds.columns])
     item["properties"].pop("pregunta", None)
     return {"type": "array", "maxItems": MAX_TESTS, "items": item}
+
+
+def modelo_schema(ds: Dataset, model_ids: list[str] | None = None) -> dict:
+    """Bloque [MODELO]: un modelo predictivo, columnas reales como enum. `base` solo puede ser un modelo ya ajustado
+    en esta conversación (sin ninguno, no se ofrece)."""
+    from .modelos.spec import esquema as modelo_esquema
+
+    item = modelo_esquema([c.name for c in ds.columns])
+    props = item["properties"]
+    if model_ids:
+        props["base"] = {"type": "string", "enum": list(model_ids)}
+    else:
+        props.pop("base", None)
+    for k in ("fecha", "valor", "pregunta"):   # series (fase S) y lo que pone el programa
+        props.pop(k, None)
+    return item
 
 
 def suggestions_schema() -> dict:

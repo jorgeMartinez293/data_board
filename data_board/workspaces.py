@@ -9,6 +9,7 @@ Todo vive en ``~/.data_board/workspaces/<id>/`` (o ``$DATA_BOARD_HOME/workspaces
     chat.json      la conversación tal y como se ve en la ventana
     history.json   el historial compacto que el agente manda al modelo (contexto de las preguntas siguientes)
     familia.json   contrastes de la conversación (corrección de falsos descubrimientos, Benjamini-Hochberg)
+    modelos.json   modelos ajustados en la conversación (para cambiarlos con `base` o predecir con ellos)
     historial.json histórico de gráficos (modo pestañas: pila, el más nuevo primero)
     chats/         conversaciones anteriores (al pulsar «Nueva conversación» no se borra nada)
 

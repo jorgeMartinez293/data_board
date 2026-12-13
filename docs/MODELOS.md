@@ -78,3 +78,20 @@ efecto multiplicativo), `ajuste`, `estadistico` + `p` (contraste global, entra e
 - Histórico: `historial.agregar_modelo(resultado, fichero, huella)`; la pestaña dibuja la vista completa.
 - Tarjeta de cifras: `modelos/tarjeta.py` (R², AIC, validación, semáforo de supuestos).
 - Galería: `uv run python -m data_board.modelos.galeria --abrir` (5 modelos con datos sintéticos + comparación).
+
+## Qwen y modelos (fase M3)
+
+- El [PLAN] tiene un bloque opcional `modelo` (esquema `template.modelo_schema`: columnas reales como enum; `base`
+  solo admite modelos ya ajustados en la conversación y no aparece si no hay ninguno).
+- Por defecto Qwen pide solo `{"accion":"ajustar","respuesta":col}` y el programa decide el resto (modo auto). El
+  modo manual con `base` es para cuando el usuario pide cambiar un modelo; «vuelve al automático» = ajustar sin modo.
+  `predecir`/`explicar` sin `base` usan el último modelo. En `comparar`, un candidato que solo da la familia sigue
+  siendo automático en lo demás.
+- La petición de cada [PLAN] lleva la línea `MODELOS:` con los últimos 6 ajustados (id, tipo, fórmula, modo).
+- `agent._run_modelo`: ejecuta con la familia BH y el almacén de la conversación, manda el digest al [ANALISIS]
+  (el verificador de cifras también cubre los modelos), pone en el tablero la predicción y el diagnóstico principal
+  (del mejor candidato en una comparación) y deja el resultado para la vista del histórico. `explicar` no reajusta
+  ni añade gráficos.
+- El almacén se guarda con el chat (`modelos.json`), se archiva con «Nueva conversación» y al cargarlo los ids
+  nuevos siguen tras los guardados.
+- Tests: `tests/test_agent_modelos.py` (Qwen simulado y la app en modo demo: «predice las unidades»).

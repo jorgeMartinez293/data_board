@@ -91,6 +91,64 @@ def digest(r: Any) -> str:
     return head + "\n" + "\n".join(lineas)
 
 
+def limpiar(pet: dict, columnas: list[str], ids: list[str]) -> dict:
+    """Quita lo vacío, las columnas que no existen y un `base` que no está en el almacén (nunca inventa nada).
+    Sin `respuesta` ni `base` no hay modelo que ajustar: devuelve {}."""
+    out = {k: v for k, v in (pet or {}).items() if v not in (None, "", [], {})}
+    out.pop("pregunta", None)
+    for k in ("respuesta", "exposicion", "fecha", "valor"):
+        if k in out and out[k] not in columnas:
+            out.pop(k)
+    if "base" in out and out["base"] not in ids:
+        out.pop("base")
+    if "predictores" in out:
+        preds = []
+        for p in out["predictores"]:
+            p = {"col": p} if isinstance(p, str) else p
+            if isinstance(p, dict) and p.get("col") in columnas:
+                preds.append({k: v for k, v in p.items() if v not in (None, "")})
+        out["predictores"] = preds
+        if not preds:
+            out.pop("predictores")
+    if "interacciones" in out:
+        out["interacciones"] = [i for i in out["interacciones"]
+                                if isinstance(i, list) and len(i) == 2 and all(c in columnas for c in i)]
+        if not out["interacciones"]:
+            out.pop("interacciones")
+    pred = out.get("prediccion")
+    if isinstance(pred, dict) and pred.get("variar") and pred["variar"] not in columnas:
+        pred.pop("variar")
+    accion = out.setdefault("accion", "ajustar")
+    if accion in ("predecir", "explicar") and not out.get("base"):
+        if ids:
+            out["base"] = ids[-1]            # «predice con el modelo» sin decir cuál: el último
+        else:
+            out["accion"] = accion = "ajustar"
+    if not out.get("respuesta") and not out.get("base"):
+        return {}
+    return out
+
+
+def graficos(r: Any) -> list[tuple[dict, str, dict]]:
+    """(petición reproducible, id de gráfico, payload) de lo que va al tablero. En una comparación, los del mejor
+    candidato; la vista completa (todos los gráficos de todos) va al histórico."""
+    d = r.to_dict() if hasattr(r, "to_dict") else (r or {})
+    if d.get("estado") != "ok":
+        return []
+    if d.get("test") == "comparar_modelos":
+        cands = d.get("candidatos") or []
+        d = next((c for c in cands if c.get("id") == d.get("mejor")), cands[0] if cands else {})
+    pet = (d.get("extra") or {}).get("peticion")
+    if not pet:
+        return []
+    out = []
+    for g in graficos_tablero(d):
+        p = construir(d, g)
+        if p is not None:
+            out.append((pet, g, p))
+    return out
+
+
 def columnas_usadas(pet: dict) -> list[str]:
     cols = [pet[k] for k in ("respuesta", "exposicion") if pet.get(k)]
     for p in pet.get("predictores") or []:

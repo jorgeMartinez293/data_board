@@ -43,6 +43,14 @@ from .validacion import NOMBRES, MAYOR_MEJOR, metricas, particiones, principal, 
 _ids = itertools.count(1)
 
 
+def _reservar_ids(ids) -> None:
+    """Tras cargar un almacén guardado, los ids nuevos siguen después de los suyos (m3 -> el siguiente es m4)."""
+    global _ids
+    nums = [int(str(i)[1:]) for i in ids if str(i)[1:].isdigit()]
+    if nums:
+        _ids = itertools.count(max(next(_ids), max(nums) + 1))
+
+
 @dataclass
 class Almacen:
     """Modelos ajustados en la conversación (para `base`, `predecir`, `explicar` y «vuelve al automático»)."""
@@ -66,7 +74,19 @@ class Almacen:
 
     @classmethod
     def from_dict(cls, d: dict | None) -> "Almacen":
-        return cls(modelos=dict((d or {}).get("modelos") or {}))
+        modelos = {k: v for k, v in dict((d or {}).get("modelos") or {}).items()
+                   if isinstance(v, dict) and "spec" in v and "resultado" in v}
+        _reservar_ids(modelos)
+        return cls(modelos=modelos)
+
+    def lineas(self, n: int = 6) -> list[str]:
+        """Los últimos modelos ajustados, una línea cada uno, para que Qwen sepa a qué `base` referirse."""
+        out = []
+        for id_, m in list(self.modelos.items())[-n:]:
+            r = m["resultado"]
+            modo = "automático" if r.get("modo") == "auto" else "a mano"
+            out.append(f"{id_}: {r.get('nombre_modelo', '')} · {r.get('formula', '')} ({modo})")
+        return out
 
 
 def r_disponible() -> bool:
@@ -362,7 +382,10 @@ def _prediccion(a: Ajuste, dis: Diseno, s: SpecModelo, sub: pl.DataFrame, nivel:
             pasos = int(pr.pasos) if pr and pr.pasos else C.PUNTOS_PREDICCION
             filas = [{**base_vals, variar: float(x)} for x in np.linspace(desde, hasta, max(2, min(pasos, 500)))]
             modo = "rango"
-    nuevo = pl.DataFrame({c: [f[c] for f in filas] for c in filas[0]}, strict=False)
+    if filas[0]:
+        nuevo = pl.DataFrame({c: [f[c] for f in filas] for c in filas[0]}, strict=False)
+    else:  # modelo sin predictores (solo la constante): una fila
+        nuevo = pl.DataFrame({"__fila": [0]})
     for c in nuevo.columns:  # mismos tipos que el CSV para las categóricas numéricas
         if c in preds and preds[c].tipo == "categorica":
             nuevo = nuevo.with_columns(pl.col(c).cast(pl.String))
@@ -561,7 +584,8 @@ def _comparar(df: pl.DataFrame, d: dict[str, Any], fh: str, almacen: Almacen) ->
     specs = []
     for c in s.candidatos:
         sc = {**base, **comunes, **c, "accion": "ajustar"}
-        sc.setdefault("modo", "manual" if sc.get("modelo") else "auto")
+        # solo la familia («lineal frente a gamma»): el resto (predictores, selección) sigue siendo automático
+        sc.setdefault("modo", "manual" if sc.get("predictores") or d.get("base") else "auto")
         specs.append(sc)
     # mismas filas para todos: completas en la unión de columnas
     resueltas = [resolver(df, copy.deepcopy(sc)) for sc in specs]
