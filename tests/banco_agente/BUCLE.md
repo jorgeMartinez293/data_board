@@ -39,10 +39,15 @@ con los medios de abajo. Lee `LEEME.md` (qué hay) antes de empezar. jorge escri
 6. **Detente** cuando: tres iteraciones seguidas no superan el ruido, o se agota el tiempo (hasta las 07:00 hora de
    Madrid), o ya no queda causa de fallo que se pueda arreglar sin tocar lo prohibido.
 
-## Palancas, de menor a mayor coste
-Descripciones del catálogo → esquema y orden del prompt → ejemplos → esfuerzo de razonamiento (`--esfuerzo low|high`;
-mide también el coste en tokens y segundos) → temperatura → otro modelo (solo si jorge lo carga en Strata) →
-fine-tuning.
+## Palancas (el fine-tuning es solo una idea más, no un objetivo)
+jorge no exige ninguna palanca concreta: investiga cualquiera que pueda mejorar el agente en general y descarta con
+datos. Orden orientativo, de menor a mayor coste:
+descripciones del catálogo (también en inglés, que es probable que Qwen las entienda mejor) → esquema y orden del
+prompt → ejemplos fijos (few-shot) → **ejemplos recuperados**: los 3-5 casos de `train` más parecidos a la pregunta
+(por similitud de texto o de tipo de columnas) metidos en el prompt → **dos pasos**: primero elegir la familia de
+cálculo y luego rellenar los parámetros → votación entre 3-5 muestras (autoconsistencia) → esfuerzo de razonamiento
+(`--esfuerzo low|high`; mide tokens y segundos) → temperatura → otro modelo (solo si jorge lo carga en Strata) →
+fine-tuning. Cada idea nueva se mide igual que las demás (mismo dev, mismo ruido).
 
 ## Cuándo proponer fine-tuning
 Solo si, tras agotar el prompt, el fallo restante es de elección (no de huecos de catálogo) y es consistente entre
