@@ -1,0 +1,19 @@
+## RESULTADO ANOVA de un factor (Welch si Levene falla) + post hoc (Petal.Length, Species)
+n = 150
+F de Welch(2; 78,07) = 1828
+p < 0,001
+H0: todas las medias de «Petal.Length» por «Species» son iguales · H1: al menos una media es distinta
+η² = 0,94 [0,93; 0,96] (grande); ω² = 0,94
+Games-Howell: setosa – versicolor, setosa – virginica, versicolor – virginica
+conclusión: La media de «Petal.Length» no es igual en todos los grupos de «Species» (p < 0,001; η² = 0,94 [0,93; 0,96] (grande); ω² = 0,94).
+
+## RESULTADO ANOVA de un factor (Welch si Levene falla) + post hoc (Sepal.Width, Species)
+n = 150
+F(2; 147) = 49,2
+p < 0,001
+H0: todas las medias de «Sepal.Width» por «Species» son iguales · H1: al menos una media es distinta
+η² = 0,4 [0,29; 0,52] (grande); ω² = 0,39
+Tukey HSD: setosa – versicolor, setosa – virginica, versicolor – virginica
+p ajustado < 0,001 (BH, 2 tests)
+p ajustada (BH, 2 contrastes en esta conversación) = 4,49e-17
+conclusión: La media de «Sepal.Width» no es igual en todos los grupos de «Species» (p < 0,001; η² = 0,4 [0,29; 0,52] (grande); ω² = 0,39). Sigue siendo significativo al corregir por los 2 contrastes (p ajustado < 0,001 (BH, 2 tests)).

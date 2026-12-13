@@ -1,0 +1,8 @@
+## RESULTADO ANOVA de un factor (Welch si Levene falla) + post hoc (weight, group)
+n = 30
+F(2; 27) = 4,85
+p = 0,016
+H0: todas las medias de «weight» por «group» son iguales · H1: al menos una media es distinta
+η² = 0,26 [0,069; 0,61] (grande); ω² = 0,2
+Tukey HSD: trt1 – trt2
+conclusión: La media de «weight» no es igual en todos los grupos de «group» (p = 0,016; η² = 0,26 [0,069; 0,61] (grande); ω² = 0,2).

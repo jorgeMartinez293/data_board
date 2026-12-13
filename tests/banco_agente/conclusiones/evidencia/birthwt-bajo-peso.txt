@@ -1,0 +1,14 @@
+## MODELO m7 Regresión logística
+modo: auto
+Regresión logística · low ~ smoke + lwt
+Logística porque «low» toma dos valores.
+n = 189
+Se modela la probabilidad de «low» = 1 (frente a 0).
+Coeficientes (IC 95 %): smoke: OR = 1,97 [1,04; 3,72], p = 0,037; lwt: OR = 0,987 [0,975; 0,999], p = 0,029
+Cada unidad más de smoke multiplica las odds de «low» por 1,97. Cada unidad más de lwt multiplica las odds de «low» por 0,987.
+AIC = 230,3, devianza = 224,3, pseudo-R² de McFadden = 0,044
+Contraste global: χ² (razón de verosimilitudes)(2) = 10,3, p = 0,006
+Selección por AIC hacia atrás: se quitó age (AIC 230,9 → 230,3).
+Validación 5-fold sobre datos no vistos: AUC = 0,569, Brier = 0,217, log-loss = 0,628 (dentro de muestra 0,591), exactitud (umbral 0,5) = 0,683, sensibilidad (umbral 0,5) = 0,0678, especificidad (umbral 0,5) = 0,962.
+Predicción (probabilidad, IC 95 %) con lwt = 80: 0,455 [0,309; 0,61]; con lwt = 166: 0,209 [0,128; 0,322]; con lwt = 250: 0,0799 [0,0185; 0,285]. Resto fijado en: smoke = 0,392.
+Eventos por variable: 29,5 eventos de la clase menos frecuente por coeficiente; Sin multicolinealidad: VIF máximo = 1 («smoke»); Puntos influyentes: 0 con distancia de Cook > 1; 5 por encima de 4/n

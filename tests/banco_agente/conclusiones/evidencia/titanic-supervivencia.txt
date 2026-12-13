@@ -1,0 +1,24 @@
+## RESULTADO χ² de independencia + V de Cramér (survived, sex)
+n = 891
+χ²(1) = 263
+p < 0,001
+H0: «survived» y «sex» son independientes · H1: «survived» y «sex» están asociadas
+V = 0,54 [0,49; 0,6] (grande)
+0 × female menos de lo esperado; 1 × male menos de lo esperado; 1 × female más de lo esperado; 0 × male más de lo esperado
+conclusión: «survived» y «sex» están asociadas (p < 0,001; V = 0,54 [0,49; 0,6] (grande)).
+
+## MODELO m8 Regresión logística
+modo: auto
+Regresión logística · survived ~ sex + pclass + age
+Logística porque «survived» toma dos valores.
+n = 714 de 891 (177 filas descartadas por nulos)
+Se modela la probabilidad de «survived» = 1 (frente a 0).
+Coeficientes (IC 95 %): sex[male]: OR = 0,0803 [0,0535; 0,121], p < 0,001; pclass: OR = 0,276 [0,21; 0,362], p < 0,001; age: OR = 0,964 [0,949; 0,978], p < 0,001
+«sex» = male frente a female multiplica las odds de «survived» por 0,0803. Cada unidad más de pclass multiplica las odds de «survived» por 0,276. Cada unidad más de age multiplica las odds de «survived» por 0,964.
+AIC = 655,3, devianza = 647,3, pseudo-R² de McFadden = 0,329
+Contraste global: χ² (razón de verosimilitudes)(3) = 317, p < 0,001
+Selección por AIC hacia atrás: no se quitó ningún predictor.
+Validación 5-fold sobre datos no vistos: AUC = 0,849, Brier = 0,144, log-loss = 0,457 (dentro de muestra 0,453), exactitud (umbral 0,5) = 0,79, sensibilidad (umbral 0,5) = 0,714, especificidad (umbral 0,5) = 0,842.
+Predicción (probabilidad, IC 95 %) con pclass = 1: 0,935 [0,899; 0,959]; con pclass = 2,02: 0,796 [0,739; 0,843]; con pclass = 3: 0,523 [0,436; 0,609]. Resto fijado en: sex = female, age = 29,7.
+Eventos por variable: 96,7 eventos de la clase menos frecuente por coeficiente; Sin multicolinealidad: VIF máximo = 1,21 («pclass»); Puntos influyentes: 0 con distancia de Cook > 1; 53 por encima de 4/n
+p ajustado < 0,001 (BH, 2 tests)

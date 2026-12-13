@@ -1,0 +1,13 @@
+## MODELO m5 Regresión lineal (MCO)
+modo: auto
+Regresión lineal (MCO) · len ~ supp + dose
+Lineal porque «len» es numérica continua.
+n = 60
+Coeficientes (IC 95 %): supp[VC]: coef = −3,7 [−5,89; −1,51], p = 0,001; dose: coef = 9,76 [8,01; 11,5], p < 0,001
+«supp» = VC frente a OJ resta 3,7 a «len». Cada unidad más de dose suma 9,76 a «len».
+R² = 0,704 (ajustado 0,693), error típico residual = 4,24, AIC = 348,4
+Contraste global: F(2, 57) = 67,7, p < 0,001
+Selección por AIC hacia atrás: no se quitó ningún predictor.
+Validación 5-fold sobre datos no vistos: RMSE = 4,25 (dentro de muestra 4,11), MAE = 3,48, R² fuera de muestra = 0,693.
+Predicción (valor esperado, IC 95 %) con dose = 0,5: 14,2 [12,2; 16,1], intervalo de predicción de una observación nueva [5,45; 22,9]; con dose = 1,26: 21,6 [20; 23,2], intervalo de predicción de una observación nueva [13; 30,2]; con dose = 2: 28,8 [26,7; 30,9], intervalo de predicción de una observación nueva [20,1; 37,5]. Resto fijado en: supp = OJ.
+Normalidad de residuos: Shapiro-Wilk W = 0,955, p = 0,028; Varianza constante: Breusch-Pagan BP = 1,45, p = 0,484; Sin multicolinealidad: VIF máximo = 1 («supp»); Puntos influyentes: 0 con distancia de Cook > 1; 2 por encima de 4/n

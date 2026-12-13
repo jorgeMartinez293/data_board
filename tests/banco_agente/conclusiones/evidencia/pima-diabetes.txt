@@ -1,0 +1,14 @@
+## MODELO m11 Regresión logística
+modo: auto
+Regresión logística · type ~ glu + bmi + age
+Logística porque «type» toma dos valores.
+n = 200
+Se modela la probabilidad de «type» = Yes (frente a No).
+Coeficientes (IC 95 %): glu: OR = 1,03 [1,02; 1,04], p < 0,001; bmi: OR = 1,1 [1,03; 1,17], p = 0,004; age: OR = 1,05 [1,02; 1,09], p = 0,002
+Cada unidad más de glu multiplica las odds de «type» por 1,03. Cada unidad más de bmi multiplica las odds de «type» por 1,1. Cada unidad más de age multiplica las odds de «type» por 1,05.
+AIC = 196,4, devianza = 188,4, pseudo-R² de McFadden = 0,265
+Contraste global: χ² (razón de verosimilitudes)(3) = 68, p < 0,001
+Selección por AIC hacia atrás: no se quitó ningún predictor.
+Validación 5-fold sobre datos no vistos: AUC = 0,822, Brier = 0,165, log-loss = 0,495 (dentro de muestra 0,468), exactitud (umbral 0,5) = 0,745, sensibilidad (umbral 0,5) = 0,529, especificidad (umbral 0,5) = 0,856.
+Predicción (probabilidad, IC 95 %) con glu = 56: 0,0465 [0,0175; 0,117]; con glu = 129: 0,315 [0,241; 0,4]; con glu = 199: 0,801 [0,609; 0,912]. Resto fijado en: bmi = 32,3, age = 32,1.
+Eventos por variable: 22,7 eventos de la clase menos frecuente por coeficiente; Sin multicolinealidad: VIF máximo = 1,17 («glu»); Puntos influyentes: 0 con distancia de Cook > 1; 15 por encima de 4/n

@@ -1,0 +1,13 @@
+## MODELO m12 Regresión lineal (MCO)
+modo: auto
+Regresión lineal (MCO) · tip ~ total_bill + size
+Lineal porque «tip» es numérica continua.
+n = 244
+Coeficientes (IC 95 %): total_bill: coef = 0,0927 [0,0748; 0,111], p < 0,001; size: coef = 0,193 [0,0245; 0,361], p = 0,025
+Cada unidad más de total_bill suma 0,0927 a «tip». Cada unidad más de size suma 0,193 a «tip».
+R² = 0,468 (ajustado 0,463), error típico residual = 1,01, AIC = 704
+Contraste global: F(2, 241) = 106, p < 0,001
+Selección por AIC hacia atrás: se quitó day (AIC 709,4 → 704).
+Validación 5-fold sobre datos no vistos: RMSE = 1,03 (dentro de muestra 1,01), MAE = 0,754, R² fuera de muestra = 0,449.
+Predicción (valor esperado, IC 95 %) con total_bill = 3,07: 1,45 [1,12; 1,77], intervalo de predicción de una observación nueva [−0,574; 3,47]; con total_bill = 27,3: 3,7 [3,51; 3,89], intervalo de predicción de una observación nueva [1,69; 5,7]; con total_bill = 50,8: 5,87 [5,3; 6,45], intervalo de predicción de una observación nueva [3,8; 7,95]. Resto fijado en: size = 2,57.
+Normalidad de residuos: Shapiro-Wilk W = 0,967, p < 0,001 (con muchas filas, desviaciones pequeñas salen significativas); Varianza constante: Breusch-Pagan BP = 48,2, p < 0,001; considera la versión con errores robustos (lineal_robusta); Sin multicolinealidad: VIF máximo = 1,56 («total_bill»); Puntos influyentes: 0 con distancia de Cook > 1; 20 por encima de 4/n

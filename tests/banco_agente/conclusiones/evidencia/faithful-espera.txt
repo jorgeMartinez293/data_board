@@ -1,0 +1,18 @@
+## RESULTADO Shapiro-Wilk (waiting)
+n = 272
+W = 0,922
+p < 0,001
+H0: «waiting» sigue una distribución normal · H1: «waiting» no sigue una distribución normal
+asimetría −0,42, curtosis −1,1, R² del QQ 0,926
+conclusión: Shapiro-Wilk rechaza la normalidad de «waiting» (p < 0,001).
+
+## RESULTADO Ajuste de distribuciones (AIC) + ajuste absoluto (waiting)
+n = 272
+H0: «waiting» sigue una Weibull · H1: «waiting» no sigue una Weibull
+Weibull (AIC 2174)
+Weibull ΔAIC 0; normal ΔAIC 20,6; t de Student ΔAIC 22,6
+Cramér-von Mises p = 0,005, Anderson-Darling p = 0,005
+p ajustado = 0,005 (BH, 2 tests)
+p ajustada (BH, 2 contrastes en esta conversación) = 0,005
+conclusión: La Weibull es la candidata con menor AIC, pero el ajuste absoluto la rechaza (Cramér-von Mises p = 0,005, Anderson-Darling p = 0,005): ninguna candidata describe bien los datos. Sigue siendo significativo al corregir por los 2 contrastes (p ajustado = 0,005 (BH, 2 tests)).
+aviso: Ninguna distribución candidata ajusta bien; la de menor AIC solo es la menos mala.
