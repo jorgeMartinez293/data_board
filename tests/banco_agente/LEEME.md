@@ -15,10 +15,18 @@ parcial, Mantel-Haenszel, Kendall, Fisher).
 ## 2. Casos propios sobre 66 datasets reales (`descargar.py`, `generar.py`, `limpieza.py`)
 `casos/casos.jsonl`: 268 casos (test, modelo, serie, consulta, gráfico, objetivo de estudio, limpieza con verdad = CSV
 original). Las cifras esperadas se calculan con scipy/statsmodels/polars y se contrastan con el motor; si no
-coinciden, el caso se descarta (`casos/descartados.json`). Aún sin runner propio.
+coinciden, el caso se descarta (`casos/descartados.json`). Aún sin runner propio (pendiente).
 
 ## 3. Conclusiones de referencia (`rutas.py`, `evidencia.py`)
-28 preguntas de análisis sobre datos reales: la ruta de herramientas que usaría yo y la evidencia que ve Qwen en el
-[ANALISIS] (`conclusiones/evidencia/`). Las conclusiones de referencia están por escribir.
+28 preguntas de análisis sobre datos reales: la ruta de herramientas que usé yo, la evidencia que ve Qwen en el
+[ANALISIS] (`conclusiones/evidencia/`), mi conclusión de referencia y una rúbrica con pesos (`conclusiones/referencias.json`;
+107 puntos, la mitad con regex automática y el resto «a juzgar»). `correr_conclusiones.py` tiene dos modos para separar
+el origen del fallo: `completo` (Qwen elige herramientas y redacta) y `evidencia` (recibe mi evidencia y solo redacta).
+`--hoja <nombre>` genera la hoja de juicio con referencia, respuesta de Qwen y puntos pendientes. Siete casos son
+trampas de la herramienta o del dato (selección AIC que quita `sex`, Diet 1-4 numérica, ozono como recuento, medidas
+repetidas, error en Davis…).
+
+Todos los runners guardan la **traza** de cada llamada (`traza.py`): prompt exacto, respuesta en bruto, reintentos,
+tokens y tiempos; el system prompt de cada dataset se guarda una vez en `salidas/<nombre>/prompts/`.
 
 Nada de `datos/`, `statqa/` ni `salidas/` se commitea (se regeneran: `descargar.py`, `statqa_importar.py`).

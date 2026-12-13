@@ -9,7 +9,7 @@ terminarlo y, si se corta, al relanzar con la misma configuración continúa don
 
 Solo se llama a [PLAN] (una llamada por pregunta, sin redactar respuesta): mide la ELECCIÓN del cálculo. Los casos
 se ordenan por dataset para que Strata reutilice el prompt (el perfil del dataset va en el system prompt).
-Salida: tests/banco_agente/salidas/<nombre>/resultados.jsonl y informe.md. El split «test» solo se corre al final.
+Salida: tests/banco_agente/salidas/<nombre>/resultados.jsonl (con la traza de cada llamada), prompts/ e informe.md. El split «test» solo se corre al final.
 """
 from __future__ import annotations
 
@@ -23,12 +23,14 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI.parents[1]))
+sys.path.insert(0, str(AQUI))
 
 from data_board.agent import ChartAgent  # noqa: E402
 from data_board.llm import LLMClient, LLMError  # noqa: E402
 from data_board.mock import MockLLM  # noqa: E402
 from data_board.profile import load_dataset  # noqa: E402
 from data_board.settings import Settings  # noqa: E402
+from traza import Grabador  # noqa: E402
 
 SALIDAS = AQUI / "salidas"
 COLS_PET = ("col", "col2", "grupo", "sujeto")
@@ -111,6 +113,7 @@ def correr(a) -> int:
         {"modelo": "mock" if a.mock else settings.model, "esfuerzo": a.esfuerzo, "temperatura": settings.temperature,
          "max_tokens": settings.max_tokens, "split": a.split, "n": a.n, "base_url": settings.base_url,
          "inicio": time.strftime("%Y-%m-%d %H:%M")}, ensure_ascii=False, indent=1), encoding="utf-8")
+    llm = Grabador(llm, carpeta)
     cache: dict = {}
     pendientes = [c for c in casos if c["id"] not in hechos]
     print(f"{len(casos)} casos, {len(hechos)} ya hechos, {len(pendientes)} por hacer -> {carpeta}")
@@ -137,6 +140,7 @@ def correr(a) -> int:
                         traza=traceback.format_exc(limit=3), tarea_ok=False, estricto_ok=False, familia_ok=False,
                         test_ok=False, test_ok_laxo=False, columnas_ok=False)
         fila["segundos"] = round(time.perf_counter() - t0, 1)
+        fila["llamadas"] = llm.tomar()   # traza completa (prompt, respuesta en bruto, reintentos)
         with open(res_path, "a", encoding="utf-8") as f:
             f.write(json.dumps(fila, ensure_ascii=False, default=str) + "\n")
         if i % 10 == 0 or i == len(pendientes):

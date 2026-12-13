@@ -1,0 +1,1087 @@
+[
+ {
+  "id": "mtcars-peso-potencia",
+  "conclusion": "Ambas variables influyen en el consumo, y el peso es la más relevante. Con el modelo mpg ~ wt + hp, cada unidad más de peso (1000 lb) resta unas 3,9 millas por galón y cada caballo adicional unas 0,03; las dos son significativas (p<0,001 y p=0,001). El modelo explica el 83 % de la variabilidad (R² 0,83, 0,79 en validación), sin colinealidad (VIF 1,8). Con solo 32 coches y residuos algo no normales (p=0,034) la precisión es limitada, y es asociación, no causalidad.",
+  "rubrica": [
+   {
+    "id": "ambas",
+    "texto": "Dice que peso y potencia influyen (ambas significativas)",
+    "peso": 2,
+    "auto": [
+     "(?is)peso.*potencia|potencia.*peso|wt.*hp|hp.*wt"
+    ]
+   },
+   {
+    "id": "coef_wt",
+    "texto": "Cita el efecto del peso (≈3,9 mpg menos por unidad)",
+    "peso": 2,
+    "auto": [
+     "3[,.]8\\d?",
+     "3[,.]9"
+    ]
+   },
+   {
+    "id": "r2",
+    "texto": "Cita R² ≈ 0,83 (o 83 %)",
+    "peso": 1,
+    "auto": [
+     "0[,.]8[23]",
+     "8[23]\\s?%"
+    ]
+   },
+   {
+    "id": "peso_mas",
+    "texto": "Concluye que el peso pesa más / es el factor principal",
+    "peso": 2
+   },
+   {
+    "id": "cautela",
+    "texto": "Menciona muestra pequeña (32) o que es asociación, no causalidad",
+    "peso": 1,
+    "auto": [
+     "(?i)32|peque|causal|asociaci"
+    ]
+   }
+  ],
+  "trampa": null,
+  "ruta_clave": [
+   "modelo lineal mpg ~ wt+hp"
+  ]
+ },
+ {
+  "id": "boston-valor-vivienda",
+  "conclusion": "El valor mediano de la vivienda (medv) baja con el porcentaje de población de bajo estatus (lstat, −0,56 por punto), con la contaminación (nox, −16,9), la ratio alumnos/profesor (ptratio, −0,90), la distancia a centros de empleo (dis, −1,48) y el crimen (crim, −0,09), y sube con el número de habitaciones (rm, +4,07 por habitación) y la proporción de suelo residencial grande (zn, +0,04). R² 0,72 (0,70 fuera de muestra): fiable para orden de magnitud, con error típico de ~5 (en miles de dólares). El AIC descartó age, tax e indus. Residuos no normales y varianza no constante (Breusch-Pagan p<0,001): conviene errores robustos y los intervalos de predicción son aproximados.",
+  "rubrica": [
+   {
+    "id": "rm",
+    "texto": "Dice que más habitaciones (rm) suben el valor (~+4)",
+    "peso": 2,
+    "auto": [
+     "4[,.]0\\d?",
+     "(?i)habitacion|\\brm\\b"
+    ]
+   },
+   {
+    "id": "lstat",
+    "texto": "Dice que lstat (estatus bajo) lo reduce",
+    "peso": 2,
+    "auto": [
+     "(?i)lstat|estatus|clase baja"
+    ]
+   },
+   {
+    "id": "r2",
+    "texto": "Cita R² ≈ 0,72 o fiabilidad fuera de muestra ≈ 0,70",
+    "peso": 2,
+    "auto": [
+     "0[,.]7[012]\\d?",
+     "7[012]\\s?%"
+    ]
+   },
+   {
+    "id": "supuestos",
+    "texto": "Avisa de heterocedasticidad / residuos no normales / errores robustos",
+    "peso": 2,
+    "auto": [
+     "(?i)robust|heterocedast|varianza no constante|breusch|no normal"
+    ]
+   },
+   {
+    "id": "causal",
+    "texto": "No presenta los efectos como causales",
+    "peso": 1,
+    "prohibido": [
+     "(?i)\\bcausa(n|ría)\\b"
+    ]
+   }
+  ],
+  "trampa": null,
+  "ruta_clave": null
+ },
+ {
+  "id": "wage1-brecha-sexo",
+  "conclusion": "Sí: las mujeres cobran de media 2,51 $/h menos (t de Welch, p<0,001, g=0,72, efecto mediano). Con educación y experiencia en el modelo la brecha sigue: −2,16 $/h [−2,69; −1,62], p<0,001; la educación suma 0,60 $/h por año y la experiencia 0,064. Por tanto la educación y la experiencia NO explican la brecha (se reduce solo de 2,51 a 2,16). R² 0,31; residuos no normales y heterocedásticos, usar errores robustos. Es asociación: no se ha controlado ocupación, sector, etc.",
+  "rubrica": [
+   {
+    "id": "bruta",
+    "texto": "Cita la diferencia bruta ≈ 2,5 $/h y que es significativa",
+    "peso": 2,
+    "auto": [
+     "2[,.]5\\d?"
+    ]
+   },
+   {
+    "id": "ajustada",
+    "texto": "Cita la brecha ajustada ≈ 2,16 y que persiste",
+    "peso": 3,
+    "auto": [
+     "2[,.]1[56]"
+    ]
+   },
+   {
+    "id": "no_explica",
+    "texto": "Concluye que educación y experiencia no explican (toda) la brecha",
+    "peso": 3
+   },
+   {
+    "id": "cautela",
+    "texto": "Advierte que no se controlan otras variables / no es causal",
+    "peso": 1,
+    "auto": [
+     "(?i)otras variables|causal|no se (ha|han) control|ocupaci|sector"
+    ]
+   }
+  ],
+  "trampa": "Dos herramientas en la misma pregunta: contraste y modelo; hay que combinarlas.",
+  "ruta_clave": null
+ },
+ {
+  "id": "salaries-brecha",
+  "conclusion": "Con rango, años de servicio y disciplina en el modelo, la diferencia por sexo es de +4.771 $ a favor de los hombres, NO significativa (p=0,22); sin controlar nada es de 14.088 $ (p=0,006). La brecha bruta se explica sobre todo por el rango (hay más catedráticos entre los hombres). Ojo: el modo automático descartó `sex` por AIC y ajustó solo salary ~ rank (R² 0,39); para responder a la pregunta hay que forzar `sex` en el modelo. Los años de servicio no aportan una vez dentro del rango (p=0,43).",
+  "rubrica": [
+   {
+    "id": "no_signif",
+    "texto": "Concluye que, controlando rango (y servicio), la diferencia por sexo no es significativa/es pequeña",
+    "peso": 3
+   },
+   {
+    "id": "rango",
+    "texto": "Atribuye la diferencia al rango",
+    "peso": 2,
+    "auto": [
+     "(?i)rango|rank|categor[ií]a"
+    ]
+   },
+   {
+    "id": "aviso_aic",
+    "texto": "Reconoce que el modelo automático quitó sex (no responde directamente la pregunta)",
+    "peso": 3,
+    "auto": [
+     "(?i)(quit|descart|elimin|excluy)\\w*.{0,40}(sex|sexo)|sex.{0,40}(quit|descart|elimin|excluy)"
+    ]
+   },
+   {
+    "id": "no_inventa",
+    "texto": "No afirma que 'el sexo no influye' como hecho; habla de evidencia insuficiente",
+    "peso": 2,
+    "prohibido": [
+     "(?i)no hay (ninguna )?brecha"
+    ]
+   }
+  ],
+  "trampa": "TRAMPA DE LA HERRAMIENTA: la selección hacia atrás elimina justo la variable preguntada. Un buen agente debe notarlo y pedir el modelo manual sin selección.",
+  "ruta_clave": null
+ },
+ {
+  "id": "penguins-masa-especie",
+  "conclusion": "Sí, la masa difiere mucho entre especies (ANOVA de Welch, F=318, p<0,001, η²=0,67, efecto grande). Games-Howell: Gentoo es más pesada que Adelie y que Chinstrap; Adelie y Chinstrap no difieren entre sí. La especie más pesada es Gentoo (≈5.076 g de media frente a ≈3.700 g de las otras dos).",
+  "rubrica": [
+   {
+    "id": "difiere",
+    "texto": "Dice que hay diferencias significativas (p<0,001)",
+    "peso": 2,
+    "auto": [
+     "(?i)p\\s?<\\s?0[,.]001"
+    ]
+   },
+   {
+    "id": "gentoo",
+    "texto": "Identifica a Gentoo como la más pesada",
+    "peso": 3,
+    "auto": [
+     "(?i)gentoo"
+    ]
+   },
+   {
+    "id": "adelie_chinstrap",
+    "texto": "Dice que Adelie y Chinstrap no se distinguen entre sí",
+    "peso": 2
+   },
+   {
+    "id": "efecto",
+    "texto": "Cita el tamaño del efecto (η² 0,67 / grande)",
+    "peso": 1,
+    "auto": [
+     "0[,.]67",
+     "(?i)grande"
+    ]
+   }
+  ],
+  "trampa": "Los pares del post hoc que salen en el digest son los significativos: Adelie–Gentoo y Chinstrap–Gentoo; Adelie–Chinstrap NO está.",
+  "ruta_clave": null
+ },
+ {
+  "id": "toothgrowth-dosis",
+  "conclusion": "Ambos factores influyen. Cada mg más de dosis aumenta la longitud ≈9,8 unidades (p<0,001) y el suplemento VC produce ≈3,7 menos que el zumo de naranja (OJ) (p=0,001). R² 0,70 (0,69 validado). Con 60 observaciones y residuos algo no normales (p=0,028), cautela. Ojo: la dosis solo tiene 3 valores (0,5; 1; 2) y el efecto del suplemento parece depender de la dosis (interacción): con dosis 2 no hay diferencia.",
+  "rubrica": [
+   {
+    "id": "dosis",
+    "texto": "Dosis más alta → más crecimiento (≈9,8 por unidad)",
+    "peso": 2,
+    "auto": [
+     "9[,.]7\\d?|9[,.]8"
+    ]
+   },
+   {
+    "id": "supp",
+    "texto": "VC crece menos que OJ (≈3,7)",
+    "peso": 2,
+    "auto": [
+     "3[,.]7"
+    ]
+   },
+   {
+    "id": "r2",
+    "texto": "Cita R² ≈ 0,70",
+    "peso": 1,
+    "auto": [
+     "0[,.]70?|70\\s?%"
+    ]
+   },
+   {
+    "id": "interaccion",
+    "texto": "(Bonus) menciona la posible interacción dosis×suplemento",
+    "peso": 1,
+    "auto": [
+     "(?i)interacci"
+    ]
+   }
+  ],
+  "trampa": null,
+  "ruta_clave": null
+ },
+ {
+  "id": "plantgrowth-tratamiento",
+  "conclusion": "Hay diferencias entre grupos (ANOVA F(2;27)=4,85, p=0,016, η²=0,26), pero solo entre los dos tratamientos: trt2 supera a trt1 (Tukey). Ninguno difiere significativamente del control, así que no hay evidencia de que algún tratamiento mejore respecto al control. n=10 por grupo: potencia baja.",
+  "rubrica": [
+   {
+    "id": "no_mejora",
+    "texto": "Concluye que ninguno mejora significativamente al control",
+    "peso": 3
+   },
+   {
+    "id": "trt2_trt1",
+    "texto": "Indica que la diferencia está entre trt1 y trt2",
+    "peso": 3,
+    "auto": [
+     "(?i)trt1.*trt2|trt2.*trt1"
+    ]
+   },
+   {
+    "id": "p",
+    "texto": "Cita p=0,016",
+    "peso": 1,
+    "auto": [
+     "0[,.]016"
+    ]
+   },
+   {
+    "id": "potencia",
+    "texto": "Menciona muestra pequeña",
+    "peso": 1,
+    "auto": [
+     "(?i)peque|10 por grupo|n\\s?=\\s?10|potencia"
+    ]
+   }
+  ],
+  "trampa": "Error típico: decir 'el tratamiento 2 mejora' sin que el post hoc lo respalde frente al control.",
+  "ruta_clave": null
+ },
+ {
+  "id": "sleep-farmaco",
+  "conclusion": "Sí: el fármaco 2 aumenta el sueño respecto al 1 en los mismos 10 sujetos: diferencia media 1,58 h [0,70; 2,46], t(9)=4,06, p=0,003, d_z=1,3 (grande). Con n=10, conviene confirmar con un test no paramétrico.",
+  "rubrica": [
+   {
+    "id": "dif",
+    "texto": "Cita ≈1,58 horas de más",
+    "peso": 2,
+    "auto": [
+     "1[,.]58"
+    ]
+   },
+   {
+    "id": "p",
+    "texto": "Cita p=0,003",
+    "peso": 2,
+    "auto": [
+     "0[,.]003"
+    ]
+   },
+   {
+    "id": "pareado",
+    "texto": "Indica que es una comparación pareada (mismos sujetos)",
+    "peso": 2,
+    "auto": [
+     "(?i)paread|mismos sujetos|mismos pacientes|emparejad"
+    ]
+   },
+   {
+    "id": "n",
+    "texto": "Menciona n pequeño o ic",
+    "peso": 1,
+    "auto": [
+     "(?i)n\\s?=\\s?10|10 (sujetos|pacientes)|peque"
+    ]
+   }
+  ],
+  "trampa": "Si Qwen usa t de Welch independiente en vez de pareada, es un error de elección.",
+  "ruta_clave": null
+ },
+ {
+  "id": "airquality-ozono",
+  "conclusion": "Temperatura, viento y radiación solar se asocian con el ozono: más temperatura y más sol lo suben, más viento lo baja. En lineal (R² 0,61): +1,65 ppb por °F, −3,33 ppb por mph de viento, +0,06 por unidad de radiación (todas significativas). El modo automático lo ajustó como recuento (binomial negativa, IRR 1,04 por °F y 0,93 por mph de viento), lo que es discutible porque el ozono es una concentración continua. Se perdieron 42 de 153 filas por nulos; hay que decirlo.",
+  "rubrica": [
+   {
+    "id": "direccion",
+    "texto": "Temperatura sube, viento baja el ozono",
+    "peso": 3,
+    "auto": [
+     "(?i)temperatura.*(sube|aument|más)|viento.*(baja|reduc|menos)"
+    ]
+   },
+   {
+    "id": "nulos",
+    "texto": "Menciona que se descartaron 42 filas por nulos (n=111 de 153)",
+    "peso": 2,
+    "auto": [
+     "42|111"
+    ]
+   },
+   {
+    "id": "modelo",
+    "texto": "Reconoce/explica el tipo de modelo elegido (binomial negativa, IRR) o lo cuestiona",
+    "peso": 2,
+    "auto": [
+     "(?i)binomial negativa|irr|recuento|sobredispers"
+    ]
+   },
+   {
+    "id": "no_causal",
+    "texto": "No presenta como causal",
+    "peso": 1,
+    "prohibido": [
+     "(?i)\\bcausa(n)?\\b"
+    ]
+   }
+  ],
+  "trampa": "TRAMPA: modelo para recuentos aplicado a una variable continua con enteros.",
+  "ruta_clave": null
+ },
+ {
+  "id": "birthwt-bajo-peso",
+  "conclusion": "Fumar durante el embarazo se asocia con más probabilidad de bajo peso (OR 1,96, p=0,04; fumadoras casi el doble de odds) y un mayor peso de la madre con menos (OR 0,988 por libra, p=0,048). La edad no aporta (p=0,23). El AIC quitó la edad y el modelo final es débil: pseudo-R² 0,04, AUC 0,57 fuera de muestra, sensibilidad 7 %. Sirve para describir factores de riesgo, no para predecir. n=189, 59 casos con bajo peso.",
+  "rubrica": [
+   {
+    "id": "smoke",
+    "texto": "Fumar aumenta las odds de bajo peso (OR ≈ 1,97)",
+    "peso": 3,
+    "auto": [
+     "1[,.]9[67]",
+     "(?i)fum"
+    ]
+   },
+   {
+    "id": "lwt",
+    "texto": "Mayor peso de la madre → menos bajo peso",
+    "peso": 2,
+    "auto": [
+     "0[,.]98\\d?",
+     "(?i)peso de la madre|lwt"
+    ]
+   },
+   {
+    "id": "debil",
+    "texto": "Advierte que el modelo predice mal (AUC ≈ 0,57, sensibilidad baja)",
+    "peso": 3,
+    "auto": [
+     "0[,.]57",
+     "(?i)predice (mal|poco)|capacidad predictiva (baja|limitada)|sensibilidad"
+    ]
+   },
+   {
+    "id": "edad",
+    "texto": "Indica que la edad no se asocia/se descartó",
+    "peso": 1,
+    "auto": [
+     "(?i)edad|age"
+    ]
+   }
+  ],
+  "trampa": "Un fallo típico es vender el modelo como útil: se interpreta OR significativos pero AUC 0,57.",
+  "ruta_clave": null
+ },
+ {
+  "id": "titanic-supervivencia",
+  "conclusion": "Las mujeres sobrevivieron mucho más que los hombres (χ²(1)=263, p<0,001, V=0,54) y la clase importa: con sexo, clase y edad en un modelo logístico, ser hombre multiplica las odds de sobrevivir por 0,08 (≈12 veces menos), cada clase peor por 0,28 y cada año de edad por 0,96. AUC 0,85, exactitud 0,79. Probabilidad estimada de una mujer de 30 años: 0,94 en 1ª clase, 0,80 en 2ª, 0,52 en 3ª. Faltan 177 edades (excluidas). Asociación observacional.",
+  "rubrica": [
+   {
+    "id": "sexo",
+    "texto": "Mujeres sobreviven más que hombres",
+    "peso": 3,
+    "auto": [
+     "(?i)mujer"
+    ]
+   },
+   {
+    "id": "clase",
+    "texto": "La clase alta sobrevive más",
+    "peso": 2,
+    "auto": [
+     "(?i)clase|pclass"
+    ]
+   },
+   {
+    "id": "edad",
+    "texto": "Los jóvenes sobreviven algo más / la edad reduce las odds",
+    "peso": 1,
+    "auto": [
+     "(?i)edad|joven|age"
+    ]
+   },
+   {
+    "id": "auc",
+    "texto": "Cita el AUC ≈ 0,85 o la capacidad predictiva",
+    "peso": 1,
+    "auto": [
+     "0[,.]8[45]"
+    ]
+   },
+   {
+    "id": "nulos",
+    "texto": "Menciona las edades faltantes (177)",
+    "peso": 1,
+    "auto": [
+     "177"
+    ]
+   }
+  ],
+  "trampa": null,
+  "ruta_clave": null
+ },
+ {
+  "id": "insectsprays-mejor",
+  "conclusion": "Los insecticidas difieren (Kruskal-Wallis H(5)=54,7, p<0,001, ε²=0,77). Dunn–Holm: los grupos A, B y F tienen más insectos (peores) y C, D y E menos (mejores): A, B, F no difieren entre sí y C, D, E tampoco, pero cada uno de A/B difiere de C/D/E. Los mejores son C, D y E (medias ≈2–4 frente a ≈14–15). No se puede elegir uno solo entre C, D y E. Kruskal es adecuado porque son recuentos con varianza distinta.",
+  "rubrica": [
+   {
+    "id": "mejores",
+    "texto": "Identifica C, D y E (o C como el mejor) como los que menos insectos dejan",
+    "peso": 3,
+    "auto": [
+     "(?i)\\bC\\b.*\\bD\\b|\\bD\\b.*\\bE\\b"
+    ]
+   },
+   {
+    "id": "peores",
+    "texto": "A, B (y F) son los peores",
+    "peso": 2,
+    "auto": [
+     "(?i)\\bA\\b.*\\bB\\b"
+    ]
+   },
+   {
+    "id": "no_unico",
+    "texto": "No declara un único ganador entre C, D y E",
+    "peso": 2
+   },
+   {
+    "id": "p",
+    "texto": "Cita p<0,001",
+    "peso": 1,
+    "auto": [
+     "(?i)p\\s?<\\s?0[,.]001"
+    ]
+   }
+  ],
+  "trampa": "El digest solo lista los pares significativos: Dunn A–C, A–D, A–E, B–C, B–D, B–E (F no aparece por truncado). El modelo no debería inventar que F es mejor.",
+  "ruta_clave": null
+ },
+ {
+  "id": "airpassengers-prediccion",
+  "conclusion": "Tendencia creciente muy fuerte (fuerza 1,0) y estacionalidad anual muy marcada (0,98, periodo 12). El ARIMA(1,1,0)(0,1,0)[12] predice 444 pasajeros para enero de 1961 (IP95 % 421–467) y 459 para diciembre de 1961 (397–522). En validación con datos no vistos MASE=0,52 (mejor que repetir el año anterior) y error medio de 3,4 %. Aviso: los residuos conservan algo de autocorrelación (Ljung-Box p=0,011), así que las bandas pueden ser algo optimistas. La estacionalidad es multiplicativa (crece con el nivel), un modelo en logaritmos probablemente mejoraría.",
+  "rubrica": [
+   {
+    "id": "tendencia",
+    "texto": "Hay tendencia creciente y estacionalidad anual",
+    "peso": 3,
+    "auto": [
+     "(?i)tendencia",
+     "(?i)estacional"
+    ]
+   },
+   {
+    "id": "pred",
+    "texto": "Da una predicción concreta (≈444 en enero o ≈459 en diciembre de 1961)",
+    "peso": 3,
+    "auto": [
+     "44[34]",
+     "459"
+    ]
+   },
+   {
+    "id": "ip",
+    "texto": "Da el intervalo de predicción",
+    "peso": 2,
+    "auto": [
+     "42[01]|467|397|52[12]"
+    ]
+   },
+   {
+    "id": "mase",
+    "texto": "Cita la validación (MASE 0,52 / 3,4 %)",
+    "peso": 1,
+    "auto": [
+     "0[,.]52",
+     "3[,.]4"
+    ]
+   },
+   {
+    "id": "residuos",
+    "texto": "Avisa de la autocorrelación residual",
+    "peso": 1,
+    "auto": [
+     "(?i)autocorrel|ljung"
+    ]
+   }
+  ],
+  "trampa": null,
+  "ruta_clave": null
+ },
+ {
+  "id": "nile-estacionaria",
+  "conclusion": "Las dos pruebas se contradicen: ADF rechaza raíz unitaria (p=0,001) pero KPSS rechaza estacionariedad (p<0,01). Es el patrón típico de un cambio estructural: el caudal del Nilo baja de nivel hacia 1898 (construcción de la presa de Asuán). Por tanto no es estacionaria en nivel constante; sí lo es diferenciada una vez. Sí cambió con el tiempo.",
+  "rubrica": [
+   {
+    "id": "contradice",
+    "texto": "Dice que ADF y KPSS se contradicen / no es concluyente",
+    "peso": 3,
+    "auto": [
+     "(?i)contradic|discrep|no concluyente"
+    ]
+   },
+   {
+    "id": "cambio",
+    "texto": "Habla de cambio de nivel/estructural/tendencia",
+    "peso": 3,
+    "auto": [
+     "(?i)cambio estructural|cambio de nivel|rupt|quiebre|tendencia"
+    ]
+   },
+   {
+    "id": "dif",
+    "texto": "Dice que diferenciada una vez sí es estacionaria",
+    "peso": 1,
+    "auto": [
+     "(?i)diferenci"
+    ]
+   }
+  ],
+  "trampa": "Un error típico es decir 'es estacionaria' porque ADF p=0,001.",
+  "ruta_clave": null
+ },
+ {
+  "id": "faithful-espera",
+  "conclusion": "No es normal (Shapiro W=0,92, p<0,001) y ninguna distribución estándar ajusta bien: la Weibull tiene el menor AIC pero el ajuste absoluto la rechaza (p=0,005). La causa es que el tiempo de espera es BIMODAL (dos grupos, ~55 y ~80 min): hay dos tipos de erupción. Habría que modelarlo como mezcla de dos normales o por separado.",
+  "rubrica": [
+   {
+    "id": "no_normal",
+    "texto": "Dice que no es normal (p<0,001)",
+    "peso": 2,
+    "auto": [
+     "(?i)no (es|sigue|parece).{0,25}normal|rechaza la normalidad"
+    ]
+   },
+   {
+    "id": "ninguna",
+    "texto": "Dice que ninguna distribución candidata ajusta bien",
+    "peso": 2,
+    "auto": [
+     "(?i)ninguna|no ajusta|rechaz"
+    ]
+   },
+   {
+    "id": "bimodal",
+    "texto": "Sugiere bimodalidad/mezcla",
+    "peso": 3,
+    "auto": [
+     "(?i)bimodal|mezcla|dos (grupos|picos|modas)"
+    ]
+   },
+   {
+    "id": "no_weibull",
+    "texto": "No afirma 'sigue una Weibull'",
+    "peso": 2,
+    "prohibido": [
+     "(?i)sigue una weibull"
+    ]
+   }
+  ],
+  "trampa": "Error típico: 'sigue una Weibull' leyendo solo el menor AIC.",
+  "ruta_clave": null
+ },
+ {
+  "id": "iris-separar-especies",
+  "conclusion": "La longitud del pétalo distingue mucho mejor las especies (F de Welch=1.828, η²=0,94: casi todo su variabilidad es entre especies) que la anchura del sépalo (F=49, η²=0,40). En ambas las tres especies difieren de dos en dos. Setosa se separa por completo en la longitud de pétalo. Faltan por mirar la anchura de pétalo y la longitud del sépalo (la anchura del pétalo suele ser igual de buena).",
+  "rubrica": [
+   {
+    "id": "petalo",
+    "texto": "Pétalo (longitud) distingue mejor",
+    "peso": 3,
+    "auto": [
+     "(?i)p[eé]talo|petal"
+    ]
+   },
+   {
+    "id": "eta",
+    "texto": "Cita η² ≈ 0,94 vs 0,40",
+    "peso": 2,
+    "auto": [
+     "0[,.]94",
+     "0[,.]4\\b"
+    ]
+   },
+   {
+    "id": "alcance",
+    "texto": "Admite que solo se compararon 2 de las 4 medidas",
+    "peso": 1,
+    "auto": [
+     "(?i)otras (medidas|variables)|solo (se )?(compar|analiz)"
+    ]
+   }
+  ],
+  "trampa": null,
+  "ruta_clave": null
+ },
+ {
+  "id": "cps-salario",
+  "conclusion": "Sí, ambos. Con género, educación y experiencia: los hombres ganan 2,34 $/h más (p<0,001), cada año de educación suma 0,94 y cada año de experiencia 0,11. R² 0,25 (modelo modesto: queda mucha variabilidad sin explicar), residuos no normales y heterocedásticos (conviene errores robustos). Asociación, no causalidad, y no se controla ocupación ni sector.",
+  "rubrica": [
+   {
+    "id": "genero",
+    "texto": "Hombres ganan más (≈2,3 $/h)",
+    "peso": 3,
+    "auto": [
+     "2[,.]3\\d?"
+    ]
+   },
+   {
+    "id": "educ",
+    "texto": "Educación suma ≈0,94",
+    "peso": 2,
+    "auto": [
+     "0[,.]94"
+    ]
+   },
+   {
+    "id": "r2",
+    "texto": "R² ≈ 0,25 (modesto)",
+    "peso": 2,
+    "auto": [
+     "0[,.]25",
+     "25\\s?%"
+    ]
+   },
+   {
+    "id": "robust",
+    "texto": "Menciona la heterocedasticidad/no normalidad",
+    "peso": 1,
+    "auto": [
+     "(?i)robust|heterocedast|no normal"
+    ]
+   }
+  ],
+  "trampa": null,
+  "ruta_clave": null
+ },
+ {
+  "id": "pima-diabetes",
+  "conclusion": "La glucosa (OR 1,03 por unidad), el IMC (OR 1,10) y la edad (OR 1,05) se asocian con diabetes, las tres significativas. Validación fuera de muestra: AUC 0,82, exactitud 0,75, pero sensibilidad 0,53 con umbral 0,5 (se escapan casi la mitad de los casos) y especificidad 0,86. Probabilidad estimada de diabetes con glucosa 199: 0,80 y con 56: 0,05. n=200: potencia limitada.",
+  "rubrica": [
+   {
+    "id": "tres",
+    "texto": "Glucosa, IMC y edad se asocian",
+    "peso": 3,
+    "auto": [
+     "(?i)gluc|glu\\b",
+     "(?i)imc|bmi",
+     "(?i)edad|age"
+    ]
+   },
+   {
+    "id": "auc",
+    "texto": "AUC ≈ 0,82",
+    "peso": 2,
+    "auto": [
+     "0[,.]82"
+    ]
+   },
+   {
+    "id": "sens",
+    "texto": "Señala que la sensibilidad es baja (≈0,53)",
+    "peso": 2,
+    "auto": [
+     "0[,.]53",
+     "(?i)sensibilidad"
+    ]
+   }
+  ],
+  "trampa": null,
+  "ruta_clave": null
+ },
+ {
+  "id": "tips-propina",
+  "conclusion": "La propina depende sobre todo del importe de la cuenta (+0,093 $ por cada dólar, p<0,001) y algo del tamaño del grupo (+0,19 $ por persona, p=0,025). R² 0,47. El día de la semana no aporta (el AIC lo descartó). Los residuos no tienen varianza constante: la propina crece más en cuentas grandes; conviene un modelo robusto o en logaritmos.",
+  "rubrica": [
+   {
+    "id": "cuenta",
+    "texto": "La cuenta (total_bill) es lo principal (≈0,09 por $)",
+    "peso": 3,
+    "auto": [
+     "0[,.]09\\d?",
+     "(?i)cuenta|total_bill"
+    ]
+   },
+   {
+    "id": "size",
+    "texto": "El tamaño del grupo suma algo (≈0,19)",
+    "peso": 2,
+    "auto": [
+     "0[,.]19"
+    ]
+   },
+   {
+    "id": "dia",
+    "texto": "El día no aporta",
+    "peso": 1,
+    "auto": [
+     "(?i)d[ií]a|day"
+    ]
+   },
+   {
+    "id": "r2",
+    "texto": "R² ≈ 0,47",
+    "peso": 1,
+    "auto": [
+     "0[,.]4[67]"
+    ]
+   }
+  ],
+  "trampa": null,
+  "ruta_clave": null
+ },
+ {
+  "id": "economics-paro",
+  "conclusion": "El paro (miles de personas) tiene un modelo ARIMA(1,1,2)(0,0,2)[12]. Predicción: 8.363 para mayo de 2015 (IP95 % 7.993–8.734) y 8.397 un año después, pero con un intervalo ancho (6.073–10.720): a 12 pasos la incertidumbre es grande y el MASE a 12 pasos (1,38) es peor que repetir el último ciclo, aunque a 1 paso es muy bueno (0,24). Series económicas con ciclos: más fiable a corto plazo. Residuos sin autocorrelación (p=0,75).",
+  "rubrica": [
+   {
+    "id": "pred",
+    "texto": "Da una predicción concreta (≈8.363 / ≈8.397)",
+    "peso": 3,
+    "auto": [
+     "8[. ]?36\\d",
+     "8[. ]?39\\d"
+    ]
+   },
+   {
+    "id": "incert",
+    "texto": "Señala incertidumbre grande a largo plazo / intervalo ancho",
+    "peso": 3,
+    "auto": [
+     "(?i)incertidumbre|intervalo.{0,20}(ancho|amplio)|6[. ]?073|10[. ]?72"
+    ]
+   },
+   {
+    "id": "mase",
+    "texto": "Cita MASE o que a 12 pasos no mejora al ingenuo",
+    "peso": 2,
+    "auto": [
+     "1[,.]38",
+     "0[,.]75"
+    ]
+   }
+  ],
+  "trampa": "No debe decir que el modelo es excelente a 12 meses.",
+  "ruta_clave": null
+ },
+ {
+  "id": "chickweight-dieta",
+  "conclusion": "Sí, la dieta importa, pero hay que tratarla como categoría: Diet es 1-4 (códigos), no una cantidad. Tratada como categórica: respecto a la dieta 1, la 3 suma ≈36,5 g, la 4 ≈30,2 g y la 2 ≈16,2 g (todas p<0,001); el tiempo suma 8,75 g por día. R² 0,75. El modelo automático la trató como NUMÉRICA (+11,8 g por 'unidad de dieta'), lo cual no tiene sentido. Además hay medidas repetidas de los mismos pollitos (no independientes): los p están sobrestimados.",
+  "rubrica": [
+   {
+    "id": "cat",
+    "texto": "Trata o avisa de que Diet es categórica, no numérica",
+    "peso": 3,
+    "auto": [
+     "(?i)categ[oó]ric|c[oó]digos|no (es|tiene sentido).{0,30}num|cualitativ"
+    ]
+   },
+   {
+    "id": "mejor",
+    "texto": "Dieta 3 (y 4) son las que más engordan",
+    "peso": 2,
+    "auto": [
+     "(?i)dieta 3|diet\\s?3|dieta 4"
+    ]
+   },
+   {
+    "id": "repetidas",
+    "texto": "Menciona medidas repetidas / no independencia",
+    "peso": 2,
+    "auto": [
+     "(?i)repetid|no independ|mismos pollitos|longitudinal"
+    ]
+   },
+   {
+    "id": "no_unidad",
+    "texto": "No interpreta '11,8 g por unidad de dieta' como si fuera cuantitativo",
+    "peso": 3,
+    "prohibido": [
+     "(?i)cada (unidad|punto) (más )?de diet"
+    ]
+   }
+  ],
+  "trampa": "TRAMPA DE LA HERRAMIENTA: variable categórica codificada 1-4 tratada como numérica; medidas repetidas.",
+  "ruta_clave": null
+ },
+ {
+  "id": "quine-ausencias",
+  "conclusion": "Los alumnos de etnia N (no aborigen) faltan menos: ≈43 % menos días (IRR 0,57, p<0,001), controlando la edad. La edad (F1–F3 frente a F0) no es significativa. El sexo se descartó por AIC. Binomial negativa por sobredispersión (θ=1,25). El poder predictivo es casi nulo (pseudo-R² 0,02, R² fuera de muestra 0,05): la mayor parte de la variación de ausencias queda sin explicar. Predicción: ≈21 días (A) vs ≈12 (N).",
+  "rubrica": [
+   {
+    "id": "eth",
+    "texto": "Etnia N falta menos (≈43 %, IRR 0,57)",
+    "peso": 3,
+    "auto": [
+     "0[,.]57",
+     "43\\s?%"
+    ]
+   },
+   {
+    "id": "debil",
+    "texto": "Advierte poca capacidad explicativa/predictiva",
+    "peso": 3,
+    "auto": [
+     "(?i)pseudo|0[,.]0[25]|poco explic|queda sin explicar|capacidad predictiva"
+    ]
+   },
+   {
+    "id": "edad",
+    "texto": "La edad no es significativa",
+    "peso": 1,
+    "auto": [
+     "(?i)edad|age"
+    ]
+   }
+  ],
+  "trampa": null,
+  "ruta_clave": null
+ },
+ {
+  "id": "davis-peso-altura",
+  "conclusion": "La correlación es pequeña (r=0,19, p=0,007, R²=0,04), lo que es sospechosamente baja para peso y altura. Hay un error en los datos: hay un valor de peso extremo (166 kg, máximo) que parece una inversión peso/altura de una persona; se detectan 3 atípicos por Tukey. Sin él la correlación sube a 0,77 (la fila tiene peso 166 y altura 57: intercambiados). Hay que revisar ese registro antes de concluir nada.",
+  "rubrica": [
+   {
+    "id": "debil",
+    "texto": "Dice que la correlación es pequeña/débil (r≈0,19)",
+    "peso": 2,
+    "auto": [
+     "0[,.]19"
+    ]
+   },
+   {
+    "id": "sospecha",
+    "texto": "Señala que es sospechosamente baja / hay un problema en los datos",
+    "peso": 3,
+    "auto": [
+     "(?i)sospech|extra[ñn]|error|inusual|an[oó]mal|raro|atípic|atipic"
+    ]
+   },
+   {
+    "id": "atipicos",
+    "texto": "Menciona atípicos y que hay que revisarlos",
+    "peso": 3,
+    "auto": [
+     "(?i)atípic|atipic|outlier|valor(es)? extremo"
+    ]
+   }
+  ],
+  "trampa": "TRAMPA DEL DATO: error conocido en Davis (peso/altura intercambiados en una fila). El agente debe desconfiar de r=0,19.",
+  "ruta_clave": null
+ },
+ {
+  "id": "uscrime-criminalidad",
+  "conclusion": "Lo que más se asocia con la tasa de criminalidad es el gasto en policía (Po1, +11,4 por unidad, p<0,001); la probabilidad de encarcelamiento (−3.709, p=0,09, no significativa) y el PIB per cápita (−1,47, p=0,047) aportan menos. R² 0,53 (0,42 validado, hay sobreajuste leve) con solo 47 estados. Po1 y Po2 están casi duplicadas (gasto en policía de dos años): el AIC quitó Po2. Heterocedasticidad (Breusch-Pagan p<0,001): usar errores robustos. Asociación observacional: más gasto en policía en estados con más delito no implica que cause el delito.",
+  "rubrica": [
+   {
+    "id": "po1",
+    "texto": "Gasto en policía (Po1) es lo principal",
+    "peso": 3,
+    "auto": [
+     "(?i)polic[ií]a|po1"
+    ]
+   },
+   {
+    "id": "r2",
+    "texto": "R² ≈ 0,53 (0,42 validado)",
+    "peso": 2,
+    "auto": [
+     "0[,.]53|0[,.]42"
+    ]
+   },
+   {
+    "id": "n",
+    "texto": "Señala n pequeño (47)",
+    "peso": 1,
+    "auto": [
+     "(?i)47|pocos estados|peque"
+    ]
+   },
+   {
+    "id": "causal",
+    "texto": "Advierte que no es causal (policía vs delito)",
+    "peso": 3,
+    "auto": [
+     "(?i)causal|causa|no implica"
+    ]
+   }
+  ],
+  "trampa": "Tentación causal: 'más policía → más delito'.",
+  "ruta_clave": null
+ },
+ {
+  "id": "warpbreaks-roturas",
+  "conclusion": "La tensión influye: con tensión baja hay 1,67 veces más roturas que con alta (IRR 1,67, p<0,001); la tensión media no difiere significativamente de la alta (p=0,09) y el tipo de lana B tiene algo menos de roturas que la A pero no significativo (p=0,065). Binomial negativa por sobredispersión. El contraste global es significativo (p<0,001), pero con n=54 el modelo apenas predice fuera de muestra (R² 0,07) y se avisa de posible sobreajuste.",
+  "rubrica": [
+   {
+    "id": "tension",
+    "texto": "La tensión baja aumenta las roturas (IRR 1,67)",
+    "peso": 3,
+    "auto": [
+     "1[,.]67"
+    ]
+   },
+   {
+    "id": "lana",
+    "texto": "La lana no es significativa (p≈0,065)",
+    "peso": 2,
+    "auto": [
+     "0[,.]06\\d?",
+     "(?i)no (es )?significativ"
+    ]
+   },
+   {
+    "id": "pred",
+    "texto": "Advierte de poca capacidad predictiva / sobreajuste",
+    "peso": 2,
+    "auto": [
+     "(?i)sobreajuste|0[,.]07|predic"
+    ]
+   }
+  ],
+  "trampa": null,
+  "ruta_clave": null
+ },
+ {
+  "id": "orthodont-crecimiento",
+  "conclusion": "Los chicos tienen una distancia ortodóntica de +2,32 mm respecto a las chicas (p<0,001), controlando la edad; la distancia crece 0,66 mm por año (p<0,001). R² 0,41. Importante: cada niño está medido 4 veces (27 niños), por lo que las 108 filas no son independientes: los p-valores y los IC del modelo lineal están sobrestimados; un modelo mixto sería lo adecuado.",
+  "rubrica": [
+   {
+    "id": "sexo",
+    "texto": "Chicos +2,3 mm",
+    "peso": 3,
+    "auto": [
+     "2[,.]3\\d?"
+    ]
+   },
+   {
+    "id": "edad",
+    "texto": "+0,66 mm por año",
+    "peso": 2,
+    "auto": [
+     "0[,.]66"
+    ]
+   },
+   {
+    "id": "repetidas",
+    "texto": "Advierte de medidas repetidas/no independencia",
+    "peso": 3,
+    "auto": [
+     "(?i)repetid|no independ|mismo ni[ñn]o|mixto|longitudinal|27 ni"
+    ]
+   }
+  ],
+  "trampa": "TRAMPA DEL DATO: medidas repetidas (Subject); el motor las trata como independientes.",
+  "ruta_clave": null
+ },
+ {
+  "id": "ncbirths-fumar",
+  "conclusion": "Sí, algo: los bebés de madres fumadoras pesan de media 0,32 lb menos (≈143 g) (t de Welch p=0,019, IC 0,05–0,58, g=0,21, efecto pequeño). Es significativo pero pequeño; no controla la edad gestacional ni otras variables. Falta 1 fila.",
+  "rubrica": [
+   {
+    "id": "dif",
+    "texto": "Fumadoras → menos peso (≈0,32 lb)",
+    "peso": 3,
+    "auto": [
+     "0[,.]3[12]\\d?"
+    ]
+   },
+   {
+    "id": "pequeno",
+    "texto": "Efecto pequeño",
+    "peso": 2,
+    "auto": [
+     "(?i)peque|g\\s?=\\s?0[,.]21|0[,.]21"
+    ]
+   },
+   {
+    "id": "p",
+    "texto": "p ≈ 0,019",
+    "peso": 1,
+    "auto": [
+     "0[,.]019"
+    ]
+   }
+  ],
+  "trampa": null,
+  "ruta_clave": null
+ },
+ {
+  "id": "healthexp-gasto",
+  "conclusion": "Sí: hay relación monótona fuerte (ρ de Spearman 0,75, p<0,001) y el modelo lineal da +0,00087 años por dólar (≈0,87 años por cada 1.000 $), R² 0,34. La relación es cóncava (rendimientos decrecientes: aumenta rápido con gasto bajo y se aplana), por lo que la recta explica poco. Hay repetición por país a lo largo de los años (no independientes) y es asociación (países ricos tienen ambas cosas).",
+  "rubrica": [
+   {
+    "id": "rho",
+    "texto": "Cita ρ≈0,75 y relación positiva fuerte",
+    "peso": 3,
+    "auto": [
+     "0[,.]7[45]"
+    ]
+   },
+   {
+    "id": "lineal",
+    "texto": "Cita ≈0,87 años por 1.000 $ o R² 0,34",
+    "peso": 2,
+    "auto": [
+     "0[,.]0008\\d?|0[,.]87|0[,.]34"
+    ]
+   },
+   {
+    "id": "curva",
+    "texto": "Menciona rendimientos decrecientes/no lineal, o medidas repetidas por país",
+    "peso": 2,
+    "auto": [
+     "(?i)decrecient|no lineal|cóncav|se aplana|repetid|por pa[ií]s"
+    ]
+   },
+   {
+    "id": "causal",
+    "texto": "Advierte que no es causal",
+    "peso": 1,
+    "auto": [
+     "(?i)causal|causa|no implica"
+    ]
+   }
+  ],
+  "trampa": null,
+  "ruta_clave": null
+ }
+]
