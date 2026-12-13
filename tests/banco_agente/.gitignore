@@ -2,3 +2,4 @@ statqa/
 salidas/
 datos/
 __pycache__/
+*.tgz
