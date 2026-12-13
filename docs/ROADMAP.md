@@ -32,5 +32,9 @@ Herramientas deterministas (`stats.py`) que el modelo invoca como `queries`, con
 - Más adelante (ideas de tus prácticas de Markov): matrices de transición estimadas desde una columna de estados,
   clases, tiempos de absorción.
 
+## Etapa 9: estudios guiados (en curso, ver docs/ESTUDIOS.md)
+- Objetivo amplio -> plan de pasos (código) -> redacción (Qwen) -> aprobación (usuario) -> ejecución con stats/modelos.
+- Hecho: E1 (motor sin Qwen) y el script de la prueba real E0. Falta: E2 Qwen, E3 interfaz, E4 banco real, E5 informe.
+
 ## Después
 Búsqueda web y fuentes fiables (INE…), CSV propios generados por experimentos, servidor MCP.
