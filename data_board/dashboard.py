@@ -452,6 +452,9 @@ class DashboardApi:
             if item.spec.analisis is not None:   # test: las columnas que usa, tal cual
                 from .stats.enlace import columnas_usadas
                 df = df.select([c for c in columnas_usadas(item.spec.analisis.peticion) if c in df.columns] or df.columns)
+            if item.spec.modelo is not None:     # modelo: respuesta, predictores y exposición
+                from .modelos.enlace import columnas_usadas as columnas_modelo
+                df = df.select([c for c in columnas_modelo(item.spec.modelo.peticion) if c in df.columns] or df.columns)
         except Exception as exc:  # noqa: BLE001
             return _err("No se pudieron calcular los datos", str(exc))
         t = _table(df.head(CHART_DATA_ROWS))

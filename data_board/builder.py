@@ -75,6 +75,9 @@ def build_payload(spec: ChartSpec, df: pl.DataFrame, raw: pl.DataFrame | None = 
     if spec.analisis is not None:   # gráfico de un test: lo dibuja stats/ (import tardío: stats importa builder)
         from .stats.enlace import payload as payload_analisis
         return payload_analisis(spec, raw if raw is not None else df)
+    if spec.modelo is not None:   # gráfico de un modelo: lo dibuja modelos/
+        from .modelos.enlace import payload as payload_modelo
+        return payload_modelo(spec, raw if raw is not None else df)
     st, an = spec.style, spec.animation
     theme = THEME[st.theme]
     palette = st.palette or PALETTE[st.theme]

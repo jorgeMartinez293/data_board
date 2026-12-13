@@ -31,6 +31,7 @@ from ..stats.errores import NoAplica
 from ..stats.multiplicidad import Familia
 from ..stats.resultado import ROJO, AMARILLO
 from . import catalogo as C
+from . import extras
 from .ajuste import Ajuste, ajustar, contraste_global
 from .diagnostico import supuestos, tablas
 from .diseno import Diseno, candidatos_predictores, filas_completas, tipo_respuesta
@@ -194,6 +195,7 @@ def _ajustar(df: pl.DataFrame, d: dict[str, Any], fh: str, base_id: str | None =
              filas: pl.DataFrame | None = None, folds: list[np.ndarray] | None = None) -> ResultadoModelo:
     s, tipo, eleccion = resolver(df, d)
     modelo = C.MODELOS[s.modelo]
+    reproducible = {k: v for k, v in copy.deepcopy(d).items() if k not in ("base", "pregunta")}
     r = ResultadoModelo(modelo=s.modelo, nombre_modelo=modelo.nombre, modo=s.modo, accion=s.accion, base=base_id,
                         pregunta=s.pregunta, alfa=0.05)
     r.motor = modelo.motor
@@ -247,16 +249,22 @@ def _ajustar(df: pl.DataFrame, d: dict[str, Any], fh: str, base_id: str | None =
     pred = v.pop("pred_fuera", None)
     if pred is not None:
         r.tablas["validacion"] = _muestra_validacion(pred, seed)
+    r.tablas.update(extras.todas(a, dis, s_final, sub, s.nivel, tipo, pred))
     r.validacion = v
     if v.get("sobreajuste"):
         r.supuestos.append(_sup("Sin sobreajuste", AMARILLO, "el error fuera de muestra es más de un 25 % peor que dentro"))
     # predicción con bandas
     r.prediccion = _prediccion(a, dis, s_final, sub, s.nivel)
     r.tablas["prediccion"] = r.prediccion.get("puntos", [])
+    v = r.prediccion.get("variar")
+    if v and r.prediccion.get("modo") == "rango":
+        por_fila = dict(zip(sub["__fila"].to_list(), sub[v].cast(pl.Float64).to_list()))
+        r.tablas["puntos"]["x_variar"] = [por_fila.get(f) for f in r.tablas["puntos"]["fila"]]
     r.graficos = [f"{r.id or 'm'}.{gid}" for gid in modelo.graficos]
     r.id = f"m{next(_ids)}"
     r.graficos = [f"{r.id}.{gid}" for gid in modelo.graficos]
     _textos(r, a, s, tipo, dis)
+    r.extra["peticion"] = reproducible
     return r
 
 

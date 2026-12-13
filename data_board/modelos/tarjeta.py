@@ -1,0 +1,115 @@
+"""Tarjeta de cifras de los gráficos de modelo (mismo formato que stats/tarjeta.py).
+
+La calcula el código; chart.js la pinta como un punto arriba a la derecha que se despliega al pasar el ratón.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from ..stats import formato as F
+from ..stats.tarjeta import _p_texto, _peor
+from .validacion import NOMBRES as METRICAS
+
+
+def _metrica(d: dict, corto: bool = False) -> str | None:
+    v = d.get("validacion") or {}
+    k = v.get("principal")
+    if not v.get("fuera") or not k or v["fuera"].get(k) is None:
+        return None
+    nombre = METRICAS.get(k, k)
+    if corto:
+        return f"{nombre} = {F.num(v['fuera'][k], 3)}"
+    esquema = f"{v['k']}-fold" if v.get("tipo") == "kfold" else "holdout"
+    txt = f"{nombre} fuera de muestra = {F.num(v['fuera'][k], 3)} ({esquema})"
+    if v.get("dentro", {}).get(k) is not None:
+        txt += f" · dentro {F.num(v['dentro'][k], 3)}"
+    return txt
+
+
+def _ajuste(d: dict) -> str | None:
+    a = d.get("ajuste") or {}
+    if a.get("r2") is not None:
+        return f"R² = {F.num(a['r2'], 3)} · AIC = {F.num(a['aic'], 4)}"
+    partes = []
+    if a.get("pseudo_r2") is not None:
+        partes.append(f"pseudo-R² = {F.num(a['pseudo_r2'], 3)}")
+    if a.get("aic") is not None:
+        partes.append(f"AIC = {F.num(a['aic'], 4)}")
+    if a.get("theta") is not None:
+        partes.append(f"θ = {F.num(a['theta'], 3)}")
+    return " · ".join(partes) or None
+
+
+def _linea_grafico(d: dict, g: str) -> str | None:
+    t, tb, ex = d.get("texto") or {}, d.get("tablas") or {}, (d.get("extra") or {}).get("diagnostico") or {}
+    pr = d.get("prediccion") or {}
+    if g == "prediccion":
+        nivel = F.num(100 * pr.get("nivel", 0.95))
+        tiene_ip = any(p.get("ip") for p in pr.get("puntos") or [])
+        txt = f"IC {nivel} %: media esperada" + (f" · IP {nivel} %: una observación nueva" if tiene_ip else "")
+        return txt + (" · parte extrapola" if pr.get("extrapola") else "")
+    if g == "coeficientes":
+        cs = [c for c in d.get("coeficientes") or [] if c["termino"] != "(Intercepto)"]
+        return f"{sum(c['p'] < 0.05 for c in cs)} de {len(cs)} términos con p < 0,05" if cs else None
+    if g in ("residuos_ajustados", "escala_localizacion") and ex.get("breusch_pagan"):
+        b = ex["breusch_pagan"]
+        return f"Breusch-Pagan BP = {F.num(b['bp'], 3)}, {F.p(b['p'])}"
+    if g == "qq_residuos" and ex.get("shapiro_residuos"):
+        s = ex["shapiro_residuos"]
+        return f"Shapiro-Wilk W = {F.num(s['w'], 3)}, {F.p(s['p'])}"
+    if g == "residuos_leverage" and ex.get("influyentes"):
+        i = ex["influyentes"]
+        return f"{i['cook_1']} con Cook > 1 · {i['cook_4n']} por encima de 4/n"
+    if g in ("rootograma", "residuos_devianza", "observado_predicho") and ex.get("dispersion") is not None:
+        return f"dispersión de Pearson (Poisson) = {F.num(ex['dispersion'], 3)}"
+    if g == "roc" and tb.get("roc"):
+        auc = ((d.get("validacion") or {}).get("fuera") or {}).get("auc")
+        return (f"AUC = {F.num(auc, 3)} (fuera de muestra)" if auc is not None and tb["roc"].get("fuera_de_muestra")
+                else "curva con las predicciones en la muestra")
+    if g == "calibracion":
+        b = ((d.get("validacion") or {}).get("fuera") or {}).get("brier")
+        return f"Brier = {F.num(b, 3)} (fuera de muestra)" if b is not None else None
+    if g in ("efecto", "probabilidad_predictor"):
+        return "resto de predictores en su valor típico"
+    if g in ("validacion", "error_folds"):
+        return t.get("validacion", "")[:160] or None
+    return None
+
+
+def tarjeta_modelo(d: dict, grafico: str | None = None) -> dict | None:
+    if not d or d.get("estado") != "ok":
+        return None
+    t = d.get("texto") or {}
+    dt = d.get("datos") or {}
+    titulo = f"{d.get('nombre_modelo', 'Modelo')} · {F.n(dt.get('n_total', 0), dt.get('n'))}"
+    lineas: list[str] = []
+    if t.get("global"):
+        g = t["global"].replace("Contraste global: ", "")
+        pa = d.get("p_ajustado") or {}
+        if pa.get("familia", 1) > 1 and pa.get("valor") is not None:
+            g += f" · p_BH {F.p(pa['valor']).replace('p ', '', 1)} ({pa['familia']} contrastes)"
+        lineas.append(g)
+    for x in (_ajuste(d), _metrica(d), _linea_grafico(d, grafico or "")):
+        if x and x not in lineas:
+            lineas.append(x)
+    sem = [{"nombre": s["nombre"], "estado": s["estado"], "detalle": s.get("detalle", "")} for s in d.get("supuestos") or []]
+    compacta = [x for x in (_p_texto(d, corto=True), _metrica(d, corto=True)) if x] or lineas[:2]
+    out: dict[str, Any] = {"titulo": titulo, "lineas": lineas[:5], "compacta": compacta[:2], "semaforo": sem,
+                           "punto": _peor(sem)}
+    if t.get("hipotesis") or d.get("hipotesis"):
+        h = d.get("hipotesis") or {}
+        out["hipotesis"] = f"H0: {h.get('h0')} · H1: {h.get('h1')}" if h else t["hipotesis"]
+    if d.get("modo") == "manual":
+        out["aviso"] = "Modelo definido a mano" + (f" a partir de {d['base']}" if d.get("base") else "")
+    elif d.get("avisos"):
+        out["aviso"] = d["avisos"][0]
+    return out
+
+
+def tarjeta_comparacion(c: dict) -> dict | None:
+    if not c or c.get("estado") != "ok":
+        return None
+    lineas = [x for x in ((c.get("texto") or {}).get("mejor"), (c.get("texto") or {}).get("aic")) if x]
+    return {"titulo": f"Comparación · {len(c.get('candidatos') or [])} modelos · {F.n((c.get('datos') or {}).get('n', 0))}",
+            "lineas": lineas, "compacta": lineas[:1], "semaforo": [], "punto": "neutro"}

@@ -59,3 +59,22 @@ efecto multiplicativo), `ajuste`, `estadistico` + `p` (contraste global, entra e
 - `tests/test_modelos_verdad.py`: verdad conocida, modos, validación, spec inválida.
 - `tests/test_modelos_contra_r.py`: mismas cifras que R 4.3.3 (`lm`, `glm`, `MASS::glm.nb`, `sandwich`,
   `lmtest`, `car::vif`, `step`). Referencias en `tests/referencia_r/modelos/` (no hace falta R para pasarlos).
+- `tests/test_modelos_graficos.py`: gráficos de cada modelo, vista completa y comparación, payload del tablero.
+
+## Gráficos (fase M2)
+
+- `modelos/graficos.py`: un constructor por id del catálogo (`MODELOS[m].graficos`): predicción con bandas
+  (IC de la media e IP 95 %, zona de extrapolación sombreada), coeficientes (eje log en odds ratio/IRR),
+  validación y error por fold, residuos-ajustados con lowess, QQ, escala-localización, residuos-leverage con
+  contornos de Cook, efectos parciales por predictor, ROC (Youden), calibración, matriz de confusión,
+  residuos agrupados, observado-predicho, residuos de devianza y rootograma.
+- `vista_modelo` devuelve TODOS los gráficos del modelo (sin descarte) para la vista del histórico;
+  `vista_comparacion` pone la tabla de comparación y las predicciones superpuestas arriba y cada modelo en una
+  columna (máx. 4).
+- `modelos/extras.py` calcula los datos que esos gráficos necesitan (se guardan en `r.tablas`), y
+  `r.extra["peticion"]` guarda la petición reproducible para reconstruir sin el almacén.
+- Tablero: `ChartSpec(type="modelo", modelo={peticion, grafico})`; `modelos/enlace.py` ejecuta con caché,
+  da el payload, el digest para [ANALISIS] y los dos gráficos por defecto (predicción + diagnóstico principal).
+- Histórico: `historial.agregar_modelo(resultado, fichero, huella)`; la pestaña dibuja la vista completa.
+- Tarjeta de cifras: `modelos/tarjeta.py` (R², AIC, validación, semáforo de supuestos).
+- Galería: `uv run python -m data_board.modelos.galeria --abrir` (5 modelos con datos sintéticos + comparación).

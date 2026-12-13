@@ -5,6 +5,8 @@ Aquí el agente NO organiza nada: cada gráfico que crea se apila y ya está. Se
 
 * gráfico de un test (``type="analisis"``): se guarda el resultado del test (dict) y se vuelve a dibujar con
   ``stats.graficos.construir``, que es determinista y no vuelve a ejecutar el test;
+* vista de modelo (``type="modelo"``): se guarda el resultado del modelo (o de la comparación) y se redibuja la
+  vista entera (todos sus gráficos) con ``modelos.graficos``, sin reajustar;
 * cualquier otro gráfico: se guarda el payload que ya se calculó.
 
 Cada entrada recuerda con qué fichero de datos se hizo (nombre + [tamaño, mtime_ns]). Si el CSV en uso cambió
@@ -13,6 +15,7 @@ Cada entrada recuerda con qué fichero de datos se hizo (nombre + [tamaño, mtim
 
 from __future__ import annotations
 
+import json
 import time
 from typing import Any
 
@@ -51,6 +54,29 @@ class Historial:
         del self.items[MAX_ENTRADAS:]
         return entry
 
+    def agregar_modelo(self, resultado: dict, fichero: str, huella: list[int], ts: float | None = None) -> dict | None:
+        """Apila la vista de un modelo (todos sus gráficos) o de una comparación de modelos."""
+        if not resultado or resultado.get("estado") != "ok":
+            return None
+        comparacion = resultado.get("test") == "comparar_modelos"
+        pet = (resultado.get("extra") or {}).get("peticion") or resultado.get("spec") or {}
+        key = json.dumps(["vista_modelo", resultado.get("id") if comparacion else pet], sort_keys=True, default=str)
+        if any(i.get("key") == key and not self._desactualizada(i, fichero, huella) for i in self.items):
+            return None
+        self._seq += 1
+        if comparacion:
+            titulo = "Comparación de modelos"
+            sub = " frente a ".join(c.get("nombre_modelo", "") for c in resultado.get("candidatos") or [])
+        else:
+            titulo = f"{resultado.get('nombre_modelo', 'Modelo')} · {(resultado.get('columnas') or {}).get('respuesta', '')}"
+            sub = resultado.get("formula", "") + (" · definido a mano" if resultado.get("modo") == "manual" else "")
+        entry: dict[str, Any] = {"id": f"h{self._seq}", "ts": ts or time.time(), "key": key, "title": titulo,
+                                 "subtitle": sub, "type": "comparacion" if comparacion else "modelo",
+                                 "fichero": fichero, "huella": list(huella), "modelo": resultado}
+        self.items.insert(0, entry)
+        del self.items[MAX_ENTRADAS:]
+        return entry
+
     # --------------------------------------------------------------- lectura
     @staticmethod
     def _desactualizada(entry: dict, fichero: str, huella: list[int]) -> bool:
@@ -63,6 +89,15 @@ class Historial:
             return construir(entry["resultado"], entry.get("grafico") or "")
         return entry.get("payload")
 
+    @staticmethod
+    def vista_modelo(entry: dict) -> dict | None:
+        if "modelo" not in entry:
+            return None
+        from .modelos.graficos import vista_comparacion, vista_modelo
+
+        d = entry["modelo"]
+        return vista_comparacion(d) if d.get("test") == "comparar_modelos" else vista_modelo(d)
+
     def vista(self, fichero: str, huella: list[int], ids: list[str] | None = None) -> list[dict]:
         """Lo que se manda a la ventana: entradas (todas, o solo ``ids``) con su payload y si están desactualizadas."""
         out = []
@@ -71,7 +106,7 @@ class Historial:
                 continue
             out.append({"id": e["id"], "ts": e.get("ts"), "title": e.get("title", ""), "subtitle": e.get("subtitle", ""),
                         "type": e.get("type"), "stale": self._desactualizada(e, fichero, huella),
-                        "payload": self.payload(e)})
+                        "payload": self.payload(e), **({"vista": self.vista_modelo(e)} if "modelo" in e else {})})
         return out
 
     # ------------------------------------------------------------ persistencia

@@ -284,6 +284,9 @@ def table_digest(spec: ChartSpec, df: pl.DataFrame) -> str:
     """La tabla que dibuja un gráfico, en CSV corto, para que el modelo pueda leer los números."""
     if spec.analisis is not None:   # gráfico de un test: lo que cuenta es su resultado, no las filas
         return stats_link.digest(stats_link.ejecutar_cacheado(df, spec.analisis.peticion))
+    if spec.modelo is not None:     # gráfico de un modelo: igual, sus cifras
+        from .modelos import enlace as modelos_link
+        return modelos_link.digest(modelos_link.ejecutar_cacheado(df, spec.modelo.peticion))
     body = df.head(TABLE_ROWS).write_csv(float_precision=2).strip()
     more = f"\n... ({df.height} filas en total)" if df.height > TABLE_ROWS else ""
     facts = chart_facts(spec, df)
