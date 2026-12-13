@@ -22,10 +22,15 @@ va en leer el prompt: por eso ``GUIDE`` (agent.py) también es corto.
 
 from __future__ import annotations
 
+from datetime import datetime
+from difflib import get_close_matches
 from typing import Any
+
+import polars as pl
 
 from .board import ACTION_SIZES
 from .profile import Dataset
+from .repair import norm
 from .queries import query_schema
 from .stats.catalogo import esquema as stats_schema
 from .stats.enlace import MAX_TESTS
@@ -134,9 +139,53 @@ def suggestions_schema() -> dict:
 
 
 # ------------------------------------------------------------ plantilla -> spec
-def _coerce(ds: Dataset, col: str, value: Any) -> Any:
-    """El esquema pide ``value`` como texto; lo convertimos al tipo de la columna."""
+_DATE_FORMATS = ("%Y-%m-%d", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S", "%d/%m/%Y", "%Y-%m", "%Y")
+
+
+def _to_date(value: Any, dtype: pl.DataType) -> str:
+    """'2024-03-01', '01/03/2024', '2024-03' o '2024' -> '2024-03-01' (ISO; data.py lo convierte a fecha al filtrar,
+    la spec guarda texto para seguir siendo JSON). Sin esto, Polars no compara una fecha con un texto y el filtro falla."""
+    text = str(value).strip()
+    for f in _DATE_FORMATS:
+        try:
+            d = datetime.strptime(text, f)
+        except ValueError:
+            continue
+        return d.isoformat(sep=" ") if dtype == pl.Datetime else d.date().isoformat()
+    raise ValueError(f"filtro sobre la fecha «{text}»: no se entiende; usa el formato AAAA-MM-DD")
+
+
+def _anchor_text(ds: Dataset, col: str, op: str, value: Any) -> Any:
+    """Filtros de texto: el valor tiene que EXISTIR en la columna. Si solo difiere en mayúsculas, acentos o espacios
+    de un único valor real, se usa el real; si no existe, error (vuelve al modelo con los valores más parecidos).
+    Sin esto, «!= norte» con la categoría «Norte» no filtra nada y nadie se entera."""
+    if op not in ("==", "!=", "contains") or not isinstance(value, str):
+        return value
+    values = [v for v in ds.df[col].drop_nulls().cast(pl.Utf8).unique().to_list()]
+    if op == "contains":
+        if any(value in v for v in values):
+            return value
+        hits = [v for v in values if norm(value) and norm(value) in norm(v)]
+        if len(hits) == 1:
+            return hits[0]
+    else:
+        if value in values:
+            return value
+        hits = [v for v in values if norm(v) == norm(value)]
+        if len(hits) == 1:
+            return hits[0]
+    close = get_close_matches(value, values[:5000], n=5, cutoff=0.4) or sorted(values)[:5]
+    raise ValueError(f"filtro {col} {op} «{value}»: ese valor no existe en la columna; valores reales parecidos: "
+                     + ", ".join(f"«{v}»" for v in close))
+
+
+def _coerce(ds: Dataset, col: str, value: Any, op: str = "==") -> Any:
+    """El esquema pide ``value`` como texto; lo convertimos al tipo de la columna (y lo anclamos a valores reales)."""
     info = next((c for c in ds.columns if c.name == col), None)
+    if col in ds.df.columns and ds.df[col].dtype.is_temporal() and value is not None and op != "contains":
+        return _to_date(value, ds.df[col].dtype)
+    if info and info.kind == "text" and col in ds.df.columns and ds.df[col].dtype == pl.Utf8:
+        return _anchor_text(ds, col, op, value)
     if info and info.kind == "numeric":
         try:
             f = float(str(value).replace(",", "."))
@@ -183,7 +232,7 @@ def to_draft(t: dict, ds: Dataset) -> dict:
         if t.get(k):
             tr[k] = t[k]
     if t.get("filters"):
-        tr["filters"] = [{"column": f["col"], "op": f.get("op", "=="), "value": _coerce(ds, f["col"], f.get("value"))}
+        tr["filters"] = [{"column": f["col"], "op": f.get("op", "=="), "value": _coerce(ds, f["col"], f.get("value"), f.get("op", "=="))}
                          for f in t["filters"] if isinstance(f, dict) and "col" in f]
 
     style: dict[str, Any] = {}
