@@ -7,13 +7,14 @@ changing that one would make the server read the whole prompt again.
 
 from __future__ import annotations
 
+import json
 import re
 from difflib import get_close_matches
 
-from ..formulas import FormulaError, FormulaOp, Node, bracket_columns, calculate, parse, preview
+from ..formulas import FormulaError, FormulaOp, Node, bracket_columns, calculate, parse, preview, to_text
 from ..profile import Dataset
 from ..stats.verificar import valores
-from .language import plain
+from .language import LANGUAGES, plain
 from .numbers import num
 from .plan import anchor
 
@@ -182,7 +183,7 @@ def add_columns(ds: Dataset, items, texts: list[str] | None = None, spanish: boo
 def describe(ds: Dataset, only: list[dict] | None = None) -> list[str]:
     """One line per calculated column: name, formula and the same summary the profile gives for a file column."""
     info = {c.name: c for c in ds.columns}
-    return [f'- "{f["column"]}" = {f["formula"]}: {info[f["column"]].summary}{_other_scale(ds, f["column"])}'
+    return [f'- "{f["column"]}" = {f["formula"]}: {info[f["column"]].summary}{_other_scale(ds, f["column"])}{gap_signs(ds, f["formula"])}'
             for f in (ds.formulas if only is None else only)]
 
 
@@ -219,3 +220,126 @@ def _complete_rows(ds: Dataset, r: dict) -> str:
     if not other["ok"] or other["value"] is None or other["value"] == r["value"]:
         return ""
     return f" (with only the {whole.height} of {ds.df.height} rows that have every figure: {_shown(other['value'])})"
+
+
+# ------------------------------------------------------------------------------------------------ quantities between columns
+def _said(pattern: str, text: str) -> bool:
+    return any(getattr(x, pattern).search(plain(text)) for x in LANGUAGES.values())
+
+
+def _parsed(ds: Dataset, formula: str) -> Node | None:
+    try:
+        return parse(bracket_columns(formula, ds.df.columns))
+    except FormulaError:
+        return None
+
+
+def unsigned_gaps(ds: Dataset, items, text: str) -> None:
+    """«Mayor diferencia entre garaje y vivienda» is the size of the gap, whichever is larger: `a - b` becomes
+    `abs(a - b)` (jorge, 14-dic). Not when the request gives a direction («cuánto más caro», «saldo», «neto»)."""
+    if not text or not _said("gap", text) or _said("signed", text):
+        return
+    for item in items if isinstance(items, list) else []:
+        if not isinstance(item, dict) or not isinstance(item.get("formula"), str):
+            continue
+        n = _parsed(ds, item["formula"])
+        if n is not None and n.kind == "bin" and n.value == "-" and all(_columns(a) for a in n.args):
+            item["formula"] = f"abs({item['formula'].strip()})"
+
+
+def _ys(chart: dict) -> list[str]:
+    y = chart.get("y")
+    return [y] if isinstance(y, str) else [c for c in y or [] if isinstance(c, str)]
+
+
+def _sources(ds: Dataset, name: str, seen: tuple = ()) -> set[str]:
+    """The file columns a calculated column comes from, also through other calculated columns."""
+    formulas = {f["column"]: f["formula"] for f in ds.formulas}
+    if name not in formulas or name in seen:
+        return {name}
+    n = _parsed(ds, formulas[name])
+    used = _columns(n) if n is not None else set()
+    return used | set().union(*(_sources(ds, u, (*seen, name)) for u in used))
+
+
+def use_derived(ds: Dataset, plan: dict, made: list[str]) -> bool:
+    """The plan defines «dif = gar - viv» and then draws gar and viv, one chart each, under the title «Diferencia»: the
+    column it made is what was asked. Each column made for this request and used nowhere replaces the charts that only
+    show its parts (those with the same x become one). Returns True when a chart was changed and its title may no
+    longer fit (the parts had titles of their own)."""
+    charts = [c for c in plan.get("charts") or [] if isinstance(c, dict)]
+    rest = json.dumps({k: v for k, v in plan.items() if k != "columns"}, ensure_ascii=False)
+    names, retitle = list(ds.df.columns), False
+    for name in made:
+        if name not in names or name in rest:
+            continue                                                   # it is used: a chart, a test or a query
+        parts = _sources(ds, name) - {name}
+        hits = [c for c in charts if _ys(c) and {anchor(y, names) or y for y in _ys(c)} <= parts]
+        if not hits:
+            continue
+        host = hits[0]
+        same = [c for c in hits[1:] if c.get("x") == host.get("x")]
+        titles = {str(c.get("title") or "") for c in (host, *same)}
+        if len(titles) > 1:                                            # «Total de viviendas», «Total de garajes»...
+            host.pop("title", None)
+            retitle = True
+        host["y"] = name
+        for c in same:
+            plan["charts"].remove(c)
+            charts.remove(c)
+        rest = json.dumps({k: v for k, v in plan.items() if k != "columns"}, ensure_ascii=False)
+    return retitle
+
+
+def derived_problems(ds: Dataset, plan: dict, text: str) -> list[str]:
+    """«Diferencia / ratio / variación / suma entre A y B» drawn as A and B side by side, with no column that combines
+    them: one retry asking for that column. Not when a test, a model or a figure over all rows already answers."""
+    if not text or not _said("derived", text) or plan.get("stats") or plan.get("model") \
+            or any(isinstance(q, dict) and q.get("op") == "calc" for q in plan.get("queries") or []):
+        return []
+    names, made = list(ds.df.columns), {f["column"] for f in ds.formulas}
+    numeric = {c for c in names if ds.df[c].dtype.is_numeric() and c not in made}
+    charts = [c for c in plan.get("charts") or [] if isinstance(c, dict)]
+    if any(anchor(y, names) in made for c in charts for y in _ys(c)):
+        return []
+    by_x: dict = {}
+    for c in charts:
+        ys = [anchor(y, names) or y for y in _ys(c)]
+        if ys and set(ys) <= numeric and c.get("type") != "scatter":
+            by_x.setdefault(str(c.get("x")), []).extend(ys)
+    parts = next((list(dict.fromkeys(v)) for v in by_x.values() if len(set(v)) >= 2), None)
+    if not parts:
+        # «Diferencia garaje-vivienda por provincia» over gar-pm2 alone: the title says what the chart does not draw
+        lying = [c for c in charts if _said("derived", str(c.get("title") or "")) and c.get("type") not in ("scatter", "histogram")
+                 and _ys(c) and {anchor(y, names) or y for y in _ys(c)} <= numeric]
+        if not lying:
+            return []
+        c = lying[0]
+        return [f'«{c["title"]}» draws {", ".join(_ys(c))} as it is in the file. If the request asks for one quantity computed '
+                'from several columns, define it in "columns" (difference: abs(A - B); ratio: A / B; % change: (A / B - 1) * 100; '
+                'total: A + B) and draw that column; if it compares one column between groups, keep the chart with a title '
+                'that says what it shows.']
+    a, b = parts[0], parts[1]
+    return [f'The request asks for ONE quantity computed from {", ".join(parts)}, but the charts draw each of them. Define it in '
+            f'"columns" (difference: abs({a} - {b}); ratio: {a} / {b}; % change: ({a} / {b} - 1) * 100; combined total: '
+            f'{" + ".join(parts)}) and draw ONE chart whose "y" is that column, with a title that says what it is.']
+
+
+def gap_signs(ds: Dataset, formula: str) -> str:
+    """abs(a - b) hides which side is larger: how many rows have a above b, for the answer («el garaje siempre es más
+    barato» must come from a figure, not from a guess)."""
+    n = _parsed(ds, formula)
+    if n is None or n.kind != "call" or n.value != "abs" or len(n.args) != 1:
+        return ""
+    inner = n.args[0]
+    if inner.kind != "bin" or inner.value != "-":
+        return ""
+    a, b = (to_text(x, False) for x in inner.args)
+    try:
+        more, less = (calculate(ds.df, f"contar_si({a} {op} {b})")["value"] for op in (">", "<"))
+    except FormulaError:
+        return ""
+    if not isinstance(more, (int, float)) or not isinstance(less, (int, float)):
+        return ""
+    (big, n_big), (small, n_small) = sorted(((a, more), (b, less)), key=lambda t: -t[1])
+    return f". Which is larger, row by row: {big} in {num(n_big)} rows, {small} in {num(n_small)} rows"
