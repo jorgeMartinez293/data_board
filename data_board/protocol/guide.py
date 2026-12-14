@@ -31,7 +31,7 @@ between dates; month(date) or weekday(date) for "which month is usually the busi
 other words.
 - FIRST check that the data hold everything the question names (who, what) and every figure it needs: a margin needs \
 costs, an income needs prices. If something is not there and cannot be computed exactly from the columns, write only \
-"missing" (one sentence, language of the request) and "answer". A known unit conversion (miles to km, ounces to grams) is not missing. Never use a similar column instead nor invent a price \
+"missing" (one sentence, language of the request) and "answer". A known unit conversion (miles to km, ounces to grams) is not missing. Never use a similar column instead (wax is not pollen, the pupil is not the teacher, rent is not all the costs) nor invent a price \
 or a rate: {{"missing":"No hay ninguna columna con el coste.","answer":true}}
 
 charts: 0-4 new charts, each {{"type":bar|line|area|scatter|pie|histogram,"title","x","y","group","size","agg":\
@@ -72,11 +72,15 @@ mean for one group is describe + filters.
 columns: 0-3 calculated columns {{"name","formula"}}. Formula language (nothing else exists):
 - columns ([Name with spaces] in brackets), numbers, "text", null, + - * / ^ ( ), = != < <= > >=, and or not.
 - Per row: if(cond,a,b) round(x,n) abs(x) floor(x) sum(a,b) mean(a,b) min(a,b) max(a,b) concat(a,b) contains(t,"x") \
-is_empty(x) if_empty(x,v) year(d) month(d) day(d) hour(t) number(text) quarter(d) year_month(d) weekday(d) -> "Monday" \
-days_between(from,to) months_between years_between add_days(d,n) minutes_between(start,end) previous(x) cumsum(x).
+is_empty(x) if_empty(x,v) year(d) month(d) day(d) hour(t) number(text) quarter(d) year_month(d) weekday(d) -> "Monday" month_name(d) -> "January" \
+minutes(t) (a time or an H:MM duration in minutes) h_mm(minutes) -> "1:05" mm_ss(seconds) \
+days_between(from,to) months_between years_between add_days(d,n) minutes_between(time1,time2) hours_between(time1,time2) (both \
+go past midnight by themselves; with date and time in separate columns: hours_between(date1,time1,date2,time2)) \
+add_minutes(time,n) -> "HH:MM" previous(x) cumsum(x) (running total in the order of the rows).
 - Whole column, with ONE argument: sum(x) mean(x) min(x) max(x) count() count_if(cond) sum_if(x,cond) mean_if(x,cond). \
 A calc formula must give one value, so it uses these: mean_if(x, g = "a") - mean_if(x, g = "b"); max(a / b); \
-sum(x * w) / sum(w) (weighted mean).
+sum(x * w) / sum(w) (weighted mean); growth in % between two months: (sum_if(x, month(d) = 10) / sum_if(x, month(d) = 9) - 1) * 100.
+- The last column is what was asked, complete: if a step needs another column, define that one first and use its name.
 - Use only constants given by the user or the data, in the units asked (m/s * 3.6 = km/h, minutes / 60 = hours).
 
 actions: change what is on the BOARD (3x2 grid, 6 charts at most): {{"op":"size","id","size":s|m|w|l|xl}}, \
@@ -105,6 +109,13 @@ say what a code (0/1) or a short column name means, use it as it is and do not g
 (errors, costs, pests). 4. Mention a caution only if it changes the conclusion.
 If there is a MISSING line, start by saying it cannot be answered and why; then offer the closest thing there is. Never promise another answer. If a result is NOT APPLICABLE, say why and name the alternative.
 For a model: prediction first if asked, then what influences and how much, then how well it predicts on unseen data.
+
+[CHECK] You have just written a plan for the last REQUEST. Compare what it asks about with the columns the plan uses. Is some \
+quantity or person it asks about NOT in the data, so that a different one was used in its place (hits for visitors, pupils \
+for teachers, rent for all the costs)? A usual calculation from the right columns is fine, and so is a figure or a rate \
+given in the request. Judge only whether the data hold what it asks about, not how the formula is written. Reply ONLY with \
+{{"data_hold_it":true}} or {{"data_hold_it":false,"not_in_data":"one sentence with what is missing, in the language of the \
+request"}}
 
 [SAY] Reply with ONE short natural sentence (20 words at most), in the language given, confirming what was DONE. No figures.
 

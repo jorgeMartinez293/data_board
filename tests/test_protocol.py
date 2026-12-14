@@ -19,7 +19,7 @@ from data_board.protocol.plan import (anchor, complete_comparison, joint_model, 
                                       resolve_stats, unexplained, columns_of)
 from data_board.formulas import bracket_columns, calculate
 from data_board.protocol.complete import complete, count_by_condition, event_problems, read_figures
-from data_board.protocol.computed import add_columns, calc_problems, describe
+from data_board.protocol.computed import add_columns, calc, calc_problems, describe, undefined
 from data_board.queries import run_queries
 from data_board.spec import ChartSpec
 from data_board.stats.verificar import verificar
@@ -556,3 +556,69 @@ def test_a_column_without_name_and_times_of_day(tmp_path):
     assert bracket_columns("max(a)", ["", "a", "b c"]) == "max(a)"
     ds = _ds(tmp_path, t=[time(0, 30), time(0, 40), time(0, 50)])
     assert "00:40:00" in run_queries(ds, [{"op": "describe", "col": "t"}])[0]
+
+
+def test_two_number_columns_with_few_values_are_not_categories(tmp_path):
+    pl.DataFrame({"thailand": [1, 2, 3, 4, 5, 6], "india": [2, 2, 3, 5, 6, 7], "won": [0, 1, 1, 0, 1, 0], "paid": [1, 1, 0, 0, 1, 0]}).write_csv(tmp_path / "c.csv")
+    data = load_dataset(tmp_path / "c.csv")
+    same = lambda a, b: resolve_stats([{"goal": "same_distribution", "cols": [a, b]}], data)[0][0]["test"]  # noqa: E731
+    assert same("thailand", "india") == "ks2" and same("won", "paid") == "chi2"
+
+
+def test_a_count_by_two_columns_is_a_grouped_bar(ds):
+    charts, keep = queries_to_charts([{"op": "agg", "by": ["sex", "dose"], "agg": "count"}], ds, ENGLISH)
+    assert charts[0]["x"] == "sex" and not keep
+
+
+def test_a_ratio_also_says_what_the_complete_rows_give(tmp_path):
+    pl.DataFrame({"spent": [50, None, 30], "budget": [100, 100, 50]}).write_csv(tmp_path / "b.csv")
+    data = load_dataset(tmp_path / "b.csv")
+    assert "2 of 3 rows that have every figure: 53.33" in calc(data, {"name": "%", "formula": "sum(spent) / sum(budget) * 100"})
+    assert "have every figure" not in calc(data, {"name": "%", "formula": "sum(budget)"})
+
+
+def test_the_gap_between_two_means_is_worked_out(ds):
+    ask = [{"op": "describe", "col": "weight", "filters": [{"col": "sex", "op": "==", "value": v}]} for v in "fm"]
+    said = run_queries(ds, ask)
+    assert said[-1].startswith("## DIFFERENCE of the means of weight") and len(run_queries(ds, ask[:1])) == 1
+
+
+def test_a_column_nobody_defined_goes_back_to_the_model(ds):
+    plan = lambda y: {"charts": [{"type": "bar", "x": "dose", "y": y}]}  # noqa: E731
+    assert undefined(ds, plan("price per unit")) and not undefined(ds, plan("Weight")) and not undefined(ds, plan("count"))
+
+
+def test_totals_without_groups_gaps_between_figures_and_not_empty_filters(tmp_path, ds):
+    q = normalize({"queries": [{"op": "agg", "col": "weight", "agg": "sum"}]}, ds.df.columns)["queries"][0]
+    assert q["op"] == "calc" and run_queries(ds, [q])[0].startswith("## QUERY calc sum of weight = ")
+    two = [{"op": "calc", "name": v, "formula": f'mean_if(weight, sex = "{v}")'} for v in "fm"]
+    assert run_queries(ds, two)[-1].startswith("## DIFFERENCE: f minus m")
+    pl.DataFrame({"back": [date(2025, 1, 2), None, date(2025, 1, 9)], "who": ["a", "b", None], "late": [1, 0, 1]}).write_csv(tmp_path / "n.csv")
+    data = load_dataset(tmp_path / "n.csv")
+    for col in ("back", "who", "late"):
+        plan = complete({"queries": [{"op": "describe", "col": "late", "filters": [{"col": col, "op": "!=", "value": None}]}]}, data, "")
+        assert f"| {3 if col == 'late' else 2} |" in run_queries(data, plan["queries"])[0].replace("late | ", "| ", 1)
+
+
+def test_the_unit_in_the_name_of_a_column_decides_the_function(tmp_path):
+    pl.DataFrame({"start": ["10:00", "23:30"], "end": ["11:30", "00:30"]}).write_csv(tmp_path / "t.csv")
+    data = load_dataset(tmp_path / "t.csv")
+    for name, want in (("Time (min)", [90, 60]), ("Time (h)", [1.5, 1]), ("Time", [1.5, 1])):
+        assert add_columns(data, [{"name": name, "formula": "hours_between(start, end)"}])[0].df[name].to_list() == want
+
+
+def test_month_names_follow_the_language_of_the_chat(ds):
+    item = [{"name": "month", "formula": "month_name(date)"}]
+    assert add_columns(ds, item)[0].df["month"][0] == "January" and add_columns(ds, item, spanish=True)[0].df["month"][0] == "enero"
+
+
+def test_the_decimals_asked_for_are_applied_to_the_last_column(tmp_path):
+    pl.DataFrame({"a": [1, 2], "b": [3, 7]}).write_csv(tmp_path / "t.csv")
+    data = load_dataset(tmp_path / "t.csv")
+    items = [{"name": "r", "formula": "a / b"}, {"name": "p", "formula": "r * 100"}]
+    for text, want in (("el % con 1 decimal", [33.3, 28.6]), ("in %, 2 decimals", [33.33, 28.57]), ("sin decimales", [33, 29])):
+        df = add_columns(data, items, [text, "con 5 decimales"])[0].df
+        assert df["p"].to_list() == want and df["r"][0] == pytest.approx(1 / 3)
+    assert add_columns(data, items, ["el porcentaje"])[0].df["p"][0] == pytest.approx(100 / 3)
+    name = [{"name": "t", "formula": 'if(a > 1, "x", "y")'}]
+    assert add_columns(data, name, ["con 1 decimal"])[0].df["t"].to_list() == ["y", "x"]

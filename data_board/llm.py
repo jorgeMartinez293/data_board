@@ -78,6 +78,15 @@ class LLMResult:
 _THINK = re.compile(r"<think>.*?</think>", re.S)
 
 
+# A formula ends at the quote followed by the next key or by the end of its object.
+_FORMULA = re.compile(r'("formula"\s*:\s*")(.*?)("\s*(?:,\s*"\w+"\s*:|\}))', re.S)
+
+
+def _escape_quotes(m: re.Match) -> str:
+    """{"formula":"sum_if(kg, place = "North")"}: the quotes of the texts inside a formula, without their backslash."""
+    return m[1] + re.sub(r'(?<!\\)"', r'\\"', m[2]) + m[3]
+
+
 def extract_json(text: str) -> dict:
     """Saca el objeto JSON de la respuesta aunque venga con <think>, ```json o texto alrededor."""
     text = _THINK.sub("", text).strip()
@@ -91,7 +100,10 @@ def extract_json(text: str) -> dict:
         try:
             obj = json.loads(text[a : b + 1])
         except json.JSONDecodeError as exc:
-            raise LLMError("JSON mal formado", f"{exc}\n{text[:400]}") from None
+            try:
+                obj = json.loads(_FORMULA.sub(_escape_quotes, text[a : b + 1]))
+            except json.JSONDecodeError:
+                raise LLMError("JSON mal formado", f"{exc}\n{text[:400]}") from None
     if not isinstance(obj, dict):
         raise LLMError("Respuesta no válida", "Se esperaba un objeto JSON.")
     return obj

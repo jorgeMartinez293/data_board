@@ -21,9 +21,24 @@ _NUMBER_CALL = re.compile(r"^(?:number|numero)\(\s*\[?([^\[\]()]+?)\]?\s*\)$", r
 
 def complete(plan: dict, ds: Dataset, text: str) -> dict:
     """What the plan left half done with its columns; each step says which case it mends."""
+    _not_empty(plan, ds)
     plan = count_by_condition(read_figures(plan, ds), [c.name for c in ds.columns])
     _draw_the_new_column(plan, text)
     return _one_against_the_rest(_named_against_the_rest(_pairs(plan, ds), ds, text), ds)
+
+
+def _not_empty(plan: dict, ds: Dataset) -> None:
+    """"Leave out the books not returned yet" comes as {"col":"returned","op":"!=","value":null}, and a filter needs a value:
+    from the lowest one up for dates and numbers, any text for the rest."""
+    parts = [x for key in ("charts", "stats", "queries", "model") for x in (plan.get(key) if isinstance(plan.get(key), list) else [plan.get(key)])]
+    for f in (f for it in parts if isinstance(it, dict) for f in it.get("filters") or [] if isinstance(f, dict)):
+        if f.get("op") != "!=" or f.get("value") not in (None, "") or f.get("col") not in ds.df.columns:
+            continue
+        lowest = ds.df[f["col"]].min() if not ds.df.schema[f["col"]] == pl.String else None
+        if lowest is None or isinstance(lowest, bool):
+            f.update(op="contains", value="")
+        else:
+            f.update(op=">=", value=lowest if isinstance(lowest, (int, float)) else str(lowest)[:10])
 
 
 def read_figures(plan: dict, ds: Dataset) -> dict:

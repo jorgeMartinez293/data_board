@@ -41,6 +41,8 @@ class MockLLM:
         on_first and on_first("content")
         if kind == "prune":
             content = json.dumps({"keep": context["ids"][-5:]})
+        elif kind == "check":
+            content = '{"data_hold_it":true}'
         elif kind == "suggest":
             content = self._suggest(context["dataset"])
         elif kind == "clean":  # aprueba todo y lo cuenta

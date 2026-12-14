@@ -21,6 +21,7 @@ from typing import Any
 import polars as pl
 
 from . import subset
+from .formulas import calculate
 from .profile import Dataset
 from .protocol.computed import calc
 from .protocol.numbers import num
@@ -279,4 +280,38 @@ def run_queries(ds: Dataset, queries: list[dict] | None, budget: int = BUDGET_CH
             break
         used += len(text)
         out.append("## QUERY " + text)
-    return out
+    return out + _gap(ds, queries or [])
+
+
+def _gap(ds: Dataset, queries: list[dict]) -> list[str]:
+    return _gap_of_means(ds, queries) or _gap_of_figures(ds, queries)
+
+
+def _gap_of_figures(ds: Dataset, queries: list[dict]) -> list[str]:
+    """The same formula for two groups ("% of attendance at weddings and at company events"): how far apart they are."""
+    asked = [q for q in queries[:MAX_QUERIES] if isinstance(q, dict) and q.get("op") == "calc" and not q.get("filters")]
+    shapes = {re.sub(r"\"[^\"]*\"|'[^']*'", '""', str(q.get("formula"))) for q in asked}
+    if len(asked) != 2 or len(shapes) != 1 or asked[0].get("formula") == asked[1].get("formula"):
+        return []
+    a, b = (calculate(ds.df, str(q["formula"])) for q in asked)
+    if not all(r["ok"] and isinstance(r["value"], (int, float)) and not isinstance(r["value"], bool) for r in (a, b)):
+        return []
+    return [f"## DIFFERENCE: {asked[0].get('name')} minus {asked[1].get('name')} = {_fmt(a['value'] - b['value'])}"]
+
+
+def _gap_of_means(ds: Dataset, queries: list[dict]) -> list[str]:
+    """"How much warmer was it with AFS than with MLR?" planned as the two means: the model must not subtract, so the
+    difference is worked out here."""
+    asked = [q for q in queries[:MAX_QUERIES] if isinstance(q, dict) and q.get("op") == "describe" and q.get("filters")]
+    if len(asked) != 2 or asked[0].get("col") != asked[1].get("col") or asked[0].get("col") not in ds.by_kind("numeric"):
+        return []
+    try:
+        (a, said_a), (b, said_b) = (_narrow(ds, q["filters"]) for q in asked)
+    except Exception:  # noqa: BLE001 - the query itself already says what failed
+        return []
+    x, y = (d.df[asked[0]["col"]].mean() for d in (a, b))
+    if x is None or y is None or said_a == said_b:
+        return []
+    first, second = (s.split(" rows with ", 1)[-1].rstrip(")") for s in (said_a, said_b))
+    return [f"## DIFFERENCE of the means of {asked[0]['col']}: {first} {_fmt(x)} minus {second} {_fmt(y)} = {_fmt(x - y)}"
+            + (f" ({_fmt((x - y) / abs(y) * 100)}% of the second)" if y else "")]

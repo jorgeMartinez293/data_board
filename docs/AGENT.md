@@ -12,6 +12,7 @@ request (any language)
 [PLAN]    the model writes a short JSON in English: charts, stats, model, queries, columns, actions, missing, study, answer
   │  protocol/complete.py   what the plan left half done (table below)
   │  protocol/computed.py   new columns are calculated first, so the other keys can use them
+  │  agent._second_look     [CHECK] formulas on columns the request does not name: do the data really hold what it asks?
   │  protocol/plan.py       column names anchored to the real ones; goal + data -> exact test; model block -> engine block
   │  template.py, repair.py chart template -> spec, with mechanical repairs before asking the model again
   ▼
@@ -95,6 +96,12 @@ model of one city is still about that city.
 | "Which team does better than its budget suggests?" | the rows furthest above and below the fitted line are added to the model result | `digest.stand_outs` |
 | A ratio is computed but the chart draws one of its parts | the chart draws the ratio | `complete._draw_the_new_column` |
 | A predictor that the filter leaves with one value | it is dropped | `agent._run_modelo` |
+| "With 1 decimal" in the request and a formula without `round` | the last new column is rounded | `computed._rounded` |
+| "Time (min)" computed with `hours_between`, or the other way round | the unit in the name decides the function | `computed._unit_of_the_name` |
+| `weekday` or `month_name` in a Spanish chat | the names come out in Spanish | `computed.add_columns` |
+| A filter `!= null` | becomes a condition that only the filled rows meet | `complete._not_empty` |
+| Rows without a figure in a custom calculation | the value with only the complete rows is given too | `computed._complete_rows` |
+| A formula with unescaped quotes breaks the JSON | the quotes are mended before asking again | `llm.extract_json` |
 | A calculated column with a few values on another scale | a warning reaches the answer | `computed.describe` |
 
 ### What the data do not have
@@ -102,7 +109,9 @@ model of one city is still about that city.
 The guide asks the model to check first that the data hold everything the question names, and to write `missing`
 otherwise. Code backs it up where it can: `computed.invented` rejects a formula whose constants are neither in the
 request nor in the column names ("gas * 0.08" when nobody gave a price). Arithmetic, time and unit conversions are
-allowed, and "21 %" also covers 0.21, 1.21 and 0.79. Automatic predictors leave out row numbers and any column that
+allowed, and "21 %" also covers 0.21, 1.21 and 0.79. The model tends to use a similar column in silence (honey for pollen),
+so when a plan computes with columns the request does not name, `_second_look` asks it one short question, `[CHECK]`: do the
+data hold what was asked? If not, the calculation is dropped and the answer says what is missing. Automatic predictors leave out row numbers and any column that
 determines the target (`define_la_respuesta` in `modelos/diseno.py`). Codes such as 0/1 reach the model with a note that
 the data do not say what they mean (`unexplained`).
 
@@ -141,16 +150,17 @@ Measured on an M4 Pro with 24 GB. The question counts are small, so differences 
 | Letting code choose the test | right far more often, and faster | a new goal needs a resolver | code; a test the user names always wins |
 | Checking automatic smoothing against one with trend | forecasts of growing series stop being flat | a few tenths of a second per model | check it |
 | A second call when a figure cannot be traced | no invented figure reaches the user | one more answer (about 4 s) in those cases | keep it |
+| The second look at formulas (`[CHECK]`) | impossible requests caught: 40 of 40 in mix1-4 (36 before), 21 of 21 in lote1-3 | about half a second to a second per formula request; now and then it rejects a good formula (1 in the last 240) | keep it, only for formulas on columns the request does not name |
 | Speculative decoding (MTP) in the server | drafts several tokens per step | no gain here: 30.6 and 30.3 tokens/s with it, 31.2 and 31.8 without; answers 7.0-7.2 s against 6.6-6.7 s; same memory (12 GB) and same 48/48 | keep it off on a 24 GB Mac, where most experts are read from the SSD |
 | Fine-tuning | could shorten the guide | training needs the memory of the server, a new model to maintain, and the failures seen were missing tools or rules, not wrong language | not done |
 
 ## Known limits
 
-- `same_distribution` treats two number columns with few distinct values as categories and runs chi-square; it should run
-  Kolmogorov-Smirnov. Found in the blind StatQA run of 14 December 2026 and left as it was measured.
-- Formulas: no date + time in separate columns, no adding minutes to a time of day, and the model seldom uses `cumsum`.
-  Blind score 153/180, against 170/180 for the earlier two-call agent, which took about five times longer.
-- `control` given as a list inside a list ends in an error.
+- Formulas: "total X per total Y" is sometimes answered with the mean of the ratio of each row, and a running total or a
+  change from the previous row is sometimes left at its intermediate column.
+- The figures of an answer are checked, but not comparisons in words ("more than half of" was written for a 44 %).
+- "Is the mean 100?" is at times answered with the mean alone, without the one-sample test.
+- "Are the variations of A and B indistinguishable?" is at times read as a comparison of distributions or of means.
 - With grammar-constrained servers (llama.cpp, LM Studio) `columns` is not offered: the schema lists the column names
   beforehand, so a new one could not be used in the same answer.
 - The agent can add calculated columns but has no action to delete them.

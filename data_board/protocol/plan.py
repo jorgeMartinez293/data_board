@@ -256,7 +256,8 @@ def _same_distribution(c, cols, item):
         if c.levels(by) == 2:
             return [({"test": "ks2", "col": cols[0], "grupo": by}, "compares two whole distributions")]
         return [({"test": "kruskal", "col": cols[0], "grupo": by}, "more than two groups")]
-    if len(cols) >= 2 and c.can_group(cols[0]) and c.can_group(cols[1]):
+    numbers = len(cols) >= 2 and all(c.numeric(x) and c.levels(x) > 2 for x in cols[:2])   # few distinct values are still amounts
+    if len(cols) >= 2 and not numbers and c.can_group(cols[0]) and c.can_group(cols[1]):
         return [({"test": "chi2", "col": cols[0], "col2": cols[1]}, "both columns act as categories")]
     if len(cols) >= 2:
         return [({"test": "ks2", "col": cols[0], "col2": cols[1]}, "compares two whole distributions")]
@@ -764,6 +765,9 @@ def normalize(obj: dict, columns: list[str]) -> dict:
     for q in queries:
         if q.get("op") == "describe" and isinstance(q.get("by"), str) and q.get("col"):      # "which sex is taller?"
             q.update(op="agg", agg=q.get("agg") or "mean")
+        if q.get("op") == "agg" and not q.get("by") and q.get("col") and q.get("agg", "sum") in ("sum", "mean", "min", "max", "count"):
+            how = q.pop("agg", "sum")                          # a total without groups is a single figure
+            q.update(op="calc", name=f"{how} of {q['col']}", formula=f"{how}([{anchor(q.pop('col'), columns) or q['name'][len(how) + 4:]}])")
     goals = [q for q in queries if q.get("op", q.get("goal")) in V.GOALS]      # {"op":"one_value"}: a goal in the wrong list
     if goals:
         out["queries"] = [q for q in queries if q not in goals]

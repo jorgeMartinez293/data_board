@@ -59,7 +59,10 @@ def queries_to_charts(queries: list[dict], ds: Dataset, lang: Language = DEFAULT
     names = {c.name: c for c in ds.columns}
     t = lang.texts
     for q in queries:
-        op, by, col = q.get("op"), q.get("by"), q.get("col")
+        op, by, col, group = q.get("op"), q.get("by"), q.get("col"), None
+        if isinstance(by, list):                          # "by sex and activity": the second one is the colour of the bars
+            by, group = (*by, None, None)[:2]
+            q = {**q, "by": by}
         n = q.get("n") or 10
         had = len(charts)
         if op == "top" and col in names:
@@ -74,6 +77,8 @@ def queries_to_charts(queries: list[dict], ds: Dataset, lang: Language = DEFAULT
                    "title": t["agg_chart"].format(agg=t.get(agg, agg), col=col, by=by) if num else t["count_chart"].format(by=by)}
             if num:
                 tpl["y"] = col
+            if group in names:
+                tpl["group"] = group
             charts.append(tpl)
         else:
             keep.append(q)
@@ -480,6 +485,7 @@ class ChartAgent:
 
         said = [text, *(m["content"].rsplit("REQUEST: ", 1)[1] for m in self._history if m["role"] == "user" and "REQUEST: " in m["content"])]
         reply = AgentReply(message="", lang=lang)
+        given = dataset
         first = True   # still no valid plan: everything in the JSON counts; afterwards, only corrected charts
         pending_errors: list[str] = []
         seen: set[str] = set()
@@ -509,14 +515,14 @@ class ChartAgent:
             if first:
                 dataset, ops, problems = computed.add_columns(dataset, raw.get("columns"), said, lang.code == "es")
                 problems += computed.calc_problems(dataset, raw.get("queries"), said) + subset.problems(dataset, raw)
-                problems += event_problems(raw, dataset)
+                problems += event_problems(raw, dataset) + computed.undefined(dataset, raw)
                 reply.columns += ops
                 if ops:
                     reply.dataset = dataset
                 if problems and attempt <= self.max_retries:
                     messages += [{"role": "assistant", "content": res.content},
                                  {"role": "user", "content": "[PLAN] This is not valid:\n" + "\n".join(f"- {p}" for p in problems)
-                                  + "\nReturn the same JSON, complete, with the formulas corrected."}]
+                                  + "\nReturn the same JSON, complete, with that corrected."}]
                     continue
                 pending_errors = problems
                 for key in ("stats", "queries"):
@@ -538,6 +544,11 @@ class ChartAgent:
                     reply.estudio, reply.analyze = True, False
                     reply.tests, reply.modelo, reply.queries, reply.actions = [], {}, [], []
                     break
+                if not reply.missing and not reply.tests and not reply.modelo:
+                    reply.missing = self._second_look(reply, messages, res.content, text, dataset, raw)
+                    if reply.missing:                      # what it computed answers another question
+                        dataset, reply.dataset, reply.analyze = given, None, True
+                        reply.columns, reply.queries, obj["charts"] = [], [], []
             failed: list[tuple[dict, str]] = []
             t_b = time.perf_counter()
             tpls = list(obj.get("charts") or [])
@@ -623,6 +634,23 @@ class ChartAgent:
         reply.total_s = time.perf_counter() - t_all
         self._remember(*messages[asked:], {"role": "assistant", "content": res.content})
         return reply
+
+    def _second_look(self, reply: AgentReply, messages: list[dict], plan: str, text: str, dataset: Dataset, raw: dict) -> str:
+        """"How much does each teacher earn?" over a table of pupils: the plan takes the nearest column without a word. The model
+        does see it when asked about its own plan. Returns what the data lack, or "". It is not kept in the conversation."""
+        if not (what := computed.to_check(dataset, raw, mentioned_columns(text, dataset))):
+            return ""
+        try:
+            res = self.llm.chat([*messages, {"role": "assistant", "content": plan},
+                                 {"role": "user", "content": f"[CHECK] The plan computes: {what}"}], None,
+                                context={"kind": "check", "dataset": dataset, "text": text, "messages": messages})
+            reply.add(res)
+            verdict = extract_json(res.content)
+            return str(verdict.get("not_in_data") or "").strip() if verdict.get("data_hold_it") is False else ""
+        except LLMCancelled:
+            raise
+        except LLMError:
+            return ""                                      # the plan stands: this is only a second opinion
 
     def _sources(self, text: str, dataset: Dataset, tables: list[str] = ()) -> list[str]:
         """Everything the program has given the model: this turn, the profile and what was computed earlier in the chat."""

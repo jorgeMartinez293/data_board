@@ -3,7 +3,7 @@ from datetime import date
 import polars as pl
 import pytest
 
-from data_board.formulas import (calculate, FormulaError, FormulaOp, compile_formula, parse, preview, prompt_help, replay,
+from data_board.formulas import (bracket_columns, calculate, FormulaError, FormulaOp, compile_formula, parse, preview, prompt_help, replay,
                                  to_text)
 
 
@@ -355,7 +355,7 @@ def test_bracket_columns_sin_corchetes():
     cols = ["Horas MO", "Precio hora (€)", "Horas", "x"]
     assert bracket_columns("suma_si(Horas MO * Precio hora (€), x > 1)", cols) == \
         "suma_si([Horas MO] * [Precio hora (€)], x > 1)"
-    assert bracket_columns('[Horas MO] + "Horas MO"', cols) == '[Horas MO] + "Horas MO"'
+    assert bracket_columns('x = "Horas MO"', cols) == 'x = "Horas MO"'
     df = pl.DataFrame({"Horas MO": [2.0, 1.0], "Precio hora (€)": [10.0, 20.0]})
     r = calculate(df, "suma(Horas MO * Precio hora (€))")
     assert r["ok"] and r["value"] == 40.0
@@ -425,3 +425,26 @@ def test_verdadero_falso_y_textos_inexistentes():
     assert not calculate(df, 'media_si(t, cat = "Élite")')["warnings"]
     pv = preview(df, FormulaOp("m", 'cat = "Elite"'))
     assert any("no aparece nunca" in w for w in pv["warnings"])
+
+
+def test_minutes_need_a_time_and_can_be_added_to_one():
+    df = pl.DataFrame({"day": [date(2025, 7, 1)], "start": ["21:00"], "lasts": [95]})
+    assert compile_formula("add_minutes(start, lasts)", df.schema).kind == "texto"
+    assert df.select(compile_formula("add_minutes(start, lasts)", df.schema).value).item() == "22:35"
+    with pytest.raises(FormulaError, match="fecha sin hora"):
+        compile_formula("hour(day)", df.schema)
+
+
+def test_a_quoted_column_name_is_the_column_where_text_makes_no_sense():
+    cols = ["Km total", "Start", "End", "Name"]
+    assert bracket_columns('"Km total" / "End"', cols) == '[Km total] / [End]'
+    assert bracket_columns('hours_between("Start", "End")', cols) == 'hours_between([Start], [End])'
+    for text in ('concat(Name, "End")', 'if(Name = "End", "Start", "Name")', 'contains(Name, "End")'):
+        assert bracket_columns(text, cols) == text
+
+
+def test_empty_text_in_if_and_one_date_for_two_times():
+    df = pl.DataFrame({"d": [date(2025, 7, 1)] * 2, "a": ["23:30", "10:00"], "b": ["00:15", "11:00"], "x": [1, 2]})
+    run = lambda f: df.select(compile_formula(f, df.schema).value).to_series().to_list()  # noqa: E731
+    assert run("minutes_between(d, a, d, b)") == [45, 60]
+    assert run('if(x = 1, "", "two")') == [None, "two"]

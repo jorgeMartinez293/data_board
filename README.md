@@ -117,25 +117,30 @@ modelo al aprobar o descartar aún no está medido por separado). ✔ bien, ◐ 
 
 | Banco | Medida | Resultado | Tiempo |
 |---|---|---|---|
-| Elegir test y columnas, StatQA `test` (600 preguntas en inglés) | **a ciegas** | **88,2 %** | 1,8 s por decisión |
-| Las 300 primeras de esas, contra el agente de antes | **a ciegas** | 89,3 % (antes, 52,3 %) | 2,0 s (antes, 6,2 s) |
-| Lo mismo, StatQA `dev` (300) | ajustado | 96,0 % (antes del cambio, 43,7 %) | 1,8 s (antes, 5,2 s) |
-| Fórmulas, cálculos e imposibles: mixto 6, 7 y 8 (180) | **a ciegas** | **153/180 (85,0 %)** | 3,9 s por decisión |
-| Lo mismo, mixto 5 y cálculos 2 (126) | ajustado | 117/126 (92,9 %) | 3,2 s |
-| Preguntas de todo tipo en español (120) | ajustado | 118/120 (98,3 %) | 3,1 s por decisión, 7,3 s por respuesta |
-| Conversaciones encadenadas (32 turnos) | ajustado | 32/32 | 7,8 s por turno |
-| Conclusiones de 28 estudios, contra una referencia escrita | ajustado | 61 % de los puntos (antes, 49 %) | 13 s (antes, 49 s) |
+| Elegir test y columnas, StatQA `test` (300 preguntas nuevas en inglés) | **a ciegas** | **288/300 (96,0 %)**; la versión de esa mañana, 276/300 | 1,9 s por decisión |
+| Lo mismo, 600 preguntas anteriores, con la versión de esa mañana | **a ciegas** | 91,0 % | 1,8 s |
+| Las 300 primeras de esas, contra el agente original | **a ciegas** | 89,3 % (el original, 52,3 %) | 2,0 s (el original, 6,2 s) |
+| Elegir test, StatQA `dev` (300) | ajustado | 96,0 % (antes del cambio, 43,7 %) | 1,8 s (antes, 5,2 s) |
+| Fórmulas, cálculos e imposibles: mixto 1 a 4 (240) | **a ciegas** | **227/240 (94,6 %)**; la versión de esa mañana, 222/240 | 5,3 s por decisión |
+| Los mismos, tras enseñarle tres funciones que no conocía | ajustado | 232/240 (96,7 %) | 5,0 s |
+| Fórmulas: lotes 1 a 3 (150) | **a ciegas** | **138/150 (92,0 %)** | 4,7 s |
+| Fórmulas: mixto 6, 7 y 8 (180) | ajustado | 174/180 (96,7 %); a ciegas fueron 153/180 | 4,9 s |
+| Fórmulas: mixto 5 y cálculos 2 (126) | ajustado | 122/126 (96,8 %) | 4,2 s |
+| Preguntas de todo tipo en español (120) | ajustado | 118/120 (98,3 %) | 3,3 s por decisión, 7,0 s por respuesta |
+| Conversaciones encadenadas (32 turnos) | ajustado | 32/32 | 8,1 s por turno |
+| Conclusiones de 28 estudios, contra una referencia escrita (versión de esa mañana) | ajustado | 61 % de los puntos (el original, 49 %) | 13 s (el original, 49 s) |
 
-- En fórmulas a ciegas el chat acierta menos que el agente anterior de dos llamadas (170/180 en esos mismos bancos), que
-  tardaba unos 20 s por caso y no estaba conectado al chat. Lo que más falla: fecha y hora en columnas separadas,
-  acumulados y restar dos medias en un solo cálculo.
-- Fallo conocido en StatQA: para comparar la distribución de dos columnas de números con pocos valores distintos elige
-  chi-cuadrado en vez de Kolmogorov-Smirnov.
+- El agente anterior de fórmulas, de dos llamadas, sacó 230/240 a ciegas en mixto 1 a 4 y 170/180 en mixto 6 a 8, pero
+  tardaba unos 20 s por caso y no estaba conectado al chat.
+- De los 12 fallos de los lotes 1 a 3, seis eran no redondear a los decimales pedidos; ya se hace por código. No se han
+  vuelto a medir.
+- El corrector de StatQA cuenta como buena la columna de texto convertida a número («Weight» y `Weight_num`); antes no lo
+  hacía, y por eso las 600 preguntas figuraban con un 88,2 %. Las filas de las 300 primeras y de `dev` son de antes.
 - Las conclusiones se mueven entre 60 y 66 % de una pasada a otra con el mismo agente.
 
 ### Tests automáticos
 
-`uv run pytest`: **702 tests** (14-dic-2026). Incluyen fórmulas, limpieza de los tres bancos ciegos, los motores de
+`uv run pytest`: **716 tests** (14-dic-2026). Incluyen fórmulas, limpieza de los tres bancos ciegos, los motores de
 tests y modelos contra valores de referencia, el agente con un servidor simulado, el tablero y las specs. No llaman al
 modelo real.
 

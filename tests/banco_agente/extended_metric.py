@@ -4,6 +4,8 @@ StatQA methods (`metodos_statqa`) when scoring, so both scores can be compared r
 
     python tests/banco_agente/extended_metric.py base e1-ingles ...
 
+A column "x_num" counts as "x": it is the numeric reading the app makes of a text column such as "154lbs".
+
 task    right family of test and every expected column (control columns included when the method needs them)
 strict  one of the methods StatQA marks as applicable, or its direct equivalent in the engine, and the columns
 """
@@ -38,7 +40,7 @@ def score(row: dict, case: dict) -> tuple[bool, bool]:
     """(task, strict) for one case."""
     if row["tarea"] == "descriptiva":
         return bool(row.get("tarea_ok")), bool(row.get("estricto_ok"))
-    ids, chosen = set(row.get("ids") or []), set(row.get("columnas_elegidas") or [])
+    ids, chosen = set(row.get("ids") or []), {c.removesuffix("_num") for c in row.get("columnas_elegidas") or []}
     methods, control = set(case["metodos_statqa"]), set(case["columnas_control"])
     main = set(case["columnas"]) - control
     stratified = bool(methods & {"Partial Correlation Coefficient", "Mantel-Haenszel Test"})

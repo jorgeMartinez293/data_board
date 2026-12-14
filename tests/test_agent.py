@@ -154,7 +154,7 @@ def test_agent_builds_valid_charts_and_reports_timing(fake):
 
 
 def test_agent_retries_with_the_validation_error(fake):
-    f = fake([{"message": "a", "charts": [BAR, BAD]}, {"message": "b", "charts": [{**BAD, "x": "region", "y": "unidades"}]}])
+    f = fake([{"message": "a", "charts": [BAR, BAD]}, {"message": "b", "charts": [BAR, {**BAD, "x": "region", "y": "unidades"}]}])
     ds = load_dataset(EX / "ventas.csv")
     reply = ChartAgent(client(f)).ask("dos gráficos", ds, [])
     assert reply.attempts == 2 and len(reply.charts) == 2 and not reply.errors
@@ -409,7 +409,7 @@ def test_profile_has_fixed_budget_for_wide_and_huge_csv(tmp_path):
     ds = load_dataset(tmp_path / "ancho.csv")
     txt = profile_text(ds)
     assert len(txt) < 8000 and "more columns" in txt and len(ds.columns) == 400
-    assert len(system_prompt(ds)) < 17200           # el prompt NO crece con el nº de columnas (guía ~9 KB + perfil ≤ 6-7 KB)
+    assert len(system_prompt(ds)) < 18600           # el prompt NO crece con el nº de columnas (guía ~9 KB + perfil ≤ 6-7 KB)
     schema = response_schema(ds)["properties"]["charts"]["items"]["properties"]
     assert schema["x"] == {"type": "string"}        # >150 columnas: sin enum gigante (se valida después)
 
@@ -712,3 +712,20 @@ def test_distinct_values_per_column_view(fake, tmp_path):
     reply = ChartAgent(client(f)).ask("valores distintos por columna", ds, [], None, [])
     opt = reply.charts[0][1]["option"]
     assert dict(zip(opt["xAxis"]["data"], opt["series"][0]["data"]))["precio"] == 4
+
+
+def test_a_second_look_stops_a_similar_column_from_answering(fake):
+    plan = {"columns": [{"name": "pollen", "formula": "unidades / importe"}], "answer": True}
+    ds = load_dataset(EX / "ventas.csv")
+    f = fake([plan, {"data_hold_it": False, "not_in_data": "No hay datos de polen."}])
+    reply = ChartAgent(client(f)).ask("kg de polen por cuadro", ds, [])
+    assert reply.missing == "No hay datos de polen." and not reply.columns and reply.dataset is None and reply.analyze
+    f = fake([plan])                                    # both columns are named: nothing to look at twice
+    reply = ChartAgent(client(f)).ask("divide unidades entre importe", ds, [])
+    assert len(f.requests) == 1 and reply.columns and not reply.missing
+
+
+def test_unescaped_quotes_inside_a_formula_are_mended():
+    from data_board.llm import extract_json
+    bad = '{"columns":[{"name":"kg","formula":"sum_if([Miel (kg)], a = "Sierra Alta") / sum_if(b, a = \\"Sur\\")"}],"answer":true}'
+    assert extract_json(bad)["columns"][0]["formula"] == 'sum_if([Miel (kg)], a = "Sierra Alta") / sum_if(b, a = "Sur")'
