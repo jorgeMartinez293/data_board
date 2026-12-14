@@ -1,0 +1,9 @@
+Equipo,Planta,Horas operación,Nº averías,MTTR (min),Coste repuestos (€),Última revisión,Criticidad
+CNC-01,Norte,1840,3,95,1250.40,2025-02-14,alta
+CNC-02,Norte,1720,0,,0,2025-03-01,alta
+Prensa-H3,Sur,2210,5,140,3420.00,2024-12-20,media
+Torno-T7,Sur,960,1,60,310.75,2025-01-28,baja
+Compresor-C2,Norte,3050,7,45,890.00,2024-11-05,media
+Robot-R1,Este,2600,2,210,5100.00,2025-02-27,alta
+Horno-K4,Este,1980,4,180,2760.30,,alta
+Cinta-B9,Sur,3300,6,30,420.00,2025-03-10,baja

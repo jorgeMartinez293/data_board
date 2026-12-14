@@ -1,0 +1,13 @@
+## MODELO m15 Regresión binomial negativa
+modo: auto
+Regresión binomial negativa · Days ~ Eth + Age
+Binomial negativa porque «Days» son recuentos con sobredispersión (dispersión de Poisson = 13,9, test de sobredispersión p < 0,001).
+n = 146
+Coeficientes (IC 95 %): Eth[N]: IRR = 0,571 [0,421; 0,773], p < 0,001; Age[F1]: IRR = 0,68 [0,436; 1,06], p = 0,09; Age[F2]: IRR = 1,2 [0,764; 1,89], p = 0,425; Age[F3]: IRR = 1,29 [0,805; 2,07], p = 0,289
+«Eth» = N frente a A multiplica el recuento esperado de «Days» por 0,571. «Age» = F1 frente a F0 multiplica el recuento esperado de «Days» por 0,68 (no significativo). «Age» = F2 frente a F0 multiplica el recuento esperado de «Days» por 1,2 (no significativo). «Age» = F3 frente a F0 multiplica el recuento esperado de «Days» por 1,29 (no significativo).
+AIC = 1108, devianza = 167,8, pseudo-R² de McFadden = 0,0201, θ = 1,25
+Contraste global: χ² (razón de verosimilitudes)(4) = 22,5, p < 0,001
+Selección por AIC hacia atrás: se quitó Sex (AIC 1110 → 1108).
+Validación 5-fold sobre datos no vistos: RMSE = 15,9, MAE = 12, R² fuera de muestra = 0,0471, devianza de Poisson media = 13,5 (dentro de muestra 12).
+Predicción (valor esperado, IC 95 %) con Eth = A: 20,9 [14,2; 30,6], intervalo de predicción de una observación nueva [0; 72]; con Eth = N: 11,9 [8,13; 17,4], intervalo de predicción de una observación nueva [0; 41]. Resto fijado en: Age = F0.
+Sin multicolinealidad: VIF máximo = 1 («Eth»); Puntos influyentes: 1 con distancia de Cook > 1; 13 por encima de 4/n

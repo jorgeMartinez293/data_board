@@ -1,0 +1,13 @@
+## MODELO m14 Regresión lineal (MCO)
+modo: auto
+Regresión lineal (MCO) · weight ~ Diet + Time
+Lineal porque «weight» es numérica continua.
+n = 578
+Coeficientes (IC 95 %): Diet: coef = 11,8 [9,21; 14,3], p < 0,001; Time: coef = 8,77 [8,32; 9,21], p < 0,001
+Cada unidad más de Diet suma 11,8 a «weight». Cada unidad más de Time suma 8,77 a «weight».
+R² = 0,738 (ajustado 0,737), error típico residual = 36,5, AIC = 5802
+Contraste global: F(2, 575) = 809, p < 0,001
+Selección por AIC hacia atrás: no se quitó ningún predictor.
+Validación 5-fold sobre datos no vistos: RMSE = 36,7 (dentro de muestra 36,3), MAE = 25,3, R² fuera de muestra = 0,733.
+Predicción (valor esperado, IC 95 %) con Time = 0: 27,9 [22,3; 33,5], intervalo de predicción de una observación nueva [−43,9; 99,7]; con Time = 10,7: 121 [118; 124], intervalo de predicción de una observación nueva [49,8; 193]; con Time = 21: 212 [207; 217], intervalo de predicción de una observación nueva [140; 284]. Resto fijado en: Diet = 2,24.
+Normalidad de residuos: Shapiro-Wilk W = 0,935, p < 0,001 (con muchas filas, desviaciones pequeñas salen significativas); Varianza constante: Breusch-Pagan BP = 110, p < 0,001; considera la versión con errores robustos (lineal_robusta); Sin multicolinealidad: VIF máximo = 1 («Diet»); Puntos influyentes: 0 con distancia de Cook > 1; 43 por encima de 4/n

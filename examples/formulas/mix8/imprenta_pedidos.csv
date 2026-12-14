@@ -1,0 +1,9 @@
+Nº pedido,Cliente,Fecha pedido,Fecha entrega,Ejemplares,Páginas,Color,Coste papel (€),Coste tinta (€),Precio venta (€)
+P-101,Ayto. Valdemoro,2026-02-02,2026-02-09,500,24,S,180.00,95.50,620.00
+P-102,Club Alpino,2026-02-03,2026-02-05,200,8,N,32.00,10.40,110.00
+P-103,Editorial Brezo,2026-02-05,2026-02-26,1500,160,N,1450.00,310.00,3900.00
+P-104,Colegio San Blas,2026-02-10,2026-02-13,300,12,S,54.00,48.00,0
+P-105,Bodegas Arnal,2026-02-11,2026-02-20,1000,4,S,85.00,120.00,450.00
+P-106,Club Alpino,2026-02-16,,250,8,N,40.00,13.00,135.00
+P-107,Ayto. Valdemoro,2026-02-18,2026-03-04,800,32,S,410.00,205.00,1350.00
+P-108,Editorial Brezo,2026-02-23,2026-03-10,1200,96,N,880.00,190.00,2650.00

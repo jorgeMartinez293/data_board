@@ -1,0 +1,8 @@
+parcela,variedad,superficie (ha),kg uva,grado brix,fecha_vendimia,€/kg
+P1,Tempranillo,2.5,18750,24.1,2026-09-08,0.62
+P2,Garnacha,1.8,11160,25.3,2026-09-15,0.58
+P3,Verdejo,3.2,28800,21.7,2026-09-02,0.55
+P4,Tempranillo,0.9,,23.8,2026-09-10,0.62
+P5,Albariño,1.4,10360,20.9,2026-09-01,0.85
+P6,Garnacha,2.1,14700,24.6,2026-09-18,0.58
+P7,Verdejo,1.1,0,,2026-09-03,0.55

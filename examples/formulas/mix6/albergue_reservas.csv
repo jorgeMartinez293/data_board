@@ -1,0 +1,9 @@
+reserva,check-in,check-out,huéspedes,tarifa/noche pp (€),nacionalidad,canal
+R-2301,2026-07-03,2026-07-06,2,24.00,ES,Booking
+R-2302,2026-07-04,2026-07-05,1,26.50,FR,Directo
+R-2303,2026-07-04,2026-07-11,4,22.00,DE,Booking
+R-2304,2026-07-10,2026-07-12,3,24.00,ES,Hostelworld
+R-2305,2026-07-15,2026-07-18,1,0,PT,Directo
+R-2306,2026-07-28,2026-08-02,2,25.50,IT,Booking
+R-2307,2026-07-30,,2,24.00,ES,Hostelworld
+R-2308,2026-08-01,2026-08-04,5,21.00,NL,Directo

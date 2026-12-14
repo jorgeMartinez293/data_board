@@ -14,7 +14,9 @@ from __future__ import annotations
 
 import csv
 import difflib
+from datetime import datetime
 from pathlib import Path
+
 
 import polars as pl
 
@@ -86,8 +88,20 @@ def _require_numeric(df: pl.DataFrame, cols: list[str]) -> None:
 
 
 # ---------------------------------------------------------- transformación
-def _filter_expr(f: Filter) -> pl.Expr:
+def _filter_value(f: Filter, dtype: pl.DataType | None):
+    """Una fecha llega como texto ISO (la spec es JSON): con columna de fecha se compara como fecha."""
+    if dtype is not None and dtype.is_temporal() and isinstance(f.value, str) and f.op != "contains":
+        try:
+            d = datetime.fromisoformat(f.value)
+        except ValueError:
+            return f.value
+        return d if dtype == pl.Datetime else d.date()
+    return f.value
+
+
+def _filter_expr(f: Filter, dtype: pl.DataType | None = None) -> pl.Expr:
     col = pl.col(f.column)
+    f = f.model_copy(update={"value": _filter_value(f, dtype)})
     match f.op:
         case "==": return col == f.value
         case "!=": return col != f.value
@@ -133,19 +147,23 @@ def profile_table(kind: str, df: pl.DataFrame) -> pl.DataFrame:
     return pl.DataFrame({"columna": df.columns, kind: vals})
 
 
-def prepare(spec: ChartSpec, df: pl.DataFrame) -> pl.DataFrame:
+def prepare(spec: ChartSpec, df: pl.DataFrame, sample: bool = True) -> pl.DataFrame:
     """Devuelve una tabla con columnas [x, (group), *y] ya filtrada/agrupada.
 
     Tras esto, ``y_columns(spec)`` dice cómo se llaman las columnas de valores
-    (p. ej. 'count' cuando aggregate='count' o en histogramas)."""
+    (p. ej. 'count' cuando aggregate='count' o en histogramas).
+    ``sample=False`` no recorta scatter/líneas enormes (``downsample``): es la tabla completa, la que debe leer el
+    código que calcula cifras (facts.py), para que no salgan de una muestra."""
     e, t = spec.encoding, spec.transform
+    if spec.analisis is not None or spec.modelo is not None:   # test o modelo: trabajan sobre la tabla entera
+        return df
     if spec.view:   # propiedades del dataset: la tabla es el perfil, no los datos
         df = profile_table(spec.view, df)
     needed = [c for c in [e.x, e.group, e.size, *e.y] if c] + [f.column for f in t.filters]
     _require_columns(df, needed)
 
     for f in t.filters:
-        df = df.filter(_filter_expr(f))
+        df = df.filter(_filter_expr(f, df.schema.get(f.column)))
     if df.is_empty():
         raise DataError("Tras aplicar los filtros no queda ninguna fila.")
 
@@ -181,7 +199,13 @@ def prepare(spec: ChartSpec, df: pl.DataFrame) -> pl.DataFrame:
             order = order.head(t.limit)
         df = order.select(e.x).with_row_index("_o").join(df, on=e.x, how="inner").sort("_o", maintain_order=True).drop("_o")
 
-    if spec.type in ("scatter", "line", "area") and df.height > t.max_points:
+    return downsample(spec, df) if sample else df
+
+
+def downsample(spec: ChartSpec, df: pl.DataFrame) -> pl.DataFrame:
+    """Solo para DIBUJAR: scatter/líneas con más de ``max_points`` puntos se recortan."""
+    t = spec.transform
+    if spec.analisis is None and not spec.view and spec.type in ("scatter", "line", "area") and df.height > t.max_points:
         # scatter: muestra aleatoria reproducible; líneas: uno de cada k (conserva la forma).
         df = (
             df.sample(t.max_points, seed=0)

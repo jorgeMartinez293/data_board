@@ -1,0 +1,13 @@
+## MODELO m17 Regresión binomial negativa
+modo: auto
+Regresión binomial negativa · breaks ~ wool + tension
+Binomial negativa porque «breaks» son recuentos con sobredispersión (dispersión de Poisson = 4,26, test de sobredispersión p < 0,001).
+n = 54
+Coeficientes (IC 95 %): wool[B]: IRR = 0,83 [0,681; 1,01], p = 0,065; tension[L]: IRR = 1,67 [1,31; 2,13], p < 0,001; tension[M]: IRR = 1,24 [0,966; 1,58], p = 0,092
+«wool» = B frente a A multiplica el recuento esperado de «breaks» por 0,83 (no significativo). «tension» = L frente a H multiplica el recuento esperado de «breaks» por 1,67. «tension» = M frente a H multiplica el recuento esperado de «breaks» por 1,24 (no significativo).
+AIC = 408,8, devianza = 53,72, pseudo-R² de McFadden = 0,0439, θ = 9,94
+Contraste global: χ² (razón de verosimilitudes)(3) = 18,3, p < 0,001
+Selección por AIC hacia atrás: no se quitó ningún predictor.
+Validación 5-fold sobre datos no vistos: RMSE = 12,7, MAE = 10,4, R² fuera de muestra = 0,0741, devianza de Poisson media = 5,21 (dentro de muestra 3,85). Posible sobreajuste: predice bastante peor fuera de muestra que dentro.
+Predicción (valor esperado, IC 95 %) con wool = A: 23,6 [19,3; 28,9], intervalo de predicción de una observación nueva [9; 44]; con wool = B: 19,6 [16; 24], intervalo de predicción de una observación nueva [7; 37]. Resto fijado en: tension = H.
+Sin multicolinealidad: VIF máximo = 1 («wool»); Puntos influyentes: 0 con distancia de Cook > 1; 6 por encima de 4/n; Sin sobreajuste: el error fuera de muestra es más de un 25 % peor que dentro

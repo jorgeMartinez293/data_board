@@ -1,0 +1,8 @@
+parcela,titular,fecha_nacimiento,fecha_alta,superficie_m2,cuota_anual,consumo_agua_m3,zona
+H-01,Ramón Ibáñez,1952-04-18,2019-03-01,50,60,18.4,Norte
+H-02,Pilar Gómez,1967-11-02,2021-04-15,35,45,12.1,Sur
+H-03,Asoc. Vecinal La Fuente,,2018-02-10,80,0,30.7,Norte
+H-04,Samuel Ortega,1990-06-30,2023-09-01,35,45,9.8,Este
+H-05,Encarna Ruiz,1948-12-24,2016-05-20,50,60,,Sur
+H-06,Diego Navas,1985-01-09,2024-03-12,25,35,7.2,Este
+H-07,Lucía Benítez,1959-08-15,2020-10-05,50,60,21.5,Norte

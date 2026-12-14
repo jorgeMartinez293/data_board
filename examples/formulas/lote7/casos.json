@@ -1,0 +1,1047 @@
+[
+ {
+  "id": "c01",
+  "csv": "luthier_encargos.csv",
+  "peticion": "Añade una columna con el coste total de materiales de cada encargo, o sea madera + herrajes. Si no hay herrajes apuntados cuéntalos como 0",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    405.5,
+    125,
+    530.75,
+    280,
+    440,
+    195.25
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Coste madera (€) + coste_herrajes (vacío = 0)"
+ },
+ {
+  "id": "c02",
+  "csv": "luthier_encargos.csv",
+  "peticion": "necesito el beneficio de cada encargo: precio final menos madera, menos herrajes y menos la mano de obra (horas x tarifa). redondea a 2 decimales y si falta algun dato deja la celda vacia",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    1414.5,
+    269,
+    1419.25,
+    null,
+    1560,
+    424.75
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "precio_final − madera − herrajes − horas taller × tarifa €/h; null si falta herrajes; 2 decimales"
+ },
+ {
+  "id": "c03",
+  "csv": "luthier_encargos.csv",
+  "peticion": "¿Qué encargos hemos tardado más en entregar? Hazme un ranking del más lento al más rápido según los días que pasan desde que nos lo encargan hasta la entrega",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    67,
+    26,
+    135,
+    77,
+    null,
+    44
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Medida por fila: días entre fecha_encargo y fecha_entrega; null sin fecha de entrega"
+ },
+ {
+  "id": "c04",
+  "csv": "luthier_encargos.csv",
+  "peticion": "cuánto hemos facturado en total con las guitarras? (la clásica y la flamenca)",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Suma de precio_final filtrando instrumento en {guitarra clásica, guitarra flamenca}"
+ },
+ {
+  "id": "c05",
+  "csv": "luthier_encargos.csv",
+  "peticion": "Calcúlame cuánto nos ha costado el barniz de cada instrumento",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay ningún dato de barniz ni de su coste"
+ },
+ {
+  "id": "c06",
+  "csv": "esgrima_tiradores.csv",
+  "peticion": "pon una columna con el % de victorias de cada tirador (asaltos ganados sobre el total de asaltos disputados), en escala 0-100 y con 1 decimal",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    75,
+    50,
+    null,
+    83.3,
+    35.7,
+    62.5
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "asaltos_ganados / (ganados + perdidos) × 100, 1 decimal; null si no ha disputado asaltos"
+ },
+ {
+  "id": "c07",
+  "csv": "esgrima_tiradores.csv",
+  "peticion": "Quiero clasificar a los tiradores por categoría según la edad que tienen a día 2026-12-10: 'infantil' si tienen menos de 15, 'junior' de 15 a 19, 'senior' de 20 a 39 y 'veterano' con 40 o más",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    "senior",
+    "senior",
+    "junior",
+    "veterano",
+    "infantil",
+    "senior"
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Edad en años cumplidos a 2026-12-10 desde fecha_nac y tramos <15, 15-19, 20-39, >=40"
+ },
+ {
+  "id": "c08",
+  "csv": "esgrima_tiradores.csv",
+  "peticion": "hazme una grafica de barras con el saldo de tocados de cada tirador (los que da menos los que recibe)",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    23,
+    2,
+    0,
+    39,
+    -14,
+    14
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Medida por fila: touches_given − touches_received"
+ },
+ {
+  "id": "c09",
+  "csv": "esgrima_tiradores.csv",
+  "peticion": "¿Qué arma tiene a la gente más mayor? Compárame la edad media por arma, contando la edad en años cumplidos a 10/12/2026",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    22,
+    28,
+    17,
+    41,
+    14,
+    25
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Medida por fila: edad en años cumplidos a 2026-12-10 desde fecha_nac"
+ },
+ {
+  "id": "c10",
+  "csv": "esgrima_tiradores.csv",
+  "peticion": "cuota mensual media por arma porfa",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Media de cuota_mensual agrupando por arma"
+ },
+ {
+  "id": "c11",
+  "csv": "esgrima_tiradores.csv",
+  "peticion": "¿Qué tirador tiene mejor puesto en el ranking nacional de la federación?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay datos de ranking nacional"
+ },
+ {
+  "id": "c12",
+  "csv": "caracoles_lotes.csv",
+  "peticion": "Añade el índice de conversión de cada lote: kilos de pienso por cada kilo que han engordado los caracoles. Con 2 decimales",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    0.9,
+    0.87,
+    0.95,
+    null,
+    0.87,
+    0.93
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "pienso_kg / (peso_fin_kg − peso_ini_kg), 2 decimales; null si falta peso final"
+ },
+ {
+  "id": "c13",
+  "csv": "caracoles_lotes.csv",
+  "peticion": "cuantos dias ha estado cada lote en cria? columna nueva con los dias entre entrada y salida",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    90,
+    94,
+    96,
+    null,
+    95,
+    97
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "fecha_salida − fecha_entrada en días; null si no ha salido"
+ },
+ {
+  "id": "c14",
+  "csv": "caracoles_lotes.csv",
+  "peticion": "¿Qué lote nos ha dado más dinero? Ordénalos por lo que vale la cosecha (kilos finales al precio del kilo)",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    2791.4,
+    2244,
+    3231.92,
+    null,
+    2678.8,
+    3115.4
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Medida por fila: peso_fin_kg × precio_€/kg; null si falta peso final"
+ },
+ {
+  "id": "c15",
+  "csv": "caracoles_lotes.csv",
+  "peticion": "Qué lote tuvo la mortalidad más alta?",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Máximo de la columna mortalidad_% (C2)"
+ },
+ {
+  "id": "c16",
+  "csv": "caracoles_lotes.csv",
+  "peticion": "Calcula cuánto nos ha costado el pienso en euros en cada lote",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay precio del pienso"
+ },
+ {
+  "id": "c17",
+  "csv": "refugio_ocupacion.csv",
+  "peticion": "porcentaje de ocupación de cada noche (huéspedes entre plazas), en % con 1 decimal",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    70,
+    87.5,
+    100,
+    55,
+    0,
+    77.5,
+    92.5
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "huéspedes / plazas × 100, 1 decimal"
+ },
+ {
+  "id": "c18",
+  "csv": "refugio_ocupacion.csv",
+  "peticion": "Necesito una columna con los ingresos acumulados de la semana, día a día",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    1066,
+    2430,
+    3994,
+    4838,
+    4838,
+    6182,
+    7790
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Suma acumulada de ingresos_totales en orden de fecha"
+ },
+ {
+  "id": "c19",
+  "csv": "refugio_ocupacion.csv",
+  "peticion": "Hazme un gráfico de cómo cambian los ingresos de un día para otro (cuánto suben o bajan respecto al día anterior)",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    null,
+    298,
+    200,
+    -720,
+    -844,
+    1344,
+    264
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Medida por fila: ingresos_totales − ingresos del día anterior; null en el primer día"
+ },
+ {
+  "id": "c20",
+  "csv": "refugio_ocupacion.csv",
+  "peticion": "compara los dias que tuvimos mas del 90% de ocupacion con el resto: ingreso medio de cada grupo",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    false,
+    false,
+    true,
+    false,
+    false,
+    false,
+    true
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Medida por fila: huéspedes / plazas × 100 > 90 (true/false)"
+ },
+ {
+  "id": "c21",
+  "csv": "refugio_ocupacion.csv",
+  "peticion": "¿Cuánto ingresamos en total esa semana?",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Suma de la columna ingresos_totales, que ya existe"
+ },
+ {
+  "id": "c22",
+  "csv": "tatuajes_citas.csv",
+  "peticion": "Cuánto ha durado cada sesión? Ponlo en minutos en una columna",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    210,
+    45,
+    375,
+    140,
+    150,
+    55
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "hora_fin − hora_inicio en minutos"
+ },
+ {
+  "id": "c23",
+  "csv": "tatuajes_citas.csv",
+  "peticion": "saca lo que falta por cobrar a cada cliente: lo que cuesta la sesión (horas trabajadas x tarifa por hora) menos el depósito que ya pagó, sin contar la propina. 2 decimales",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    215,
+    17.5,
+    487.5,
+    130,
+    150,
+    32.5
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "(hora_fin − hora_inicio) en horas × tarifa_hora − depósito, 2 decimales"
+ },
+ {
+  "id": "c24",
+  "csv": "tatuajes_citas.csv",
+  "peticion": "Ordena los diseños de más caro a más barato según el precio por cm² (importe de la sesión, horas x tarifa, dividido entre el área)",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    2.1,
+    1.6875,
+    2.2916666667,
+    2.625,
+    2.0833333333,
+    1.375
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Medida por fila: horas de sesión × tarifa_hora / Área (cm²)"
+ },
+ {
+  "id": "c25",
+  "csv": "tatuajes_citas.csv",
+  "peticion": "total de propinas por dia",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Suma de propina agrupando por fecha"
+ },
+ {
+  "id": "c26",
+  "csv": "tatuajes_citas.csv",
+  "peticion": "¿Qué tatuador hizo cada sesión y cuánto se lleva cada uno de comisión?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay columna de tatuador ni porcentaje de comisión"
+ },
+ {
+  "id": "c27",
+  "csv": "globos_vuelos.csv",
+  "peticion": "Añade el tiempo de vuelo de cada salida en formato HH:MM (ej. 01:05)",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    "01:25",
+    "00:55",
+    "01:45",
+    "00:50",
+    "01:30",
+    "01:08"
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "landing − takeoff formateado HH:MM"
+ },
+ {
+  "id": "c28",
+  "csv": "globos_vuelos.csv",
+  "peticion": "los precios del billete ya llevan el IVA del 10%. Quiero una columna con la base imponible de cada vuelo (pasajeros x billete, sin IVA), 2 decimales",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    1145.45,
+    763.64,
+    1418.18,
+    0,
+    1022.73,
+    1431.82
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "pax × ticket_eur / 1.10, 2 decimales"
+ },
+ {
+  "id": "c29",
+  "csv": "globos_vuelos.csv",
+  "peticion": "¿qué piloto gasta menos propano por kilómetro? compara la media de cada uno",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    9.7826086957,
+    11.1607142857,
+    8.5774058577,
+    11.4583333333,
+    9.3596059113,
+    9.4915254237
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Medida por fila: propane_l / distance_km"
+ },
+ {
+  "id": "c30",
+  "csv": "globos_vuelos.csv",
+  "peticion": "Quién vuela más rápido? Compara la velocidad media (km/h) de cada piloto",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    12.9882352941,
+    12.2181818182,
+    13.6571428571,
+    11.52,
+    13.5333333333,
+    13.0147058824
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Medida por fila: distance_km / horas de vuelo (landing − takeoff)"
+ },
+ {
+  "id": "c31",
+  "csv": "globos_vuelos.csv",
+  "peticion": "dime la velocidad del viento que hubo en cada vuelo",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay datos de viento"
+ },
+ {
+  "id": "c32",
+  "csv": "filatelia_subasta.csv",
+  "peticion": "Añade la comisión de la casa en euros para cada lote (puja final por el % de comisión), con 2 decimales",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    297,
+    61.5,
+    null,
+    198.75,
+    469.8,
+    73.8
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Puja final × % comisión / 100, 2 decimales; null si no hubo puja"
+ },
+ {
+  "id": "c33",
+  "csv": "filatelia_subasta.csv",
+  "peticion": "Para el seguro quiero un valor de referencia por lote: el mayor entre el valor de catálogo y la puja final (si no hubo puja, el de catálogo)",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    2200,
+    410,
+    260,
+    1325,
+    3000,
+    615
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "max(Valor catálogo, Puja final) ignorando vacíos"
+ },
+ {
+  "id": "c34",
+  "csv": "filatelia_subasta.csv",
+  "peticion": "compara la puja media de los sellos del siglo XIX con los del XX",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    "XIX",
+    "XIX",
+    "XX",
+    "XIX",
+    "XIX",
+    "XX"
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Medida por fila: siglo de Año emisión como 'XIX' (1801-1900) o 'XX' (1901-2000)"
+ },
+ {
+  "id": "c35",
+  "csv": "filatelia_subasta.csv",
+  "peticion": "¿Cuántos lotes se retiraron?",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Contar filas con estado = retirado"
+ },
+ {
+  "id": "c36",
+  "csv": "alpacas_rebano.csv",
+  "peticion": "edad de cada alpaca en meses cumplidos a fecha 2026-12-10",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    91,
+    123,
+    67,
+    96,
+    53,
+    140
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Meses completos entre f_nacim y 2026-12-10"
+ },
+ {
+  "id": "c37",
+  "csv": "alpacas_rebano.csv",
+  "peticion": "Ponme en una columna el mes y el año de nacimiento juntos, con el mes en letra y minúscula, tipo 'abril 2019'",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    "abril 2019",
+    "agosto 2016",
+    "mayo 2021",
+    "noviembre 2018",
+    "julio 2022",
+    "marzo 2015"
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Nombre del mes en español en minúscula + espacio + año de f_nacim"
+ },
+ {
+  "id": "c38",
+  "csv": "alpacas_rebano.csv",
+  "peticion": "Qué color de alpaca nos da más dinero por vellón? El vellón vale los gramos pasados a kilos por el precio de la fibra; saca la media por color",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    89.3,
+    93,
+    89.1,
+    103.36,
+    null,
+    100.5
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Medida por fila: vellon_g / 1000 × precio_fibra_eur_kg; null sin vellón"
+ },
+ {
+  "id": "c39",
+  "csv": "alpacas_rebano.csv",
+  "peticion": "peso medio de machos y hembras",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Media de peso_kg agrupando por sexo"
+ },
+ {
+  "id": "c40",
+  "csv": "alpacas_rebano.csv",
+  "peticion": "Calcula el índice de masa corporal de cada alpaca",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "Falta la altura de los animales"
+ },
+ {
+  "id": "c41",
+  "csv": "alpacas_rebano.csv",
+  "peticion": "Clasifica la fibra por micras: 'royal' si es menos de 19, 'baby' de 19 a menos de 22.5, 'superfina' de 22.5 a menos de 25.5 y 'adulta' si es 25.5 o más",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    "baby",
+    "adulta",
+    "royal",
+    "superfina",
+    "baby",
+    "adulta"
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Tramos de micras con esas etiquetas exactas"
+ },
+ {
+  "id": "c42",
+  "csv": "escape_room_partidas.csv",
+  "peticion": "Añade una columna con el día de la semana de cada partida, en español y en minúscula (lunes, martes...)",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    "viernes",
+    "viernes",
+    "sábado",
+    "sábado",
+    "domingo",
+    "domingo"
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Nombre del día de la semana de fecha"
+ },
+ {
+  "id": "c43",
+  "csv": "escape_room_partidas.csv",
+  "peticion": "Quiero una puntuación para cada grupo: 100 menos 10 por cada pista usada y menos 1 por cada minuto que tardaron. Pero si no escaparon, 0 directamente",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    28,
+    0,
+    43,
+    2,
+    45,
+    0
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "si escapado = sí: 100 − 10 × pistas − min_usados; si no: 0"
+ },
+ {
+  "id": "c44",
+  "csv": "escape_room_partidas.csv",
+  "peticion": "¿Qué sala es más difícil? Compara por sala el % del tiempo límite que gastan los grupos de media",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    86.6666666667,
+    100,
+    78.3333333333,
+    90.6666666667,
+    91.6666666667,
+    100
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Medida por fila: min_usados / limite_min × 100"
+ },
+ {
+  "id": "c45",
+  "csv": "escape_room_partidas.csv",
+  "peticion": "cuantas partidas se jugaron en La Cripta",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Contar filas con sala = La Cripta"
+ },
+ {
+  "id": "c46",
+  "csv": "escape_room_partidas.csv",
+  "peticion": "Saca la edad media de los jugadores de cada grupo",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay edades de los jugadores"
+ },
+ {
+  "id": "c47",
+  "csv": "ascensores_revisiones.csv",
+  "peticion": "Calcula la fecha de la próxima revisión de cada ascensor (última revisión + los días de periodicidad)",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    "2026-12-14",
+    "2027-03-31",
+    "2026-10-26",
+    "2026-12-28",
+    "2026-12-07",
+    "2027-05-19"
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "ult_revision + periodicidad_dias, fecha AAAA-MM-DD"
+ },
+ {
+  "id": "c48",
+  "csv": "ascensores_revisiones.csv",
+  "peticion": "¿Qué ascensores tienen la revisión caducada a día 2026-12-10? Sácame la lista",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    false,
+    false,
+    true,
+    false,
+    true,
+    false
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Medida por fila: ult_revision + periodicidad_dias < 2026-12-10 (true/false)"
+ },
+ {
+  "id": "c49",
+  "csv": "ascensores_revisiones.csv",
+  "peticion": "cual es el ascensor menos fiable? ordenalos por averías por cada 10.000 viajes (los viajes al año son los del mes x 12)",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    0.2717391304,
+    0,
+    0.7716049383,
+    0.2192982456,
+    0.641025641,
+    null
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Medida por fila: averias_año / (viajes_mes × 12) × 10000; null si viajes_mes = 0"
+ },
+ {
+  "id": "c50",
+  "csv": "ascensores_revisiones.csv",
+  "peticion": "Suma de viajes al mes de todos los edificios",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Suma de viajes_mes"
+ },
+ {
+  "id": "c51",
+  "csv": "ascensores_revisiones.csv",
+  "peticion": "Cuánto nos cobra la empresa de mantenimiento por cada revisión?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay datos de precios del mantenimiento"
+ },
+ {
+  "id": "c52",
+  "csv": "salinas_produccion.csv",
+  "peticion": "pasa la temperatura media a grados Fahrenheit, con 1 decimal",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    75.7,
+    78.6,
+    73.6,
+    81.3,
+    83.8,
+    80.6,
+    85.3
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Temp media (°C) × 9/5 + 32, 1 decimal"
+ },
+ {
+  "id": "c53",
+  "csv": "salinas_produccion.csv",
+  "peticion": "Añade cuánto se separó la temperatura media de los 25 °C cada semana, en valor absoluto (sin signo), 1 decimal",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    0.7,
+    0.9,
+    1.9,
+    2.4,
+    3.8,
+    2,
+    4.6
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "|Temp media (°C) − 25|, 1 decimal"
+ },
+ {
+  "id": "c54",
+  "csv": "salinas_produccion.csv",
+  "peticion": "Hazme un gráfico con la sal recogida acumulada semana a semana (la semana que no se pesó cuenta como 0)",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    18.5,
+    39.7,
+    54.6,
+    79.3,
+    105.4,
+    105.4,
+    133.7
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Medida por fila: suma acumulada de sal_t, vacío = 0"
+ },
+ {
+  "id": "c55",
+  "csv": "salinas_produccion.csv",
+  "peticion": "las semanas en que la salinidad estuvo por encima de la media del periodo, ¿sacaron más sal que las otras? compáralas",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    false,
+    false,
+    false,
+    true,
+    true,
+    false,
+    true
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Medida por fila: salinidad_g_l > media de salinidad_g_l (true/false)"
+ },
+ {
+  "id": "c56",
+  "csv": "salinas_produccion.csv",
+  "peticion": "¿Cuánta lluvia cayó en total en todo el periodo?",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Suma de lluvia_mm"
+ },
+ {
+  "id": "c57",
+  "csv": "peluqueria_canina.csv",
+  "peticion": "precio final de cada perro con el descuento aplicado (si no tiene descuento, el precio base tal cual), 2 decimales",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    40.5,
+    55,
+    55.25,
+    35,
+    38,
+    40
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "precio_base × (1 − dto %/100), vacío = sin descuento, 2 decimales"
+ },
+ {
+  "id": "c58",
+  "csv": "peluqueria_canina.csv",
+  "peticion": "Crea una columna que junte el nombre del perro y el del dueño entre paréntesis, así: 'Toby (Elena Martín)'",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    "Toby (Elena Martín)",
+    "Luna (Paco Díaz)",
+    "Kira (Rosa León)",
+    "Coco (Iván Sáez)",
+    "Bruno (Celia Ramos)",
+    "Maya (Ángel Vela)"
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "perro + ' (' + dueño + ')'"
+ },
+ {
+  "id": "c59",
+  "csv": "peluqueria_canina.csv",
+  "peticion": "¿Con qué servicio están los perros más tiempo aquí? Compara la estancia media por servicio, en minutos",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    105,
+    100,
+    165,
+    70,
+    65,
+    100
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Medida por fila: hora_recogida − hora_llegada en minutos"
+ },
+ {
+  "id": "c60",
+  "csv": "peluqueria_canina.csv",
+  "peticion": "compara entre servicios cuánto cobramos por kilo de perro (precio base dividido por el peso)",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    6,
+    1.7628205128,
+    1.867816092,
+    11.2903225806,
+    3.2258064516,
+    2.6455026455
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Medida por fila: precio_base / peso (kg)"
+ },
+ {
+  "id": "c61",
+  "csv": "peluqueria_canina.csv",
+  "peticion": "Cuánto champú hemos gastado con cada perro?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay datos de consumo de champú"
+ },
+ {
+  "id": "c62",
+  "csv": "veleros_alquiler.csv",
+  "peticion": "Calcula el importe de cada alquiler: días de alquiler (regreso menos salida) por la tarifa diaria, y si lleva patrón súmale 150 € por día",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    2170,
+    1620,
+    2800,
+    1200,
+    1750
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "(regreso − salida) × (tarifa_dia + 150 si con_patron = sí)"
+ },
+ {
+  "id": "c63",
+  "csv": "veleros_alquiler.csv",
+  "peticion": "pon la eslora en metros con 2 decimales (1 pie = 0,3048 m)",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    11.28,
+    12.5,
+    10.67,
+    13.72,
+    10.06
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "LOA_ft × 0.3048, 2 decimales"
+ },
+ {
+  "id": "c64",
+  "csv": "veleros_alquiler.csv",
+  "peticion": "¿Qué barco gasta más gasoil por milla navegada? hazme un ranking",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    0.521978022,
+    0.5405405405,
+    0.5,
+    null,
+    0.4635761589
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Medida por fila: gasoil_l / millas; null si millas = 0"
+ },
+ {
+  "id": "c65",
+  "csv": "veleros_alquiler.csv",
+  "peticion": "Fianza media de los barcos de más de 40 pies",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Media de fianza filtrando LOA_ft > 40"
+ },
+ {
+  "id": "c66",
+  "csv": "velas_artesanas.csv",
+  "peticion": "Añade el margen que nos queda por vela: PVP menos el coste unitario, 2 decimales",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    11.27,
+    12.2,
+    9.16,
+    15.6,
+    11.84,
+    10.34
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "PVP − coste_unitario, 2 decimales"
+ },
+ {
+  "id": "c67",
+  "csv": "velas_artesanas.csv",
+  "peticion": "que % de lo fabricado hemos vendido de cada referencia? escala 0-100 con 1 decimal",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    86.7,
+    93,
+    61.3,
+    0,
+    null,
+    85.6
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "uds_vendidas / uds_fabricadas × 100, 1 decimal; null si no se fabricó nada"
+ },
+ {
+  "id": "c68",
+  "csv": "velas_artesanas.csv",
+  "peticion": "Quiero un gráfico de tarta con el % que representa cada referencia sobre la facturación total (unidades vendidas por PVP), con 1 decimal",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    22.8,
+    45.2,
+    16.1,
+    0,
+    0,
+    15.8
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Medida por fila: uds_vendidas × PVP / suma total × 100, 1 decimal"
+ },
+ {
+  "id": "c69",
+  "csv": "velas_artesanas.csv",
+  "peticion": "ordéname las velas de la más cara de fabricar a la más barata",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Ordenar por la columna coste_unitario, que ya existe"
+ },
+ {
+  "id": "c70",
+  "csv": "velas_artesanas.csv",
+  "peticion": "¿Cuántas velas vendimos en la tienda online y cuántas en los mercadillos?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay canal de venta"
+ }
+]

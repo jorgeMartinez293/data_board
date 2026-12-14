@@ -1,0 +1,9 @@
+## RESULTADO ANOVA de un factor (Welch si Levene falla) + post hoc (body_mass_g, species)
+n = 342
+2 filas excluidas por nulos (0,58 %)
+F de Welch(2; 189,5) = 318
+p < 0,001
+H0: todas las medias de «body_mass_g» por «species» son iguales · H1: al menos una media es distinta
+η² = 0,67 [0,62; 0,71] (grande); ω² = 0,67
+Games-Howell: Adelie – Gentoo, Chinstrap – Gentoo
+conclusión: La media de «body_mass_g» no es igual en todos los grupos de «species» (p < 0,001; η² = 0,67 [0,62; 0,71] (grande); ω² = 0,67).

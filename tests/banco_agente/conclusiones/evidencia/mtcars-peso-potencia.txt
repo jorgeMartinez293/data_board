@@ -1,0 +1,13 @@
+## MODELO m1 Regresión lineal (MCO)
+modo: auto
+Regresión lineal (MCO) · mpg ~ wt + hp
+Lineal porque «mpg» es numérica continua.
+n = 32
+Coeficientes (IC 95 %): wt: coef = −3,88 [−5,17; −2,58], p < 0,001; hp: coef = −0,0318 [−0,0502; −0,0133], p = 0,001
+Cada unidad más de wt resta 3,88 a «mpg». Cada unidad más de hp resta 0,0318 a «mpg».
+R² = 0,827 (ajustado 0,815), error típico residual = 2,59, AIC = 156,7
+Contraste global: F(2, 29) = 69,2, p < 0,001
+Selección por AIC hacia atrás: no se quitó ningún predictor.
+Validación 5-fold sobre datos no vistos: RMSE = 2,78 (dentro de muestra 2,43), MAE = 2,14, R² fuera de muestra = 0,792.
+Predicción (valor esperado, IC 95 %) con wt = 1,51: 26,7 [24,3; 29,1], intervalo de predicción de una observación nueva [20,9; 32,5]; con wt = 3,5: 19 [18; 20], intervalo de predicción de una observación nueva [13,6; 24,4]; con wt = 5,42: 11,5 [8,53; 14,5], intervalo de predicción de una observación nueva [5,44; 17,6]. Resto fijado en: hp = 147.
+Normalidad de residuos: Shapiro-Wilk W = 0,928, p = 0,034; Varianza constante: Breusch-Pagan BP = 0,881, p = 0,644; Sin multicolinealidad: VIF máximo = 1,77 («wt»); Puntos influyentes: 0 con distancia de Cook > 1; 4 por encima de 4/n

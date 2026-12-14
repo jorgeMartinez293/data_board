@@ -1,0 +1,805 @@
+[
+  {
+    "id": "m01",
+    "csv": "teleferico.csv",
+    "peticion": "necesito saber cuantos dias hubo alguna incidencia Y ademas mas de 10 minutos parado",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 4,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "contar filas con incidents >= 1 y downtime_min > 10"
+  },
+  {
+    "id": "m02",
+    "csv": "escape_room.csv",
+    "peticion": "Hazme un gráfico con cuántos grupos han pasado por cada sala",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "conteo de filas por sala, columna existente"
+  },
+  {
+    "id": "m03",
+    "csv": "trail.csv",
+    "peticion": "Ponme una columna con la edad que tenía cada corredor el día de la carrera, que fue el 18 de octubre de 2026",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        38,
+        50,
+        30,
+        57,
+        25,
+        42,
+        34
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "años cumplidos entre fecha_nac y 2026-10-18"
+  },
+  {
+    "id": "m04",
+    "csv": "herrador.csv",
+    "peticion": "¿Qué herrador del equipo hizo más trabajos este trimestre?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay columna de herrador/empleado"
+  },
+  {
+    "id": "m05",
+    "csv": "vendimia.csv",
+    "peticion": "quiero un grafico con el dinero que me da cada parcela (kilos x precio)",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        11625.0,
+        6472.8,
+        15840.0,
+        null,
+        8806.0,
+        8526.0,
+        0.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "kg uva * €/kg; P4 sin kilos -> null"
+  },
+  {
+    "id": "m06",
+    "csv": "registro_civil.csv",
+    "peticion": "añademe una columna con los dias que tardo en resolverse cada expediente",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        42,
+        null,
+        2,
+        177,
+        50,
+        0,
+        45
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "fecha_resolucion - fecha_entrada en días; sin resolución -> null"
+  },
+  {
+    "id": "m07",
+    "csv": "liga_petanca.csv",
+    "peticion": "¿Cuántos puntos a favor más lleva Los Boliches que La Bocha?",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 17.0,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Puntos a favor de Los Boliches - Puntos a favor de La Bocha"
+  },
+  {
+    "id": "m08",
+    "csv": "observatorio.csv",
+    "peticion": "Agrega una columna con los minutos que estuvimos observando cada objeto",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        55,
+        35,
+        30,
+        30,
+        40,
+        50,
+        10
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "hora_fin - hora_inicio en minutos"
+  },
+  {
+    "id": "m09",
+    "csv": "muestras_suelo.csv",
+    "peticion": "Saca la media de materia orgánica de todas las muestras",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 1.96,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "media de MO % ignorando el vacío de S-104"
+  },
+  {
+    "id": "m10",
+    "csv": "apicultura.csv",
+    "peticion": "¿Cuántas abejas tiene de media cada colmena?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay dato de número de abejas"
+  },
+  {
+    "id": "m11",
+    "csv": "escalada.csv",
+    "peticion": "Haz un gráfico de barras con los metros que he subido en cada vía sumando todos los intentos (largo de la vía por nº de intentos)",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        75.0,
+        210.0,
+        216.0,
+        22.0,
+        0.0,
+        80.0,
+        90.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "longitud_m * intentos"
+  },
+  {
+    "id": "m12",
+    "csv": "restauracion.csv",
+    "peticion": "Pon una columna con la superficie de cada cuadro en metros cuadrados",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        0.585,
+        0.48,
+        1.595,
+        0.7,
+        0.135,
+        2.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Ancho cm * Alto cm / 10000"
+  },
+  {
+    "id": "m13",
+    "csv": "vendimia.csv",
+    "peticion": "compara los kilos de uva que tengo de cada variedad en un grafico de barras",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "suma de kg uva por variedad, columnas existentes"
+  },
+  {
+    "id": "m14",
+    "csv": "escape_room.csv",
+    "peticion": "¿Qué porcentaje de grupos consiguió escapar?",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 66.6666666667,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "filas con escapó = sí / total * 100"
+  },
+  {
+    "id": "m15",
+    "csv": "herrador.csv",
+    "peticion": "Añade una columna que ponga \"lejos\" si el desplazamiento es de más de 30 km y \"cerca\" si no",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        "cerca",
+        "lejos",
+        "cerca",
+        "cerca",
+        "lejos",
+        "lejos"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Km desplazamiento > 30 -> lejos, si no cerca"
+  },
+  {
+    "id": "m16",
+    "csv": "teleferico.csv",
+    "peticion": "Quiero ver en un gráfico cómo va subiendo la recaudación acumulada día a día durante la semana",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        15120.0,
+        31581.0,
+        40903.5,
+        40903.5,
+        53984.1,
+        69897.3,
+        87577.7
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "suma acumulada de revenue_eur"
+  },
+  {
+    "id": "m17",
+    "csv": "restauracion.csv",
+    "peticion": "¿Cuánto vale cada cuadro según la tasación después de restaurarlo?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay datos de tasación"
+  },
+  {
+    "id": "m18",
+    "csv": "muestras_suelo.csv",
+    "peticion": "Calcula en una columna nueva el % de humedad de cada muestra sobre peso seco: (húmedo - seco) / seco x 100",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        17.6470588235,
+        12.3697326688,
+        26.5727226975,
+        22.6600985222,
+        6.3739974673,
+        null
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "(Peso húmedo - Peso seco) / Peso seco * 100; seco = 0 -> null"
+  },
+  {
+    "id": "m19",
+    "csv": "liga_petanca.csv",
+    "peticion": "Ordena los equipos por porcentaje de partidas ganadas, de mayor a menor",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        80.0,
+        60.0,
+        50.0,
+        30.0,
+        70.0,
+        10.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "PG / PJ * 100 por equipo"
+  },
+  {
+    "id": "m20",
+    "csv": "observatorio.csv",
+    "peticion": "cuantos minutos de observacion llevamos en total entre todos los objetos?",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 250,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "suma de (hora_fin - hora_inicio) en minutos"
+  },
+  {
+    "id": "m21",
+    "csv": "registro_civil.csv",
+    "peticion": "Grafico con la tasa total recaudada en cada oficina porfa",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "suma de tasa_eur por oficina"
+  },
+  {
+    "id": "m22",
+    "csv": "trail.csv",
+    "peticion": "¿En qué posición quedó cada corredor en la edición del año pasado?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay datos de otras ediciones"
+  },
+  {
+    "id": "m23",
+    "csv": "apicultura.csv",
+    "peticion": "Mete una columna con los kilos de miel por cuadro, redondeado a 2 decimales",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        1.84,
+        2.21,
+        0.0,
+        1.96,
+        2.3,
+        null,
+        1.96
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "kg_miel / cuadros redondeado a 2; cuadros = 0 -> null"
+  },
+  {
+    "id": "m24",
+    "csv": "escalada.csv",
+    "peticion": "Qué % de las vías tengo encadenadas?",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 57.1428571429,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "filas con encadenada = si / total * 100"
+  },
+  {
+    "id": "m25",
+    "csv": "escape_room.csv",
+    "peticion": "Haz una comparativa en gráfico de lo que duró cada partida en minutos",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        52,
+        60,
+        48,
+        55,
+        60,
+        55
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "hora_salida - hora_entrada en minutos"
+  },
+  {
+    "id": "m26",
+    "csv": "registro_civil.csv",
+    "peticion": "¿Cuál es la edad media de los solicitantes?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay edades ni fechas de nacimiento"
+  },
+  {
+    "id": "m27",
+    "csv": "herrador.csv",
+    "peticion": "Necesito el total de cada factura con IVA del 21%, con dos decimales",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        112.29,
+        123.42,
+        64.37,
+        96.8,
+        123.42,
+        85.18
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Total factura * 1.21 redondeado a 2"
+  },
+  {
+    "id": "m28",
+    "csv": "vendimia.csv",
+    "peticion": "¿cuántos kilos por hectárea sacamos de garnacha en conjunto? (kilos totales entre hectáreas totales)",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 6630.7692307692,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "suma kg uva Garnacha / suma superficie Garnacha"
+  },
+  {
+    "id": "m29",
+    "csv": "teleferico.csv",
+    "peticion": "añade el % que representa cada día sobre el total de pasajeros de la semana, con 1 decimal",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        16.9,
+        18.8,
+        10.6,
+        0.0,
+        15.0,
+        18.3,
+        20.3
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "passengers / suma(passengers) * 100 redondeado a 1"
+  },
+  {
+    "id": "m30",
+    "csv": "liga_petanca.csv",
+    "peticion": "Gráfico de barras con los puntos de clasificación de cada equipo",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "columna Pts existente"
+  },
+  {
+    "id": "m31",
+    "csv": "muestras_suelo.csv",
+    "peticion": "Haz un gráfico que cuente cuántas muestras salen ácidas (pH menor de 6.5), neutras (de 6.5 a 7.5) o básicas (más de 7.5); etiquétalas como ácido, neutro o básico",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        "neutro",
+        "neutro",
+        "ácido",
+        "ácido",
+        "básico",
+        "básico"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "pH < 6.5 ácido, 6.5-7.5 neutro, > 7.5 básico"
+  },
+  {
+    "id": "m32",
+    "csv": "restauracion.csv",
+    "peticion": "Media de horas de trabajo en las obras anteriores a 1700",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 210.0,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "media de Horas trabajo con Año obra < 1700"
+  },
+  {
+    "id": "m33",
+    "csv": "escalada.csv",
+    "peticion": "¿Quién es el escalador del grupo que más vías ha encadenado?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay columna de escalador"
+  },
+  {
+    "id": "m34",
+    "csv": "trail.csv",
+    "peticion": "Añade una columna con el nombre completo en formato \"Apellido, Nombre\" (ej. Ferrer, Lucía)",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        "Ferrer, Lucía",
+        "Saiz, Jorge",
+        "Iglesias, Marta",
+        "Etxeberria, Iñaki",
+        "Domínguez, Sara",
+        "Pastor, Raúl",
+        "Vidal, Elena"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "apellido + ', ' + nombre"
+  },
+  {
+    "id": "m35",
+    "csv": "apicultura.csv",
+    "peticion": "Hazme un ranking de colmenas según la producción total, sumando miel y cera",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        19.6,
+        23.6,
+        0.3,
+        null,
+        29.7,
+        13.2,
+        21.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "kg_miel + kg_cera; C-04 sin cera -> null"
+  },
+  {
+    "id": "m36",
+    "csv": "registro_civil.csv",
+    "peticion": "Cuánto se ha recaudado en tasas en la oficina Centro?",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 116.05,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "suma tasa_eur con oficina = Centro"
+  },
+  {
+    "id": "m37",
+    "csv": "observatorio.csv",
+    "peticion": "Gráfico con la magnitud de cada objeto pero solo las nebulosas",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "filtrar tipo = nebulosa y mostrar magnitud"
+  },
+  {
+    "id": "m38",
+    "csv": "vendimia.csv",
+    "peticion": "Pon una columna con la fecha límite de pago, que son 30 días después de la vendimia de cada parcela",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        "2026-10-08",
+        "2026-10-15",
+        "2026-10-02",
+        "2026-10-10",
+        "2026-10-01",
+        "2026-10-18",
+        "2026-10-03"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "fecha_vendimia + 30 días"
+  },
+  {
+    "id": "m39",
+    "csv": "teleferico.csv",
+    "peticion": "¿Cuánto beneficio neto hicimos la semana restando lo que se gastó de luz?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay datos de gasto eléctrico ni costes"
+  },
+  {
+    "id": "m40",
+    "csv": "herrador.csv",
+    "peticion": "compara por cliente cuanto se cobro solo de herraduras, sin contar el desplazamiento",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        88.0,
+        88.0,
+        50.0,
+        80.0,
+        88.0,
+        50.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Nº herraduras * Precio/herradura por fila"
+  },
+  {
+    "id": "m41",
+    "csv": "trail.csv",
+    "peticion": "tiempo medio en minutos de los que corrieron la de 42 km (sin contar los que no tienen tiempo)",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 324.5,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "media de tiempo (HH:MM -> minutos) con distancia_km = 42"
+  },
+  {
+    "id": "m42",
+    "csv": "liga_petanca.csv",
+    "peticion": "¿Qué jugador ha metido más puntos en toda la liga?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay datos por jugador"
+  },
+  {
+    "id": "m43",
+    "csv": "restauracion.csv",
+    "peticion": "Añade una columna con el lado mayor de cada cuadro en cm (el ancho o el alto, el que sea más grande)",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        90.0,
+        80.0,
+        145.0,
+        100.0,
+        45.0,
+        160.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "max(Ancho cm, Alto cm)"
+  },
+  {
+    "id": "m44",
+    "csv": "muestras_suelo.csv",
+    "peticion": "compárame el pH medio de cada finca",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "media de pH por Finca"
+  },
+  {
+    "id": "m45",
+    "csv": "teleferico.csv",
+    "peticion": "Pon una columna con la diferencia de viajeros respecto al día anterior",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        null,
+        135.0,
+        -605.0,
+        -790.0,
+        1118.0,
+        246.0,
+        147.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "passengers - passengers del día anterior; primera fila null"
+  },
+  {
+    "id": "m46",
+    "csv": "escalada.csv",
+    "peticion": "media de intentos en las vías de la Cara Norte",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 4.0,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "media de intentos con sector = Cara Norte"
+  },
+  {
+    "id": "m47",
+    "csv": "observatorio.csv",
+    "peticion": "¿Qué temperatura media hubo las noches que observamos?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay temperaturas"
+  },
+  {
+    "id": "m48",
+    "csv": "restauracion.csv",
+    "peticion": "Quiero un ranking de las obras por lo que cuesta restaurarlas (horas x tarifa)",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        5400.0,
+        4675.0,
+        10500.0,
+        2200.0,
+        1125.0,
+        18000.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Horas trabajo * Tarifa €/h"
+  },
+  {
+    "id": "m49",
+    "csv": "registro_civil.csv",
+    "peticion": "Añade el mes de entrada de cada expediente escrito en letras, en minúscula (enero, febrero...)",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        "enero",
+        "enero",
+        "enero",
+        "febrero",
+        "febrero",
+        "febrero",
+        "marzo"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "nombre del mes de fecha_entrada en minúsculas"
+  },
+  {
+    "id": "m50",
+    "csv": "apicultura.csv",
+    "peticion": "¿Cuánto dinero suma toda la miel si vendo cada colmena a su precio?",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 1152.625,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "suma de kg_miel * precio_kg (€)"
+  },
+  {
+    "id": "m51",
+    "csv": "trail.csv",
+    "peticion": "barras con el número de corredores en cada distancia",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "conteo de filas por distancia_km"
+  },
+  {
+    "id": "m52",
+    "csv": "escape_room.csv",
+    "peticion": "Ponme el precio final con un 10% de descuento para los grupos de 6 o más personas; los demás pagan lo mismo",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        80.0,
+        97.2,
+        90.0,
+        122.4,
+        66.0,
+        50.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "precio_total * 0.9 si jugadores >= 6, si no precio_total"
+  },
+  {
+    "id": "m53",
+    "csv": "herrador.csv",
+    "peticion": "Qué porcentaje de los trabajos fueron de 4 herraduras?",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 66.6666666667,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "filas con Nº herraduras = 4 / total * 100"
+  },
+  {
+    "id": "m54",
+    "csv": "escalada.csv",
+    "peticion": "marca en una columna si cada vía es más larga que la media de todas: \"por encima\" o \"por debajo\"",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        "por encima",
+        "por encima",
+        "por debajo",
+        "por debajo",
+        "por debajo",
+        "por encima",
+        "por debajo"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "longitud_m > media(longitud_m) -> por encima, si no por debajo"
+  },
+  {
+    "id": "m55",
+    "csv": "trail.csv",
+    "peticion": "Gráfico con el ritmo de cada corredor en minutos por km",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        7.4285714286,
+        6.8571428571,
+        6.7142857143,
+        8.6904761905,
+        5.9523809524,
+        null,
+        7.9285714286
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "minutos de tiempo / distancia_km; sin tiempo -> null"
+  },
+  {
+    "id": "m56",
+    "csv": "apicultura.csv",
+    "peticion": "kilos de miel por apiario en un gráfico",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "suma de kg_miel por apiario"
+  },
+  {
+    "id": "m57",
+    "csv": "registro_civil.csv",
+    "peticion": "cuantos expedientes entraron en febrero?",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 3,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "contar filas con mes de fecha_entrada = 2"
+  },
+  {
+    "id": "m58",
+    "csv": "teleferico.csv",
+    "peticion": "¿Cuántos euros se recaudan de media por pasajero en toda la semana? (recaudación total entre pasajeros totales)",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 11.7743613875,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "suma revenue_eur / suma passengers"
+  },
+  {
+    "id": "m59",
+    "csv": "registro_civil.csv",
+    "peticion": "media de dias que tardan en resolverse los expedientes ya resueltos",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 52.6666666667,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "media de (fecha_resolucion - fecha_entrada) ignorando sin resolver"
+  },
+  {
+    "id": "m60",
+    "csv": "escape_room.csv",
+    "peticion": "¿Cuál es la puntuación media de satisfacción que nos dieron los clientes?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay puntuaciones de satisfacción"
+  }
+]

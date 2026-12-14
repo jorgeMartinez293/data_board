@@ -44,13 +44,14 @@ from .board import LAYOUTS, MAX_ON_BOARD, SIZES, Board
 from .builder import build_payload
 from .cleaning import apply_fixes, is_copy, propose_fixes, write_copy
 from .data import DataError, prepare
+from .historial import Historial
 from .spec import chart_key
 from .llm import LLMCancelled, LLMClient, LLMError
 from .mock import MockLLM
 from .pipeline import WEB_DIR
 from .profile import Dataset, load_dataset, suggestions as static_suggestions
 from .settings import Settings
-from .workspaces import WorkspaceMeta, WorkspaceStore
+from .workspaces import WorkspaceMeta, WorkspaceStore, fingerprint
 
 DATA_TYPES = ("Datos (*.csv;*.tsv;*.txt;*.parquet)", "Todos los ficheros (*.*)")
 DATA_SUFFIXES = {".csv", ".tsv", ".txt", ".parquet"}
@@ -123,6 +124,7 @@ class _Workspace:
     original: Dataset | None = None  # el fichero tal cual llegó (para la vista «Datos» sin limpiar)
     chat: list[dict] = field(default_factory=list)
     lost: list[str] = field(default_factory=list)  # gráficos guardados que ya no se pudieron reconstruir
+    historial: Historial = field(default_factory=Historial)  # pila de gráficos del modo «pestañas»
     loaded: bool = False
 
     @property
@@ -209,14 +211,18 @@ class DashboardApi:
             return _err(type(exc).__name__, str(exc))
         ds = ws.dataset
         ws.board, ws.lost = Board.from_dict(self._store.load_part(ws.id, "board", {}),
-                                            lambda spec: build_payload(spec, prepare(spec, ds.df)))
+                                            lambda spec: build_payload(spec, prepare(spec, ds.df), ds.df))
         ws.chat = self._store.load_part(ws.id, "chat", [])
         _set_history(ws.agent, self._store.load_part(ws.id, "history", []))
+        ws.agent.load_familia(self._store.load_part(ws.id, "familia", {}))
+        ws.agent.load_almacen(self._store.load_part(ws.id, "modelos", {}))
+        ws.historial = Historial.from_list(self._store.load_part(ws.id, "historial", []))
         ws.meta.rows, ws.meta.columns = ds.n_rows, len(ds.columns)
         ws.loaded = True
         return None
 
-    def _save(self, ws: _Workspace | None, parts: tuple[str, ...] = ("board", "chat", "history", "meta")) -> None:
+    def _save(self, ws: _Workspace | None,
+              parts: tuple[str, ...] = ("board", "chat", "history", "familia", "modelos", "historial", "meta")) -> None:
         if ws is None or not ws.loaded:
             return
         with self._io_lock:
@@ -227,6 +233,12 @@ class DashboardApi:
                 self._store.save_part(ws.id, "chat", ws.chat)
             if "history" in parts:
                 self._store.save_part(ws.id, "history", _get_history(ws.agent))
+            if "familia" in parts:
+                self._store.save_part(ws.id, "familia", ws.agent.export_familia())
+            if "modelos" in parts:
+                self._store.save_part(ws.id, "modelos", ws.agent.export_almacen())
+            if "historial" in parts:
+                self._store.save_part(ws.id, "historial", ws.historial.to_list())
             self._store.save_meta(ws.meta)
 
     def _save_index(self) -> None:
@@ -440,6 +452,12 @@ class DashboardApi:
             return _err("No encontrado", f"No hay ningún gráfico {chart_id}.")
         try:
             df = prepare(item.spec, self._dataset.df)
+            if item.spec.analisis is not None:   # test: las columnas que usa, tal cual
+                from .stats.enlace import columnas_usadas
+                df = df.select([c for c in columnas_usadas(item.spec.analisis.peticion) if c in df.columns] or df.columns)
+            if item.spec.modelo is not None:     # modelo: respuesta, predictores y exposición
+                from .modelos.enlace import columnas_usadas as columnas_modelo
+                df = df.select([c for c in columnas_modelo(item.spec.modelo.peticion) if c in df.columns] or df.columns)
         except Exception as exc:  # noqa: BLE001
             return _err("No se pudieron calcular los datos", str(exc))
         t = _table(df.head(CHART_DATA_ROWS))
@@ -569,11 +587,34 @@ class DashboardApi:
             return _err("Falta el dataset", "Abre primero un CSV.")
         if self._sending:
             return _err("Estoy ocupado", "Espera a que termine la respuesta.")
-        self._store.archive_chat(ws.id, ws.chat, _get_history(ws.agent))
+        self._store.archive_chat(ws.id, ws.chat, _get_history(ws.agent),
+                                 {"familia": ws.agent.export_familia(), "modelos": ws.agent.export_almacen(),
+                                  "historial": ws.historial.to_list()})
         ws.chat = []
-        ws.agent.reset()
-        self._save(ws, ("chat", "history", "meta"))
+        ws.agent.reset()   # vacía también la familia de contrastes: la corrección es por conversación
+        ws.historial = Historial()
+        self._save(ws, ("chat", "history", "familia", "modelos", "historial", "meta"))
         return {"ok": True, "chat": []}
+
+    # -- histórico de gráficos (modo «pestañas»)
+    def _datos_en_uso(self, ws: _Workspace) -> tuple[str, list[int]]:
+        """(fichero, [tamaño, mtime_ns]) del CSV con el que se trabaja ahora: así se sabe qué entradas quedaron viejas."""
+        try:
+            return ws.meta.data_file, fingerprint(self._store.data_path(ws.meta))
+        except OSError:
+            return ws.meta.data_file, []
+
+    def _vista_historial(self, ws: _Workspace, ids: list[str] | None = None) -> list[dict]:
+        fichero, huella = self._datos_en_uso(ws)
+        return ws.historial.vista(fichero, huella, ids)
+
+    def get_historial(self) -> dict:
+        """La pila entera (más nuevo primero) con sus payloads, reconstruida del disco sin recalcular nada.
+        ``stale``: el CSV en uso cambió desde que se hizo ese gráfico."""
+        ws = self._ws
+        if ws is None or not ws.loaded:
+            return {"ok": True, "items": []}
+        return {"ok": True, "items": self._vista_historial(ws), "workspace": ws.id}
 
     def get_chat(self) -> dict:
         ws = self._ws
@@ -686,6 +727,7 @@ class DashboardApi:
         self._sending = True
         self._start()
         keep_busy = False  # si hay análisis pendiente seguimos "ocupados" hasta que termine answer()
+        hist_mode = board.layout == "tabs"   # modo histórico: el agente no organiza, solo crea gráficos que se apilan
         user = self._log(ws, "user", text, "message", chart={"id": cited.id, "title": cited.title} if cited else None)
         prompt = text
         if cited:
@@ -694,7 +736,12 @@ class DashboardApi:
             self._acquire_llm()
             try:
                 self._set_phase("plan")
-                reply = ws.agent.ask(prompt, ds, board.summary(), self._set_phase, board.ids())
+                if hist_mode:
+                    reply = ws.agent.ask(prompt, ds, ["MODO HISTÓRICO: los gráficos nuevos se apilan solos; no uses actions."],
+                                         self._set_phase, [])
+                    reply.actions = []
+                else:
+                    reply = ws.agent.ask(prompt, ds, board.summary(), self._set_phase, board.ids())
             except LLMCancelled:
                 entry = self._log(ws, "assistant", "", "plan", cancelled=True)
                 self._save(ws, ("chat", "meta"))
@@ -709,12 +756,12 @@ class DashboardApi:
                 self._set_phase(None)
             if cited:  # la tabla del gráfico citado, primero, para que el análisis hable de ESE gráfico
                 try:
-                    reply.tables.insert(0, table_digest(cited.spec, prepare(cited.spec, ds.df)))
+                    reply.tables.insert(0, table_digest(cited.spec, prepare(cited.spec, ds.df, sample=False), ds.df))
                 except Exception:  # noqa: BLE001
                     pass
                 reply.analyze = True
             notes = board.apply_actions(reply.actions)  # primero lo que ya había en pantalla
-            existing = {chart_key(c.spec): c for c in board.charts}
+            existing = {} if hist_mode else {chart_key(c.spec): c for c in board.charts}
             candidates, shown_now = [], []
             for i, (spec, payload) in enumerate(reply.charts):
                 dup = existing.get(chart_key(spec))
@@ -724,7 +771,27 @@ class DashboardApi:
                 else:
                     candidates.append((i, spec, payload))
             added = []
+            stacked: list[str] = []   # ids del histórico creados en este turno
+            fichero, huella = self._datos_en_uso(ws)
+            if reply.modelo_resultado:   # la vista del modelo (todos sus gráficos) siempre va al histórico
+                entry_h = ws.historial.agregar_modelo(reply.modelo_resultado, fichero, huella)
+                if entry_h is not None:
+                    stacked.append(entry_h["id"])
+                    if hist_mode:
+                        notes.append(f"Añadido al histórico «{entry_h['title']}».")
             for i, spec, payload in candidates:
+                if spec.modelo is not None:   # ya están en la vista del modelo: no se apilan sueltos
+                    entry_h = None
+                    if hist_mode:
+                        continue
+                else:
+                    entry_h = ws.historial.agregar(spec, payload, fichero, huella, reply.resultados.get(chart_key(spec)))
+                if entry_h is not None:
+                    stacked.append(entry_h["id"])
+                if hist_mode:   # solo se apila: el tablero no se toca
+                    notes.append(f"Añadido al histórico «{spec.title or spec.type}»." if entry_h else
+                                 f"«{spec.title or spec.type}» ya estaba arriba del histórico.")
+                    continue
                 item = board.add(spec, payload)
                 panel = reply.panels[i] if i < len(reply.panels) else None
                 if panel in SIZES or panel == "xl":
@@ -732,12 +799,22 @@ class DashboardApi:
                 shown_now.append(item)
                 added.append((item, payload))
                 notes.append(f"Creado «{item.title}».")
-            if len(board.charts) > MAX_ON_BOARD:   # no caben: el modelo elige los 6 principales
+            if not hist_mode and len(board.charts) > MAX_ON_BOARD:   # no caben: el modelo elige los 6 principales
                 notes += self._choose_main(ws, text)
                 added = [(it, p) for it, p in added if board.get(it.id)]
                 shown_now = [it for it in shown_now if board.get(it.id)]
+            pred = next((it for it in shown_now if it.spec.modelo is not None
+                         and it.spec.modelo.grafico in ("prediccion", "prediccion_serie")), None)
+            if pred is not None:
+                # un modelo nuevo: su predicción es la respuesta y manda en el tablero (ancho completo arriba);
+                # lo grande que hubiera antes vuelve al reparto automático para dejarle sitio
+                for c in board.charts:
+                    if c.id != pred.id and c.size in ("w", "l", "g", "f"):
+                        board.set_size(c.id, None)
+                board.set_size(pred.id, "w" if pred.spec.modelo.grafico == "prediccion_serie" else "l")
+                board.move(pred.id, 1)
             # Red de seguridad: en una pregunta, si el modelo no tocó el tablero, destacamos lo que responde.
-            if reply.analyze and shown_now and not reply.actions and not any(reply.panels):
+            elif reply.analyze and shown_now and not reply.actions and not any(reply.panels):
                 top = shown_now[0]
                 if top.size not in ("l", "w"):
                     board.set_size(top.id, "l")
@@ -745,8 +822,6 @@ class DashboardApi:
             new = [{**item.meta(), "payload": payload} for item, payload in added]
             if new:
                 board.show_charts()  # si se estaba viendo la tabla, vuelve a los gráficos
-                if board.layout == "tabs":
-                    board.set_active(new[0]["id"])
             needs_text = reply.analyze or reply.brief     # brief: el modelo redacta una frase corta tras mostrar los gráficos
             self._pending = (ws, text, reply) if needs_text else None
             keep_busy = needs_text
@@ -755,6 +830,7 @@ class DashboardApi:
             self._save(ws)
             return {"ok": True, "message": reply.message, "new": new, "errors": reply.errors, "notes": notes,
                     "analyze": needs_text, "stats": reply.stats(), "board": board.state(), "workspace": ws.id,
+                    "historial": self._vista_historial(ws, stacked) if stacked else [],
                     "user": user, "entry": entry}
         finally:
             if not keep_busy:
@@ -811,9 +887,14 @@ class DashboardApi:
             if plan.brief and ws.chat and ws.chat[-1].get("kind") == "plan":   # una sola burbuja: la frase corta lleva las notas
                 prev = ws.chat.pop()
                 extra = {k: prev[k] for k in ("notes", "errors") if k in prev}
+            # (la verificación va en `out`, no en `plan`: merge() solo suma tiempos y tokens)
+            verif = out.verificacion if out.verificacion and out.verificacion.get("modo") in ("sustituida", "sin_comprobar") else None
+            if verif:
+                extra["verificacion"] = verif   # el chat lo marca: texto sustituido por la conclusión, o cifras sin comprobar
             entry = self._log(ws, "assistant", out.message, "analysis", stats=plan.stats(), **extra)
             self._save(ws, ("chat", "history", "meta"))
-            return {"ok": True, "message": out.message, "stats": plan.stats(), "workspace": ws.id, "entry": entry}
+            return {"ok": True, "message": out.message, "stats": plan.stats(), "workspace": ws.id, "entry": entry,
+                    "verificacion": verif}
         finally:
             self._sending = False
 

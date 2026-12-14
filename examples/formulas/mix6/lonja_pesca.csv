@@ -1,0 +1,9 @@
+barco,fecha,especie,capturas (kg),precio lonja (€/kg),hora salida,hora regreso,tripulantes
+Nuevo Amanecer,2026-06-08,merluza,412.5,8.40,04:30,15:10,6
+Nuevo Amanecer,2026-06-09,merluza,388.0,8.65,04:15,14:50,6
+Virgen del Mar,2026-06-08,sardina,1250.0,1.95,05:00,11:20,4
+Virgen del Mar,2026-06-09,boquerón,980.0,2.70,05:10,11:45,4
+Hermanos Pérez,2026-06-08,pulpo,96.4,11.20,06:00,13:30,3
+Hermanos Pérez,2026-06-09,pulpo,0,11.20,06:00,10:15,3
+Virgen del Mar,2026-06-10,sardina,1410.0,,04:50,10:55,4
+Nuevo Amanecer,2026-06-10,rape,145.2,14.50,04:20,15:40,6

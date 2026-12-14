@@ -1,0 +1,7 @@
+pedido,cliente,kg ropa,precio kg,urgente,fecha_entrega,fecha_recogida
+L-101,Hostal Brisa,12.5,2.40,no,2026-09-01,2026-09-03
+L-102,Sra. Pons,4.0,2.90,si,2026-09-01,2026-09-02
+L-103,Peluquería Ana,8.2,2.40,no,2026-09-02,2026-09-07
+L-104,Gimnasio Fit,15.0,2.20,si,2026-09-03,2026-09-04
+L-105,Sr. Vidal,3.5,2.90,no,2026-09-04,
+L-106,Hostal Brisa,10.0,2.40,si,2026-09-05,2026-09-06

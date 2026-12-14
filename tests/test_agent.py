@@ -57,7 +57,7 @@ def test_schema_pins_columns_as_enums_per_dataset():
     assert props["x"]["enum"] == ["fecha", "region", "producto", "unidades", "importe"]
     assert props["y"]["enum"] == ["unidades", "importe"]  # y solo admite numéricas
     assert props["group"]["enum"] == ["region", "producto"]  # group solo categóricas
-    assert len(str(response_schema(ds))) < 3500  # compacto (incluye acciones y consultas)
+    assert len(str(response_schema(ds))) < 8000  # compacto (incluye acciones, consultas, tests y el bloque modelo con series)
 
 
 def test_to_draft_expands_flat_template():
@@ -105,6 +105,31 @@ def test_client_falls_back_when_server_rejects_schema(fake):
     assert res.mode == 2 and f.requests[-1]["response_format"] == {"type": "json_object"}
     c.chat([{"role": "user", "content": "x"}], {"type": "object"})  # recuerda el modo que funcionó
     assert f.requests[-1]["response_format"] == {"type": "json_object"} and len(f.requests) == 4
+
+
+def test_blank_reply_under_schema_is_cut_and_retried_without_schema_once(fake):
+    # Qwen con el esquema forzado a veces solo escribe saltos de línea hasta agotar max_tokens: se corta en
+    # cuanto se ve y esa petición se repite con json_object (sin olvidar el modo ni el «sin razonamiento»).
+    f = fake([{"__blanco": 500}, {"message": "ok", "charts": []}, {"message": "otra", "charts": []}])
+    c = client(f)
+    res = c.chat([{"role": "user", "content": "x"}], {"type": "object"})
+    assert extract_json(res.content)["message"] == "ok" and res.mode == 2
+    assert f.requests[1]["response_format"] == {"type": "json_object"}
+    assert f.requests[1]["chat_template_kwargs"]["enable_thinking"] is False
+    c.chat([{"role": "user", "content": "x"}], {"type": "object"})
+    assert f.requests[2]["response_format"]["type"] == "json_schema"   # la siguiente vuelve al esquema
+
+
+def test_blank_reply_without_schema_is_a_clear_error(fake):
+    f = fake([{"__blanco": 500}])
+    with pytest.raises(LLMError, match="espacios en blanco"):
+        client(f).chat([{"role": "user", "content": "x"}])
+
+
+def test_error_inside_the_stream_is_shown(fake):
+    f = fake([{"__error": "context size exceeded"}])
+    with pytest.raises(LLMError, match="context size exceeded"):
+        client(f).chat([{"role": "user", "content": "x"}], {"type": "object"})
 
 
 def test_connection_error_is_friendly():
@@ -224,7 +249,7 @@ def test_question_triggers_analysis_with_the_computed_tables(fake):
     out = agent.analyze("¿qué región factura más?", ds, plan, progress=seen.append, on_text=lambda t: None)
     assert out.message.startswith("La región con más importe") and seen == ["analyze", "write"]
     asked = f.requests[1]["messages"][-1]["content"]
-    assert asked.startswith("[ANALISIS]") and "region,importe" in asked and "response_format" not in f.requests[1]
+    assert asked.startswith("[ANALISIS]") and "region | importe" in asked and "response_format" not in f.requests[1]
     # la respuesta queda en el historial para las preguntas siguientes
     assert "Centro" in agent._history[-1]["content"] and agent._history[-2]["content"].startswith("[ANALISIS]")
 
@@ -384,7 +409,7 @@ def test_profile_has_fixed_budget_for_wide_and_huge_csv(tmp_path):
     ds = load_dataset(tmp_path / "ancho.csv")
     txt = profile_text(ds)
     assert len(txt) < 8000 and "columnas más" in txt and len(ds.columns) == 400
-    assert len(system_prompt(ds)) < 12000           # el prompt NO crece con el nº de columnas
+    assert len(system_prompt(ds)) < 20500           # el prompt NO crece con el nº de columnas (tests ~2 KB, modelos ~1,5 KB y estudio ~2,5 KB fijos)
     schema = response_schema(ds)["properties"]["charts"]["items"]["properties"]
     assert schema["x"] == {"type": "string"}        # >150 columnas: sin enum gigante (se valida después)
 

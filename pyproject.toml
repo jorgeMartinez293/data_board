@@ -8,6 +8,9 @@ dependencies = [
     "polars>=1.0",
     "pywebview>=5.0",
     "httpx>=0.29.0",
+    "scipy>=1.15",
+    "statsmodels>=0.14.4",
+    "statsforecast>=2.0",
 ]
 
 [dependency-groups]

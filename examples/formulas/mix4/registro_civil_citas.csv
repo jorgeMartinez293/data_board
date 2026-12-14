@@ -1,0 +1,9 @@
+nº cita,trámite,fecha,hora citación,hora atención,hora salida,ventanilla
+1201,Inscripción nacimiento,2026-05-04,09:00,09:07,09:25,V1
+1202,Certificado matrimonio,2026-05-04,09:15,09:31,09:38,V2
+1203,Fe de vida,2026-05-04,09:30,,,V1
+1204,Expediente matrimonial,2026-05-04,09:45,09:52,10:34,V3
+1205,Inscripción nacimiento,2026-05-05,09:00,08:58,09:20,V2
+1206,Certificado defunción,2026-05-05,09:15,09:40,09:49,V1
+1207,Expediente matrimonial,2026-05-05,09:30,09:33,10:21,V3
+1208,Fe de vida,2026-05-06,09:45,10:02,10:06,V2

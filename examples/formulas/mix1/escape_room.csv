@@ -1,0 +1,7 @@
+sala,grupo,jugadores,fecha,hora_entrada,hora_salida,pistas,precio_total,escapó
+El Faraón,Los Primos,4,2026-10-03,17:00,17:52,2,80,sí
+Laboratorio Z,Team Pizza,6,2026-10-03,18:30,19:30,5,108,no
+El Faraón,Oficina 3B,5,2026-10-04,11:00,11:48,1,90,sí
+Manicomio,Despedida Laura,8,2026-10-04,20:15,21:10,3,136,sí
+Laboratorio Z,Familia Ortega,3,2026-10-05,12:00,13:00,4,66,no
+Manicomio,Los Novatos,2,2026-10-05,16:45,17:40,0,50,sí

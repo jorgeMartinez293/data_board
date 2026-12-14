@@ -1,0 +1,8 @@
+orden,fecha_entrada,fecha_salida,tipo_bici,horas_mano_obra,tarifa_hora,coste_piezas,descuento_pct
+T-01,2026-04-01,2026-04-03,carretera,1.5,28,42.90,0
+T-02,2026-04-01,2026-04-08,eléctrica,3.0,35,189.50,10
+T-03,2026-04-02,2026-04-02,urbana,0.5,28,6.75,0
+T-04,2026-04-04,,montaña,2.25,30,73.30,5
+T-05,2026-04-06,2026-04-09,montaña,1.75,30,0,0
+T-06,2026-04-07,2026-04-14,eléctrica,4.0,35,312.00,15
+T-07,2026-04-08,2026-04-10,urbana,1.0,28,18.40,0

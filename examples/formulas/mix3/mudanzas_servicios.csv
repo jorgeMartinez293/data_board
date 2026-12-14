@@ -1,0 +1,7 @@
+servicio,origen,destino,km,m3,operarios,horas,tarifa €/h·operario
+M1,Valencia,Castellón,74,18,3,6.5,22
+M2,Madrid,Madrid,12,9,2,4,24
+M3,Sevilla,Málaga,206,32,4,11,22
+M4,Bilbao,Santander,100,14,3,7.5,25
+M5,Zaragoza,Huesca,72,,2,5,22
+M6,Murcia,Alicante,85,22,3,8,23

@@ -1,0 +1,10 @@
+## MODELO m13 ARIMA automático (auto.arima)
+modo: auto
+ARIMA automático (auto.arima) · ARIMA(1,1,2)(0,0,2)[12]
+ARIMA elegido automáticamente (algoritmo de auto.arima: diferencias por tests KPSS y estacional, órdenes por AICc).
+574 periodos, uno por mes, periodo estacional 12
+Coeficientes (IC 95 %): ar1: coef = 0,935 [0,925; 0,946], p < 0,001; ma1: coef = −0,914 [−0,996; −0,832], p < 0,001; ma2: coef = 0,17 [0,0885; 0,252], p < 0,001; sma1: coef = −0,26 [−0,342; −0,178], p < 0,001; sma2: coef = −0,24 [−0,322; −0,158], p < 0,001
+AIC = 7645, AICc = 7645, BIC = 7671, σ² = 35 812
+Con datos no vistos (rolling origin, 12 orígenes, 12 pasos): MASE = 0,755 (mejor que el naive estacional), RMSE = 908,8, MAE = 713,1, MAPE = 7,35 %; MASE a 1 paso = 0,239 y a 12 pasos = 1,38.
+Predicción para 2015-05-01: 8363 (IP 95 % [7993; 8734]); para 2016-04-01 (12 periodos): 8397 (IP 95 % [6073; 10 720]).
+Residuos sin autocorrelación: Ljung-Box: Q* = 14,53, df = 19, p = 0,752 (df del modelo = 5, 24 retardos); Residuos normales: Shapiro-Wilk: p = 0,002; las bandas pueden ser poco exactas

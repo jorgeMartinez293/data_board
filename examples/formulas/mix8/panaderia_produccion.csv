@@ -1,0 +1,10 @@
+Producto,Fecha,Horno,Harina (kg),Unidades horneadas,Unidades vendidas,Precio unidad (€),Coste unitario (€)
+Barra rústica,2026-05-04,H1,25,220,205,1.10,0.38
+Hogaza centeno,2026-05-04,H2,18,40,33,4.20,1.60
+Croissant,2026-05-04,H1,6,120,120,1.35,0.52
+Barra rústica,2026-05-05,H1,25,220,190,1.10,0.38
+Hogaza centeno,2026-05-05,H2,18,40,40,4.20,1.60
+Croissant,2026-05-05,H1,6,120,98,1.35,0.52
+Ensaimada,2026-05-05,H2,8,60,,2.10,0.85
+Barra rústica,2026-05-06,H1,22,190,190,1.10,0.38
+Pan de molde,2026-05-06,H2,12,30,0,3.50,1.20

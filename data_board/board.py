@@ -14,7 +14,8 @@ from typing import Any, Callable, Literal
 
 from .spec import ChartSpec
 
-Layout = Literal["grid", "tabs", "data"]  # "data": la tabla del CSV en lugar de los gráficos
+# "tabs": el histórico (pila de gráficos, el más nuevo primero; ver historial.py), no el tablero; "data": la tabla del CSV
+Layout = Literal["grid", "tabs", "data"]
 LAYOUTS = ("grid", "tabs", "data")
 
 # Rejilla FIJA de 6 columnas × 2 filas (3 columnas "visuales" de 2 celdas): como mucho 6 gráficos a la vez y
@@ -272,7 +273,7 @@ class Board:
             elif op == "layout" and a.get("layout") in LAYOUTS:
                 self.set_layout(a["layout"])
                 self.focus = None
-                notes.append("Vista: " + {"grid": "rejilla.", "tabs": "pestañas.", "data": "datos (tabla del CSV)."}[a["layout"]])
+                notes.append("Vista: " + {"grid": "rejilla.", "tabs": "histórico (pila de gráficos).", "data": "datos (tabla del CSV)."}[a["layout"]])
             elif op == "reset":
                 for c in self.charts:
                     c.size, c.sized_at = None, 0
@@ -341,6 +342,16 @@ class Board:
         out = []
         for c in self.charts:
             flags = ", ".join(f for f in (f"tamaño {c.size}" if c.size else "", "fijado" if c.pinned else "", "ampliado" if c.id == self.focus else "") if f)
+            if c.spec.modelo is not None:
+                pet = c.spec.modelo.peticion
+                out.append(f"{c.id} [modelo {pet.get('modelo') or 'auto'} de {pet.get('respuesta')}] {c.title} "
+                           f"({c.spec.modelo.grafico}" + (f"; {flags}" if flags else "") + ")")
+                continue
+            if c.spec.analisis is not None:
+                pet = c.spec.analisis.peticion
+                cols = ",".join(str(pet[k]) for k in ("col", "col2", "grupo") if pet.get(k)) or "-"
+                out.append(f"{c.id} [test {pet.get('test')}] {c.title} ({cols}" + (f"; {flags}" if flags else "") + ")")
+                continue
             out.append(f"{c.id} [{c.spec.type}] {c.title} (x={c.spec.encoding.x}, y={','.join(c.spec.encoding.y) or '-'}"
                        + (f"; {flags}" if flags else "") + ")")
         return out

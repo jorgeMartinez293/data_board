@@ -1,0 +1,66 @@
+/* Tarjeta de cifras y gráficos-tabla de los análisis (etapa 7).
+   Usa los tokens de dashboard.css; los valores tras la coma son para páginas sin ellos (galería). */
+
+.tarjeta { position: absolute; z-index: 3; font: var(--fs-small, 12px)/1.4 var(--font, -apple-system, "Segoe UI", sans-serif);
+  color: var(--text, #efefef); transition: opacity .2s ease; user-select: text; }
+.tarjeta[style*="visibility: hidden"] { opacity: 0; }
+.tj-panel { background: color-mix(in srgb, var(--card, #191919) 88%, transparent); border: 1px solid var(--line-strong, #444);
+  border-radius: 10px; padding: 8px 10px 9px; max-width: 340px; box-shadow: 0 6px 18px rgba(0,0,0,.28);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.tj-h { display: flex; align-items: flex-start; gap: 8px; }
+.tj-t { font-weight: 600; flex: 1; }
+.tj-unpin { display: none; border: 0; background: none; color: var(--muted, #9c9c9c); cursor: pointer; padding: 0 2px; font-size: 14px; line-height: 1; }
+.tj-unpin:hover { color: var(--text, #efefef); }
+.tarjeta.pinned .tj-unpin { display: block; }
+.tj-hip { color: var(--muted, #9c9c9c); margin-top: 1px; }
+.tj-hip > div + div { margin-top: 1px; }
+.tj-lines { margin-top: 4px; font-family: var(--mono, ui-monospace, Menlo, monospace); font-size: var(--fs-meta, 11px); }
+.tj-l { white-space: normal; }
+.tj-sem { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 5px; color: var(--text-2, #cfcfcf); }
+.tj-s { display: inline-flex; align-items: center; gap: 4px; cursor: help; }
+.tj-aviso { margin-top: 4px; color: var(--faint, #6f6f6f); font-size: var(--fs-meta, 11px); }
+.tj-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--faint, #6f6f6f); display: inline-block; }
+.verde > .tj-dot, .tarjeta[data-punto="verde"] .tj-pill .tj-dot { background: var(--ok, #0aac23); }
+.amarillo > .tj-dot, .tarjeta[data-punto="amarillo"] .tj-pill .tj-dot { background: var(--warn, #f2a600); }
+.rojo > .tj-dot, .tarjeta[data-punto="rojo"] .tj-pill .tj-dot { background: var(--err, #eb6263); }
+.no_requerido > .tj-dot { background: transparent; border: 1px solid var(--faint, #6f6f6f); }
+.tarjeta[data-punto="neutro"] .tj-pill .tj-dot { background: var(--accent-hover, #338ced); }
+
+/* estados */
+/* el punto: 14 px de zona activa con un punto de 8 px del color del semáforo */
+.tj-pill { display: none; align-items: center; justify-content: center; width: 14px; height: 14px; padding: 0; border: 0;
+  border-radius: 50%; cursor: pointer; background: transparent; }
+.tj-pill .tj-sym { display: none; }
+.tj-pill .tj-dot { width: 8px; height: 8px; box-shadow: 0 0 0 2px color-mix(in srgb, var(--card, #191919) 70%, transparent);
+  transition: transform .15s ease; }
+.tj-pill:hover .tj-dot { transform: scale(1.35); }
+.tarjeta.full .tj-lines.compact, .tarjeta.compact .tj-lines.full { display: none; }
+.tarjeta.compact .tj-sem, .tarjeta.compact .tj-aviso, .tarjeta.compact .tj-hip { display: none; }
+/* compacta: el resto al pasar el ratón */
+.tarjeta.compact:hover .tj-lines.full, .tarjeta.compact:hover .tj-sem, .tarjeta.compact:hover .tj-hip,
+.tarjeta.compact:hover .tj-aviso { display: block; }
+.tarjeta.compact:hover .tj-sem { display: flex; }
+.tarjeta.compact:hover .tj-lines.compact { display: none; }
+/* pastilla: el panel completo aparece al pasar el ratón, hacia dentro del gráfico desde su esquina */
+.tarjeta.pill { width: 0; height: 0; }
+.tarjeta.pill .tj-pill { display: inline-flex; position: absolute; }
+.tarjeta.pill[data-corner^="t"] .tj-pill { top: 0; } .tarjeta.pill[data-corner^="b"] .tj-pill { bottom: 0; }
+.tarjeta.pill[data-corner$="l"] .tj-pill { left: 0; } .tarjeta.pill[data-corner$="r"] .tj-pill { right: 0; }
+.tarjeta.pill .tj-panel { display: none; position: absolute; width: max-content; max-width: min(340px, 80vw); }
+.tarjeta.pill .tj-lines.compact { display: none; }
+.tarjeta.pill[data-corner^="t"] .tj-panel { top: 0; } .tarjeta.pill[data-corner^="b"] .tj-panel { bottom: 0; }
+.tarjeta.pill[data-corner$="l"] .tj-panel { left: 0; } .tarjeta.pill[data-corner$="r"] .tj-panel { right: 0; }
+/* el panel desplegado vive en <body> mientras está abierto (chart.js openFloat): puede salirse del gráfico */
+.tarjeta.tj-flota { position: fixed; z-index: 1000; width: max-content; max-width: min(340px, calc(100vw - 16px)); opacity: 0; }
+.tarjeta.tj-flota.open { opacity: 1; }
+.tarjeta.tj-flota .tj-panel { display: block; background: color-mix(in srgb, var(--card, #191919) 96%, transparent); }
+
+/* gráficos que son tablas */
+.stats-tabla { position: absolute; inset: 0; overflow: auto; padding: 20px 16px 12px; z-index: 2;
+  font: var(--fs-small, 12px)/1.45 var(--font, sans-serif); color: var(--text, #efefef); }
+.stats-tabla table { border-collapse: collapse; width: 100%; font-family: var(--mono, ui-monospace, monospace); font-size: var(--fs-meta, 11px); }
+.stats-tabla th { color: var(--muted, #9c9c9c); font: 600 var(--fs-meta, 11px)/1.4 var(--font, sans-serif); padding: 4px 8px;
+  border-bottom: 1px solid var(--line-strong, #444); position: sticky; top: 0; background: var(--card, #191919); }
+.stats-tabla td { padding: 3px 8px; border-bottom: 1px solid var(--line, #2c2c2c); }
+.stats-tabla tr.dest td { color: var(--accent-hover, #338ced); font-weight: 600; }
+.stats-tabla .nota { color: var(--muted, #9c9c9c); margin: 8px 0 0; }

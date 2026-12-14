@@ -1,0 +1,9 @@
+ID Barrica,Variedad,Fecha llenado,Fecha trasiego,Volumen (L),Merma (%),Precio/L (€),Roble
+B01,Tempranillo,2024-03-12,2024-09-20,225,3.5,8.40,francés
+B02,Garnacha,2024-03-15,2024-10-02,225,4.1,7.10,americano
+B03,Tempranillo,2024-04-01,,300,2.8,8.40,francés
+B04,Mencía,2024-04-10,2024-11-15,225,0,9.25,francés
+B05,Graciano,2024-05-02,2025-01-08,500,5.2,11.00,húngaro
+B06,Garnacha,2024-05-20,2024-12-01,225,3.9,7.10,americano
+B07,Tempranillo,2024-06-11,2025-02-14,300,,8.40,americano
+B08,Mencía,2024-06-30,2025-01-30,225,4.4,9.25,húngaro

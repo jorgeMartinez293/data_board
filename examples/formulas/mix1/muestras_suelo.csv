@@ -1,0 +1,7 @@
+Sample ID,Finca,pH,MO %,Peso húmedo (g),Peso seco (g),Fecha muestreo,Profundidad cm
+S-101,Valdelobos,6.8,2.4,250.0,212.5,2026-02-10,30
+S-102,Valdelobos,7.2,1.9,248.0,220.7,2026-02-10,30
+S-103,El Pinar,5.9,3.6,251.5,198.7,2026-02-17,20
+S-104,El Pinar,6.1,,249.0,203.0,2026-02-17,20
+S-105,Cañada Real,8.1,0.8,252.0,236.9,2026-03-03,40
+S-106,Cañada Real,7.9,1.1,250.5,0,2026-03-03,40

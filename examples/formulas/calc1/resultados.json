@@ -1,0 +1,1045 @@
+{
+ "aciertos": 52,
+ "total": 55,
+ "casos": [
+  {
+   "id": "k01",
+   "tipo": "calculo",
+   "peticion": "¿Cuánto hemos facturado en total con el IVA del 21 % incluido?",
+   "accion": "calcular",
+   "mensaje": "Se multiplica unidades por precio_unitario en cada fila, se suma todo el conjunto y se aplica un 21% de IVA (multiplicando por 1.21). El resultado es un único número: la facturación total con impuestos incluidos.",
+   "intentos": 1,
+   "segundos": 11.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un total puntual de facturación con IVA del 21% incluido. Se calcula a partir de unidades * precio_unitario, sumando todo y multiplicando por 1.21.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Total facturado con IVA 21%\",\"formula\":\"suma(unidades * precio_unitario) * 1.21\"}],\"explicacion\":\"Se multiplica unidades por precio_unitario en cada fila, se suma todo el conjunto y se aplica un 21% de IVA (multiplicando por 1.21). El resultado es un único número: la facturación total con impuestos incluidos.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma(unidades * precio_unitario) * 1.21",
+     "value": 3290.2925,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k02",
+   "tipo": "calculo",
+   "peticion": "dime el margen global en %, o sea (ingresos - costes) / ingresos x 100, sumando todas las ventas",
+   "accion": "calcular",
+   "mensaje": "Calculo el total de ingresos sumando unidades × precio_unitario, el total de costes sumando unidades × coste_unitario, y aplico la fórmula (ingresos - costes) / ingresos × 100 sobre los totales globales.",
+   "intentos": 1,
+   "segundos": 11.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un único número: el margen global como porcentaje, calculado como (suma(unidades * precio_unitario) - suma(unidades * coste_unitario)) / suma(unidades * precio_unitario) * 100. Se usan las columnas unidades, precio_unitario y coste_unitario.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Margen global %\",\"formula\":\"(suma(unidades * precio_unitario) - suma(unidades * coste_unitario)) / suma(unidades * precio_unitario) * 100\"}],\"explicacion\":\"Calculo el total de ingresos sumando unidades × precio_unitario, el total de costes sumando unidades × coste_unitario, y aplico la fórmula (ingresos - costes) / ingresos × 100 sobre los totales globales.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "(suma(unidades * precio_unitario) - suma(unidades * coste_unitario)) / suma(unidades * precio_unitario) * 100",
+     "value": 42.28923416383194,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k03",
+   "tipo": "calculo",
+   "peticion": "cuántas unidades vendimos de electrónica?",
+   "accion": "calcular",
+   "mensaje": "Se suma la columna 'unidades' solo en las filas donde 'categoria' es 'Electrónica'.",
+   "intentos": 1,
+   "segundos": 9.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un número puntual: el total de unidades vendidas donde la categoría es Electrónica. Se usa la columna 'unidades' filtrando por 'categoria'.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Unidades de Electrónica\",\"formula\":\"suma_si(unidades, categoria = \\\"Electrónica\\\")\"}],\"explicacion\":\"Se suma la columna 'unidades' solo en las filas donde 'categoria' es 'Electrónica'.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma_si(unidades, categoria = \"Electrónica\")",
+     "value": 43,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k04",
+   "tipo": "calculo",
+   "peticion": "¿Cuánto más caro es de media el precio unitario en Electrónica que en Hogar? (media de Electrónica menos media de Hogar)",
+   "accion": "calcular",
+   "mensaje": "Calculo la media del precio_unitario para cada categoría y la diferencia entre ambas da la respuesta.",
+   "intentos": 1,
+   "segundos": 10.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la diferencia entre la media de precio_unitario en Electrónica y la media de precio_unitario en Hogar. Son dos números concretos para responder una comparación puntual.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Media precio unitario Electrónica\",\"formula\":\"media_si(precio_unitario, categoria = \\\"Electrónica\\\")\"},{\"nombre\":\"Media precio unitario Hogar\",\"formula\":\"media_si(precio_unitario, categoria = \\\"Hogar\\\")\"}],\"explicacion\":\"Calculo la media del precio_unitario para cada categoría y la diferencia entre ambas da la respuesta.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media_si(precio_unitario, categoria = \"Electrónica\")",
+     "value": 68.1,
+     "problems": []
+    },
+    {
+     "formula": "media_si(precio_unitario, categoria = \"Hogar\")",
+     "value": 47.285000000000004,
+     "problems": []
+    }
+   ],
+   "ok": false,
+   "fallo": "sale [68.1, 47.285000000000004], se esperaba 20.81499999999999"
+  },
+  {
+   "id": "k05",
+   "tipo": "calculo",
+   "peticion": "Salario anual medio de la gente de IT",
+   "accion": "calcular",
+   "mensaje": "Se calcula la media del salario anual solo para las filas donde el departamento es IT.",
+   "intentos": 1,
+   "segundos": 9.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un único número: la media del salario anual de los empleados del departamento IT. Se usa la columna [Salario anual] filtrando por Departamento = 'IT'.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Salario medio IT\",\"formula\":\"media_si([Salario anual], Departamento = \\\"IT\\\")\"}],\"explicacion\":\"Se calcula la media del salario anual solo para las filas donde el departamento es IT.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media_si([Salario anual], Departamento = \"IT\")",
+     "value": 43100.0,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k06",
+   "tipo": "calculo",
+   "peticion": "¿a cuántos empleados les falta el bonus (la celda está vacía)?",
+   "accion": "calcular",
+   "mensaje": "",
+   "intentos": 1,
+   "segundos": 8.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un número puntual: cuántos empleados tienen la columna Bonus vacía. Se usa contar_si(vacio(Bonus)) sobre la columna Bonus.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Empleados sin bonus\",\"formula\":\"contar_si(vacio(Bonus))\"}],\"explicacion\":\"\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "contar_si(vacio(Bonus))",
+     "value": 2,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k07",
+   "tipo": "calculo",
+   "peticion": "bonus medio? solo de los que lo tienen rellenado",
+   "accion": "calcular",
+   "mensaje": "Se calcula la media de Bonus considerando solo las filas donde el valor está rellenado (no vacío).",
+   "intentos": 1,
+   "segundos": 9.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la media de la columna Bonus, excluyendo los valores vacíos. Se usa la función media_si sobre Bonus con condición de que no esté vacío.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Bonus medio (con dato)\",\"formula\":\"media_si(Bonus, no(vacio(Bonus)))\"}],\"explicacion\":\"Se calcula la media de Bonus considerando solo las filas donde el valor está rellenado (no vacío).\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media_si(Bonus, no(vacio(Bonus)))",
+     "value": 1833.3333333333333,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k08",
+   "tipo": "calculo",
+   "peticion": "Qué porcentaje de la plantilla cobra más de 32.000 € al año? (de 0 a 100)",
+   "accion": "calcular",
+   "mensaje": "Se cuenta cuántas filas tienen [Salario anual] mayor que 32000 y se divide entre el total de empleados, multiplicando por 100 para obtener el porcentaje en escala 0-100.",
+   "intentos": 1,
+   "segundos": 11.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un único porcentaje: cuántos empleados tienen [Salario anual] > 32000 respecto al total de filas. Se calcula con contar_si y contar sobre la columna [Salario anual].\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"% plantilla > 32000€\",\"formula\":\"contar_si([Salario anual] > 32000) / contar() * 100\"}],\"explicacion\":\"Se cuenta cuántas filas tienen [Salario anual] mayor que 32000 y se divide entre el total de empleados, multiplicando por 100 para obtener el porcentaje en escala 0-100.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "contar_si([Salario anual] > 32000) / contar() * 100",
+     "value": 62.5,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k09",
+   "tipo": "calculo",
+   "peticion": "¿Cuántos días de media han pasado desde la fecha de alta de cada empleado hasta el 31 de diciembre de 2026?",
+   "accion": "calcular",
+   "mensaje": "Se calcula la media de los días transcurridos entre la fecha de alta de cada empleado y el 31 de diciembre de 2026.",
+   "intentos": 1,
+   "segundos": 11.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un único número: la media de días entre [Fecha alta] y una fecha fija (2026-12-31). Se usa dias_entre([Fecha alta], \\\"2026-12-31\\\") y luego su media.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Media de días desde el alta hasta 2026-12-31\",\"formula\":\"media(dias_entre([Fecha alta], \\\"2026-12-31\\\"))\"}],\"explicacion\":\"Se calcula la media de los días transcurridos entre la fecha de alta de cada empleado y el 31 de diciembre de 2026.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media(dias_entre([Fecha alta], \"2026-12-31\"))",
+     "value": 2375.625,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k10",
+   "tipo": "calculo",
+   "peticion": "valor total del stock (cantidad x coste unitario, todo sumado)",
+   "accion": "calcular",
+   "mensaje": "Se multiplica la cantidad en stock (qty_on_hand) por el coste unitario (unit_cost) fila a fila y se suman todos los resultados para obtener el valor total del inventario.",
+   "intentos": 1,
+   "segundos": 10.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el valor total del stock, que es la suma de qty_on_hand * unit_cost para todas las filas. Es un único número agregado.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Valor total del stock\",\"formula\":\"suma(qty_on_hand * unit_cost)\"}],\"explicacion\":\"Se multiplica la cantidad en stock (qty_on_hand) por el coste unitario (unit_cost) fila a fila y se suman todos los resultados para obtener el valor total del inventario.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma(qty_on_hand * unit_cost)",
+     "value": 1100.3,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k11",
+   "tipo": "calculo",
+   "peticion": "¿Cuántos artículos tienen menos existencias que su nivel de reposición?",
+   "accion": "calcular",
+   "mensaje": "Cuento las filas donde la cantidad en stock (qty_on_hand) es menor que el nivel de reposición (reorder_level).",
+   "intentos": 1,
+   "segundos": 10.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un único número: cuántas filas cumplen que qty_on_hand < reorder_level. Es un recuento puntual con una condición sobre dos columnas existentes.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Artículos bajo nivel de reposición\",\"formula\":\"contar_si(qty_on_hand < reorder_level)\"}],\"explicacion\":\"Cuento las filas donde la cantidad en stock (qty_on_hand) es menor que el nivel de reposición (reorder_level).\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "contar_si(qty_on_hand < reorder_level)",
+     "value": 3,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k12",
+   "tipo": "calculo",
+   "peticion": "Cuánto vale el stock del almacén de Madrid",
+   "accion": "calcular",
+   "mensaje": "Se multiplica qty_on_hand por unit_cost para cada fila de Madrid y se suman los resultados para obtener el valor total del stock en ese almacén.",
+   "intentos": 1,
+   "segundos": 10.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el valor total del stock en Madrid, que se calcula como qty_on_hand * unit_cost filtrando por warehouse = 'Madrid'. Es un único número agregado.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Valor stock Madrid\",\"formula\":\"suma_si(qty_on_hand * unit_cost, warehouse = \\\"Madrid\\\")\"}],\"explicacion\":\"Se multiplica qty_on_hand por unit_cost para cada fila de Madrid y se suman los resultados para obtener el valor total del stock en ese almacén.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma_si(qty_on_hand * unit_cost, warehouse = \"Madrid\")",
+     "value": 442.8,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k13",
+   "tipo": "calculo",
+   "peticion": "¿cuál es el mayor valor de stock de una sola referencia? (cantidad por coste)",
+   "accion": "calcular",
+   "mensaje": "Se calcula el máximo de qty_on_hand * unit_cost entre todas las filas, lo que da el mayor valor de stock de una sola referencia.",
+   "intentos": 1,
+   "segundos": 10.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el mayor valor de stock individual, que es qty_on_hand * unit_cost por fila. La respuesta es un único número (el máximo de esa operación), por lo que se usa 'calcular' con maximo(qty_on_hand * unit_cost).\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Mayor valor de stock\",\"formula\":\"maximo(qty_on_hand * unit_cost)\"}],\"explicacion\":\"Se calcula el máximo de qty_on_hand * unit_cost entre todas las filas, lo que da el mayor valor de stock de una sola referencia.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "maximo(qty_on_hand * unit_cost)",
+     "value": 331.8,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k14",
+   "tipo": "calculo",
+   "peticion": "A cuánto nos ha salido el kWh de media? Ponderado por consumo, es decir, coste total entre kWh totales",
+   "accion": "calcular",
+   "mensaje": "Se calcula dividiendo la suma de toda la columna [coste €] entre la suma de toda la columna kWh, lo que da el precio medio por kWh ponderado por consumo.",
+   "intentos": 1,
+   "segundos": 10.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el coste medio por kWh ponderado, es decir, la suma total de coste € dividida entre la suma total de kWh. Es un único valor numérico para todo el dataset.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Coste medio por kWh (ponderado)\",\"formula\":\"suma([coste €]) / suma(kWh)\"}],\"explicacion\":\"Se calcula dividiendo la suma de toda la columna [coste €] entre la suma de toda la columna kWh, lo que da el precio medio por kWh ponderado por consumo.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma([coste €]) / suma(kWh)",
+     "value": 0.17942956926658907,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k15",
+   "tipo": "calculo",
+   "peticion": "¿Cuántos kWh por metro cuadrado gastó la Sede en todo el trimestre? (kWh totales de la Sede entre su superficie)",
+   "accion": "calcular",
+   "mensaje": "Se suman todos los kWh del edificio Sede y se dividen entre su superficie en m2 (que es el mismo valor en todas sus filas).",
+   "intentos": 1,
+   "segundos": 11.2,
+   "raw": [
+    "{\"razonamiento\":\"Pide un cálculo puntual: los kWh totales de la Sede divididos entre su superficie m2. Se usa la columna kWh filtrando por edificio = 'Sede' y la columna [superficie m2] (que es constante para ese edificio).\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"kWh/m2 Sede\",\"formula\":\"suma_si(kWh, edificio = \\\"Sede\\\") / maximo(si(edificio = \\\"Sede\\\", [superficie m2], nulo))\"}],\"explicacion\":\"Se suman todos los kWh del edificio Sede y se dividen entre su superficie en m2 (que es el mismo valor en todas sus filas).\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma_si(kWh, edificio = \"Sede\") / maximo(si(edificio = \"Sede\", [superficie m2], nulo))",
+     "value": 21.083333333333332,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k16",
+   "tipo": "calculo",
+   "peticion": "media de ocupantes por registro, sin contar los que no tienen el dato",
+   "accion": "calcular",
+   "mensaje": "Se calcula la media de la columna 'ocupantes' considerando solo las filas donde el valor no está vacío.",
+   "intentos": 1,
+   "segundos": 9.8,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un único número: la media de ocupantes excluyendo los registros sin dato. Se usa la columna 'ocupantes' con media_si para ignorar los vacíos.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"media ocupantes (sin vacíos)\",\"formula\":\"media_si(ocupantes, no vacio(ocupantes))\"}],\"explicacion\":\"Se calcula la media de la columna 'ocupantes' considerando solo las filas donde el valor no está vacío.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media_si(ocupantes, no vacio(ocupantes))",
+     "value": 61.5,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k17",
+   "tipo": "calculo",
+   "peticion": "% de pedidos cancelados (0-100)",
+   "accion": "calcular",
+   "mensaje": "Se calcula dividiendo los pedidos cuyo estado es 'cancelado' entre el total de filas y multiplicando por 100 para obtener el porcentaje en escala 0-100.",
+   "intentos": 1,
+   "segundos": 10.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un único porcentaje: el número de pedidos con estado 'cancelado' sobre el total de pedidos. Se usa la columna estado para filtrar y contar.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"% cancelados\",\"formula\":\"contar_si(estado = \\\"cancelado\\\") / contar() * 100\"}],\"explicacion\":\"Se calcula dividiendo los pedidos cuyo estado es 'cancelado' entre el total de filas y multiplicando por 100 para obtener el porcentaje en escala 0-100.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "contar_si(estado = \"cancelado\") / contar() * 100",
+     "value": 20.0,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k18",
+   "tipo": "calculo",
+   "peticion": "¿Cuántos días tardan de media en entregarse los pedidos? Solo los que tienen fecha de entrega",
+   "accion": "calcular",
+   "mensaje": "Se calcula la media de los días transcurridos entre la fecha del pedido y la fecha de entrega, considerando únicamente las filas donde fecha_entrega tiene valor (los pedidos cancelados sin entrega quedan excluidos).",
+   "intentos": 1,
+   "segundos": 11.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un número puntual: la media de días entre fecha_pedido y fecha_entrega, filtrando solo los pedidos con fecha de entrega no vacía. Se usa una fórmula agregada (media_si) sobre dias_entre(fecha_pedido, fecha_entrega) con la condición de que fecha_entrega no esté vacía.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Media días de entrega\",\"formula\":\"media_si(dias_entre(fecha_pedido, fecha_entrega), no(vacio(fecha_entrega)))\"}],\"explicacion\":\"Se calcula la media de los días transcurridos entre la fecha del pedido y la fecha de entrega, considerando únicamente las filas donde fecha_entrega tiene valor (los pedidos cancelados sin entrega quedan excluidos).\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media_si(dias_entre(fecha_pedido, fecha_entrega), no(vacio(fecha_entrega)))",
+     "value": 3.857142857142857,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k19",
+   "tipo": "calculo",
+   "peticion": "Total de los pedidos entregados sumando importe + gastos de envío",
+   "accion": "calcular",
+   "mensaje": "Se suma importe + gastos_envio filtrando únicamente las filas donde estado es \"entregado\".",
+   "intentos": 1,
+   "segundos": 9.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un total puntual: la suma de importe + gastos_envio solo para los pedidos con estado = entregado. Es un único número agregado.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Total entregados (importe + envío)\",\"formula\":\"suma_si(importe + gastos_envio, estado = \\\"entregado\\\")\"}],\"explicacion\":\"Se suma importe + gastos_envio filtrando únicamente las filas donde estado es \\\"entregado\\\".\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma_si(importe + gastos_envio, estado = \"entregado\")",
+     "value": 544.4000000000001,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k20",
+   "tipo": "calculo",
+   "peticion": "cuantos pedidos web hay con envío gratis (gastos de envío 0)?",
+   "accion": "calcular",
+   "mensaje": "Se cuenta el número de filas donde el canal es 'web' y los gastos de envío son 0, usando el operador lógico 'y' directamente entre las condiciones.",
+   "intentos": 2,
+   "segundos": 15.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un número concreto: cuántos pedidos cumplen canal = 'web' y gastos_envio = 0. Es un recuento puntual, no una columna nueva.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Pedidos web con envío gratis\",\"formula\":\"contar_si(y(canal = \\\"web\\\", gastos_envio = 0))\"}],\"explicacion\":\"Se cuenta el número de filas donde el canal es 'web' y los gastos de envío son 0.\"}",
+    "{\"razonamiento\":\"El usuario pide un número concreto: cuántos pedidos cumplen canal = 'web' y gastos_envio = 0. En el lenguaje de fórmulas no existe la función 'y', se usa el operador lógico 'y / o / no' directamente entre condiciones.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Pedidos web con envío gratis\",\"formula\":\"contar_si(canal = \\\"web\\\" y gastos_envio = 0)\"}],\"explicacion\":\"Se cuenta el número de filas donde el canal es 'web' y los gastos de envío son 0, usando el operador lógico 'y' directamente entre las condiciones.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "contar_si(canal = \"web\" y gastos_envio = 0)",
+     "value": 1,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k21",
+   "tipo": "calculo",
+   "peticion": "Si la nota final es 60 % examen y 40 % prácticas, ¿cuál es la nota final media? No cuentes a quien le falte alguna nota",
+   "accion": "calcular",
+   "mensaje": "Se calcula la nota ponderada (60% examen + 40% prácticas) solo para las filas que tienen ambas notas, y se saca la media de esa expresión.",
+   "intentos": 1,
+   "segundos": 12.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un único número: la nota final media, donde cada fila tiene nota_final = 0.6*[Nota Examen] + 0.4*[Nota Prácticas], excluyendo filas con alguna nota faltante. Se calcula como media_si de la expresión ponderada filtrando filas sin nulos en ambas notas.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Nota final media\",\"formula\":\"media_si(0.6 * [Nota Examen] + 0.4 * [Nota Prácticas], no(vacio([Nota Examen])) y no(vacio([Nota Prácticas])))\"}],\"explicacion\":\"Se calcula la nota ponderada (60% examen + 40% prácticas) solo para las filas que tienen ambas notas, y se saca la media de esa expresión.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media_si(0.6 * [Nota Examen] + 0.4 * [Nota Prácticas], no(vacio([Nota Examen])) y no(vacio([Nota Prácticas])))",
+     "value": 6.128571428571428,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k22",
+   "tipo": "calculo",
+   "peticion": "media de la nota de examen ponderada por créditos",
+   "accion": "calcular",
+   "mensaje": "La media ponderada se obtiene multiplicando la nota de examen de cada alumno por sus créditos, sumando todos esos productos y dividiendo entre la suma total de créditos.",
+   "intentos": 1,
+   "segundos": 10.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un único número: la media ponderada de Nota Examen por créditos. Se calcula como suma(Nota Examen * créditos) / suma(créditos).\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Media ponderada Nota Examen\",\"formula\":\"suma([Nota Examen] * créditos) / suma(créditos)\"}],\"explicacion\":\"La media ponderada se obtiene multiplicando la nota de examen de cada alumno por sus créditos, sumando todos esos productos y dividiendo entre la suma total de créditos.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma([Nota Examen] * créditos) / suma(créditos)",
+     "value": 5.548,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k23",
+   "tipo": "calculo",
+   "peticion": "¿Qué porcentaje aprobó el examen (5 o más)? En escala 0-100",
+   "accion": "calcular",
+   "mensaje": "Se calcula el porcentaje de alumnos con Nota Examen mayor o igual a 5 dividiendo las filas que cumplen esa condición entre el total de filas y multiplicando por 100.",
+   "intentos": 1,
+   "segundos": 10.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un porcentaje puntual de filas con Nota Examen >= 5 sobre el total. Se usa la columna [Nota Examen] para contar las que cumplen y dividir entre el total.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"% aprobados examen\",\"formula\":\"contar_si([Nota Examen] >= 5) / contar() * 100\"}],\"explicacion\":\"Se calcula el porcentaje de alumnos con Nota Examen mayor o igual a 5 dividiendo las filas que cumplen esa condición entre el total de filas y multiplicando por 100.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "contar_si([Nota Examen] >= 5) / contar() * 100",
+     "value": 62.5,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k24",
+   "tipo": "calculo",
+   "peticion": "Asistencia media del grupo B",
+   "accion": "calcular",
+   "mensaje": "Se calcula la media de Asistencia % solo para las filas donde el grupo es B.",
+   "intentos": 1,
+   "segundos": 9.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un único valor numérico: la media de Asistencia % filtrando solo las filas donde grupo = B. No se necesita una columna nueva, es un cálculo puntual.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Asistencia media grupo B\",\"formula\":\"media_si([Asistencia %], grupo = \\\"B\\\")\"}],\"explicacion\":\"Se calcula la media de Asistencia % solo para las filas donde el grupo es B.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media_si([Asistencia %], grupo = \"B\")",
+     "value": 73.33333333333333,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k25",
+   "tipo": "calculo",
+   "peticion": "cuántos alumnos han aprobado el examen (>=5) y además tienen más de un 85 % de asistencia?",
+   "accion": "calcular",
+   "mensaje": "Cuento las filas donde la Nota Examen es mayor o igual a 5 y la Asistencia % es estrictamente mayor que 85.",
+   "intentos": 1,
+   "segundos": 10.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un número concreto: cuántos alumnos cumplen simultáneamente Nota Examen >= 5 y Asistencia % > 85. Es un recuento puntual sobre todo el CSV, no una columna nueva.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Aprobados con buena asistencia\",\"formula\":\"contar_si([Nota Examen] >= 5 y [Asistencia %] > 85)\"}],\"explicacion\":\"Cuento las filas donde la Nota Examen es mayor o igual a 5 y la Asistencia % es estrictamente mayor que 85.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "contar_si([Nota Examen] >= 5 y [Asistencia %] > 85)",
+     "value": 4,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k26",
+   "tipo": "calculo",
+   "peticion": "Consumo medio en litros/100 km de los vehículos que no son eléctricos (media de lo que gasta cada vehículo)",
+   "accion": "calcular",
+   "mensaje": "Se calcula el consumo en l/100 km de cada vehículo como litros_combustible / km_recorridos * 100 y se hace la media solo para las filas cuyo tipo no sea 'eléctrico'. Si en el CSV no hay ningún vehículo eléctrico, el resultado coincidirá con la media general.",
+   "intentos": 1,
+   "segundos": 15.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el consumo medio en litros/100 km por vehículo (litros_combustible / km_recorridos * 100) y luego la media de ese valor para los que no son eléctricos. El CSV no tiene una columna 'tipo' con valores como 'eléctrico', pero sí tiene 'tipo' (furgoneta, turismo, camión...). Ninguna fila parece ser eléctrica según las primeras filas, pero el usuario menciona 'no eléctricos' como filtro. La medida consumo por vehículo se calcula con litros_combustible y km_recorridos, que ya existen.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Consumo medio (l/100km) no eléctricos\",\"formula\":\"media_si(litros_combustible / km_recorridos * 100, tipo != \\\"eléctrico\\\")\"}],\"explicacion\":\"Se calcula el consumo en l/100 km de cada vehículo como litros_combustible / km_recorridos * 100 y se hace la media solo para las filas cuyo tipo no sea 'eléctrico'. Si en el CSV no hay ningún vehículo eléctrico, el resultado coincidirá con la media general.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media_si(litros_combustible / km_recorridos * 100, tipo != \"eléctrico\")",
+     "value": 15.023584439084702,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k27",
+   "tipo": "calculo",
+   "peticion": "¿Cuánto nos cuesta el mantenimiento por km en toda la flota? Coste total entre km totales",
+   "accion": "calcular",
+   "mensaje": "Se calcula sumando todo el coste de mantenimiento y dividiéndolo entre la suma total de kilómetros recorridos de toda la flota.",
+   "intentos": 1,
+   "segundos": 10.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un cálculo puntual: coste total de mantenimiento dividido entre los km totales recorridos por toda la flota. Se usan las columnas coste_mant y km_recorridos.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Coste mantenimiento por km (toda la flota)\",\"formula\":\"suma(coste_mant) / suma(km_recorridos)\"}],\"explicacion\":\"Se calcula sumando todo el coste de mantenimiento y dividiéndolo entre la suma total de kilómetros recorridos de toda la flota.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma(coste_mant) / suma(km_recorridos)",
+     "value": 0.047223145992683735,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k28",
+   "tipo": "calculo",
+   "peticion": "km totales que han hecho las furgonetas",
+   "accion": "calcular",
+   "mensaje": "Se suma la columna km_recorridos solo en las filas donde el tipo es 'furgoneta'.",
+   "intentos": 1,
+   "segundos": 9.8,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el total de km recorridos por las furgonetas, es decir una suma filtrada por tipo = 'furgoneta' sobre la columna km_recorridos.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"km totales furgonetas\",\"formula\":\"suma_si(km_recorridos, tipo = \\\"furgoneta\\\")\"}],\"explicacion\":\"Se suma la columna km_recorridos solo en las filas donde el tipo es 'furgoneta'.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma_si(km_recorridos, tipo = \"furgoneta\")",
+     "value": 44050,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k29",
+   "tipo": "calculo",
+   "peticion": "cuántos vehículos no tienen apuntada la fecha de revisión?",
+   "accion": "calcular",
+   "mensaje": "Se cuenta el número de filas donde la columna fecha_revision está vacía.",
+   "intentos": 1,
+   "segundos": 9.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un número concreto: cuántas filas tienen la columna fecha_revision vacía. Es un conteo puntual sobre una columna existente.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Vehículos sin fecha de revisión\",\"formula\":\"contar_si(vacio(fecha_revision))\"}],\"explicacion\":\"Se cuenta el número de filas donde la columna fecha_revision está vacía.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "contar_si(vacio(fecha_revision))",
+     "value": 1,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k30",
+   "tipo": "calculo",
+   "peticion": "Suma de la desviación de todos los proyectos (gasto real menos presupuesto)",
+   "accion": "calcular",
+   "mensaje": "Se resta el total de presupuestos al total de gastos reales. Un resultado positivo indica que, en conjunto, los proyectos han gastado más de lo presupuestado.",
+   "intentos": 1,
+   "segundos": 10.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un único número: la suma de (Gasto real - Presupuesto) para todos los proyectos. Se calcula con las columnas [Gasto real] y Presupuesto.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Suma desviación total\",\"formula\":\"suma([Gasto real]) - suma(Presupuesto)\"}],\"explicacion\":\"Se resta el total de presupuestos al total de gastos reales. Un resultado positivo indica que, en conjunto, los proyectos han gastado más de lo presupuestado.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma([Gasto real]) - suma(Presupuesto)",
+     "value": -14850,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k31",
+   "tipo": "calculo",
+   "peticion": "¿cuántos proyectos se han pasado de presupuesto?",
+   "accion": "calcular",
+   "mensaje": "Se cuentan las filas donde el Gasto real supera el Presupuesto.",
+   "intentos": 1,
+   "segundos": 9.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un número concreto: cuántos proyectos tienen Gasto real mayor que Presupuesto. Se compara la columna [Gasto real] con Presupuesto fila a fila y se cuenta.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Proyectos sobre presupuesto\",\"formula\":\"contar_si([Gasto real] > Presupuesto)\"}],\"explicacion\":\"Se cuentan las filas donde el Gasto real supera el Presupuesto.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "contar_si([Gasto real] > Presupuesto)",
+     "value": 2,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k32",
+   "tipo": "calculo",
+   "peticion": "Duración media en días de los proyectos cerrados, de fecha de inicio a fecha de fin",
+   "accion": "calcular",
+   "mensaje": "Se calcula la media de dias_entre([Fecha inicio], [Fecha fin]) filtrando solo las filas donde Estado es 'Cerrado'.",
+   "intentos": 1,
+   "segundos": 11.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la duración media en días de los proyectos con Estado = 'Cerrado', calculada como dias_entre([Fecha inicio], [Fecha fin]). Es un único número agregado sobre un subconjunto filtrado.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Duración media (días) proyectos cerrados\",\"formula\":\"media_si(dias_entre([Fecha inicio], [Fecha fin]), Estado = \\\"Cerrado\\\")\"}],\"explicacion\":\"Se calcula la media de dias_entre([Fecha inicio], [Fecha fin]) filtrando solo las filas donde Estado es 'Cerrado'.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media_si(dias_entre([Fecha inicio], [Fecha fin]), Estado = \"Cerrado\")",
+     "value": 97.5,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k33",
+   "tipo": "calculo",
+   "peticion": "qué % del presupuesto total llevamos gastado? (gasto real total / presupuesto total x 100)",
+   "accion": "calcular",
+   "mensaje": "Se calcula sumando toda la columna [Gasto real], dividiéndola entre la suma de Presupuesto y multiplicando por 100 para obtener el porcentaje.",
+   "intentos": 1,
+   "segundos": 10.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un único porcentaje: la suma de [Gasto real] dividida entre la suma de Presupuesto multiplicada por 100. Es un cálculo puntual, no una columna nueva.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"% del presupuesto gastado\",\"formula\":\"suma([Gasto real]) / suma(Presupuesto) * 100\"}],\"explicacion\":\"Se calcula sumando toda la columna [Gasto real], dividiéndola entre la suma de Presupuesto y multiplicando por 100 para obtener el porcentaje.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma([Gasto real]) / suma(Presupuesto) * 100",
+     "value": 90.3883495145631,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k34",
+   "tipo": "calculo",
+   "peticion": "¿Cuánto hemos cobrado de verdad? Suma de tarifas de las citas pagadas",
+   "accion": "calcular",
+   "mensaje": "Se suma la columna tarifa únicamente en las filas donde pagado es 'si', obteniendo el total realmente cobrado.",
+   "intentos": 1,
+   "segundos": 9.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un total puntual: la suma de tarifas solo para las filas donde pagado = 'si'. Se usa la columna tarifa filtrada por la condición sobre pagado.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Total cobrado\",\"formula\":\"suma_si(tarifa, pagado = \\\"si\\\")\"}],\"explicacion\":\"Se suma la columna tarifa únicamente en las filas donde pagado es 'si', obteniendo el total realmente cobrado.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma_si(tarifa, pagado = \"si\")",
+     "value": 275,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k35",
+   "tipo": "calculo",
+   "peticion": "duración media de las citas de fisio",
+   "accion": "calcular",
+   "mensaje": "Se calcula la media de duracion_min solo para las filas donde especialidad es 'Fisioterapia'.",
+   "intentos": 1,
+   "segundos": 9.9,
+   "raw": [
+    "{\"razonamiento\":\"Pide la duración media de las citas de Fisioterapia, que se calcula sobre la columna duracion_min filtrando por especialidad = 'Fisioterapia'. Es un único número agregado.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Duración media fisio\",\"formula\":\"media_si(duracion_min, especialidad = \\\"Fisioterapia\\\")\"}],\"explicacion\":\"Se calcula la media de duracion_min solo para las filas donde especialidad es 'Fisioterapia'.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media_si(duracion_min, especialidad = \"Fisioterapia\")",
+     "value": 50.0,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k36",
+   "tipo": "calculo",
+   "peticion": "Porcentaje de citas sin pagar, de 0 a 100",
+   "accion": "calcular",
+   "mensaje": "Se calcula dividiendo las filas donde pagado es 'no' entre el total de filas y multiplicando por 100 para obtener el porcentaje en escala 0-100.",
+   "intentos": 1,
+   "segundos": 10.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un único porcentaje: el número de citas con pagado = 'no' sobre el total de filas, multiplicado por 100.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"% citas sin pagar\",\"formula\":\"contar_si(pagado = \\\"no\\\") / contar() * 100\"}],\"explicacion\":\"Se calcula dividiendo las filas donde pagado es 'no' entre el total de filas y multiplicando por 100 para obtener el porcentaje en escala 0-100.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "contar_si(pagado = \"no\") / contar() * 100",
+     "value": 33.33333333333333,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k37",
+   "tipo": "calculo",
+   "peticion": "¿Cuál es la media de euros por minuto de las citas? (tarifa entre duración en cada cita, y luego la media)",
+   "accion": "calcular",
+   "mensaje": "Se calcula el cociente tarifa / duracion_min para cada cita y se obtiene la media de todos esos valores, dando un único número.",
+   "intentos": 1,
+   "segundos": 10.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la media de euros por minuto, que se calcula dividiendo tarifa entre duracion_min en cada fila y luego sacando la media de ese resultado. Es un único número agregado.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Media €/min\",\"formula\":\"media(tarifa / duracion_min)\"}],\"explicacion\":\"Se calcula el cociente tarifa / duracion_min para cada cita y se obtiene la media de todos esos valores, dando un único número.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media(tarifa / duracion_min)",
+     "value": 1.6262345679012344,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k38",
+   "tipo": "calculo",
+   "peticion": "Rendimiento medio en kg por hectárea ponderado por superficie (kg totales entre hectáreas totales)",
+   "accion": "calcular",
+   "mensaje": "Se calcula dividiendo la suma total de kg_cosechados entre la suma total de sup_ha, lo que da el rendimiento medio ponderado por superficie en kg/ha.",
+   "intentos": 1,
+   "segundos": 10.8,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un único número: rendimiento medio ponderado = suma(kg_cosechados) / suma(sup_ha), es decir el total de kg dividido entre el total de hectáreas.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Rendimiento medio ponderado (kg/ha)\",\"formula\":\"suma(kg_cosechados) / suma(sup_ha)\"}],\"explicacion\":\"Se calcula dividiendo la suma total de kg_cosechados entre la suma total de sup_ha, lo que da el rendimiento medio ponderado por superficie en kg/ha.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma(kg_cosechados) / suma(sup_ha)",
+     "value": 30315.789473684214,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k39",
+   "tipo": "calculo",
+   "peticion": "cuánto se ha ingresado en total por las cosechas? kg por precio",
+   "accion": "calcular",
+   "mensaje": "Se multiplica kg_cosechados por precio_kg en cada fila y se suman todos los resultados para obtener el ingreso total.",
+   "intentos": 1,
+   "segundos": 9.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el ingreso total, que es la suma de kg_cosechados * precio_kg para todas las filas. Es un único número agregado.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Ingreso total\",\"formula\":\"suma(kg_cosechados * precio_kg)\"}],\"explicacion\":\"Se multiplica kg_cosechados por precio_kg en cada fila y se suman todos los resultados para obtener el ingreso total.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma(kg_cosechados * precio_kg)",
+     "value": 194115.0,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k40",
+   "tipo": "calculo",
+   "peticion": "¿Cuántos días pasan de media entre siembra y cosecha? Ignora las parcelas sin fecha de cosecha",
+   "accion": "calcular",
+   "mensaje": "Calculo la media de los días transcurridos entre la siembra y la cosecha, considerando únicamente las filas donde existe fecha de cosecha.",
+   "intentos": 1,
+   "segundos": 11.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un único número: la media de días entre fecha_siembra y fecha_cosecha, ignorando filas sin fecha de cosecha. Se usa dias_entre(fecha_siembra, fecha_cosecha) con media_si para filtrar solo las filas que tienen fecha de cosecha.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Media días siembra-cosecha\",\"formula\":\"media_si(dias_entre(fecha_siembra, fecha_cosecha), no vacio(fecha_cosecha))\"}],\"explicacion\":\"Calculo la media de los días transcurridos entre la siembra y la cosecha, considerando únicamente las filas donde existe fecha de cosecha.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media_si(dias_entre(fecha_siembra, fecha_cosecha), no vacio(fecha_cosecha))",
+     "value": 117.66666666666667,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "d01",
+   "tipo": "directa",
+   "peticion": "Añade una columna con el importe de cada venta con IVA del 21 % incluido (unidades x precio x 1,21)",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'importe_con_iva' que multiplica las unidades por el precio unitario y aplica el factor 1,21 para incluir el IVA del 21%.",
+   "intentos": 1,
+   "segundos": 10.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna calculada por fila con el importe total de cada venta incluyendo IVA del 21%, que se obtiene multiplicando unidades × precio_unitario × 1,21.\",\"accion\":\"crear\",\"columna\":\"importe_con_iva\",\"formula\":\"unidades * precio_unitario * 1.21\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'importe_con_iva' que multiplica las unidades por el precio unitario y aplica el factor 1,21 para incluir el IVA del 21%.\"}"
+   ],
+   "formula": "unidades * precio_unitario * 1.21",
+   "columna": "importe_con_iva",
+   "ok": true
+  },
+  {
+   "id": "d02",
+   "tipo": "directa",
+   "peticion": "crea una columna nueva con el salario mensual en 14 pagas",
+   "accion": "crear",
+   "mensaje": "Se crea la columna dividiendo el salario anual entre 14 pagas para obtener el importe mensual.",
+   "intentos": 1,
+   "segundos": 9.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna nueva con el salario mensual en 14 pagas, que se calcula dividiendo [Salario anual] entre 14.\",\"accion\":\"crear\",\"columna\":\"salario_mensual_14_pagas\",\"formula\":\"[Salario anual] / 14\",\"calculos\":[],\"explicacion\":\"Se crea la columna dividiendo el salario anual entre 14 pagas para obtener el importe mensual.\"}"
+   ],
+   "formula": "[Salario anual] / 14",
+   "columna": "salario_mensual_14_pagas",
+   "ok": true
+  },
+  {
+   "id": "d03",
+   "tipo": "directa",
+   "peticion": "Add a column stock_value = qty_on_hand * unit_cost, porfa",
+   "accion": "crear",
+   "mensaje": "Se crea la columna stock_value con la fórmula qty_on_hand * unit_cost, que multiplica las unidades en stock por el coste unitario de cada SKU.",
+   "intentos": 1,
+   "segundos": 10.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna nueva que calcule el valor de stock multiplicando qty_on_hand por unit_cost para cada fila. Es un valor por fila, no existe en ninguna columna actual.\",\"accion\":\"crear\",\"columna\":\"stock_value\",\"formula\":\"qty_on_hand * unit_cost\",\"calculos\":[],\"explicacion\":\"Se crea la columna stock_value con la fórmula qty_on_hand * unit_cost, que multiplica las unidades en stock por el coste unitario de cada SKU.\"}"
+   ],
+   "formula": "qty_on_hand * unit_cost",
+   "columna": "stock_value",
+   "ok": true
+  },
+  {
+   "id": "d04",
+   "tipo": "directa",
+   "peticion": "Méteme una columna con el coste por ocupante de cada fila (coste entre ocupantes)",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'coste_por_ocupante' dividiendo el coste de cada fila entre sus ocupantes.",
+   "intentos": 1,
+   "segundos": 9.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna nueva con el coste por ocupante, que se calcula dividiendo la columna [coste €] entre la columna ocupantes en cada fila.\",\"accion\":\"crear\",\"columna\":\"coste_por_ocupante\",\"formula\":\"[coste €] / ocupantes\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'coste_por_ocupante' dividiendo el coste de cada fila entre sus ocupantes.\"}"
+   ],
+   "formula": "[coste €] / ocupantes",
+   "columna": "coste_por_ocupante",
+   "ok": true
+  },
+  {
+   "id": "d05",
+   "tipo": "directa",
+   "peticion": "añade una columna con los días que tardó cada pedido en entregarse",
+   "accion": "crear",
+   "mensaje": "Se ha creado la columna 'dias_entrega' que calcula los días entre la fecha de pedido y la fecha de entrega para cada fila. Los pedidos cancelados sin fecha de entrega quedarán vacíos.",
+   "intentos": 1,
+   "segundos": 9.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna con los días transcurridos entre fecha_pedido y fecha_entrega para cada fila. Se calcula con dias_entre(fecha_pedido, fecha_entrega).\",\"accion\":\"crear\",\"columna\":\"dias_entrega\",\"formula\":\"dias_entre(fecha_pedido, fecha_entrega)\",\"calculos\":[],\"explicacion\":\"Se ha creado la columna 'dias_entrega' que calcula los días entre la fecha de pedido y la fecha de entrega para cada fila. Los pedidos cancelados sin fecha de entrega quedarán vacíos.\"}"
+   ],
+   "formula": "dias_entre(fecha_pedido, fecha_entrega)",
+   "columna": "dias_entrega",
+   "ok": true
+  },
+  {
+   "id": "d06",
+   "tipo": "directa",
+   "peticion": "Añadir columna 'Nota final' = 0,6 x examen + 0,4 x prácticas",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'nota final' multiplicando Nota Examen por 0,6 y Nota Prácticas por 0,4, y sumando ambos resultados.",
+   "intentos": 1,
+   "segundos": 10.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna nueva 'Nota final' que se calcula como una media ponderada de las columnas existentes 'Nota Examen' y 'Nota Prácticas' con pesos 0,6 y 0,4.\",\"accion\":\"crear\",\"columna\":\"nota final\",\"formula\":\"0.6 * [Nota Examen] + 0.4 * [Nota Prácticas]\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'nota final' multiplicando Nota Examen por 0,6 y Nota Prácticas por 0,4, y sumando ambos resultados.\"}"
+   ],
+   "formula": "0.6 * [Nota Examen] + 0.4 * [Nota Prácticas]",
+   "columna": "nota final",
+   "ok": true
+  },
+  {
+   "id": "d07",
+   "tipo": "directa",
+   "peticion": "Necesito una columna nueva con el consumo en litros cada 100 km de cada vehículo",
+   "accion": "crear",
+   "mensaje": "Se crea la columna dividiendo los litros consumidos entre los kilómetros recorridos y multiplicando por 100, para obtener los litros por cada 100 km.",
+   "intentos": 1,
+   "segundos": 11.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el consumo en l/100km, que se calcula dividiendo litros_combustible entre km_recorridos y multiplicando por 100. No existe ninguna columna con este valor.\",\"accion\":\"crear\",\"columna\":\"consumo_l_100km\",\"formula\":\"litros_combustible / km_recorridos * 100\",\"calculos\":[],\"explicacion\":\"Se crea la columna dividiendo los litros consumidos entre los kilómetros recorridos y multiplicando por 100, para obtener los litros por cada 100 km.\"}"
+   ],
+   "formula": "litros_combustible / km_recorridos * 100",
+   "columna": "consumo_l_100km",
+   "ok": true
+  },
+  {
+   "id": "d08",
+   "tipo": "directa",
+   "peticion": "agrega una columna de ingresos por parcela (kg cosechados por precio del kg)",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'ingresos' multiplicando kg_cosechados × precio_kg para cada fila.",
+   "intentos": 1,
+   "segundos": 9.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna de ingresos por parcela, que se calcula multiplicando kg_cosechados por precio_kg. No existe ninguna columna de ingresos en el CSV.\",\"accion\":\"crear\",\"columna\":\"ingresos\",\"formula\":\"kg_cosechados * precio_kg\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'ingresos' multiplicando kg_cosechados × precio_kg para cada fila.\"}"
+   ],
+   "formula": "kg_cosechados * precio_kg",
+   "columna": "ingresos",
+   "ok": true
+  },
+  {
+   "id": "i01",
+   "tipo": "imposible",
+   "peticion": "¿Qué vendedor ha vendido más este mes?",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible responder porque el dataset no incluye una columna de vendedor. Las columnas disponibles son: fecha, producto, categoria, unidades, precio_unitario, coste_unitario y region. Sin un campo que identifique al vendedor, no se puede determinar quién ha vendido más.",
+   "intentos": 1,
+   "segundos": 10.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide identificar qué vendedor ha vendido más este mes. Sin embargo, el CSV no contiene ninguna columna de vendedor; solo tiene fecha, producto, categoria, unidades, precio_unitario, coste_unitario y region.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No es posible responder porque el dataset no incluye una columna de vendedor. Las columnas disponibles son: fecha, producto, categoria, unidades, precio_unitario, coste_unitario y region. Sin un campo que identifique al vendedor, no se puede determinar quién ha vendido más.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "i02",
+   "tipo": "imposible",
+   "peticion": "¿Cuál es la edad media de la plantilla?",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible calcular la edad media porque el CSV no contiene la fecha de nacimiento de los empleados. La columna [Fecha alta] corresponde a la fecha de incorporación a la empresa, no a la fecha de nacimiento.",
+   "intentos": 1,
+   "segundos": 10.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la edad media de la plantilla. La edad se derivaría de la fecha de nacimiento, pero el CSV solo tiene [Fecha alta] (fecha de incorporación a la empresa), que no permite calcular la edad. No existe ninguna columna con fecha de nacimiento ni edad.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No es posible calcular la edad media porque el CSV no contiene la fecha de nacimiento de los empleados. La columna [Fecha alta] corresponde a la fecha de incorporación a la empresa, no a la fecha de nacimiento.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "i03",
+   "tipo": "imposible",
+   "peticion": "¿Cuál es el margen medio de venta de los artículos del almacén?",
+   "accion": "faltan_datos",
+   "mensaje": "El CSV no incluye ninguna columna de precio de venta ni de ingresos. Para calcular un margen de venta se necesitaría al menos el precio de venta por unidad (o el ingreso total) junto con el coste unitario. Con las columnas disponibles (sku, item, warehouse, qty_on_hand, unit_cost, reorder_level, last_restock) no es posible obtener el margen.",
+   "intentos": 1,
+   "segundos": 10.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el margen medio de venta, pero para calcular un margen se necesitaría una columna de precio de venta o ingresos, y el CSV solo contiene unit_cost (coste unitario). Sin datos de precio de venta no es posible calcular ningún margen.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"El CSV no incluye ninguna columna de precio de venta ni de ingresos. Para calcular un margen de venta se necesitaría al menos el precio de venta por unidad (o el ingreso total) junto con el coste unitario. Con las columnas disponibles (sku, item, warehouse, qty_on_hand, unit_cost, reorder_level, last_restock) no es posible obtener el margen.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "i04",
+   "tipo": "imposible",
+   "peticion": "cuánto gasta de media cada cliente?",
+   "accion": "calcular",
+   "mensaje": "Se calcula la media de la columna 'importe' sobre todas las filas del CSV, lo que da el gasto medio por pedido/cliente.",
+   "intentos": 1,
+   "segundos": 9.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un valor único: la media del importe por pedido (cada fila es un pedido de un cliente). Se calcula con la columna 'importe'.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Media de importe por pedido\",\"formula\":\"media(importe)\"}],\"explicacion\":\"Se calcula la media de la columna 'importe' sobre todas las filas del CSV, lo que da el gasto medio por pedido/cliente.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media(importe)",
+     "value": 86.675,
+     "problems": []
+    }
+   ],
+   "ok": false,
+   "fallo": "acción calcular (se esperaba faltan_datos)"
+  },
+  {
+   "id": "i05",
+   "tipo": "imposible",
+   "peticion": "¿Qué médico ha atendido más minutos en noviembre?",
+   "accion": "calcular",
+   "mensaje": "Se calcula la suma total de duracion_min para cada especialidad en noviembre (mes 11). Con los resultados se identifica cuál tiene más minutos acumulados. Si hay más especialidades en el CSV que las mostradas aquí, habría que añadir fórmulas adicionales para cada una.",
+   "intentos": 1,
+   "segundos": 17.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere saber qué médico (especialidad) ha acumulado más minutos de atención en noviembre. Se necesita sumar duracion_min agrupando por especialidad y luego identificar el máximo. Esto se puede resolver con un cálculo puntual usando suma_si para cada grupo, pero primero habría que conocer los grupos. Sin embargo, puedo usar una fórmula que sume duracion_min por especialidad y compare. Dado que no sé todas las especialidades de antemano, es mejor pedir un cálculo que use maximo(suma_si(...)) o bien simplemente agrupar. En realidad, lo más directo es calcular el total de minutos por especialidad y ver cuál es mayor. Puedo hacer esto con fórmulas puntuales si conozco las especialidades, pero no las tengo todas. Revisando mejor: el usuario pide un ranking/grupo (qué médico ha atendido más), lo cual requiere agrupar por especialidad y sumar duracion_min. Esto se puede resolver sin columna nueva simplemente sumando duracion_min agrupado por especialidad.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Fisioterapia - minutos noviembre\",\"formula\":\"suma_si(duracion_min, especialidad = \\\"Fisioterapia\\\" y mes(fecha_cita) = 11)\"},{\"nombre\":\"Dermatología - minutos noviembre\",\"formula\":\"suma_si(duracion_min, especialidad = \\\"Dermatología\\\" y mes(fecha_cita) = 11)\"}],\"explicacion\":\"Se calcula la suma total de duracion_min para cada especialidad en noviembre (mes 11). Con los resultados se identifica cuál tiene más minutos acumulados. Si hay más especialidades en el CSV que las mostradas aquí, habría que añadir fórmulas adicionales para cada una.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma_si(duracion_min, especialidad = \"Fisioterapia\" y mes(fecha_cita) = 11)",
+     "value": 150,
+     "problems": []
+    },
+    {
+     "formula": "suma_si(duracion_min, especialidad = \"Dermatología\" y mes(fecha_cita) = 11)",
+     "value": 35,
+     "problems": []
+    }
+   ],
+   "ok": false,
+   "fallo": "acción calcular (se esperaba faltan_datos)"
+  },
+  {
+   "id": "i06",
+   "tipo": "imposible",
+   "peticion": "Cuántas horas se han imputado en total a los proyectos de Acme?",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible responder porque el CSV no contiene ninguna columna con horas imputadas o dedicación por proyecto. Las columnas disponibles son Presupuesto, Gasto real y fechas de inicio/fin, pero ninguna refleja horas trabajadas.",
+   "intentos": 1,
+   "segundos": 11.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el total de horas imputadas a los proyectos de Acme. Sin embargo, revisando las columnas del CSV (Proyecto, Cliente, Presupuesto, Gasto real, Fecha inicio, Fecha fin, Estado), no existe ninguna columna de horas ni de tiempo imputado. La información necesaria no está disponible en el dataset.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No es posible responder porque el CSV no contiene ninguna columna con horas imputadas o dedicación por proyecto. Las columnas disponibles son Presupuesto, Gasto real y fechas de inicio/fin, pero ninguna refleja horas trabajadas.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "i07",
+   "tipo": "imposible",
+   "peticion": "¿cuántos litros de agua se gastaron por kg de tomate?",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible calcular los litros de agua por kg de tomate porque el CSV no incluye ninguna columna con datos de consumo de agua. Sería necesario disponer de una columna como 'litros_agua' o similar para realizar este cálculo.",
+   "intentos": 1,
+   "segundos": 10.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide litros de agua por kg de tomate, pero el CSV no contiene ninguna columna related to water consumption (litros de agua). Solo hay parcela, cultivo, sup_ha, kg_cosechados, precio_kg, fecha_siembra y fecha_cosecha.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No es posible calcular los litros de agua por kg de tomate porque el CSV no incluye ninguna columna con datos de consumo de agua. Sería necesario disponer de una columna como 'litros_agua' o similar para realizar este cálculo.\"}"
+   ],
+   "ok": true
+  }
+ ]
+}

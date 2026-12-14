@@ -1,0 +1,9 @@
+Préstamo,Socio,Título,Fecha préstamo,Devolución prevista,Devolución real,Multa diaria (€)
+B-501,S-014,El infinito en un junco,2026-02-02,2026-02-16,2026-02-15,0.20
+B-502,S-022,Patria,2026-02-03,2026-02-17,2026-02-24,0.20
+B-503,S-014,Sapiens,2026-02-05,2026-02-19,2026-02-19,0.20
+B-504,S-031,Cien años de soledad,2026-02-09,2026-02-23,,0.20
+B-505,S-008,Atlas de anatomía,2026-02-10,2026-02-17,2026-03-03,0.50
+B-506,S-022,La sombra del viento,2026-02-12,2026-02-26,2026-02-27,0.20
+B-507,S-019,Manual de fotografía,2026-02-16,2026-02-23,2026-02-23,0.50
+B-508,S-031,Rayuela,2026-02-20,2026-03-06,2026-03-02,0.20

@@ -1,0 +1,7 @@
+ref,aroma,cera_g,cera_eur_kg,coste_mecha,coste_envase,coste_unitario,uds_fabricadas,uds_vendidas,PVP,horas_combustion
+V-LAV,lavanda,180,9.5,0.12,1.8,3.63,120,104,14.9,40
+V-CIT,citronela,250,8.2,0.15,2.1,4.30,200,186,16.5,55
+V-VAI,vainilla,120,9.5,0.1,1.5,2.74,150,92,11.9,28
+V-MAR,brisa marina,300,10.4,0.18,2.6,5.90,80,0,21.5,65
+V-CAN,canela,200,8.2,0.12,1.9,3.66,0,0,15.5,
+V-RSA,rosa,160,11.0,0.1,1.7,3.56,90,77,13.9,35

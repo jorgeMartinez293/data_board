@@ -1,0 +1,9 @@
+parcela,cultivo,superficie_m2,kg_cosechados,agua_litros,fecha_cosecha
+A1,tomate,12,38.5,950,2026-08-03
+A2,pimiento,8,14.2,610,2026-08-05
+B1,calabacín,10,41.0,820,2026-08-07
+B2,tomate,15,52.3,1200,2026-08-10
+C1,lechuga,6,9.6,0,2026-08-12
+C2,judía verde,9,11.4,540,2026-08-15
+D1,pimiento,7,,480,2026-08-18
+D2,calabacín,11,36.7,880,2026-08-21

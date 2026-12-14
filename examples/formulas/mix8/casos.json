@@ -1,0 +1,850 @@
+[
+  {
+    "id": "m01",
+    "csv": "farmacias_guardia.csv",
+    "peticion": "añade una columna con lo que dura cada guardia en minutos",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        150,
+        150,
+        105,
+        135,
+        160,
+        140,
+        90,
+        200
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Hora fin - Hora inicio, en minutos (todas en el mismo día)."
+  },
+  {
+    "id": "m02",
+    "csv": "farmacias_guardia.csv",
+    "peticion": "quiero un grafico de barras para ver en que guardias sale mas cara cada receta de media, con 2 decimales",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        13.31,
+        10.79,
+        null,
+        13.02,
+        14.37,
+        9.26,
+        13.17,
+        null
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Columna intermedia: Importe recetas / Recetas atendidas por fila, 2 decimales. Vacío si importe vacío o 0 recetas."
+  },
+  {
+    "id": "m03",
+    "csv": "farmacias_guardia.csv",
+    "peticion": "Cuánto han pagado en total los usuarios de su bolsillo en todas las guardias? (importe x % de aportación). Las que no tienen importe no las cuentes",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 328.47,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Suma de Importe * Aportación/100 en filas con importe; la fila con aportación vacía tiene importe 0."
+  },
+  {
+    "id": "m04",
+    "csv": "farmacias_guardia.csv",
+    "peticion": "cuantas recetas ha despachado de media cada farmaceutico en cada guardia?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "Falta el número de farmacéuticos por guardia."
+  },
+  {
+    "id": "m05",
+    "csv": "parque_eolico.csv",
+    "peticion": "Añade una columna 'Factor de capacidad (%)': energía generada dividida entre lo que habría producido a potencia nominal todo el periodo. El periodo son 720 horas. Con 1 decimal.",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        28.6,
+        27.0,
+        24.6,
+        0.0,
+        30.4,
+        32.5,
+        27.7,
+        29.5
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Energía(MWh)*1000 / (Potencia kW * 720) * 100, 1 decimal."
+  },
+  {
+    "id": "m06",
+    "csv": "parque_eolico.csv",
+    "peticion": "ordename los molinos de mas a menos dias que llevan sin revisar, contando hasta el 1 de abril de 2026",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        79,
+        57,
+        124,
+        61,
+        107,
+        40,
+        178,
+        31
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Columna intermedia: días entre Fecha revisión y 2026-04-01."
+  },
+  {
+    "id": "m07",
+    "csv": "parque_eolico.csv",
+    "peticion": "cual es el factor de capacidad del parque entero en %? energia total entre potencia total por 720 h",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 27.7487,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "sum(Energía)*1000 / (sum(Potencia)*720) * 100."
+  },
+  {
+    "id": "m08",
+    "csv": "parque_eolico.csv",
+    "peticion": "Calcula el coste de mantenimiento por MWh de cada aerogenerador",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "No hay costes de mantenimiento en el CSV."
+  },
+  {
+    "id": "m09",
+    "csv": "parque_eolico.csv",
+    "peticion": "me dices la energia total generada por cada fabricante?",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "Agrupar por Fabricante y sumar Energía generada."
+  },
+  {
+    "id": "m10",
+    "csv": "guarderia_matriculas.csv",
+    "peticion": "Necesito una columna con el recibo de este mes de cada niño: cuota mensual + comedor (dias x precio del menu). A los que tienen algun hermano en el centro se les descuenta un 10% de la cuota (solo de la cuota, el comedor no). Si no hay dato de comedor cuenta 0 dias",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        401.0,
+        378.0,
+        280.0,
+        355.5,
+        399.0,
+        280.0,
+        373.5,
+        345.0,
+        382.5
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Cuota*(0.9 si Hermanos>=1) + Días comedor(vacío=0)*Precio menú, 2 decimales."
+  },
+  {
+    "id": "m11",
+    "csv": "guarderia_matriculas.csv",
+    "peticion": "quiero comparar por aula con que edad entran los niños, en meses cumplidos al darse de alta. hazme un boxplot",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        15,
+        13,
+        13,
+        12,
+        14,
+        13,
+        12,
+        15,
+        11
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Columna intermedia: meses completos entre Fecha nacimiento y Fecha alta."
+  },
+  {
+    "id": "m12",
+    "csv": "guarderia_matriculas.csv",
+    "peticion": "cuanto se factura en total este mes solo por el comedor? los que no tienen dato cuentan como 0",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 562.5,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "sum(Días comedor * Precio menú), vacío=0."
+  },
+  {
+    "id": "m13",
+    "csv": "guarderia_matriculas.csv",
+    "peticion": "Saca una columna que diga si cada niño tiene alguna alergia alimentaria, para pasársela a cocina",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "No hay datos de alergias."
+  },
+  {
+    "id": "m14",
+    "csv": "guarderia_matriculas.csv",
+    "peticion": "cuantos niños hay en cada aula?",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "Contar filas agrupando por Aula."
+  },
+  {
+    "id": "m15",
+    "csv": "imprenta_pedidos.csv",
+    "peticion": "añade una columna con el margen de cada pedido en euros (precio de venta menos papel y tinta)",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        344.5,
+        67.6,
+        2140.0,
+        -102.0,
+        245.0,
+        82.0,
+        735.0,
+        1580.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Precio venta - Coste papel - Coste tinta, 2 decimales."
+  },
+  {
+    "id": "m16",
+    "csv": "imprenta_pedidos.csv",
+    "peticion": "Pon una columna con los días que tardamos en entregar cada pedido. Si todavía no está entregado déjalo vacío",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        7,
+        2,
+        21,
+        3,
+        9,
+        null,
+        14,
+        15
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Fecha entrega - Fecha pedido en días; vacío si no hay fecha de entrega."
+  },
+  {
+    "id": "m17",
+    "csv": "imprenta_pedidos.csv",
+    "peticion": "que pedidos nos salen mas baratos de producir por ejemplar? haz un ranking (el coste es papel + tinta), redondea a 3 decimales",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        0.551,
+        0.212,
+        1.173,
+        0.34,
+        0.205,
+        0.212,
+        0.769,
+        0.892
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Columna intermedia: (Coste papel + Coste tinta) / Ejemplares, 3 decimales."
+  },
+  {
+    "id": "m18",
+    "csv": "imprenta_pedidos.csv",
+    "peticion": "cuantas paginas hemos impreso en total sumando todos los pedidos?",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 404000.0,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "sum(Ejemplares * Páginas)."
+  },
+  {
+    "id": "m19",
+    "csv": "imprenta_pedidos.csv",
+    "peticion": "dime cuantas horas de maquina ha necesitado cada pedido",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "No hay tiempos de máquina en el CSV."
+  },
+  {
+    "id": "m20",
+    "csv": "carrera_ciclista.csv",
+    "peticion": "Añade el tiempo final de cada corredor en minutos sumando la penalización (que viene en segundos). 2 decimales. El que no tiene hora de llegada lo dejas vacío",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        162.0,
+        158.33,
+        173.0,
+        null,
+        186.17,
+        177.0,
+        164.0,
+        204.5,
+        197.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "(Hora llegada - Hora salida) en min + Penalización/60, 2 decimales."
+  },
+  {
+    "id": "m21",
+    "csv": "carrera_ciclista.csv",
+    "peticion": "haz un ranking por velocidad media en km/h (sin contar penalizaciones), con 2 decimales",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        28.89,
+        29.62,
+        27.05,
+        null,
+        25.16,
+        26.44,
+        28.54,
+        22.94,
+        23.76
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Columna intermedia: Distancia / horas entre salida y llegada, 2 decimales; vacío sin llegada."
+  },
+  {
+    "id": "m22",
+    "csv": "carrera_ciclista.csv",
+    "peticion": "cuantos minutos mas tardan de media los Master 40 que los Elite? sin penalizaciones",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 39.1667,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "media(llegada-salida) Máster 40 (204,197) - media Élite (162,158,164)."
+  },
+  {
+    "id": "m23",
+    "csv": "carrera_ciclista.csv",
+    "peticion": "calculame los vatios por kilo de cada corredor",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "No hay potencia ni peso de los corredores."
+  },
+  {
+    "id": "m24",
+    "csv": "carrera_ciclista.csv",
+    "peticion": "Cuántos corredores lleva cada equipo?",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "Contar por Equipo."
+  },
+  {
+    "id": "m25",
+    "csv": "mercado_abastos.csv",
+    "peticion": "añade el alquiler por metro cuadrado de cada puesto (€/m²)",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        30.0,
+        32.0,
+        28.0,
+        35.0,
+        30.0,
+        32.0,
+        28.0,
+        31.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Alquiler mensual / Superficie."
+  },
+  {
+    "id": "m26",
+    "csv": "mercado_abastos.csv",
+    "peticion": "Crea una columna 'Rótulo' que junte el puesto y el titular así: A-01 - Carmen Vidal",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        "A-01 - Carmen Vidal",
+        "A-02 - José Bernal",
+        "A-03 - Rosa Lorente",
+        "B-01 - Manuel Cid",
+        "B-02 - Pilar Ortega",
+        "B-03 - Antonio Mesa",
+        "C-01 - Elena Ruano",
+        "C-02 - Luis Prados"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Puesto + ' - ' + Titular."
+  },
+  {
+    "id": "m27",
+    "csv": "mercado_abastos.csv",
+    "peticion": "quiero ver en un grafico que puesto vende mas por persona trabajando, con las ventas semanales. ojo que el titular tambien cuenta como persona. 2 decimales",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        1400.0,
+        1275.0,
+        1150.0,
+        950.0,
+        1550.0,
+        null,
+        916.67,
+        1633.33
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Columna intermedia: Ventas semana / (Empleados + 1), 2 decimales; vacío sin ventas."
+  },
+  {
+    "id": "m28",
+    "csv": "mercado_abastos.csv",
+    "peticion": "que porcentaje de la superficie total del mercado ocupan los puestos de pescado? (0-100, 2 decimales)",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 29.12,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "sum(Superficie Pescado)/sum(Superficie)*100 = 26.5/91*100."
+  },
+  {
+    "id": "m29",
+    "csv": "mercado_abastos.csv",
+    "peticion": "En el conjunto del mercado, qué % de las ventas se va en alquiler? Cuenta el mes como 4 semanas y usa solo los puestos que tienen ventas",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 2.4628,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "sum(Alquiler)/sum(Ventas semana*4)*100, solo filas con ventas."
+  },
+  {
+    "id": "m30",
+    "csv": "mercado_abastos.csv",
+    "peticion": "sacame el beneficio neto semanal de cada puesto",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "Falta el coste de la mercancía (solo hay ventas y alquiler)."
+  },
+  {
+    "id": "m31",
+    "csv": "residencia_mayores.csv",
+    "peticion": "añade el IMC de cada residente con 1 decimal",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        24.8,
+        27.4,
+        21.3,
+        24.8,
+        null,
+        25.1,
+        22.9,
+        27.8
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Peso / Altura², 1 decimal; vacío sin peso."
+  },
+  {
+    "id": "m32",
+    "csv": "residencia_mayores.csv",
+    "peticion": "Pon una columna con lo que paga cada familia al mes: tarifa diaria por 30 dias, menos la subvencion. Si no hay dato de subvencion es que no tiene (0%)",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        1438.5,
+        1650.0,
+        1230.0,
+        1230.0,
+        1438.5,
+        1650.0,
+        1438.5,
+        1650.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Tarifa*30*(1 - Subvención/100), vacío=0, 2 decimales."
+  },
+  {
+    "id": "m33",
+    "csv": "residencia_mayores.csv",
+    "peticion": "hazme un grafico de barras con cuantos residentes ingresaron cada año",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        2019,
+        2021,
+        2017,
+        2023,
+        2020,
+        2024,
+        2018,
+        2022
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Columna intermedia: año de Fecha ingreso."
+  },
+  {
+    "id": "m34",
+    "csv": "residencia_mayores.csv",
+    "peticion": "cuanto dinero recibe la residencia al dia en subvenciones sumando todos? (si no hay dato es 0)",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 143.65,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "sum(Tarifa * Subvención/100), vacío=0."
+  },
+  {
+    "id": "m35",
+    "csv": "residencia_mayores.csv",
+    "peticion": "Cuántos días lleva cada residente sin recibir una visita?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "Falta la fecha de la última visita (solo hay el número de visitas del mes)."
+  },
+  {
+    "id": "m36",
+    "csv": "residencia_mayores.csv",
+    "peticion": "tarifa media por grado de dependencia",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "Agrupar por Grado dependencia y promediar Tarifa diaria."
+  },
+  {
+    "id": "m37",
+    "csv": "alquiler_barcos.csv",
+    "peticion": "Añade el importe total de cada reserva: horas x precio/hora + combustible (litros x precio litro) + 150 € si llevan patrón. Si no hay dato de combustible pon 0. 2 decimales",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        559.3,
+        703.2,
+        357.0,
+        90.0,
+        473.6,
+        199.71,
+        532.5,
+        987.5
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "horas*Precio/hora + Combustible(vacío=0)*Precio litro + 150 si Patrón=Sí."
+  },
+  {
+    "id": "m38",
+    "csv": "alquiler_barcos.csv",
+    "peticion": "añade una columna con el dia de la semana de cada reserva, en minusculas (lunes, martes...)",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        "sábado",
+        "sábado",
+        "domingo",
+        "lunes",
+        "sábado",
+        "domingo",
+        "sábado",
+        "domingo"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Nombre del día de la semana de Fecha en español."
+  },
+  {
+    "id": "m39",
+    "csv": "alquiler_barcos.csv",
+    "peticion": "cuanto nos hemos gastado en combustible en total? (litros por precio del litro)",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 304.06,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "sum(Combustible * Precio litro), filas vacías no cuentan."
+  },
+  {
+    "id": "m40",
+    "csv": "alquiler_barcos.csv",
+    "peticion": "Cuántas horas en total han estado navegando los veleros?",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 14.25,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "sum(Hora regreso - Hora salida)/60 para Tipo=Velero: 9 + 5.25."
+  },
+  {
+    "id": "m41",
+    "csv": "alquiler_barcos.csv",
+    "peticion": "calcula el consumo de cada barco en litros por milla nautica",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "No hay distancia recorrida (millas) en el CSV."
+  },
+  {
+    "id": "m42",
+    "csv": "control_plagas.csv",
+    "peticion": "añade la fecha en la que se acaba la garantia de cada servicio (fecha del servicio + dias de garantia), formato AAAA-MM-DD",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        "2026-07-02",
+        "2026-10-04",
+        "2026-06-09",
+        "2027-04-15",
+        "2026-08-03",
+        "2026-11-08",
+        "2026-07-19",
+        "2026-08-01"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Fecha + Garantía (días)."
+  },
+  {
+    "id": "m43",
+    "csv": "control_plagas.csv",
+    "peticion": "quiero comparar cuanto producto echamos por superficie en cada servicio, en mL por m2 con 2 decimales. Haz un grafico",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        15.0,
+        0.0,
+        15.0,
+        32.5,
+        12.5,
+        0.0,
+        null,
+        15.56
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Columna intermedia: Producto(L)*1000 / Superficie, 2 decimales; vacío sin dato."
+  },
+  {
+    "id": "m44",
+    "csv": "control_plagas.csv",
+    "peticion": "cuanto facturamos por hora de trabajo, sin IVA? (todo lo facturado entre todas las horas)",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 188.4848,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "sum(Precio) / (sum(Duración)/60)."
+  },
+  {
+    "id": "m45",
+    "csv": "control_plagas.csv",
+    "peticion": "Cuánto IVA hemos repercutido en total?",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 637.7,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "sum(Precio * IVA/100)."
+  },
+  {
+    "id": "m46",
+    "csv": "control_plagas.csv",
+    "peticion": "cuantos servicios hemos hecho de cada tipo de plaga",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "Contar por Plaga."
+  },
+  {
+    "id": "m47",
+    "csv": "panaderia_produccion.csv",
+    "peticion": "añade el beneficio de cada hornada: lo vendido por su precio menos el coste de TODAS las unidades horneadas. Si no hay dato de ventas dejalo vacio",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        141.9,
+        74.6,
+        99.6,
+        125.4,
+        104.0,
+        69.9,
+        null,
+        136.8,
+        -36.0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Vendidas*Precio - Horneadas*Coste unitario, 2 decimales."
+  },
+  {
+    "id": "m48",
+    "csv": "panaderia_produccion.csv",
+    "peticion": "que producto rinde mas por kilo de harina? quiero un grafico con las unidades horneadas por kg de harina de cada hornada, 2 decimales",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        8.8,
+        2.22,
+        20.0,
+        8.8,
+        2.22,
+        20.0,
+        7.5,
+        8.64,
+        2.5
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Columna intermedia: Unidades horneadas / Harina (kg), 2 decimales."
+  },
+  {
+    "id": "m49",
+    "csv": "panaderia_produccion.csv",
+    "peticion": "que % de lo horneado se queda sin vender en total? sin contar las filas que no tienen dato de ventas. 2 decimales",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 10.61,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "sum(horneadas-vendidas)/sum(horneadas)*100, excluyendo filas sin vendidas."
+  },
+  {
+    "id": "m50",
+    "csv": "panaderia_produccion.csv",
+    "peticion": "Cuántas horas ha estado encendido cada horno?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "No hay tiempos de horno."
+  },
+  {
+    "id": "m51",
+    "csv": "panaderia_produccion.csv",
+    "peticion": "unidades vendidas en total de cada producto",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "Agrupar por Producto y sumar Unidades vendidas."
+  },
+  {
+    "id": "m52",
+    "csv": "apicultura_colmenas.csv",
+    "peticion": "Añade una columna 'revisar' que sea true si la reina tiene 3 años o más (estamos en 2026) o si el status no es active, y false si no",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        false,
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "(2026 - Año reina >= 3) or Status != 'active'."
+  },
+  {
+    "id": "m53",
+    "csv": "apicultura_colmenas.csv",
+    "peticion": "cuantos kg de miel salen por cuadro en el apiario de Sierra Alta? (miel total entre cuadros totales)",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 1.4464,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "sum(Miel)/sum(Cuadros) en Sierra Alta = 40.5/28."
+  },
+  {
+    "id": "m54",
+    "csv": "apicultura_colmenas.csv",
+    "peticion": "cuanto ha variado la produccion de miel de cada colmena respecto a la extraccion de 2025?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "Solo hay datos de 2026."
+  },
+  {
+    "id": "m55",
+    "csv": "apicultura_colmenas.csv",
+    "peticion": "Cuánta miel ha sacado cada apiario en total?",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "Agrupar por Apiario y sumar Miel."
+  },
+  {
+    "id": "m56",
+    "csv": "biblioteca_prestamos.csv",
+    "peticion": "añade los dias de retraso de cada prestamo (0 si se devolvio a tiempo). Si no se ha devuelto todavia, vacio",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        0,
+        4,
+        0,
+        null,
+        9,
+        8,
+        0,
+        7,
+        0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "max(0, Fecha devolución - Fecha límite); vacío si no hay devolución."
+  },
+  {
+    "id": "m57",
+    "csv": "biblioteca_prestamos.csv",
+    "peticion": "quiero un ranking de que socio lee mas rapido: paginas del libro entre los dias que lo tuvo en prestamo, 1 decimal. Los no devueltos no entran",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        44.3,
+        27.6,
+        6.9,
+        null,
+        15.9,
+        3.2,
+        32.3,
+        28.6,
+        69.3
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Columna intermedia: Páginas / (Fecha devolución - Fecha préstamo), 1 decimal; vacío sin devolución."
+  },
+  {
+    "id": "m58",
+    "csv": "biblioteca_prestamos.csv",
+    "peticion": "De los libros ya devueltos, qué porcentaje se devolvió tarde?",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 50.0,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Devueltos con devolución > límite / devueltos * 100 = 4/8."
+  },
+  {
+    "id": "m59",
+    "csv": "biblioteca_prestamos.csv",
+    "peticion": "cuantos dias de media tardan en devolver los libros? solo los devueltos",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 14.625,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "media(Fecha devolución - Fecha préstamo) sobre filas devueltas."
+  },
+  {
+    "id": "m60",
+    "csv": "biblioteca_prestamos.csv",
+    "peticion": "cuantos prestamos ha hecho cada socio?",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "Contar por Socio."
+  }
+]

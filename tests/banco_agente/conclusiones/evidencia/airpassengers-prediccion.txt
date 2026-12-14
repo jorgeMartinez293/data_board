@@ -1,0 +1,17 @@
+## RESULTADO Descomposición STL (fecha, valor)
+n = 144
+144 puntos, uno por mes
+periodo 12 (pedido)
+fuerza de la tendencia 1, de la estacionalidad 0,98
+conclusión: Descomposición STL con periodo 12 (pedido): tendencia fuerte (1) y estacionalidad fuerte (0,98).
+
+## MODELO m9 ARIMA automático (auto.arima)
+modo: auto
+ARIMA automático (auto.arima) · ARIMA(1,1,0)(0,1,0)[12]
+ARIMA elegido automáticamente (algoritmo de auto.arima: diferencias por tests KPSS y estacional, órdenes por AICc).
+144 periodos, uno por mes, periodo estacional 12
+Coeficientes (IC 95 %): ar1: coef = −0,31 [−0,464; −0,155], p < 0,001
+AIC = 1020, AICc = 1020, BIC = 1026, σ² = 138,1
+Con datos no vistos (rolling origin, 12 orígenes, 12 pasos): MASE = 0,518 (mejor que el naive estacional), RMSE = 19,09, MAE = 15,11, MAPE = 3,41 %; MASE a 1 paso = 0,331 y a 12 pasos = 0,616.
+Predicción para 1961-01-01: 444,3 (IP 95 % [421,3; 467,3]); para 1961-12-01 (12 periodos): 459,2 (IP 95 % [396,9; 521,6]).
+Residuos sin autocorrelación: Ljung-Box: Q* = 41,45, df = 23, p = 0,011 (df del modelo = 1, 24 retardos); queda estructura sin explicar; Residuos normales: Shapiro-Wilk: p = 0,013; las bandas pueden ser poco exactas

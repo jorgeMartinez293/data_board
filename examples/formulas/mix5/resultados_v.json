@@ -1,0 +1,1262 @@
+{
+ "aciertos": 56,
+ "total": 60,
+ "casos": [
+  {
+   "id": "m01",
+   "tipo": "directa",
+   "peticion": "añade una columna con el importe final de cada orden: horas de mano de obra x precio hora, mas las piezas, y al total le aplicas el descuento. con 2 decimales",
+   "accion": "crear",
+   "mensaje": "Se calcula el total de mano de obra (Horas MO × Precio hora) más las piezas, y se le aplica el descuento restando el porcentaje. El resultado se redondea a 2 decimales.",
+   "intentos": 2,
+   "segundos": 21.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna calculada por fila: importe final = (Horas MO * Precio hora (€) + Piezas (€)) aplicado el descuento (%). Se usan las columnas Horas MO, Precio hora (€), Piezas (€) y Descuento (%).\",\"accion\":\"crear\",\"columna\":\"importe final\",\"formula\":\"redondear((Horas MO * [Precio hora (€)] + [Piezas (€)]) * (1 - [Descuento (%)] / 100), 2)\",\"calculos\":[],\"explicacion\":\"Se calcula el total de mano de obra (Horas MO × Precio hora) más las piezas, y se le aplica el descuento restando el porcentaje. El resultado se redondea a 2 decimales.\"}",
+    "{\"razonamiento\":\"El usuario pide una columna calculada por fila: importe final = (Horas MO * Precio hora (€) + Piezas (€)) aplicado el descuento (%). Se usan las columnas Horas MO, Precio hora (€), Piezas (€) y Descuento (%).\",\"accion\":\"crear\",\"columna\":\"importe final\",\"formula\":\"redondear(([Horas MO] * [Precio hora (€)] + [Piezas (€)]) * (1 - [Descuento (%)] / 100), 2)\",\"calculos\":[],\"explicacion\":\"Se calcula el total de mano de obra (Horas MO × Precio hora) más las piezas, y se le aplica el descuento restando el porcentaje. El resultado se redondea a 2 decimales.\"}"
+   ],
+   "formula": "redondear(([Horas MO] * [Precio hora (€)] + [Piezas (€)]) * (1 - [Descuento (%)] / 100), 2)",
+   "columna": "importe final",
+   "valores": [
+    292.9,
+    621.0,
+    95.9,
+    166.25,
+    1572.5,
+    245.75,
+    361.0,
+    295.2
+   ],
+   "ok": true
+  },
+  {
+   "id": "m02",
+   "tipo": "directa",
+   "peticion": "Quiero una columna nueva con los días que ha estado cada coche en el taller (fecha de salida menos fecha de entrada). Si el coche todavía no ha salido, déjalo vacío.",
+   "accion": "crear",
+   "mensaje": "La columna \"dias_en_taller\" calcula los días transcurridos entre la fecha de entrada y la fecha de salida. Si la fecha de salida está vacía (el coche sigue en el taller), se devuelve nulo para dejar la celda vacía.",
+   "intentos": 2,
+   "segundos": 21.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna por fila con los días entre fecha de entrada y fecha de salida. Si la fecha de salida está vacía (coche aún en el taller), debe quedar vacío. Se usan las columnas [Fecha entrada] y [Fecha salida].\",\"accion\":\"crear\",\"columna\":\"dias_en_taller\",\"formula\":\"si(vacio([Fecha salida]), nulo, dias_entre([Fecha entrada], [Fecha salida]))\",\"calculos\":[],\"explicacion\":\"Se crea la columna \\\"dias_en_taller\\\" que calcula los días transcurridos entre la fecha de entrada y la fecha de salida. Si la fecha de salida está vacía (el coche sigue en el taller), se devuelve nulo para dejar la celda vacía.\"}",
+    "{\"razonamiento\":\"El usuario pide los días que cada coche ha estado en el taller (fecha de salida menos fecha de entrada), dejando vacío si no ha salido. La fórmula usa dias_entre([Fecha entrada], [Fecha salida]) con el orden correcto (anterior primero, posterior después), devuelve nulo cuando la fecha de salida está vacía, y los resultados son coherentes: 2 días, 7 días, 0 días (misma entrada y salida), 3 días y None para el que no ha salido. Todo coincide exactamente con lo pedido.\",\"accion\":\"crear\",\"columna\":\"dias_en_taller\",\"formula\":\"si(vacio([Fecha salida]), nulo, dias_entre([Fecha entrada], [Fecha salida]))\",\"calculos\":[],\"explicacion\":\"La columna \\\"dias_en_taller\\\" calcula los días transcurridos entre la fecha de entrada y la fecha de salida. Si la fecha de salida está vacía (el coche sigue en el taller), se devuelve nulo para dejar la celda vacía.\"}"
+   ],
+   "formula": "si(vacio([Fecha salida]), nulo, dias_entre([Fecha entrada], [Fecha salida]))",
+   "columna": "dias_en_taller",
+   "valores": [
+    2,
+    7,
+    0,
+    3,
+    null,
+    2,
+    4,
+    2
+   ],
+   "ok": true
+  },
+  {
+   "id": "m03",
+   "tipo": "calculo",
+   "peticion": "cuanto facturamos en mano de obra con las ordenes que entraron en marzo? solo horas x precio hora, sin piezas y sin descuentos",
+   "accion": "calcular",
+   "mensaje": "Se suman las filas donde el mes de Fecha entrada es marzo, multiplicando Horas MO por Precio hora (€) en cada una. No se incluyen Piezas (€) ni se aplica Descuento (%).",
+   "intentos": 2,
+   "segundos": 20.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la facturación total de mano de obra (Horas MO × Precio hora) para las órdenes con Fecha entrada en marzo 2026. Es un número único (total), sin piezas ni descuentos.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Facturación MO marzo\",\"formula\":\"suma_si(Horas MO * [Precio hora (€)], mes([Fecha entrada]) = 3)\"}],\"explicacion\":\"Se suman las filas donde el mes de Fecha entrada es marzo, multiplicando Horas MO por Precio hora (€) en cada una. No se incluyen Piezas (€) ni se aplica Descuento (%).\"}",
+    "{\"razonamiento\":\"El usuario pide la facturación total de mano de obra (Horas MO × Precio hora) para órdenes con Fecha entrada en marzo 2026, sin piezas ni descuentos. La fórmula suma_si(Horas MO * [Precio hora (€)], mes([Fecha entrada]) = 3) calcula exactamente eso: producto por fila sumado solo donde el mes de entrada es 3. El resultado 1.517,5 € es correcto.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Facturación MO marzo\",\"formula\":\"suma_si(Horas MO * [Precio hora (€)], mes([Fecha entrada]) = 3)\"}],\"explicacion\":\"Se suman las filas donde el mes de Fecha entrada es marzo, multiplicando Horas MO por Precio hora (€) en cada una. No se incluyen Piezas (€) ni se aplica Descuento (%).\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma_si(Horas MO * [Precio hora (€)], mes([Fecha entrada]) = 3)",
+     "value": 1517.5,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m04",
+   "tipo": "imposible",
+   "peticion": "que mecanico ha metido mas horas este mes? sácame un ranking",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible generar el ranking porque el CSV no contiene una columna de \"mecánico\". Las columnas disponibles son: Nº orden, Fecha entrada, Fecha salida, Matrícula, Tipo reparación, Horas MO, Precio hora (€), Piezas (€) y Descuento (%). Sin un campo que identifique al mecánico responsable de cada orden, no se puede agrupar ni clasificar por ese criterio.",
+   "intentos": 1,
+   "segundos": 13.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un ranking de mecánicos por horas trabajadas este mes, pero no existe ninguna columna de mecánico en el CSV. Las columnas disponibles son: Nº orden, Fecha entrada, Fecha salida, Matrícula, Tipo reparación, Horas MO, Precio hora (€), Piezas (€) y Descuento (%). Ninguna identifica al mecánico.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No es posible generar el ranking porque el CSV no contiene una columna de \\\"mecánico\\\". Las columnas disponibles son: Nº orden, Fecha entrada, Fecha salida, Matrícula, Tipo reparación, Horas MO, Precio hora (€), Piezas (€) y Descuento (%). Sin un campo que identifique al mecánico responsable de cada orden, no se puede agrupar ni clasificar por ese criterio.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m05",
+   "tipo": "innecesaria",
+   "peticion": "¿Cuántas órdenes tenemos de cada tipo de reparación?",
+   "accion": "no_hace_falta",
+   "mensaje": "La información está directamente disponible en la columna 'Tipo reparación'. Puedes agrupar por esa columna y contar el número de órdenes de cada tipo.",
+   "intentos": 1,
+   "segundos": 10.8,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere saber cuántas órdenes hay por cada tipo de reparación. La columna 'Tipo reparación' ya existe en el CSV, basta agrupar por ella y contar las filas.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"La información está directamente disponible en la columna 'Tipo reparación'. Puedes agrupar por esa columna y contar el número de órdenes de cada tipo.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m06",
+   "tipo": "directa",
+   "peticion": "pon una columna con lo que ha durado cada cita en minutos",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'duracion_minutos' con la función minutos_entre, que calcula los minutos transcurridos entre la hora de inicio y la hora de fin de cada cita.",
+   "intentos": 2,
+   "segundos": 18.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna con la duración de cada cita en minutos, que se calcula a partir de las columnas [Hora inicio] y [Hora fin] usando minutos_entre.\",\"accion\":\"crear\",\"columna\":\"duracion_minutos\",\"formula\":\"minutos_entre([Hora inicio], [Hora fin])\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'duracion_minutos' con la función minutos_entre, que calcula los minutos transcurridos entre la hora de inicio y la hora de fin de cada cita.\"}",
+    "{\"razonamiento\":\"El usuario pide una columna con la duración de cada cita en minutos. La fórmula minutos_entre([Hora inicio], [Hora fin]) calcula correctamente los minutos entre hora de inicio y hora de fin. Los resultados son todos positivos y coherentes (25, 45, 20, 90, 30 minutos). No hay problemas de orden, unidades ni vacíos.\",\"accion\":\"crear\",\"columna\":\"duracion_minutos\",\"formula\":\"minutos_entre([Hora inicio], [Hora fin])\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'duracion_minutos' con la función minutos_entre, que calcula los minutos transcurridos entre la hora de inicio y la hora de fin de cada cita.\"}"
+   ],
+   "formula": "minutos_entre([Hora inicio], [Hora fin])",
+   "columna": "duracion_minutos",
+   "valores": [
+    25,
+    45,
+    20,
+    90,
+    30,
+    50,
+    20
+   ],
+   "ok": true
+  },
+  {
+   "id": "m07",
+   "tipo": "indirecta",
+   "peticion": "Hazme un gráfico de barras con el número de citas según el día de la semana, para ver qué día tenemos más lío",
+   "accion": "crear",
+   "mensaje": "He creado una columna calculada que extrae el nombre del día de la semana a partir de la columna Fecha. Con esa columna podrás agrupar y contar citas por día en tu gráfico de barras.",
+   "intentos": 2,
+   "segundos": 19.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere un gráfico de barras que agrupe las citas por día de la semana. La columna Fecha existe pero no hay una columna con el nombre del día de la semana; hay que extraerlo con dia_semana(fecha), lo cual requiere una columna calculada.\",\"accion\":\"crear\",\"columna\":\"dia_semana\",\"formula\":\"dia_semana(Fecha)\",\"calculos\":[],\"explicacion\":\"He creado una columna calculada que extrae el nombre del día de la semana a partir de la columna Fecha. Con esa columna podrás agrupar y contar citas por día en tu gráfico de barras.\"}",
+    "{\"razonamiento\":\"El usuario quiere un gráfico de barras con el número de citas por día de la semana. La columna Fecha existe pero no hay una columna con el nombre del día; se necesita dia_semana(Fecha) como columna calculada para poder agrupar por ella. El resultado verificado es correcto: 2026-05-04 es lunes, 2026-05-05 martes, etc.\",\"accion\":\"crear\",\"columna\":\"dia_semana\",\"formula\":\"dia_semana(Fecha)\",\"calculos\":[],\"explicacion\":\"He creado una columna calculada que extrae el nombre del día de la semana a partir de la columna Fecha. Con esa columna podrás agrupar y contar citas por día en tu gráfico de barras.\"}"
+   ],
+   "formula": "dia_semana(Fecha)",
+   "columna": "dia_semana",
+   "valores": [
+    "lunes",
+    "lunes",
+    "martes",
+    "miércoles",
+    "jueves",
+    "viernes",
+    "sábado"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m08",
+   "tipo": "calculo",
+   "peticion": "cuanto facturamos de media por cada hora de consulta? o sea el importe total dividido entre las horas totales que han durado las citas, con 2 decimales",
+   "accion": "calcular",
+   "mensaje": "Se suma el importe total de todas las citas y se divide entre la suma de las duraciones en horas (minutos_entre da los minutos de cada cita, se suman y se dividen entre 60 para pasar a horas). El resultado se redondea a 2 decimales.",
+   "intentos": 2,
+   "segundos": 22.8,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el importe total dividido entre las horas totales de duración de las citas. Se necesita calcular la duración en horas de cada cita usando [Hora inicio] y [Hora fin], y luego dividir suma(Importe (€)) entre esa suma total de horas. El resultado es un único número, así que es 'calcular'.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Facturación media por hora\",\"formula\":\"redondear(suma([Importe (€)]) / (suma(minutos_entre([Hora inicio], [Hora fin])) / 60), 2)\"}],\"explicacion\":\"Se suma el importe total de todas las citas y se divide entre la suma de las duraciones en horas (minutos_entre da los minutos de cada cita, se suman y se dividen entre 60 para pasar a horas). El resultado se redondea a 2 decimales.\"}",
+    "{\"razonamiento\":\"El usuario pide el importe total dividido entre las horas totales de duración de las citas, con 2 decimales. La fórmula suma([Importe (€)]) / (suma(minutos_entre([Hora inicio], [Hora fin])) / 60) calcula exactamente eso: importe total entre horas totales. minutos_entre calcula la duración en minutos de cada cita y se divide por 60 para obtener horas. El redondeo a 2 decimales está aplicado. Las columnas coinciden con lo que pide el usuario.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Facturación media por hora\",\"formula\":\"redondear(suma([Importe (€)]) / (suma(minutos_entre([Hora inicio], [Hora fin])) / 60), 2)\"}],\"explicacion\":\"Se suma el importe total de todas las citas y se divide entre la suma de las duraciones en horas (minutos_entre da los minutos de cada cita, se suman y se dividen entre 60 para pasar a horas). El resultado se redondea a 2 decimales.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "redondear(suma([Importe (€)]) / (suma(minutos_entre([Hora inicio], [Hora fin])) / 60), 2)",
+     "value": 146.46,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m09",
+   "tipo": "imposible",
+   "peticion": "cual es la edad media de los perros que hemos atendido?",
+   "accion": "faltan_datos",
+   "mensaje": "No hay ninguna columna con la edad o fecha de nacimiento de los animales en el CSV, por lo que no es posible calcular la edad media de los perros atendidos. Sería necesario añadir una columna como 'Edad' o 'Fecha de nacimiento' al dataset.",
+   "intentos": 1,
+   "segundos": 12.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la edad media de los perros atendidos. Reviso las columnas del CSV: ID cita, Fecha, Hora inicio, Hora fin, Especie, Peso (kg), Tratamiento, Importe (€), Pagado. No existe ninguna columna de edad ni fecha de nacimiento del animal.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No hay ninguna columna con la edad o fecha de nacimiento de los animales en el CSV, por lo que no es posible calcular la edad media de los perros atendidos. Sería necesario añadir una columna como 'Edad' o 'Fecha de nacimiento' al dataset.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m10",
+   "tipo": "directa",
+   "peticion": "Añade una columna 'categoria peso': ligero si pesa menos de 5 kg, medio de 5 a 25 kg (ambos incluidos) y pesado si pasa de 25. Si no tenemos el peso apuntado déjalo en blanco.",
+   "accion": "crear",
+   "mensaje": "La columna 'categoria peso' clasifica cada cita según el peso del animal: \"ligero\" si pesa menos de 5 kg, \"medio\" si está entre 5 y 25 kg (ambos incluidos) y \"pesado\" si supera los 25 kg. Cuando el peso no está registrado, la celda queda en blanco (nulo).",
+   "intentos": 2,
+   "segundos": 24.8,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna nueva 'categoria peso' que clasifique cada fila según la columna Peso (kg) en tres categorías: ligero (<5), medio (5-25 incluido) y pesado (>25). Si el peso está vacío, debe quedar en blanco.\",\"accion\":\"crear\",\"columna\":\"categoria peso\",\"formula\":\"si(vacio([Peso (kg)]), nulo, si([Peso (kg)] < 5, \\\"ligero\\\", si([Peso (kg)] <= 25, \\\"medio\\\", \\\"pesado\\\")))\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'categoria peso' que usa una condición anidada: primero comprueba si el peso está vacío (en ese caso devuelve nulo/blanco), luego asigna \\\"ligero\\\" si es menor de 5 kg, \\\"medio\\\" si está entre 5 y 25 kg (ambos incluidos) y \\\"pesado\\\" si supera los 25 kg.\"}",
+    "{\"razonamiento\":\"El usuario pide clasificar por peso: ligero (<5), medio (5-25 ambos incluidos), pesado (>25). Si el peso está vacío, dejar en blanco. La fórmula propuesta usa si(vacio(...), nulo, ...) para los vacíos y luego dos comparaciones anidadas con < 5 y <= 25, lo cual cubre exactamente los tres rangos pedidos. Los resultados de las filas de comprobación coinciden: 23.4→medio, 4.1→ligero, 8.7→medio, 1.9→ligero, None→None. Todo correcto.\",\"accion\":\"crear\",\"columna\":\"categoria peso\",\"formula\":\"si(vacio([Peso (kg)]), nulo, si([Peso (kg)] < 5, \\\"ligero\\\", si([Peso (kg)] <= 25, \\\"medio\\\", \\\"pesado\\\")))\",\"calculos\":[],\"explicacion\":\"La columna 'categoria peso' clasifica cada cita según el peso del animal: \\\"ligero\\\" si pesa menos de 5 kg, \\\"medio\\\" si está entre 5 y 25 kg (ambos incluidos) y \\\"pesado\\\" si supera los 25 kg. Cuando el peso no está registrado, la celda queda en blanco (nulo).\"}"
+   ],
+   "formula": "si(vacio([Peso (kg)]), nulo, si([Peso (kg)] < 5, \"ligero\", si([Peso (kg)] <= 25, \"medio\", \"pesado\")))",
+   "columna": "categoria peso",
+   "valores": [
+    "medio",
+    "ligero",
+    "medio",
+    "ligero",
+    null,
+    "pesado",
+    "ligero"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m11",
+   "tipo": "directa",
+   "peticion": "necesito una columna con el nombre completo en formato 'Apellidos, Nombre' para las acreditaciones",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'nombre_acreditacion' concatenando Apellidos, una coma con espacio y Nombre, usando la función unir. Por ejemplo, para Lucía Ferrer Gil el resultado sería 'Ferrer Gil, Lucía'.",
+   "intentos": 2,
+   "segundos": 19.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna con el nombre completo en formato 'Apellidos, Nombre'. Esto se construye concatenando las columnas Apellidos y Nombre ya existentes. No hay ninguna columna que ya contenga esa combinación.\",\"accion\":\"crear\",\"columna\":\"nombre_acreditacion\",\"formula\":\"unir(Apellidos, \\\", \\\", Nombre)\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'nombre_acreditacion' concatenando Apellidos, una coma con espacio y Nombre, usando la función unir. Por ejemplo, para Lucía Ferrer Gil el resultado sería 'Ferrer Gil, Lucía'.\"}",
+    "{\"razonamiento\":\"El usuario pide una columna con el nombre completo en formato 'Apellidos, Nombre' para las acreditaciones. La fórmula unir(Apellidos, \\\", \\\", Nombre) produce exactamente ese formato: primero los apellidos, seguido de ', ' y luego el nombre. Las columnas Apellidos y Nombre existen en el CSV y significan lo que se pide. El resultado verificado fila a fila es correcto.\",\"accion\":\"crear\",\"columna\":\"nombre_acreditacion\",\"formula\":\"unir(Apellidos, \\\", \\\", Nombre)\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'nombre_acreditacion' concatenando Apellidos, una coma con espacio y Nombre, usando la función unir. Por ejemplo, para Lucía Ferrer Gil el resultado sería 'Ferrer Gil, Lucía'.\"}"
+   ],
+   "formula": "unir(Apellidos, \", \", Nombre)",
+   "columna": "nombre_acreditacion",
+   "valores": [
+    "Ferrer Gil, Lucía",
+    "Ibáñez Roca, Marcos",
+    "Soler Peña, Aitana",
+    "Ruiz Mendoza, Iker",
+    "Castell Vidal, Noa",
+    "Ortega Sanz, Rubén",
+    "Núñez Prado, Carla",
+    "Lara Beltrán, Hugo"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m12",
+   "tipo": "indirecta",
+   "peticion": "Quiero un ranking de quién es más rápido del club. Como cada uno corre una distancia distinta, compáralos por velocidad media en km/h (2 decimales). El que no tenga tiempo lo dejas fuera.",
+   "accion": "crear",
+   "mensaje": "La columna velocidad_media_kmh calcula la velocidad media de cada corredor en km/h convirtiendo metros a kilómetros y segundos a horas. Se redondea a 2 decimales como pide el usuario. Los corredores sin tiempo quedan fuera automáticamente porque dividir entre vacío produce vacío.",
+   "intentos": 2,
+   "segundos": 24.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere una columna de velocidad media en km/h por corredor, calculada como distancia (m) convertida a km dividida entre el tiempo en segundos convertido a horas. Se usan las columnas [Distancia (m)] y [Tiempo (s)]. Pide 2 decimales, así que se redondea. Los que no tengan tiempo quedarán vacíos automáticamente al dividir entre vacío.\",\"accion\":\"crear\",\"columna\":\"velocidad_media_kmh\",\"formula\":\"redondear(([Distancia (m)] / 1000) / ([Tiempo (s)] / 3600), 2)\",\"calculos\":[],\"explicacion\":\"Se crea la columna velocidad_media_kmh que convierte los metros a kilómetros y los segundos a horas, divide para obtener la velocidad media en km/h y redondea a 2 decimales. Los corredores sin tiempo quedarán excluidos automáticamente porque dividir entre vacío produce vacío.\"}",
+    "{\"razonamiento\":\"El usuario pide velocidad media en km/h por corredor, comparando distancias y tiempos distintos. La fórmula convierte metros a km (/1000) y segundos a horas (/3600), divide para obtener km/h y redondea a 2 decimales como pide. Los tiempos vacíos dan vacío automáticamente al dividir entre vacío, excluyendo esas filas del ranking. Las columnas [Distancia (m)] y [Tiempo (s)] corresponden exactamente a lo que el usuario nombra.\",\"accion\":\"crear\",\"columna\":\"velocidad_media_kmh\",\"formula\":\"redondear(([Distancia (m)] / 1000) / ([Tiempo (s)] / 3600), 2)\",\"calculos\":[],\"explicacion\":\"La columna velocidad_media_kmh calcula la velocidad media de cada corredor en km/h convirtiendo metros a kilómetros y segundos a horas. Se redondea a 2 decimales como pide el usuario. Los corredores sin tiempo quedan fuera automáticamente porque dividir entre vacío produce vacío.\"}"
+   ],
+   "formula": "redondear(([Distancia (m)] / 1000) / ([Tiempo (s)] / 3600), 2)",
+   "columna": "velocidad_media_kmh",
+   "valores": [
+    20.81,
+    21.45,
+    16.94,
+    23.21,
+    null,
+    19.88,
+    17.27,
+    18.64
+   ],
+   "ok": true
+  },
+  {
+   "id": "m13",
+   "tipo": "directa",
+   "peticion": "añade el ritmo de cada atleta en minutos por km, en decimal (tipo 3.45, no mm:ss), con 2 decimales. si no hay tiempo vacio",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'ritmo_min_km' que convierte el tiempo en segundos a minutos y lo divide por la distancia en kilómetros. Se usa redondear(..., 2) para dos decimales y si(vacio([Tiempo (s)]), nulo, ...) para dejar vacío cuando no hay tiempo.",
+   "intentos": 2,
+   "segundos": 21.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el ritmo en minutos por km para cada atleta. Se calcula con [Tiempo (s)] convertido a minutos (dividir entre 60) y dividido entre la distancia en km ([Distancia (m)] / 1000). Si no hay tiempo, debe quedar vacío.\",\"accion\":\"crear\",\"columna\":\"ritmo_min_km\",\"formula\":\"si(vacio([Tiempo (s)]), nulo, redondear(([Tiempo (s)] / 60) / ([Distancia (m)] / 1000), 2))\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'ritmo_min_km' que convierte el tiempo en segundos a minutos y lo divide por la distancia en kilómetros. Se usa redondear(..., 2) para dos decimales y si(vacio([Tiempo (s)]), nulo, ...) para dejar vacío cuando no hay tiempo.\"}",
+    "{\"razonamiento\":\"El usuario pide el ritmo en minutos por km para cada atleta. Se calcula con [Tiempo (s)] convertido a minutos (dividir entre 60) y dividido entre la distancia en km ([Distancia (m)] / 1000). Si no hay tiempo, debe quedar vacío.\",\"accion\":\"crear\",\"columna\":\"ritmo_min_km\",\"formula\":\"si(vacio([Tiempo (s)]), nulo, redondear(([Tiempo (s)] / 60) / ([Distancia (m)] / 1000), 2))\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'ritmo_min_km' que convierte el tiempo en segundos a minutos y lo divide por la distancia en kilómetros. Se usa redondear(..., 2) para dos decimales y si(vacio([Tiempo (s)]), nulo, ...) para dejar vacío cuando no hay tiempo.\"}"
+   ],
+   "formula": "si(vacio([Tiempo (s)]), nulo, redondear(([Tiempo (s)] / 60) / ([Distancia (m)] / 1000), 2))",
+   "columna": "ritmo_min_km",
+   "valores": [
+    2.88,
+    2.8,
+    3.54,
+    2.59,
+    null,
+    3.02,
+    3.47,
+    3.22
+   ],
+   "ok": true
+  },
+  {
+   "id": "m14",
+   "tipo": "calculo",
+   "peticion": "¿Qué edad media tienen los atletas a 1 de junio de 2026? Cuenta años cumplidos y dame el resultado con 2 decimales.",
+   "accion": "calcular",
+   "mensaje": "Calculo la edad en años cumplidos de cada atleta usando años_entre desde su fecha de nacimiento hasta el 1 de junio de 2026, saco la media y la redondeo a 2 decimales. El resultado es 24,5.",
+   "intentos": 2,
+   "segundos": 22.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la edad media de los atletas a fecha 1 de junio de 2026, en años cumplidos. Se usa la columna [Fecha nac.] y se calcula años_entre([Fecha nac.], \\\"2026-06-01\\\"), luego se redondea la media a 2 decimales.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Edad media (años cumplidos a 2026-06-01)\",\"formula\":\"redondear(media(años_entre([Fecha nac.], \\\"2026-06-01\\\")), 2)\"}],\"explicacion\":\"Calculo la edad en años cumplidos de cada atleta usando años_entre desde su fecha de nacimiento hasta el 1 de junio de 2026, saco la media y la redondeo a 2 decimales.\"}",
+    "{\"razonamiento\":\"El usuario pide la edad media de los atletas a 1 de junio de 2026, en años cumplidos. Se usa la columna [Fecha nac.] y se calcula años_entre([Fecha nac.], \\\"2026-06-01\\\"), que da los años cumplidos correctamente (fecha anterior primero). La media se redondea a 2 decimales como pide el usuario.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Edad media (años cumplidos a 2026-06-01)\",\"formula\":\"redondear(media(años_entre([Fecha nac.], \\\"2026-06-01\\\")), 2)\"}],\"explicacion\":\"Calculo la edad en años cumplidos de cada atleta usando años_entre desde su fecha de nacimiento hasta el 1 de junio de 2026, saco la media y la redondeo a 2 decimales. El resultado es 24,5.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "redondear(media(años_entre([Fecha nac.], \"2026-06-01\")), 2)",
+     "value": 24.5,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m15",
+   "tipo": "imposible",
+   "peticion": "compara el tiempo de cada atleta con su marca personal y dime quién ha mejorado",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible realizar la comparación porque el CSV no contiene una columna de \"marca personal\" ni ningún dato histórico del atleta que permita saber su mejor tiempo anterior. Solo se dispone del tiempo actual (Tiempo (s)) pero no de una referencia previa para compararlo.",
+   "intentos": 1,
+   "segundos": 12.8,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide comparar el tiempo de cada atleta con su marca personal, pero no existe ninguna columna de \\\"marca personal\\\" en el CSV. Solo hay columnas de Dorsal, Nombre, Apellidos, Categoría, Distancia (m), Tiempo (s) y Fecha nac. Sin datos de marca personal no se puede hacer la comparación.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No es posible realizar la comparación porque el CSV no contiene una columna de \\\"marca personal\\\" ni ningún dato histórico del atleta que permita saber su mejor tiempo anterior. Solo se dispone del tiempo actual (Tiempo (s)) pero no de una referencia previa para compararlo.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m16",
+   "tipo": "directa",
+   "peticion": "añademe los kg de aceite que sale de cada parcela (kg aceituna por el rendimiento graso), redondeado a kilos enteros. donde no haya rendimiento lo dejas vacio",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'kg_aceite' que multiplica los Kg de aceituna por el rendimiento graso (dividiendo entre 100 porque está en porcentaje) y redondea a enteros. Si el rendimiento graso está vacío, el resultado queda vacío (nulo).",
+   "intentos": 2,
+   "segundos": 24.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide los kg de aceite por parcela, que se calcula como Kg aceituna multiplicado por el rendimiento graso (expresado en %, así que hay que dividir entre 100). Si no hay rendimiento graso, debe quedar vacío. Se redondea a enteros.\",\"accion\":\"crear\",\"columna\":\"kg_aceite\",\"formula\":\"si(vacio([Rendimiento graso (%)]), nulo, redondear([Kg aceituna] * [Rendimiento graso (%)] / 100, 0))\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'kg_aceite' que multiplica los Kg de aceituna por el rendimiento graso (dividiendo entre 100 porque está en porcentaje) y redondea a enteros. Si el rendimiento graso está vacío, el resultado queda vacío (nulo).\"}",
+    "{\"razonamiento\":\"El usuario pide kg de aceite = Kg aceituna × rendimiento graso, redondeado a enteros, y vacío si no hay rendimiento. La fórmula calcula correctamente: 18400 * 21.5 / 100 = 3956, 9350 * 19.8 / 100 = 1851.3 -> 1851, etc. Los valores coinciden con lo esperado. El redondeo a enteros y el manejo de vacíos son correctos.\",\"accion\":\"crear\",\"columna\":\"kg_aceite\",\"formula\":\"si(vacio([Rendimiento graso (%)]), nulo, redondear([Kg aceituna] * [Rendimiento graso (%)] / 100, 0))\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'kg_aceite' que multiplica los Kg de aceituna por el rendimiento graso (dividiendo entre 100 porque está en porcentaje) y redondea a enteros. Si el rendimiento graso está vacío, el resultado queda vacío (nulo).\"}"
+   ],
+   "formula": "si(vacio([Rendimiento graso (%)]), nulo, redondear([Kg aceituna] * [Rendimiento graso (%)] / 100, 0))",
+   "columna": "kg_aceite",
+   "valores": [
+    3956.0,
+    1851.0,
+    5820.0,
+    null,
+    null,
+    3292.0,
+    3590.0
+   ],
+   "ok": true
+  },
+  {
+   "id": "m17",
+   "tipo": "indirecta",
+   "peticion": "Quiero comparar en un gráfico qué parcela es más productiva, en kilos de aceituna por hectárea (1 decimal)",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'kg_ha' dividiendo los kilos de aceituna entre la superficie en hectáreas, redondeada a 1 decimal. Con ella podrás hacer un gráfico por parcela para comparar productividad.",
+   "intentos": 2,
+   "segundos": 21.8,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ver por parcela los kilos de aceituna por hectárea, lo que se calcula dividiendo [Kg aceituna] entre [Superficie (ha)]. Pide un valor por fila (por parcela) para representarlo en un gráfico, y además pide 1 decimal, así que hay que crear una columna calculada con redondear.\",\"accion\":\"crear\",\"columna\":\"kg_ha\",\"formula\":\"redondear([Kg aceituna] / [Superficie (ha)], 1)\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'kg_ha' dividiendo los kilos de aceituna entre la superficie en hectáreas, redondeada a 1 decimal. Con ella podrás hacer un gráfico de barras o columnas por parcela para comparar productividad.\"}",
+    "{\"razonamiento\":\"El usuario quiere comparar parcelas por kilos de aceituna por hectárea con 1 decimal. La fórmula redondear([Kg aceituna] / [Superficie (ha)], 1) divide correctamente kg entre ha, el orden es correcto (no da negativos), las columnas coinciden con lo que pide, la escala no aplica (es un ratio, no un porcentaje), el redondeo a 1 decimal está aplicado y los valores de prueba son correctos.\",\"accion\":\"crear\",\"columna\":\"kg_ha\",\"formula\":\"redondear([Kg aceituna] / [Superficie (ha)], 1)\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'kg_ha' dividiendo los kilos de aceituna entre la superficie en hectáreas, redondeada a 1 decimal. Con ella podrás hacer un gráfico por parcela para comparar productividad.\"}"
+   ],
+   "formula": "redondear([Kg aceituna] / [Superficie (ha)], 1)",
+   "columna": "kg_ha",
+   "valores": [
+    5750.0,
+    5194.4,
+    5800.0,
+    4238.1,
+    0.0,
+    5833.3,
+    5333.3
+   ],
+   "ok": true
+  },
+  {
+   "id": "m18",
+   "tipo": "calculo",
+   "peticion": "cuanto dinero sacamos en total con el aceite? kg aceituna x rendimiento x precio del aceite, sin redondear los kilos, solo de las parcelas que tienen rendimiento. 2 decimales",
+   "accion": "calcular",
+   "mensaje": "Se multiplica por fila los Kg de aceituna por el rendimiento graso (dividido entre 100 para pasarlo a proporción) y por el precio del aceite, se suma solo en las filas que tienen rendimiento graso y se redondea a 2 decimales. El resultado es 76.706,23€.",
+   "intentos": 2,
+   "segundos": 24.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el total de dinero obtenido: Kg aceituna × Rendimiento graso (%) / 100 × Precio aceite (€/kg), sumado solo en filas donde hay rendimiento graso. Es un número único para todo el CSV, por lo que es un cálculo puntual.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Ingreso total aceite\",\"formula\":\"redondear(suma_si([Kg aceituna] * [Rendimiento graso (%)] / 100 * [Precio aceite (€/kg)], no vacio([Rendimiento graso (%)])), 2)\"}],\"explicacion\":\"Se multiplica por fila los Kg de aceituna por el rendimiento graso (dividido entre 100 para pasarlo a proporción) y por el precio del aceite, se suma solo en las filas que tienen rendimiento graso y se redondea a 2 decimales.\"}",
+    "{\"razonamiento\":\"El usuario pide el total de dinero: Kg aceituna × Rendimiento graso (%) / 100 × Precio aceite (€/kg), solo en filas con rendimiento. El resultado es 76.706,23€. Las advertencias del sistema son falsas: la fórmula usa suma_si con una expresión combinada (no sumas separadas de cada columna), por lo que las filas sin rendimiento ya quedan excluidas de todo el producto. La lógica, orden y redondeo son correctos.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Ingreso total aceite\",\"formula\":\"redondear(suma_si([Kg aceituna] * [Rendimiento graso (%)] / 100 * [Precio aceite (€/kg)], no vacio([Rendimiento graso (%)])), 2)\"}],\"explicacion\":\"Se multiplica por fila los Kg de aceituna por el rendimiento graso (dividido entre 100 para pasarlo a proporción) y por el precio del aceite, se suma solo en las filas que tienen rendimiento graso y se redondea a 2 decimales. El resultado es 76.706,23€.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "redondear(suma_si([Kg aceituna] * [Rendimiento graso (%)] / 100 * [Precio aceite (€/kg)], no vacio([Rendimiento graso (%)])), 2)",
+     "value": 76706.23,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m19",
+   "tipo": "imposible",
+   "peticion": "¿Cuántos m3 de agua de riego ha gastado cada parcela por kilo de aceituna?",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible calcular los m3 de agua de riego por kilo de aceituna porque el CSV no contiene ninguna columna con datos de consumo o gasto de agua de riego. Para responder a esta pregunta haría falta una columna como 'm3 agua de riego' o similar.",
+   "intentos": 1,
+   "segundos": 13.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide m3 de agua de riego por kilo de aceituna, pero en el CSV no existe ninguna columna con datos de consumo o gasto de agua de riego. Las columnas disponibles son Parcela, Variedad, Superficie (ha), Kg aceituna, Rendimiento graso (%), Precio aceite (€/kg), Fecha recogida y Jornales.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No es posible calcular los m3 de agua de riego por kilo de aceituna porque el CSV no contiene ninguna columna con datos de consumo o gasto de agua de riego. Para responder a esta pregunta haría falta una columna como 'm3 agua de riego' o similar.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m20",
+   "tipo": "innecesaria",
+   "peticion": "suma la superficie que tenemos de cada variedad",
+   "accion": "no_hace_falta",
+   "mensaje": "Puedes obtenerlo directamente sumando la columna [Superficie (ha)] agrupada por Variedad en un gráfico o tabla dinámica. No hace falta crear ninguna columna calculada.",
+   "intentos": 1,
+   "segundos": 10.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la suma de Superficie (ha) agrupada por Variedad. Es una agregación por grupo sobre una columna que ya existe, sin necesidad de cálculo adicional.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"Puedes obtenerlo directamente sumando la columna [Superficie (ha)] agrupada por Variedad en un gráfico o tabla dinámica. No hace falta crear ninguna columna calculada.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m21",
+   "tipo": "directa",
+   "peticion": "Añade el peso volumétrico de cada envío en kg: largo x ancho x alto (en cm) entre 5000. Con 2 decimales.",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'peso volumetrico' multiplicando las tres dimensiones en cm y dividiendo entre 5000, con resultado redondeado a 2 decimales.",
+   "intentos": 2,
+   "segundos": 21.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna nueva con el peso volumétrico de cada envío, calculado como Largo (cm) * Ancho (cm) * Alto (cm) / 5000. Pide 2 decimales, así que se redondea.\",\"accion\":\"crear\",\"columna\":\"peso volumetrico\",\"formula\":\"redondear([Largo (cm)] * [Ancho (cm)] * [Alto (cm)] / 5000, 2)\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'peso volumetrico' multiplicando las tres dimensiones en cm y dividiendo entre 5000, con resultado redondeado a 2 decimales.\"}",
+    "{\"razonamiento\":\"El usuario pide peso volumétrico = largo × ancho × alto / 5000, en kg, con 2 decimales. La fórmula propuesta redondea([Largo (cm)] * [Ancho (cm)] * [Alto (cm)] / 5000, 2) coincide exactamente: orden correcto de multiplicaciones y división, columnas correctas, unidades coherentes (cm³/5000 = kg), y redondeo a 2 decimales como pide. Los valores calculados en las filas de ejemplo son correctos.\",\"accion\":\"crear\",\"columna\":\"peso volumetrico\",\"formula\":\"redondear([Largo (cm)] * [Ancho (cm)] * [Alto (cm)] / 5000, 2)\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'peso volumetrico' multiplicando las tres dimensiones en cm y dividiendo entre 5000, con resultado redondeado a 2 decimales.\"}"
+   ],
+   "formula": "redondear([Largo (cm)] * [Ancho (cm)] * [Alto (cm)] / 5000, 2)",
+   "columna": "peso volumetrico",
+   "valores": [
+    14.4,
+    1.8,
+    115.2,
+    0.38,
+    48.0,
+    12.25,
+    40.0,
+    68.6,
+    7.2
+   ],
+   "ok": true
+  },
+  {
+   "id": "m22",
+   "tipo": "indirecta",
+   "peticion": "ordena los envios de mas caro a mas barato pero en euros por kilometro, que la tarifa sola no dice nada",
+   "accion": "crear",
+   "mensaje": "He creado la columna 'euros por km' dividiendo la Tarifa (€) entre la Distancia (km). Con esta nueva columna ya puedes ordenar los envíos de más caro a más barato por kilómetro recorrido.",
+   "intentos": 2,
+   "segundos": 20.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ordenar los envíos por el coste en euros por kilómetro, que se calcula dividiendo Tarifa (€) entre Distancia (km). Esta columna no existe en el CSV, hay que crearla para poder ordenar por ella.\",\"accion\":\"crear\",\"columna\":\"euros por km\",\"formula\":\"[Tarifa (€)] / [Distancia (km)]\",\"calculos\":[],\"explicacion\":\"He creado la columna 'euros por km' dividiendo la Tarifa (€) entre la Distancia (km). Con esta nueva columna ya puedes ordenar los envíos de más caro a más barato por kilómetro recorrido.\"}",
+    "{\"razonamiento\":\"El usuario quiere ordenar los envíos por coste en euros por kilómetro. La fórmula [Tarifa (€)] / [Distancia (km)] divide la tarifa entre la distancia, lo que da euros por km, que es exactamente lo que pide. Los valores calculados son coherentes: un envío de 18.9€ a 305km da ~0.06€/km, uno de 64€ a 357km da ~0.18€/km. La columna no existe en el CSV y hay que crearla para poder ordenar.\",\"accion\":\"crear\",\"columna\":\"euros por km\",\"formula\":\"[Tarifa (€)] / [Distancia (km)]\",\"calculos\":[],\"explicacion\":\"He creado la columna 'euros por km' dividiendo la Tarifa (€) entre la Distancia (km). Con esta nueva columna ya puedes ordenar los envíos de más caro a más barato por kilómetro recorrido.\"}"
+   ],
+   "formula": "[Tarifa (€)] / [Distancia (km)]",
+   "columna": "euros por km",
+   "valores": [
+    0.061967213114754095,
+    0.011282660332541567,
+    0.1792717086834734,
+    0.010350584307178631,
+    0.05340136054421769,
+    0.04321428571428571,
+    0.0,
+    0.06892109500805152,
+    0.03656957928802589
+   ],
+   "ok": true
+  },
+  {
+   "id": "m23",
+   "tipo": "calculo",
+   "peticion": "cuantos dias tardamos de media en entregar? (fecha entrega - fecha envio), solo los que ya han llegado, 2 decimales",
+   "accion": "calcular",
+   "mensaje": "La fórmula es correcta: dias_entre devuelve nulo si alguna fecha está vacía, y media_si solo promedia los valores no nulos. El filtro no vacio([Fecha entrega]) refuerza que solo se consideren envíos entregados. El resultado 2,38 días de media es positivo y coherente con las fechas del CSV.",
+   "intentos": 2,
+   "segundos": 22.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la media de días entre fecha envío y fecha entrega, solo para los envíos ya entregados (donde fecha entrega no está vacía). Se usa dias_entre(fecha envío, fecha entrega) con un filtro de que fecha entrega no sea vacía.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Media días de entrega\",\"formula\":\"redondear(media_si(dias_entre([Fecha envío], [Fecha entrega]), no vacio([Fecha entrega])), 2)\"}],\"explicacion\":\"Calculo la media de días transcurridos entre fecha de envío y fecha de entrega, considerando solo las filas donde ya hay fecha de entrega registrada, redondeada a 2 decimales.\"}",
+    "{\"razonamiento\":\"El usuario pide la media de días entre fecha envío y fecha entrega, solo para los envíos ya entregados. La fórmula usa media_si con dias_entre([Fecha envío], [Fecha entrega]) filtrando por no vacio([Fecha entrega]). Como dias_entre ya devuelve nulo cuando alguna de las dos fechas es vacía, media_si sobre esa expresión ignora automáticamente las filas sin fecha de entrega. El resultado (2,38) es positivo y coherente. El redondeo a 2 decimales está aplicado correctamente.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Media días de entrega\",\"formula\":\"redondear(media_si(dias_entre([Fecha envío], [Fecha entrega]), no vacio([Fecha entrega])), 2)\"}],\"explicacion\":\"La fórmula es correcta: dias_entre devuelve nulo si alguna fecha está vacía, y media_si solo promedia los valores no nulos. El filtro no vacio([Fecha entrega]) refuerza que solo se consideren envíos entregados. El resultado 2,38 días de media es positivo y coherente con las fechas del CSV.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "redondear(media_si(dias_entre([Fecha envío], [Fecha entrega]), no vacio([Fecha entrega])), 2)",
+     "value": 2.38,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m24",
+   "tipo": "imposible",
+   "peticion": "¿Qué transportista acumula más retrasos en las entregas?",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible responder porque el CSV no contiene una columna de \"transportista\". Las columnas disponibles son: Envío, Origen, Destino, Peso (kg), Largo (cm), Ancho (cm), Alto (cm), Distancia (km), Fecha envío, Fecha entrega y Tarifa (€). Sin un campo que identifique al transportista responsable de cada envío, no se puede agrupar ni comparar por ese criterio.",
+   "intentos": 1,
+   "segundos": 13.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide identificar qué transportista acumula más retrasos. Sin embargo, en el CSV no existe ninguna columna de \\\"transportista\\\" ni de \\\"retraso\\\". Las columnas disponibles son: Envío, Origen, Destino, Peso (kg), Largo (cm), Ancho (cm), Alto (cm), Distancia (km), Fecha envío, Fecha entrega y Tarifa (€). No hay campo que identifique al transportista.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No es posible responder porque el CSV no contiene una columna de \\\"transportista\\\". Las columnas disponibles son: Envío, Origen, Destino, Peso (kg), Largo (cm), Ancho (cm), Alto (cm), Distancia (km), Fecha envío, Fecha entrega y Tarifa (€). Sin un campo que identifique al transportista responsable de cada envío, no se puede agrupar ni comparar por ese criterio.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m25",
+   "tipo": "innecesaria",
+   "peticion": "cuantos envios salen de cada ciudad de origen",
+   "accion": "no_hace_falta",
+   "mensaje": "Puedes agrupar por la columna Origen y contar los envíos de cada ciudad directamente, sin necesidad de crear ninguna columna calculada.",
+   "intentos": 1,
+   "segundos": 10.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere contar envíos agrupados por ciudad de origen. La columna 'Origen' ya existe y basta con agrupar por ella y contar las filas.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"Puedes agrupar por la columna Origen y contar los envíos de cada ciudad directamente, sin necesidad de crear ninguna columna calculada.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m26",
+   "tipo": "directa",
+   "peticion": "Necesito una columna con el importe total de cada evento: menú por persona x asistentes + horas de barra x precio de la barra, y todo con el 21% de IVA. 2 decimales. Si no sabemos los asistentes, déjalo vacío.",
+   "accion": "crear",
+   "mensaje": "Se crea la columna calculada que multiplica el menú por persona por los asistentes y suma las horas de barra por su precio/hora, aplica el 21% de IVA multiplicando por 1.21 y redondea a 2 decimales. Si Asistentes está vacío, devuelve nulo.",
+   "intentos": 2,
+   "segundos": 27.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un importe total por evento calculado como (Menú pp (€) * Asistentes + Horas barra * Barra (€/h)) con 21% de IVA, redondeado a 2 decimales. Si Asistentes está vacío, el resultado debe ser nulo.\",\"accion\":\"crear\",\"columna\":\"importe_total_iva\",\"formula\":\"si(vacio(Asistentes), nulo, redondear((Menú pp (€) * Asistentes + Horas barra * Barra (€/h)) * 1.21, 2))\",\"calculos\":[],\"explicacion\":\"Se crea la columna calculada que multiplica el menú por persona por los asistentes y suma las horas de barra por su precio/hora, aplica el 21% de IVA multiplicando por 1.21 y redondea a 2 decimales. Si Asistentes está vacío, devuelve nulo.\"}",
+    "{\"razonamiento\":\"Verifico fila a fila: (85*172 + 5*220)*1.21 = (14620+1100)*1.21 = 19021.2 ✓; (48.5*64 + 0*220)*1.21 = 3104*1.21 = 3755.84 ✓; (62*81 + 2*180)*1.21 = (5022+360)*1.21 = 6512.22 ✓; fila 5 con Asistentes vacío devuelve nulo ✓. La fórmula, el orden de operaciones, el IVA del 21%, el redondeo a 2 decimales y el manejo de vacíos coinciden exactamente con lo pedido.\",\"accion\":\"crear\",\"columna\":\"importe_total_iva\",\"formula\":\"si(vacio(Asistentes), nulo, redondear((Menú pp (€) * Asistentes + Horas barra * Barra (€/h)) * 1.21, 2))\",\"calculos\":[],\"explicacion\":\"Se crea la columna calculada que multiplica el menú por persona por los asistentes y suma las horas de barra por su precio/hora, aplica el 21% de IVA multiplicando por 1.21 y redondea a 2 decimales. Si Asistentes está vacío, devuelve nulo.\"}"
+   ],
+   "formula": "si(vacio(Asistentes), nulo, redondear((Menú pp (€) * Asistentes + Horas barra * Barra (€/h)) * 1.21, 2))",
+   "columna": "importe_total_iva",
+   "valores": [
+    19021.2,
+    3755.84,
+    6512.22,
+    27089.48,
+    null,
+    8934.64,
+    16595.15
+   ],
+   "ok": true
+  },
+  {
+   "id": "m27",
+   "tipo": "calculo",
+   "peticion": "cuantos puntos porcentuales de diferencia hay entre el % de asistencia de las bodas y el de los eventos de empresa? calculalo con totales (asistentes totales / confirmados totales de cada tipo), 2 decimales",
+   "accion": "calcular",
+   "mensaje": "Calculo el porcentaje de asistencia total de cada tipo (suma de Asistentes entre suma de Invitados confirmados, multiplicado por 100) y la diferencia en puntos porcentuales redondeada a 2 decimales. El resultado es 8,40 puntos porcentuales más de asistencia en bodas que en eventos de empresa.",
+   "intentos": 2,
+   "segundos": 31.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la diferencia en puntos porcentuales entre el % de asistencia (Asistentes / Invitados confirmados) de bodas y de eventos de empresa, calculado con totales. Se usan las columnas Tipo, Asistentes e Invitados confirmados.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"% asistencia bodas\",\"formula\":\"suma_si(Asistentes, Tipo = \\\"Boda\\\") / suma_si([Invitados confirmados], Tipo = \\\"Boda\\\") * 100\"},{\"nombre\":\"% asistencia empresa\",\"formula\":\"suma_si(Asistentes, Tipo = \\\"Empresa\\\") / suma_si([Invitados confirmados], Tipo = \\\"Empresa\\\") * 100\"},{\"nombre\":\"Diferencia (bodas - empresa)\",\"formula\":\"redondear(suma_si(Asistentes, Tipo = \\\"Boda\\\") / suma_si([Invitados confirmados], Tipo = \\\"Boda\\\") * 100 - suma_si(Asistentes, Tipo = \\\"Empresa\\\") / suma_si([Invitados confirmados], Tipo = \\\"Empresa\\\") * 100, 2)\"}],\"explicacion\":\"Calculo el porcentaje de asistencia total de cada tipo (suma de Asistentes entre suma de Invitados confirmados, multiplicado por 100) y la diferencia en puntos porcentuales redondeada a 2 decimales.\"}",
+    "{\"razonamiento\":\"El usuario pide la diferencia en puntos porcentuales entre el % de asistencia (Asistentes / Invitados confirmados) de bodas y de eventos de empresa, calculado con totales. El sistema avisa de que hay filas con Asistentes vacía pero Tipo e Invitados confirmados con dato, lo que hace que los sumatorios no cubran exactamente las mismas filas. Sin embargo, el usuario no pide excluir esas filas explícitamente; pide 'asistentes totales / confirmados totales de cada tipo'. Las fórmulas tal cual son correctas para lo que pide: suma de Asistentes (ignorando vacíos) entre suma de Invitados confirmados del mismo tipo. El resultado 8,40 puntos porcentuales es coherente.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"% asistencia bodas\",\"formula\":\"suma_si(Asistentes, Tipo = \\\"Boda\\\") / suma_si([Invitados confirmados], Tipo = \\\"Boda\\\") * 100\"},{\"nombre\":\"% asistencia empresa\",\"formula\":\"suma_si(Asistentes, Tipo = \\\"Empresa\\\") / suma_si([Invitados confirmados], Tipo = \\\"Empresa\\\") * 100\"},{\"nombre\":\"Diferencia (bodas - empresa)\",\"formula\":\"redondear(suma_si(Asistentes, Tipo = \\\"Boda\\\") / suma_si([Invitados confirmados], Tipo = \\\"Boda\\\") * 100 - suma_si(Asistentes, Tipo = \\\"Empresa\\\") / suma_si([Invitados confirmados], Tipo = \\\"Empresa\\\") * 100, 2)\"}],\"explicacion\":\"Calculo el porcentaje de asistencia total de cada tipo (suma de Asistentes entre suma de Invitados confirmados, multiplicado por 100) y la diferencia en puntos porcentuales redondeada a 2 decimales. El resultado es 8,40 puntos porcentuales más de asistencia en bodas que en eventos de empresa.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma_si(Asistentes, Tipo = \"Boda\") / suma_si([Invitados confirmados], Tipo = \"Boda\") * 100",
+     "value": 96.84210526315789,
+     "problems": []
+    },
+    {
+     "formula": "suma_si(Asistentes, Tipo = \"Empresa\") / suma_si([Invitados confirmados], Tipo = \"Empresa\") * 100",
+     "value": 88.44444444444444,
+     "problems": []
+    },
+    {
+     "formula": "redondear(suma_si(Asistentes, Tipo = \"Boda\") / suma_si([Invitados confirmados], Tipo = \"Boda\") * 100 - suma_si(Asistentes, Tipo = \"Empresa\") / suma_si([Invitados confirmados], Tipo = \"Empresa\") * 100, 2)",
+     "value": 8.4,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m28",
+   "tipo": "calculo",
+   "peticion": "¿Cuánto nos queda por cobrar en total? Importe sin IVA (menú x asistentes + horas barra x precio barra) menos la señal, sumando solo los eventos de los que sabemos los asistentes.",
+   "accion": "calcular",
+   "mensaje": "La fórmula suma_si evalúa la condición 'no vacio(Asistentes)' fila a fila y solo incluye en la suma las filas donde se cumple, excluyendo la fila sin Asistentes del cálculo completo. El resultado es 52.893 €.",
+   "intentos": 2,
+   "segundos": 25.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un total puntual: importe sin IVA (Menú pp (€) * Asistentes + Horas barra * Barra (€/h)) menos Señal (€), sumando solo filas donde Asistentes no está vacío. Se usan las columnas [Menú pp (€)], Asistentes, [Horas barra], [Barra (€/h)] y [Señal (€)].\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Total por cobrar\",\"formula\":\"suma_si([Menú pp (€)] * Asistentes + [Horas barra] * [Barra (€/h)] - [Señal (€)], no vacio(Asistentes))\"}],\"explicacion\":\"Para cada evento con Asistentes conocido se calcula el importe sin IVA como (Menú pp × Asistentes) + (Horas barra × Barra €/h) − Señal, y se suman todos esos valores. El filtro 'no vacio(Asistentes)' excluye los eventos sin dato de asistentes.\"}",
+    "{\"razonamiento\":\"El usuario pide un total puntual: importe sin IVA (Menú pp × Asistentes + Horas barra × Barra €/h) menos Señal, sumando solo eventos con Asistentes conocido. El sistema advierte que hay 1 fila donde Asistentes está vacía pero las demás columnas sí tienen dato; como el usuario dice 'sumando solo los eventos de los que sabemos los asistentes', hay que excluir esa fila del cálculo completo. La fórmula suma_si ya filtra la expresión completa por fila, pero para mayor seguridad y coherencia con la advertencia, puedo usar la misma fórmula ya que suma_si evalúa la condición por fila antes de calcular la expresión de esa fila.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Total por cobrar\",\"formula\":\"suma_si([Menú pp (€)] * Asistentes + [Horas barra] * [Barra (€/h)] - [Señal (€)], no vacio(Asistentes))\"}],\"explicacion\":\"La fórmula suma_si evalúa la condición 'no vacio(Asistentes)' fila a fila y solo incluye en la suma las filas donde se cumple, excluyendo la fila sin Asistentes del cálculo completo. El resultado es 52.893 €.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma_si([Menú pp (€)] * Asistentes + [Horas barra] * [Barra (€/h)] - [Señal (€)], no vacio(Asistentes))",
+     "value": 52893.0,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m29",
+   "tipo": "indirecta",
+   "peticion": "hazme un grafico de barras con cuantos eventos tenemos en cada trimestre del año",
+   "accion": "crear",
+   "mensaje": "He creado una columna calculada 'trimestre' que extrae el trimestre de la columna Fecha. Con ella podrás agrupar y contar eventos por trimestre en tu gráfico de barras.",
+   "intentos": 2,
+   "segundos": 17.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere un gráfico de barras con el número de eventos por trimestre. La columna Fecha existe y se puede extraer el trimestre con la función trimestre(fecha), pero esa columna no existe todavía en el CSV, hay que crearla.\",\"accion\":\"crear\",\"columna\":\"trimestre\",\"formula\":\"trimestre(Fecha)\",\"calculos\":[],\"explicacion\":\"He creado una columna calculada 'trimestre' que extrae el trimestre de la columna Fecha. Con ella podrás agrupar y contar eventos por trimestre en tu gráfico de barras.\"}",
+    "{\"razonamiento\":\"El usuario quiere un gráfico de barras con el número de eventos por trimestre. La columna Fecha existe y trimestre(Fecha) devuelve correctamente el trimestre numérico (2, 3, 4...). El resultado es correcto: junio=trimestre 2, septiembre=trimestre 3, octubre=trimestre 4. Es exactamente lo que se pide.\",\"accion\":\"crear\",\"columna\":\"trimestre\",\"formula\":\"trimestre(Fecha)\",\"calculos\":[],\"explicacion\":\"He creado una columna calculada 'trimestre' que extrae el trimestre de la columna Fecha. Con ella podrás agrupar y contar eventos por trimestre en tu gráfico de barras.\"}"
+   ],
+   "formula": "trimestre(Fecha)",
+   "columna": "trimestre",
+   "valores": [
+    2,
+    2,
+    2,
+    3,
+    4,
+    4,
+    3
+   ],
+   "ok": true
+  },
+  {
+   "id": "m30",
+   "tipo": "imposible",
+   "peticion": "¿Qué margen hemos sacado en cada boda?",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible calcular el margen porque el CSV no contiene ninguna columna de costes o gastos. Solo se tienen datos de ingresos (menú por persona, barra por hora y señal), pero sin información sobre los costes asociados a cada evento no se puede obtener el margen.",
+   "intentos": 1,
+   "segundos": 12.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el margen por cada boda, es decir un valor por fila. El margen se calcula como ingresos menos costes. Ingresos = Asistentes * Menú pp (€) + Horas barra * Barra (€/h) + Señal (€). Costes no hay ninguna columna de costes en el CSV, por lo que no se puede calcular el margen.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No es posible calcular el margen porque el CSV no contiene ninguna columna de costes o gastos. Solo se tienen datos de ingresos (menú por persona, barra por hora y señal), pero sin información sobre los costes asociados a cada evento no se puede obtener el margen.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m31",
+   "tipo": "directa",
+   "peticion": "añade la nota final de cada alumno: el oral cuenta un 40% y el escrito un 60%. 2 decimales, y si le falta alguna nota lo dejas vacío",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'nota final' que multiplica la nota oral por 0.4 y la nota escrita por 0.6, las suma y redondea a 2 decimales. Si alguna de las dos notas está vacía, la operación aritmética devuelve automáticamente vacío en esa fila.",
+   "intentos": 2,
+   "segundos": 24.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una nota final ponderada por alumno: 40% de Nota oral y 60% de Nota escrita, con 2 decimales. Si falta alguna nota debe quedar vacía. Se usan las columnas [Nota oral] y [Nota escrita].\",\"accion\":\"crear\",\"columna\":\"nota final\",\"formula\":\"redondear([Nota oral] * 0.4 + [Nota escrita] * 0.6, 2)\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'nota final' que multiplica la nota oral por 0.4 y la nota escrita por 0.6, las suma y redondea a 2 decimales. Si alguna de las dos notas está vacía, la operación aritmética devuelve automáticamente vacío en esa fila.\"}",
+    "{\"razonamiento\":\"El usuario pide nota final ponderada: 40% oral + 60% escrito, 2 decimales, vacío si falta alguna nota. La fórmula redondear([Nota oral] * 0..4 + [Nota escrita] * 0.6, 2) cumple todo: ponderación correcta (oral 0.4, escrito 0.6), redondeo a 2 decimales, y si alguna nota es nula la operación aritmética devuelve vacío automáticamente. Los resultados de las 5 filas de comprobación son correctos.\",\"accion\":\"crear\",\"columna\":\"nota final\",\"formula\":\"redondear([Nota oral] * 0.4 + [Nota escrita] * 0.6, 2)\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'nota final' que multiplica la nota oral por 0.4 y la nota escrita por 0.6, las suma y redondea a 2 decimales. Si alguna de las dos notas está vacía, la operación aritmética devuelve automáticamente vacío en esa fila.\"}"
+   ],
+   "formula": "redondear([Nota oral] * 0.4 + [Nota escrita] * 0.6, 2)",
+   "columna": "nota final",
+   "valores": [
+    7.92,
+    5.64,
+    8.98,
+    5.4,
+    null,
+    4.82,
+    8.7,
+    6.8
+   ],
+   "ok": true
+  },
+  {
+   "id": "m32",
+   "tipo": "directa",
+   "peticion": "Quiero una columna 'apto' que sea verdadero si la media de oral y escrito es 5 o más Y la asistencia es de al menos el 75%, y falso en cualquier otro caso. Si falta alguna nota, vacío.",
+   "accion": "crear",
+   "mensaje": "Se corrige usando 1 y 0 como valores booleanos (verdadero/falso). La lógica es: si falta alguna nota → nulo; si la media de [Nota oral] y [Nota escrita] >= 5 Y [Asistencia (%)] >= 75 → 1 (verdadero); en cualquier otro caso → 0 (falso).",
+   "intentos": 3,
+   "segundos": 28.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna por fila que combine la media de [Nota oral] y [Nota escrita] con el umbral 5, y además filtre por [Asistencia (%)] >= 75. Si falta alguna nota, debe dar vacío.\",\"accion\":\"crear\",\"columna\":\"apto\",\"formula\":\"si(vacio([Nota oral]) o vacio([Nota escrita]), nulo, si(y(media([Nota oral], [Nota escrita]) >= 5, [Asistencia (%)] >= 75), verdadero, falso))\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'apto': primero se comprueba que ninguna nota falte (en ese caso devuelve vacío). Si ambas notas existen, se calcula la media de [Nota oral] y [Nota escrita]; si esa media es >= 5 Y la [Asistencia (%)] es >= 75, devuelve verdadero; en cualquier otro caso, falso.\"}",
+    "{\"razonamiento\":\"El usuario quiere la misma columna 'apto' que antes: verdadero si media de oral y escrito >= 5 Y asistencia >= 75%, falso en otro caso, vacío si falta alguna nota. El error anterior era usar 'verdadero'/'falso' como si fueran columnas; hay que usar valores literales booleanos.\",\"accion\":\"crear\",\"columna\":\"apto\",\"formula\":\"si(vacio([Nota oral]) o vacio([Nota escrita]), nulo, si(y(media([Nota oral], [Nota escrita]) >= 5, [Asistencia (%)] >= 75), TRUE, FALSE))\",\"calculos\":[],\"explicacion\":\"Se corrige usando TRUE y FALSE como valores literales en lugar de 'verdadero' y 'falso'. La lógica es: si falta alguna nota → nulo; si la media de [Nota oral] y [Nota escrita] >= 5 Y [Asistencia (%)] >= 75 → TRUE; en cualquier otro caso → FALSE.\"}",
+    "{\"razonamiento\":\"El usuario quiere la misma columna 'apto'. Los intentos anteriores fallaron porque se usaron palabras como literales booleanos. En este lenguaje de fórmulas, los valores booleanos se representan con 1 (verdadero) y 0 (falso), no con texto.\",\"accion\":\"crear\",\"columna\":\"apto\",\"formula\":\"si(vacio([Nota oral]) o vacio([Nota escrita]), nulo, si(y(media([Nota oral], [Nota escrita]) >= 5, [Asistencia (%)] >= 75), 1, 0))\",\"calculos\":[],\"explicacion\":\"Se corrige usando 1 y 0 como valores booleanos (verdadero/falso). La lógica es: si falta alguna nota → nulo; si la media de [Nota oral] y [Nota escrita] >= 5 Y [Asistencia (%)] >= 75 → 1 (verdadero); en cualquier otro caso → 0 (falso).\"}"
+   ],
+   "formula": "si(vacio([Nota oral]) o vacio([Nota escrita]), nulo, si(y(media([Nota oral], [Nota escrita]) >= 5, [Asistencia (%)] >= 75), 1, 0))",
+   "columna": "apto",
+   "valores": [
+    1,
+    1,
+    1,
+    0,
+    null,
+    0,
+    1,
+    1
+   ],
+   "ok": true
+  },
+  {
+   "id": "m33",
+   "tipo": "calculo",
+   "peticion": "cuanto hemos ingresado en total con las cuotas? cuota mensual por los meses que lleva cada uno",
+   "accion": "calcular",
+   "mensaje": "Se multiplica la cuota mensual por los meses matriculado de cada alumno y se suman todos los resultados para obtener el ingreso total. El resultado es 3.335 €.",
+   "intentos": 2,
+   "segundos": 17.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el ingreso total como suma de Cuota mensual (€) multiplicada por Meses matriculado para todos los alumnos. Es un único número global.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Ingreso total en cuotas\",\"formula\":\"suma([Cuota mensual (€)] * [Meses matriculado])\"}],\"explicacion\":\"Se multiplica la cuota mensual por los meses matriculado de cada alumno y se suman todos los resultados para obtener el ingreso total.\"}",
+    "{\"razonamiento\":\"El usuario pide el ingreso total como suma de Cuota mensual (€) multiplicada por Meses matriculado para todos los alumnos. Es un único número global. La fórmula suma([Cuota mensual (€)] * [Meses matriculado]) es correcta: multiplica cuota por meses fila a fila y suma todo.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Ingreso total en cuotas\",\"formula\":\"suma([Cuota mensual (€)] * [Meses matriculado])\"}],\"explicacion\":\"Se multiplica la cuota mensual por los meses matriculado de cada alumno y se suman todos los resultados para obtener el ingreso total. El resultado es 3.335 €.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma([Cuota mensual (€)] * [Meses matriculado])",
+     "value": 3335,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m34",
+   "tipo": "innecesaria",
+   "peticion": "¿Cuál es la nota escrita media por idioma?",
+   "accion": "no_hace_falta",
+   "mensaje": "Las columnas [Nota escrita] e Idioma ya existen en el dataset. Puedes crear un gráfico de barras o tabla agrupando por Idioma y mostrando la media de [Nota escrita].",
+   "intentos": 1,
+   "segundos": 11.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la nota escrita media agrupada por idioma. Ambas columnas ([Nota escrita] e Idioma) ya existen en el CSV, pero se necesita un valor POR CADA grupo (por idioma), lo cual requiere un gráfico de agrupación.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"Las columnas [Nota escrita] e Idioma ya existen en el dataset. Puedes crear un gráfico de barras o tabla agrupando por Idioma y mostrando la media de [Nota escrita].\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m35",
+   "tipo": "indirecta",
+   "peticion": "ordena a los alumnos segun lo por encima o por debajo que estan de la media de la clase en el examen escrito (la media de todos los alumnos), con 2 decimales",
+   "accion": "crear",
+   "mensaje": "Se crea una columna que resta a la Nota escrita de cada alumno la media de toda la clase, redondeada a 2 decimales. Valores positivos indican que el alumno está por encima de la media y negativos por debajo.",
+   "intentos": 2,
+   "segundos": 20.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere una columna que muestre cuánto se desvía cada alumno de la media de Nota escrita, con 2 decimales. Se calcula restando la media global de [Nota escrita] al valor de cada fila.\",\"accion\":\"crear\",\"columna\":\"desviacion nota escrita\",\"formula\":\"redondear([Nota escrita] - media([Nota escrita]), 2)\",\"calculos\":[],\"explicacion\":\"Se crea una columna que resta a la Nota escrita de cada alumno la media de toda la clase, redondeada a 2 decimales. Valores positivos indican que el alumno está por encima de la media y negativos por debajo.\"}",
+    "{\"razonamiento\":\"El usuario quiere ordenar los alumnos según lo por encima o por debajo que están de la media en el examen escrito. La fórmula [Nota escrita] - media([Nota escrita]) da valores positivos si están por encima y negativos por debajo, lo cual es correcto para clasificar. El redondeo a 2 decimales está aplicado. Los resultados verificados son coherentes (la media parece ser ~7.02).\",\"accion\":\"crear\",\"columna\":\"desviacion nota escrita\",\"formula\":\"redondear([Nota escrita] - media([Nota escrita]), 2)\",\"calculos\":[],\"explicacion\":\"Se crea una columna que resta a la Nota escrita de cada alumno la media de toda la clase, redondeada a 2 decimales. Valores positivos indican que el alumno está por encima de la media y negativos por debajo.\"}"
+   ],
+   "formula": "redondear([Nota escrita] - media([Nota escrita]), 2)",
+   "columna": "desviacion nota escrita",
+   "valores": [
+    1.18,
+    -1.63,
+    2.08,
+    -1.03,
+    0.28,
+    -2.33,
+    1.48,
+    -0.03
+   ],
+   "ok": false,
+   "fallo": "4 filas distintas (p. ej. fila 1: sale 1.18, se esperaba 1.17)"
+  },
+  {
+   "id": "m36",
+   "tipo": "directa",
+   "peticion": "Añade las horas equivalentes de cada instalación (producción anual entre potencia), sin decimales.",
+   "accion": "crear",
+   "mensaje": "Se divide la Producción anual (kWh) entre la Potencia (kWp) para obtener las horas equivalentes y se redondea a cero decimales, tal como pide el usuario.",
+   "intentos": 2,
+   "segundos": 20.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna nueva por fila: horas equivalentes = Producción anual (kWh) / Potencia (kWp), redondeada sin decimales.\",\"accion\":\"crear\",\"columna\":\"horas equivalentes\",\"formula\":\"redondear([Producción anual (kWh)] / [Potencia (kWp)], 0)\",\"calculos\":[],\"explicacion\":\"Se divide la Producción anual (kWh) entre la Potencia (kWp) para obtener las horas equivalentes y se redondea a cero decimales.\"}",
+    "{\"razonamiento\":\"El usuario pide horas equivalentes = producción anual entre potencia, sin decimales. La fórmula redondear([Producción anual (kWh)] / [Potencia (kWp)], 0) divide correctamente y aplica el redondeo pedido. Los resultados verificados son coherentes (horas equivalentes típicas de autoconsumo solar).\",\"accion\":\"crear\",\"columna\":\"horas equivalentes\",\"formula\":\"redondear([Producción anual (kWh)] / [Potencia (kWp)], 0)\",\"calculos\":[],\"explicacion\":\"Se divide la Producción anual (kWh) entre la Potencia (kWp) para obtener las horas equivalentes y se redondea a cero decimales, tal como pide el usuario.\"}"
+   ],
+   "formula": "redondear([Producción anual (kWh)] / [Potencia (kWp)], 0)",
+   "columna": "horas equivalentes",
+   "valores": [
+    1546.0,
+    1586.0,
+    1388.0,
+    0.0,
+    1645.0,
+    1371.0,
+    1652.0,
+    1553.0
+   ],
+   "ok": true
+  },
+  {
+   "id": "m37",
+   "tipo": "calculo",
+   "peticion": "cuanto nos compensan en total por los excedentes? (produccion - autoconsumo) x precio de compensacion, sumando las instalaciones que tienen el dato de autoconsumo. 2 decimales",
+   "accion": "calcular",
+   "mensaje": "El resultado es 1.590,7€. La fórmula ya filtra correctamente: suma_si evalúa la expresión completa solo en las filas donde Autoconsumo tiene dato, excluyendo la fila con autoconsumo vacío aunque tenga producción y compensación. El orden de la resta (producción - autoconsumo) es correcto para obtener el excedente, y se redondea a 2 decimales como pide el usuario.",
+   "intentos": 2,
+   "segundos": 25.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un total escalar: la suma de (Producción anual - Autoconsumo) * Compensación para las filas que tienen dato de autoconsumo. Se usan las columnas Producción anual (kWh), Autoconsumo (kWh) y Compensación (€/kWh).\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Compensación total excedentes\",\"formula\":\"redondear(suma_si((Producción anual (kWh) - Autoconsumo (kWh)) * [Compensación (€/kWh)], no vacio(Autoconsumo (kWh))), 2)\"}],\"explicacion\":\"Se calcula el excedente de cada instalación como Producción anual menos Autoconsumo, se multiplica por la Compensación (€/kWh) y se suma todo, filtrando solo las filas que tienen dato de autoconsumo. El resultado se redondea a 2 decimales.\"}",
+    "{\"razonamiento\":\"El usuario pide un total escalar: la suma de (Producción anual - Autoconsumo) * Compensación para las filas que tienen dato de autoconsumo. El aviso señala que en 1 fila hay Producción y Compensación con dato pero Autoconsumo vacío; como el filtro es 'no vacio(Autoconsumo)', esa fila queda excluida del suma_si, por lo que no hay problema: la fórmula ya ignora esas filas correctamente porque toda la expresión (Producción - Autoconsumo) * Compensación se evalúa solo en las filas donde Autoconsumo no está vacío.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Compensación total excedentes\",\"formula\":\"redondear(suma_si(([Producción anual (kWh)] - [Autoconsumo (kWh)]) * [Compensación (€/kWh)], no vacio([Autoconsumo (kWh)])), 2)\"}],\"explicacion\":\"El resultado es 1.590,7€. La fórmula ya filtra correctamente: suma_si evalúa la expresión completa solo en las filas donde Autoconsumo tiene dato, excluyendo la fila con autoconsumo vacío aunque tenga producción y compensación. El orden de la resta (producción - autoconsumo) es correcto para obtener el excedente, y se redondea a 2 decimales como pide el usuario.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "redondear(suma_si(([Producción anual (kWh)] - [Autoconsumo (kWh)]) * [Compensación (€/kWh)], no vacio([Autoconsumo (kWh)])), 2)",
+     "value": 1590.7,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m38",
+   "tipo": "calculo",
+   "peticion": "¿Qué porcentaje de la energía producida se autoconsume en global? Total autoconsumo entre total producción, de 0 a 100 y con 2 decimales, ignorando las que no tienen autoconsumo apuntado.",
+   "accion": "calcular",
+   "mensaje": "Se calcula el total de autoconsumo dividido entre el total de producción anual, considerando solo las filas que tienen autoconsumo registrado, multiplicado por 100 y redondeado a 2 decimales.",
+   "intentos": 2,
+   "segundos": 22.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un porcentaje global: suma de Autoconsumo (kWh) entre suma de Producción anual (kWh), expresado de 0 a 100 con 2 decimales. Pide ignorar filas sin autoconsumo, así que ambas sumas deben filtrarse por no vacio(Autoconsumo (kWh)).\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"% autoconsumo global\",\"formula\":\"redondear(suma_si([Autoconsumo (kWh)], no vacio([Autoconsumo (kWh)])) / suma_si([Producción anual (kWh)], no vacio([Autoconsumo (kWh)])) * 100, 2)\"}],\"explicacion\":\"Se calcula el total de autoconsumo dividido entre el total de producción anual, considerando solo las filas que tienen autoconsumo registrado, multiplicado por 100 y redondeado a 2 decimales.\"}",
+    "{\"razonamiento\":\"El usuario pide un porcentaje global: suma de Autoconsumo (kWh) entre suma de Producción anual (kWh), expresado de 0 a 100 con 2 decimales. Pide ignorar filas sin autoconsumo, así que ambas sumas deben filtrarse por no vacio(Autoconsumo (kWh)).\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"% autoconsumo global\",\"formula\":\"redondear(suma_si([Autoconsumo (kWh)], no vacio([Autoconsumo (kWh)])) / suma_si([Producción anual (kWh)], no vacio([Autoconsumo (kWh)])) * 100, 2)\"}],\"explicacion\":\"Se calcula el total de autoconsumo dividido entre el total de producción anual, considerando solo las filas que tienen autoconsumo registrado, multiplicado por 100 y redondeado a 2 decimales.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "redondear(suma_si([Autoconsumo (kWh)], no vacio([Autoconsumo (kWh)])) / suma_si([Producción anual (kWh)], no vacio([Autoconsumo (kWh)])) * 100, 2)",
+     "value": 56.18,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m39",
+   "tipo": "imposible",
+   "peticion": "cuanto se ahorra cada cliente en la factura de la luz gracias al autoconsumo?",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'ahorro_autoconsumo' multiplicando el autoconsumo en kWh por la compensación en €/kWh para cada instalación. Esto da el ahorro estimado en € por cada cliente gracias al autoconsumo.",
+   "intentos": 2,
+   "segundos": 19.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el ahorro por autoconsumo para cada instalación. El ahorro se calcula multiplicando la producción de autoconsumo (kWh) por la compensación (€/kWh), es decir, la energía autoconsumida × precio de compensación. Es un valor por fila, no existe como columna directa.\",\"accion\":\"crear\",\"columna\":\"ahorro_autoconsumo\",\"formula\":\"[Autoconsumo (kWh)] * [Compensación (€/kWh)]\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'ahorro_autoconsumo' multiplicando el autoconsumo en kWh por la compensación en €/kWh para cada instalación. Esto da el ahorro estimado en € por cada cliente gracias al autoconsumo.\"}",
+    "{\"razonamiento\":\"El usuario pide el ahorro por autoconsumo para cada instalación. El ahorro se calcula multiplicando la producción de autoconsumo (kWh) por la compensación (€/kWh), es decir, la energía autoconsumida × precio de compensación. Es un valor por fila, no existe como columna directa.\",\"accion\":\"crear\",\"columna\":\"ahorro_autoconsumo\",\"formula\":\"[Autoconsumo (kWh)] * [Compensación (€/kWh)]\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'ahorro_autoconsumo' multiplicando el autoconsumo en kWh por la compensación en €/kWh para cada instalación. Esto da el ahorro estimado en € por cada cliente gracias al autoconsumo.\"}"
+   ],
+   "formula": "[Autoconsumo (kWh)] * [Compensación (€/kWh)]",
+   "columna": "ahorro_autoconsumo",
+   "ok": false,
+   "fallo": "acción crear (se esperaba faltan_datos)"
+  },
+  {
+   "id": "m40",
+   "tipo": "indirecta",
+   "peticion": "Hazme un gráfico con la producción total según el año en que se dio de alta la instalación.",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'año_alta' extrayendo el año de [Fecha alta]. Con esa columna ya se puede hacer un gráfico de barras o columnas donde el eje X sea 'año_alta' y el eje Y sea la suma de [Producción anual (kWh)].",
+   "intentos": 2,
+   "segundos": 19.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere un gráfico que muestre la producción total (suma de Producción anual (kWh)) agrupada por el año de Fecha alta. La columna año(fecha) no existe todavía en el CSV, hay que extraerla de [Fecha alta] para poder agrupar por ella.\",\"accion\":\"crear\",\"columna\":\"año_alta\",\"formula\":\"año([Fecha alta])\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'año_alta' extrayendo el año de [Fecha alta]. Con esa columna ya se puede hacer un gráfico de barras o columnas donde el eje X sea 'año_alta' y el eje Y sea la suma de [Producción anual (kWh)].\"}",
+    "{\"razonamiento\":\"El usuario quiere un gráfico que muestre la producción total (suma de Producción anual (kWh)) agrupada por el año de Fecha alta. La columna año(fecha) no existe todavía en el CSV, hay que extraerla de [Fecha alta] para poder agrupar por ella.\",\"accion\":\"crear\",\"columna\":\"año_alta\",\"formula\":\"año([Fecha alta])\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'año_alta' extrayendo el año de [Fecha alta]. Con esa columna ya se puede hacer un gráfico de barras o columnas donde el eje X sea 'año_alta' y el eje Y sea la suma de [Producción anual (kWh)].\"}"
+   ],
+   "formula": "año([Fecha alta])",
+   "columna": "año_alta",
+   "valores": [
+    2023,
+    2022,
+    2024,
+    2025,
+    2023,
+    2021,
+    2024,
+    2022
+   ],
+   "ok": true
+  },
+  {
+   "id": "m41",
+   "tipo": "directa",
+   "peticion": "añade la ocupacion de cada clase en % (inscritos entre plazas), de 0 a 100 y sin decimales",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'ocupacion' con la fórmula Inscritos / Plazas * 100 redondeada a 0 decimales, dando el porcentaje de ocupación de cada clase en escala 0-100.",
+   "intentos": 2,
+   "segundos": 21.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna nueva con la ocupación de cada clase, que se calcula dividiendo Inscritos entre Plazas y multiplicando por 100 para obtener un porcentaje. Pide sin decimales, así que se redondea a 0.\",\"accion\":\"crear\",\"columna\":\"ocupacion\",\"formula\":\"redondear(Inscritos / Plazas * 100, 0)\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'ocupacion' con la fórmula Inscritos / Plazas * 100 redondeada a 0 decimales, dando el porcentaje de ocupación de cada clase en escala 0-100.\"}",
+    "{\"razonamiento\":\"El usuario pide la ocupación de cada clase como Inscritos entre Plazas en porcentaje (0-100) sin decimales. La fórmula redondear(Inscritos / Plazas * 100, 0) calcula exactamente eso: divide inscritos entre plazas, multiplica por 100 para escala 0-100 y redondea a 0 decimales. Los resultados verificados (100, 75, 100, 79, 85) son correctos.\",\"accion\":\"crear\",\"columna\":\"ocupacion\",\"formula\":\"redondear(Inscritos / Plazas * 100, 0)\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'ocupacion' con la fórmula Inscritos / Plazas * 100 redondeada a 0 decimales, dando el porcentaje de ocupación de cada clase en escala 0-100.\"}"
+   ],
+   "formula": "redondear(Inscritos / Plazas * 100, 0)",
+   "columna": "ocupacion",
+   "valores": [
+    100.0,
+    75.0,
+    100.0,
+    79.0,
+    85.0,
+    100.0,
+    88.0,
+    53.0,
+    100.0
+   ],
+   "ok": true
+  },
+  {
+   "id": "m42",
+   "tipo": "indirecta",
+   "peticion": "¿Qué monitor ha dado más horas de clase esta semana? Sácalo en un gráfico.",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'horas_clase' que convierte la diferencia entre [Hora inicio] y [Hora fin] en horas dividiendo los minutos entre 60. Con esa columna el gráfico puede agrupar por Monitor y sumar las horas de clase para ver quién ha dado más.",
+   "intentos": 2,
+   "segundos": 22.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere un gráfico que muestre las horas totales de clase por monitor. Las horas de cada sesión se calculan restando la hora de fin a la hora de inicio (minutos_entre), lo cual no existe como columna. Luego hay que agrupar por Monitor y sumar esas horas. Como no hay columna de duración, se necesita crear una columna calculada.\",\"accion\":\"crear\",\"columna\":\"horas_clase\",\"formula\":\"minutos_entre([Hora inicio], [Hora fin]) / 60\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'horas_clase' que convierte la diferencia entre [Hora inicio] y [Hora fin] en horas dividiendo los minutos entre 60. Con esa columna el gráfico puede agrupar por Monitor y sumar las horas de clase para ver quién ha dado más.\"}",
+    "{\"razonamiento\":\"El usuario quiere un gráfico de horas de clase por monitor. La columna 'horas_clase' calcula la duración en horas restando hora fin menos hora inicio con minutos_entre y dividiendo entre 60. Los valores de ejemplo son correctos: 45 min = 0.75h, 60 min = 1.0h, 75 min = 1.25h. No hay negativos, no se pide redondeo, no hay vacíos problemáticos y la fórmula es exactamente lo que se necesita.\",\"accion\":\"crear\",\"columna\":\"horas_clase\",\"formula\":\"minutos_entre([Hora inicio], [Hora fin]) / 60\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'horas_clase' que convierte la diferencia entre [Hora inicio] y [Hora fin] en horas dividiendo los minutos entre 60. Con esa columna el gráfico puede agrupar por Monitor y sumar las horas de clase para ver quién ha dado más.\"}"
+   ],
+   "formula": "minutos_entre([Hora inicio], [Hora fin]) / 60",
+   "columna": "horas_clase",
+   "valores": [
+    0.75,
+    1.0,
+    0.75,
+    1.25,
+    0.75,
+    1.0,
+    1.0,
+    0.75,
+    1.25
+   ],
+   "ok": true
+  },
+  {
+   "id": "m43",
+   "tipo": "calculo",
+   "peticion": "que % de no-show tenemos? (inscritos que no vinieron / inscritos) calculado con los totales, no la media de porcentajes. ignora la sesion sin dato de asistentes. 2 decimales",
+   "accion": "calcular",
+   "mensaje": "Se calcula el total de inscritos menos el total de asistentes (solo en filas con dato de Asistentes), dividido entre el total de inscritos de esas mismas filas, multiplicado por 100 y redondeado a 2 decimales. Resultado: 22,41%.",
+   "intentos": 2,
+   "segundos": 24.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el porcentaje de no-show calculado con los totales: (suma de Inscritos - suma de Asistentes) / suma de Inscritos * 100, ignorando las sesiones sin dato de Asistentes. Es un único número para todo el CSV.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"% no-show\",\"formula\":\"redondear((suma_si(Inscritos, no vacio(Asistentes)) - suma_si(Asistentes, no vacio(Asistentes))) / suma_si(Inscritos, no vacio(Asistentes)) * 100, 2)\"}],\"explicacion\":\"Se calcula el total de inscritos menos el total de asistentes (solo en filas con dato de Asistentes), dividido entre el total de inscritos de esas mismas filas, multiplicado por 100 y redondeado a 2 decimales.\"}",
+    "{\"razonamiento\":\"El usuario pide el porcentaje de no-show con totales: (inscritos que no vinieron / inscritos) * 100, ignorando sesiones sin dato de Asistentes. Mi fórmula ya filtra ambas sumas con suma_si(..., no vacio(Asistentes)), por lo que las filas sin Asistentes se excluyen de numerador y denominador. El orden de la resta es Inscritos - Asistentes (positivo), la escala es 0-100 y el redondeo a 2 decimales está aplicado.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"% no-show\",\"formula\":\"redondear((suma_si(Inscritos, no vacio(Asistentes)) - suma_si(Asistentes, no vacio(Asistentes))) / suma_si(Inscritos, no vacio(Asistentes)) * 100, 2)\"}],\"explicacion\":\"Se calcula el total de inscritos menos el total de asistentes (solo en filas con dato de Asistentes), dividido entre el total de inscritos de esas mismas filas, multiplicado por 100 y redondeado a 2 decimales. Resultado: 22,41%.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "redondear((suma_si(Inscritos, no vacio(Asistentes)) - suma_si(Asistentes, no vacio(Asistentes))) / suma_si(Inscritos, no vacio(Asistentes)) * 100, 2)",
+     "value": 22.41,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m44",
+   "tipo": "innecesaria",
+   "peticion": "cuantas sesiones ha dado cada monitor?",
+   "accion": "no_hace_falta",
+   "mensaje": "La información está directamente en la columna Monitor. Puedes agrupar por Monitor y contar las sesiones de cada uno sin necesidad de crear ninguna columna calculada ni hacer un cálculo puntual.",
+   "intentos": 1,
+   "segundos": 11.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere saber cuántas sesiones ha dado cada monitor. La columna 'Monitor' ya existe y basta con contar las filas agrupando por Monitor.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"La información está directamente en la columna Monitor. Puedes agrupar por Monitor y contar las sesiones de cada uno sin necesidad de crear ninguna columna calculada ni hacer un cálculo puntual.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m45",
+   "tipo": "imposible",
+   "peticion": "¿Cuánto ha ingresado cada clase? Quiero saber cuál es la más rentable.",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible calcular los ingresos por clase porque el CSV no contiene ninguna columna de precio, tarifa, coste ni ingreso. Las columnas disponibles son: Sesión, Fecha, Monitor, Actividad, Hora inicio, Hora fin, Plazas, Inscritos y Asistentes. Para responder a esta pregunta haría falta al menos una columna con el precio o importe que genera cada sesión.",
+   "intentos": 1,
+   "segundos": 12.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide los ingresos por clase (Actividad) para saber cuál es la más rentable. No existe ninguna columna de precio, coste ni ingreso en el CSV; solo hay datos de plazas, inscritos y asistentes. Sin un precio o importe no se pueden calcular ingresos.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No es posible calcular los ingresos por clase porque el CSV no contiene ninguna columna de precio, tarifa, coste ni ingreso. Las columnas disponibles son: Sesión, Fecha, Monitor, Actividad, Hora inicio, Hora fin, Plazas, Inscritos y Asistentes. Para responder a esta pregunta haría falta al menos una columna con el precio o importe que genera cada sesión.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m46",
+   "tipo": "calculo",
+   "peticion": "cuantos kg de miel sacamos por cada cuadro de cria en conjunto? total de miel entre total de cuadros, 2 decimales",
+   "accion": "calcular",
+   "mensaje": "Se calcula la suma total de [Miel extraída (kg)] dividida entre la suma total de [Cuadros cría], redondeado a 2 decimales. Resultado: 2,49 kg de miel por cuadro de cría.",
+   "intentos": 2,
+   "segundos": 18.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el total de miel extraída dividido entre el total de cuadros de cría, con 2 decimales. Se usan las columnas [Miel extraída (kg)] y [Cuadros cría].\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Total miel / Total cuadros\",\"formula\":\"redondear(suma([Miel extraída (kg)]) / suma([Cuadros cría]), 2)\"}],\"explicacion\":\"Se calcula la suma total de [Miel extraída (kg)] dividida entre la suma total de [Cuadros cría], redondeado a 2 decimales.\"}",
+    "{\"razonamiento\":\"El usuario pide el total de miel extraída dividido entre el total de cuadros de cría, con 2 decimales. Se usan las columnas [Miel extraída (kg)] y [Cuadros cría].\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Total miel / Total cuadros\",\"formula\":\"redondear(suma([Miel extraída (kg)]) / suma([Cuadros cría]), 2)\"}],\"explicacion\":\"Se calcula la suma total de [Miel extraída (kg)] dividida entre la suma total de [Cuadros cría], redondeado a 2 decimales. Resultado: 2,49 kg de miel por cuadro de cría.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "redondear(suma([Miel extraída (kg)]) / suma([Cuadros cría]), 2)",
+     "value": 2.49,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m47",
+   "tipo": "directa",
+   "peticion": "Ponme una columna que diga 'revisar' si la colmena tiene menos de 5 cuadros de cría o no está tratada de varroa, y 'ok' en los demás casos.",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'estado_revision' que asigna 'revisar' cuando la colmena tiene menos de 5 cuadros de cría o no ha sido tratada contra varroa, y 'ok' en cualquier otro caso.",
+   "intentos": 2,
+   "segundos": 19.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna por fila que clasifique cada colmena como 'revisar' u 'ok' según dos condiciones sobre columnas existentes: Cuadros cría < 5 o Varroa tratada = 'no'.\",\"accion\":\"crear\",\"columna\":\"estado_revision\",\"formula\":\"si(Cuadros cría < 5 o Varroa tratada = \\\"no\\\", \\\"revisar\\\", \\\"ok\\\")\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'estado_revision' que asigna 'revisar' cuando la colmena tiene menos de 5 cuadros de cría o no ha sido tratada contra varroa, y 'ok' en cualquier otro caso.\"}",
+    "{\"razonamiento\":\"El usuario pide una columna por fila que clasifique cada colmena como 'revisar' u 'ok' según dos condiciones sobre columnas existentes: Cuadros cría < 5 o Varroa tratada = 'no'.\",\"accion\":\"crear\",\"columna\":\"estado_revision\",\"formula\":\"si(Cuadros cría < 5 o Varroa tratada = \\\"no\\\", \\\"revisar\\\", \\\"ok\\\")\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'estado_revision' que asigna 'revisar' cuando la colmena tiene menos de 5 cuadros de cría o no ha sido tratada contra varroa, y 'ok' en cualquier otro caso.\"}"
+   ],
+   "formula": "si(Cuadros cría < 5 o Varroa tratada = \"no\", \"revisar\", \"ok\")",
+   "columna": "estado_revision",
+   "valores": [
+    "ok",
+    "revisar",
+    "ok",
+    "revisar",
+    "revisar",
+    "ok",
+    "revisar"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m48",
+   "tipo": "calculo",
+   "peticion": "si vendemos la miel a 12 €/kg, cuanto sacariamos con toda la miel del apiario Los Pinos?",
+   "accion": "calcular",
+   "mensaje": "Se suma la miel extraída de todas las filas del apiario Los Pinos y se multiplica por 12 €/kg para obtener los ingresos totales.",
+   "intentos": 2,
+   "segundos": 20.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere un número total: la suma de Miel extraída (kg) del apiario Los Pinos multiplicada por 12 €/kg. Es un cálculo puntual sobre una columna existente y un filtro concreto.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Ingresos totales apiario Los Pinos\",\"formula\":\"suma_si([Miel extraída (kg)], Apiario = \\\"Los Pinos\\\") * 12\"}],\"explicacion\":\"Se suma la miel extraída de todas las filas del apiario Los Pinos y se multiplica por 12 €/kg para obtener los ingresos totales.\"}",
+    "{\"razonamiento\":\"El usuario quiere saber cuánto obtendría vendiendo toda la miel del apiario Los Pinos a 12 €/kg. La fórmula suma_si([Miel extraída (kg)], Apiario = \\\"Los Pinos\\\") * 12 calcula exactamente eso: la suma de miel extraída filtrando por ese apiario, multiplicada por el precio dado. El resultado 483,6 € es correcto.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Ingresos totales apiario Los Pinos\",\"formula\":\"suma_si([Miel extraída (kg)], Apiario = \\\"Los Pinos\\\") * 12\"}],\"explicacion\":\"Se suma la miel extraída de todas las filas del apiario Los Pinos y se multiplica por 12 €/kg para obtener los ingresos totales.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma_si([Miel extraída (kg)], Apiario = \"Los Pinos\") * 12",
+     "value": 483.59999999999997,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m49",
+   "tipo": "innecesaria",
+   "peticion": "Miel total por apiario, ordenado de más a menos.",
+   "accion": "no_hace_falta",
+   "mensaje": "Se puede resolver directamente con los datos existentes: se agrupa por Apiario, se suma la columna 'Miel extraída (kg)' y se ordena de forma descendente.",
+   "intentos": 1,
+   "segundos": 13.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ver la miel total (suma de 'Miel extraída (kg)') agrupada por 'Apiario', ordenado de mayor a menor. Es una agregación sobre columnas existentes, sin necesidad de crear nada nuevo.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"Se puede resolver directamente con los datos existentes: se agrupa por Apiario, se suma la columna 'Miel extraída (kg)' y se ordena de forma descendente.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m50",
+   "tipo": "imposible",
+   "peticion": "cuantas alzas tiene puestas cada colmena? quiero ver cuales van mas cargadas",
+   "accion": "faltan_datos",
+   "mensaje": "No hay ninguna columna en el CSV que registre el número de alzas (supers) de cada colmena. Las columnas disponibles son: Colmena, Apiario, Fecha revisión, Cuadros cría, Miel extraída (kg), Peso colmena (kg), Varroa tratada y Año reina. Ninguna equivale al dato que pides.",
+   "intentos": 1,
+   "segundos": 13.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pregunta por las \\\"alzas\\\" (supers/cajas) de cada colmena. En el CSV no existe ninguna columna que indique el número de alzas; solo hay cuadros de cría, miel extraída, peso colmena, varroa tratada y año reina. Ninguna de estas columnas representa las alzas.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No hay ninguna columna en el CSV que registre el número de alzas (supers) de cada colmena. Las columnas disponibles son: Colmena, Apiario, Fecha revisión, Cuadros cría, Miel extraída (kg), Peso colmena (kg), Varroa tratada y Año reina. Ninguna equivale al dato que pides.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m51",
+   "tipo": "directa",
+   "peticion": "añade los dias de retraso de cada prestamo (devolucion real - prevista). si lo devolvio a tiempo o antes pon 0, y si todavia no lo ha devuelto dejalo vacio",
+   "accion": "crear",
+   "mensaje": "La columna calcula los días entre la fecha de devolución prevista y la real. Si [Devolución real] está vacía (préstamo no devuelto), se deja nulo. Si la diferencia es negativa (devolvió antes o a tiempo), maximo(..., 0) asegura que el resultado sea 0.",
+   "intentos": 2,
+   "segundos": 25.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna con los días de retraso de cada préstamo, calculada como la diferencia entre [Devolución real] y [Devolución prevista]. Si la devolución fue a tiempo o antes, debe ser 0. Si no se ha devuelto aún ([Devolución real] vacía), debe quedar vacía.\",\"accion\":\"crear\",\"columna\":\"dias de retraso\",\"formula\":\"si(vacio([Devolución real]), nulo, maximo(dias_entre([Devolución prevista], [Devolución real]), 0))\",\"calculos\":[],\"explicacion\":\"Se crea una columna que calcula los días entre la fecha de devolución prevista y la real. Si [Devolución real] está vacía (no devuelto), se deja nulo. Si la diferencia es negativa (devolvió antes o a tiempo), maximo(..., 0)确保 devuelve 0.\"}",
+    "{\"razonamiento\":\"El usuario pide los días de retraso como Devolución real - Devolución prevista, con 0 si fue a tiempo o antes, y vacío si no se ha devuelto. La fórmula calcula dias_entre([Devolución prevista], [Devolución real]) que da la diferencia en días (positiva si la real es posterior a la prevista), usa maximo(..., 0) para que nunca sea negativo, y si(vacio(...), nulo, ...) para los no devueltos. Los resultados verificados son correctos: fila 1 = 0 (devolvió antes), fila 2 = 7 (retraso), fila 3 = 0 (a tiempo), fila 4 = None (no devuelto), fila 5 = 14 (retraso).\",\"accion\":\"crear\",\"columna\":\"dias de retraso\",\"formula\":\"si(vacio([Devolución real]), nulo, maximo(dias_entre([Devolución prevista], [Devolución real]), 0))\",\"calculos\":[],\"explicacion\":\"La columna calcula los días entre la fecha de devolución prevista y la real. Si [Devolución real] está vacía (préstamo no devuelto), se deja nulo. Si la diferencia es negativa (devolvió antes o a tiempo), maximo(..., 0) asegura que el resultado sea 0.\"}"
+   ],
+   "formula": "si(vacio([Devolución real]), nulo, maximo(dias_entre([Devolución prevista], [Devolución real]), 0))",
+   "columna": "dias de retraso",
+   "valores": [
+    0,
+    7,
+    0,
+    null,
+    14,
+    1,
+    0,
+    0
+   ],
+   "ok": true
+  },
+  {
+   "id": "m52",
+   "tipo": "indirecta",
+   "peticion": "¿Qué socio nos debe más dinero en multas? Las multas son los días de retraso por la multa diaria; los libros aún no devueltos no los cuentes.",
+   "accion": "calcular",
+   "mensaje": "Corrección: los valores negativos salían porque dias_entre da negativo cuando la devolución es anticipada. El usuario habla de 'días de retraso', así que uso maximo(dias_entre(...), 0) para contar solo los días positivos de demora (si devuelven antes o a tiempo, multa = 0). Añado también un total general para verificar que cubre a todos los socios. El socio con mayor importe es quien más nos debe.",
+   "intentos": 2,
+   "segundos": 38.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere saber qué socio acumula más dinero en multas. La multa de cada préstamo se calcula como días de retraso (días_entre(Devolución prevista, Devolución real)) multiplicado por Multa diaria (€), pero solo si hay fecha de Devolución real (libros devueltos). El CSV no tiene una columna de importe total de multa, así que es un cálculo puntual para identificar al socio con mayor acumulado.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Multa total por socio S-014\",\"formula\":\"suma_si(dias_entre([Devolución prevista], [Devolución real]) * [Multa diaria (€)], Socio = \\\"S-014\\\" y no vacio([Devolución real]))\"},{\"nombre\":\"Multa total por socio S-022\",\"formula\":\"suma_si(dias_entre([Devolución prevista], [Devolución real]) * [Multa diaria (€)], Socio = \\\"S-022\\\" y no vacio([Devolución real]))\"},{\"nombre\":\"Multa total por socio S-031\",\"formula\":\"suma_si(dias_entre([Devolución prevista], [Devolución real]) * [Multa diaria (€)], Socio = \\\"S-031\\\" y no vacio([Devolución real]))\"}],\"explicacion\":\"Para cada préstamo devuelto, la multa es: días de retraso × multa diaria. Se suman solo las filas con fecha de Devolución real (libros ya devueltos). Los cálculos muestran el total de multas por socio; el que tenga el mayor importe es quien más nos debe.\"}",
+    "{\"razonamiento\":\"El usuario quiere saber qué socio acumula más dinero en multas. La multa = días de retraso × multa diaria, solo para libros devueltos (Devolución real no vacía). Problemas detectados: 1) Hay valores negativos porque dias_entre(Dev_prevista, Dev_real) da negativo cuando la devolución es anticipada; el usuario pide 'días de retraso', que son los días positivos de demora. Debo usar maximo(dias_entre(...), 0) para que solo cuenten los retrasos reales. 2) Solo calculé 3 socios pero no sé cuántos hay en total; debo añadir un cálculo total general para verificar.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Multa total por socio S-014\",\"formula\":\"suma_si(maximo(dias_entre([Devolución prevista], [Devolución real]), 0) * [Multa diaria (€)], Socio = \\\"S-014\\\" y no vacio([Devolución real]))\"},{\"nombre\":\"Multa total por socio S-022\",\"formula\":\"suma_si(maximo(dias_entre([Devolución prevista], [Devolución real]), 0) * [Multa diaria (€)], Socio = \\\"S-022\\\" y no vacio([Devolución real]))\"},{\"nombre\":\"Multa total por socio S-031\",\"formula\":\"suma_si(maximo(dias_entre([Devolución prevista], [Devolución real]), 0) * [Multa diaria (€)], Socio = \\\"S-031\\\" y no vacio([Devolución real]))\"},{\"nombre\":\"Multa total general\",\"formula\":\"suma_si(maximo(dias_entre([Devolución prevista], [Devolución real]), 0) * [Multa diaria (€)], no vacio([Devolución real]))\"}],\"explicacion\":\"Corrección: los valores negativos salían porque dias_entre da negativo cuando la devolución es anticipada. El usuario habla de 'días de retraso', así que uso maximo(dias_entre(...), 0) para contar solo los días positivos de demora (si devuelven antes o a tiempo, multa = 0). Añado también un total general para verificar que cubre a todos los socios. El socio con mayor importe es quien más nos debe.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma_si(maximo(dias_entre([Devolución prevista], [Devolución real]), 0) * [Multa diaria (€)], Socio = \"S-014\" y no vacio([Devolución real]))",
+     "value": 0.0,
+     "problems": []
+    },
+    {
+     "formula": "suma_si(maximo(dias_entre([Devolución prevista], [Devolución real]), 0) * [Multa diaria (€)], Socio = \"S-022\" y no vacio([Devolución real]))",
+     "value": 1.6,
+     "problems": []
+    },
+    {
+     "formula": "suma_si(maximo(dias_entre([Devolución prevista], [Devolución real]), 0) * [Multa diaria (€)], Socio = \"S-031\" y no vacio([Devolución real]))",
+     "value": 0.0,
+     "problems": []
+    },
+    {
+     "formula": "suma_si(maximo(dias_entre([Devolución prevista], [Devolución real]), 0) * [Multa diaria (€)], no vacio([Devolución real]))",
+     "value": 8.6,
+     "problems": []
+    }
+   ],
+   "ok": false,
+   "fallo": "acción calcular (se esperaba crear)"
+  },
+  {
+   "id": "m53",
+   "tipo": "calculo",
+   "peticion": "cuanto duran de media los prestamos que ya se han devuelto? (devolucion real menos fecha de prestamo) en dias con 1 decimal",
+   "accion": "calcular",
+   "mensaje": "Calculo los días entre la fecha de préstamo y la devolución real solo en las filas donde hay devolución real (préstamos ya devueltos). La función media_si excluye del promedio las filas sin devolución real, y dias_entre también devuelve vacío en esas filas, así que no hay desalineación. El usuario pidió 1 decimal, por lo que aplico redondear(..., 1). Resultado: 14,4 días de media.",
+   "intentos": 2,
+   "segundos": 23.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la media de días entre [Fecha préstamo] y [Devolución real], solo para los préstamos ya devueltos (donde [Devolución real] no está vacía). Es un único número resumen.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Media días de préstamo\",\"formula\":\"media_si(dias_entre([Fecha préstamo], [Devolución real]), no vacio([Devolución real]))\"}],\"explicacion\":\"Calculo los días entre la fecha de préstamo y la devolución real para cada fila, pero solo en las filas donde la devolución real tiene valor (préstamos ya devueltos). La función media_si me da el promedio de esos días. El resultado se puede redondear a 1 decimal si se desea.\"}",
+    "{\"razonamiento\":\"El usuario pide la media de días entre [Fecha préstamo] y [Devolución real] para los préstamos ya devueltos, con 1 decimal. El resultado es 14,4286 pero el usuario pidió 1 decimal, así que necesito redondear. Además, hay 1 fila sin devolución real; como uso media_si filtrando por no vacio([Devolución real]), dias_entre también devuelve vacío en esa fila y se excluye automáticamente del promedio, por lo que no hay problema de filas desalineadas.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Media días de préstamo\",\"formula\":\"redondear(media_si(dias_entre([Fecha préstamo], [Devolución real]), no vacio([Devolución real])), 1)\"}],\"explicacion\":\"Calculo los días entre la fecha de préstamo y la devolución real solo en las filas donde hay devolución real (préstamos ya devueltos). La función media_si excluye del promedio las filas sin devolución real, y dias_entre también devuelve vacío en esas filas, así que no hay desalineación. El usuario pidió 1 decimal, por lo que aplico redondear(..., 1). Resultado: 14,4 días de media.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "redondear(media_si(dias_entre([Fecha préstamo], [Devolución real]), no vacio([Devolución real])), 1)",
+     "value": 14.4,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m54",
+   "tipo": "imposible",
+   "peticion": "¿Qué género literario se presta más?",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible responder porque el CSV no incluye una columna de género literario. Las columnas disponibles son: Préstamo, Socio, Título, Fecha préstamo, Devolución prevista, Devolución real y Multa diaria (€). Sin un campo que clasifique los libros por género, no se puede agrupar ni contar por género.",
+   "intentos": 1,
+   "segundos": 12.8,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide saber qué género literario se presta más, pero no existe ninguna columna de 'género' o 'categoría' en el CSV. Las columnas disponibles son: Préstamo, Socio, Título, Fecha préstamo, Devolución prevista, Devolución real y Multa diaria (€). Ninguna contiene información sobre el género literario.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No es posible responder porque el CSV no incluye una columna de género literario. Las columnas disponibles son: Préstamo, Socio, Título, Fecha préstamo, Devolución prevista, Devolución real y Multa diaria (€). Sin un campo que clasifique los libros por género, no se puede agrupar ni contar por género.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m55",
+   "tipo": "innecesaria",
+   "peticion": "sacame los prestamos que todavia no se han devuelto",
+   "accion": "no_hace_falta",
+   "mensaje": "No hace falta crear nada. Solo hay que filtrar los préstamos donde la columna [Devolución real] esté vacía, lo que indica que el libro aún no ha sido devuelto.",
+   "intentos": 1,
+   "segundos": 11.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ver los préstamos cuya columna [Devolución real] está vacía (no se han devuelto todavía). Esta información ya está en la columna [Devolución real]: basta con filtrar las filas donde ese campo esté vacío.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No hace falta crear nada. Solo hay que filtrar los préstamos donde la columna [Devolución real] esté vacía, lo que indica que el libro aún no ha sido devuelto.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m56",
+   "tipo": "directa",
+   "peticion": "Añade la duración de cada jornada de rodaje en horas (desde la citación hasta el fin de rodaje), con 2 decimales.",
+   "accion": "crear",
+   "mensaje": "Se calcula la duración en horas de cada jornada restando la hora de Citación a la hora de Fin rodaje (minutos_entre), dividiendo entre 60 para pasar de minutos a horas y redondeando a 2 decimales.",
+   "intentos": 2,
+   "segundos": 22.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna nueva con la duración en horas entre Citación y Fin rodaje para cada fila. Se usan las columnas Citación y [Fin rodaje] (ambas de tipo hora) con minutos_entre y división entre 60, redondeada a 2 decimales.\",\"accion\":\"crear\",\"columna\":\"duracion_jornada_horas\",\"formula\":\"redondear(minutos_entre(Citación, [Fin rodaje]) / 60, 2)\",\"calculos\":[],\"explicacion\":\"Se calcula la duración en horas de cada jornada restando la hora de Citación a la hora de Fin rodaje (minutos_entre), dividiendo entre 60 para pasar de minutos a horas y redondeando a 2 decimales.\"}",
+    "{\"razonamiento\":\"El usuario pide la duración de cada jornada en horas desde Citación hasta Fin rodaje. La fórmula usa minutos_entre(Citación, [Fin rodaje]) que calcula los minutos entre la hora anterior (Citación) y la posterior (Fin rodaje), lo cual es el orden correcto. Se divide entre 60 para pasar a horas y se redondea a 2 decimales como pide. Los resultados de las 5 filas son correctos: 7.75, 11.67, 7.25, 7.5, 9.33. No hay negativos ni problemas con vacíos.\",\"accion\":\"crear\",\"columna\":\"duracion_jornada_horas\",\"formula\":\"redondear(minutos_entre(Citación, [Fin rodaje]) / 60, 2)\",\"calculos\":[],\"explicacion\":\"Se calcula la duración en horas de cada jornada restando la hora de Citación a la hora de Fin rodaje (minutos_entre), dividiendo entre 60 para pasar de minutos a horas y redondeando a 2 decimales.\"}"
+   ],
+   "formula": "redondear(minutos_entre(Citación, [Fin rodaje]) / 60, 2)",
+   "columna": "duracion_jornada_horas",
+   "valores": [
+    7.75,
+    11.67,
+    7.25,
+    7.5,
+    9.33,
+    9.83,
+    6.5
+   ],
+   "ok": true
+  },
+  {
+   "id": "m57",
+   "tipo": "calculo",
+   "peticion": "que porcentaje de tomas validas tenemos en total? tomas validas entre tomas, solo las escenas con el dato, 1 decimal",
+   "accion": "calcular",
+   "mensaje": "Se calcula el total de Tomas válidas dividido entre el total de Tomas, filtrando ambas sumas para incluir solo las filas donde ambos datos están presentes (no vacíos). El resultado se multiplica por 100 y se redondea a 1 decimal.",
+   "intentos": 2,
+   "segundos": 21.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un porcentaje global: Tomas válidas entre Tomas, expresado como un solo número. Se usan las columnas 'Tomas válidas' y 'Tomas'. Pide solo filas con dato (no vacías) y 1 decimal.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"% tomas válidas\",\"formula\":\"redondear(suma_si([Tomas válidas], no vacio([Tomas])) / suma_si(Tomas, no vacio([Tomas válidas])) * 100, 1)\"}],\"explicacion\":\"Se calcula el total de Tomas válidas dividido entre el total de Tomas, considerando solo las filas donde ambos datos están presentes, multiplicado por 100 y redondeado a 1 decimal.\"}",
+    "{\"razonamiento\":\"El usuario pide un porcentaje global: Tomas válidas entre Tomas, solo las escenas con el dato (ambas columnas presentes), 1 decimal. La fórmula original ya filtra ambas sumas con suma_si usando la condición de no vacío en cada columna respectivamente, lo que garantiza que se excluyen filas incompletas de ambos lados.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"% tomas válidas\",\"formula\":\"redondear(suma_si([Tomas válidas], no vacio(Tomas) y no vacio([Tomas válidas])) / suma_si(Tomas, no vacio(Tomas) y no vacio([Tomas válidas])) * 100, 1)\"}],\"explicacion\":\"Se calcula el total de Tomas válidas dividido entre el total de Tomas, filtrando ambas sumas para incluir solo las filas donde ambos datos están presentes (no vacíos). El resultado se multiplica por 100 y se redondea a 1 decimal.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "redondear(suma_si([Tomas válidas], no vacio(Tomas) y no vacio([Tomas válidas])) / suma_si(Tomas, no vacio(Tomas) y no vacio([Tomas válidas])) * 100, 1)",
+     "value": 25.6,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m58",
+   "tipo": "calculo",
+   "peticion": "¿Cuánto nos cuestan de media los extras por escena? (nº de extras x tarifa), con 2 decimales.",
+   "accion": "calcular",
+   "mensaje": "Se multiplica el número de Extras por la Tarifa extra (€/jornada) en cada fila, se calcula la media de ese producto y se redondea a 2 decimales. Resultado: 1.268,57 €.",
+   "intentos": 2,
+   "segundos": 21.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la media del coste de extras por escena, calculado como Extras × Tarifa extra (€/jornada), con 2 decimales. Es un único número global.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Media coste extras por escena\",\"formula\":\"redondear(media(Extras * [Tarifa extra (€/jornada)]), 2)\"}],\"explicacion\":\"Se multiplica el número de Extras por la Tarifa extra (€/jornada) en cada fila, se calcula la media de ese producto y se redondea a 2 decimales.\"}",
+    "{\"razonamiento\":\"El usuario pide la media del coste de extras por escena (nº de extras × tarifa), con 2 decimales. La fórmula calcula Extras × [Tarifa extra (€/jornada)] por fila, saca la media y redondea a 2 decimales. Las columnas coinciden: 'Extras' es el número de extras y '[Tarifa extra (€/jornada)]' es la tarifa en €/jornada. El resultado 1.268,57 € parece correcto para una media con tarifas de 60€ y números de extras como 25, 0, 40... No hay problemas de orden, unidades ni vacíos.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Media coste extras por escena\",\"formula\":\"redondear(media(Extras * [Tarifa extra (€/jornada)]), 2)\"}],\"explicacion\":\"Se multiplica el número de Extras por la Tarifa extra (€/jornada) en cada fila, se calcula la media de ese producto y se redondea a 2 decimales. Resultado: 1.268,57 €.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "redondear(media(Extras * [Tarifa extra (€/jornada)]), 2)",
+     "value": 1268.57,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m59",
+   "tipo": "indirecta",
+   "peticion": "quiero saber que localizacion nos sale mas cara en extras, hazme un grafico",
+   "accion": "no_hace_falta",
+   "mensaje": "Las columnas Localización y Tarifa extra (€/jornada) ya están disponibles en el dataset. Puedes crear un gráfico de barras con Localización en el eje X y la tarifa extra como medida agregada (máximo o media) para ver qué localización resulta más cara.",
+   "intentos": 1,
+   "segundos": 13.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ver qué localización tiene la tarifa de extras más cara, es decir, el máximo de 'Tarifa extra (€/jornada)' por localización. Ambas columnas ya existen en el CSV.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"Las columnas Localización y Tarifa extra (€/jornada) ya están disponibles en el dataset. Puedes crear un gráfico de barras con Localización en el eje X y la tarifa extra como medida agregada (máximo o media) para ver qué localización resulta más cara.\"}"
+   ],
+   "ok": false,
+   "fallo": "acción no_hace_falta (se esperaba crear)"
+  },
+  {
+   "id": "m60",
+   "tipo": "innecesaria",
+   "peticion": "Qué escenas se ruedan en Casa Ribera y qué días?",
+   "accion": "no_hace_falta",
+   "mensaje": "No es necesario crear ninguna columna calculada. Se puede responder directamente filtrando las filas donde Localización = \"Casa Ribera\" y mostrando las columnas Escena y Fecha.",
+   "intentos": 1,
+   "segundos": 11.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ver qué escenas se rodaron en Casa Ribera y en qué fechas. La información ya está en las columnas existentes: 'Escena' para identificar la escena, 'Localización' para filtrar por 'Casa Ribera' y 'Fecha' para ver los días.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No es necesario crear ninguna columna calculada. Se puede responder directamente filtrando las filas donde Localización = \\\"Casa Ribera\\\" y mostrando las columnas Escena y Fecha.\"}"
+   ],
+   "ok": true
+  }
+ ]
+}

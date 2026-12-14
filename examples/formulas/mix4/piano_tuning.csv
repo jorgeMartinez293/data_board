@@ -1,0 +1,7 @@
+Visit ID,Client,Visit Date,Start,End,Travel Miles,Fee USD,Pitch Before Hz,Pitch After Hz
+P-01,Conservatorio Elemental,2026-09-01,09:00,10:30,12.4,140,437.2,440.0
+P-02,Hotel Regina,2026-09-01,12:15,13:20,8.0,120,438.5,440.0
+P-03,Escuela Do Re Mi,2026-09-03,10:00,11:45,21.7,160,435.9,440.0
+P-04,Particular - Sra. Olmos,2026-09-04,17:30,18:25,3.1,95,439.1,440.0
+P-05,Iglesia San Pedro,2026-09-07,08:45,11:05,30.5,210,433.0,438.0
+P-06,Hotel Regina,2026-09-08,12:00,12:50,8.0,0,439.6,440.0

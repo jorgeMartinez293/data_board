@@ -1,0 +1,810 @@
+[
+  {
+    "id": "m01",
+    "csv": "queseria_curacion.csv",
+    "peticion": "Añádeme una columna con la merma de cada lote en %, o sea lo que ha perdido de peso respecto al inicial. Con 1 decimal porfa",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        15.3,
+        11,
+        19.6,
+        20,
+        null,
+        12.3
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "(peso_inicial_kg - peso_final_kg) / peso_inicial_kg * 100, redondeado a 1 decimal; null si falta peso final"
+  },
+  {
+    "id": "m02",
+    "csv": "queseria_curacion.csv",
+    "peticion": "hazme un grafico de barras con lo que se ha sacado por cada lote vendido (kilos que quedaron x precio el kilo)",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        66.395,
+        37.213,
+        60.635000000000005,
+        64.172,
+        null,
+        36.593999999999994
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "peso_final_kg * precio_eur_kg por fila; null si faltan datos"
+  },
+  {
+    "id": "m03",
+    "csv": "queseria_curacion.csv",
+    "peticion": "De media, cuántos días pasan los quesos curando desde que se hacen hasta que se venden?",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 91.6,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "media de (fecha_venta - fecha_elaboracion) en días, ignorando lotes sin fecha de venta"
+  },
+  {
+    "id": "m04",
+    "csv": "queseria_curacion.csv",
+    "peticion": "¿Qué lote necesitó más litros de leche para elaborarse?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay columna de litros de leche"
+  },
+  {
+    "id": "m05",
+    "csv": "queseria_curacion.csv",
+    "peticion": "Quiero ver en un gráfico el peso inicial medio según el tipo de queso",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "agrupar por tipo_queso y promediar peso_inicial_kg"
+  },
+  {
+    "id": "m06",
+    "csv": "inmersiones_buceo.csv",
+    "peticion": "pon una columna nueva con cuánto duró cada inmersión, en minutos",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        47,
+        38,
+        51,
+        35,
+        57,
+        44,
+        56
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Hora salida - Hora entrada en minutos"
+  },
+  {
+    "id": "m07",
+    "csv": "inmersiones_buceo.csv",
+    "peticion": "Haz un ranking de las inmersiones según el gasto de aire por minuto (bares que bajó la botella entre lo que duró la inmersión)",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        2.765957446808511,
+        3.9473684210526314,
+        2.156862745098039,
+        null,
+        2.1052631578947367,
+        4.090909090909091,
+        1.6071428571428572
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "(Bar inicio - Bar fin) / (Hora salida - Hora entrada en minutos); null si falta Bar fin"
+  },
+  {
+    "id": "m08",
+    "csv": "inmersiones_buceo.csv",
+    "peticion": "Gráfico con la profundidad máxima de cada inmersión pero en pies, que el instructor es americano (1 m = 3.28084 ft)",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        60.367456,
+        68.89764,
+        41.0105,
+        83.005252,
+        55.118112,
+        98.75328400000001,
+        31.824147999999997
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Prof. máx (m) * 3.28084"
+  },
+  {
+    "id": "m09",
+    "csv": "inmersiones_buceo.csv",
+    "peticion": "a qué profundidad baja Lucía de media??",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 13.533333333333331,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "media de Prof. máx (m) en las filas de Lucía"
+  },
+  {
+    "id": "m10",
+    "csv": "inmersiones_buceo.csv",
+    "peticion": "¿Quién de los buceadores avistó más especies distintas en junio?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay datos de avistamientos ni especies"
+  },
+  {
+    "id": "m11",
+    "csv": "lavanderia_pedidos.csv",
+    "peticion": "Necesito una columna con el importe de cada pedido: kilos por precio del kilo, y a los urgentes se les cobra un 15% más. Redondea a 2 decimales",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        30,
+        13.34,
+        19.68,
+        37.95,
+        10.15,
+        27.6
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "kg ropa * precio kg * (1.15 si urgente == si), redondeado a 2 decimales"
+  },
+  {
+    "id": "m12",
+    "csv": "lavanderia_pedidos.csv",
+    "peticion": "añade cuantos dias tarda la gente en venir a por la ropa desde que se la tenemos lista (entrega -> recogida)",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        2,
+        1,
+        5,
+        1,
+        null,
+        1
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "fecha_recogida - fecha_entrega en días; null si no hay recogida"
+  },
+  {
+    "id": "m13",
+    "csv": "lavanderia_pedidos.csv",
+    "peticion": "Cuánto se ha facturado en total sin contar el recargo de urgencia?",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 128.43,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "suma de kg ropa * precio kg"
+  },
+  {
+    "id": "m14",
+    "csv": "lavanderia_pedidos.csv",
+    "peticion": "qué % de los pedidos van con urgencia?",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 50,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "filas con urgente == si / total filas * 100"
+  },
+  {
+    "id": "m15",
+    "csv": "lavanderia_pedidos.csv",
+    "peticion": "sácame un gráfico con los kilos de ropa totales de cada cliente",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "agrupar por cliente y sumar kg ropa"
+  },
+  {
+    "id": "m16",
+    "csv": "perrera_adopciones.csv",
+    "peticion": "Añade la edad que tenía cada perro cuando entró en la protectora, en años cumplidos",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        6,
+        4,
+        8,
+        2,
+        6,
+        3,
+        2
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "años cumplidos entre fecha_nacimiento y fecha_ingreso"
+  },
+  {
+    "id": "m17",
+    "csv": "perrera_adopciones.csv",
+    "peticion": "Me pones una columna con el nombre del mes en que ingresó cada uno? en minúsculas, tipo 'enero'",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        "enero",
+        "febrero",
+        "febrero",
+        "marzo",
+        "abril",
+        "abril",
+        "mayo"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "nombre del mes de fecha_ingreso en español y minúsculas"
+  },
+  {
+    "id": "m18",
+    "csv": "perrera_adopciones.csv",
+    "peticion": "Quiero un gráfico de barras de cuántos días estuvo cada perro esperando hasta que lo adoptaron",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        43,
+        15,
+        null,
+        8,
+        104,
+        14,
+        4
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "fecha_adopcion - fecha_ingreso en días; null si no adoptado"
+  },
+  {
+    "id": "m19",
+    "csv": "perrera_adopciones.csv",
+    "peticion": "Del total que suma la columna de cuotas, ¿qué porcentaje corresponde a los galgos?",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 42.10526315789473,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "suma cuota_adopcion de raza galgo / suma total cuota_adopcion * 100"
+  },
+  {
+    "id": "m20",
+    "csv": "perrera_adopciones.csv",
+    "peticion": "q familia adoptante se ha llevado más perros?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay datos de adoptantes"
+  },
+  {
+    "id": "m21",
+    "csv": "imprenta_pedidos.csv",
+    "peticion": "Añade el total con IVA (21%) al lado del Total",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        462.825,
+        528.77,
+        226.26999999999998,
+        387.2,
+        384.054,
+        408.8832
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Total * 1.21"
+  },
+  {
+    "id": "m22",
+    "csv": "imprenta_pedidos.csv",
+    "peticion": "¿Cuántas páginas hemos impreso en total entre todos los pedidos? (copias por páginas de cada uno)",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 39200,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "suma de Copies * Pages"
+  },
+  {
+    "id": "m23",
+    "csv": "imprenta_pedidos.csv",
+    "peticion": "cuanto dinero de descuento hacemos de media en cada pedido? en euros, no en %",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 28.69666666666667,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "media de Copies * Unit Cost * Discount % / 100"
+  },
+  {
+    "id": "m24",
+    "csv": "imprenta_pedidos.csv",
+    "peticion": "Gráfico del importe total facturado a cada cliente",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "agrupar por Client y sumar Total"
+  },
+  {
+    "id": "m25",
+    "csv": "imprenta_pedidos.csv",
+    "peticion": "Qué margen de beneficio le sacamos a cada pedido?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay coste de producción, solo precio de venta"
+  },
+  {
+    "id": "m26",
+    "csv": "huerto_cosechas.csv",
+    "peticion": "añadir columna rendimiento: kilos recogidos por metro cuadrado de cada parcela",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        3.2083333333333335,
+        1.775,
+        4.1,
+        3.4866666666666664,
+        1.5999999999999999,
+        1.2666666666666666,
+        null,
+        3.3363636363636364
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "kg_cosechados / superficie_m2; null si falta kg"
+  },
+  {
+    "id": "m27",
+    "csv": "huerto_cosechas.csv",
+    "peticion": "Mete otra columna con los kilos que salen por cada 100 litros de agua de riego, con 2 decimales",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        4.05,
+        2.33,
+        5,
+        4.36,
+        null,
+        2.11,
+        null,
+        4.17
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "kg_cosechados / agua_litros * 100, redondeado a 2; null si falta kg o agua es 0"
+  },
+  {
+    "id": "m28",
+    "csv": "huerto_cosechas.csv",
+    "peticion": "Hazme un gráfico de línea de cómo van subiendo los kilos acumulados de cosecha según la fecha (la parcela sin dato cuenta como 0)",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        38.5,
+        52.7,
+        93.7,
+        146,
+        155.6,
+        167,
+        167,
+        203.7
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "suma acumulada de kg_cosechados en orden de fecha, vacío = 0"
+  },
+  {
+    "id": "m29",
+    "csv": "huerto_cosechas.csv",
+    "peticion": "¿Cuántas parcelas gastaron más agua que la media de todas?",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 4,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "número de filas con agua_litros > media de agua_litros (el 0 cuenta)"
+  },
+  {
+    "id": "m30",
+    "csv": "huerto_cosechas.csv",
+    "peticion": "Qué parcela ha tenido más problemas de plagas este verano?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay datos de plagas"
+  },
+  {
+    "id": "m31",
+    "csv": "coro_ensayos.csv",
+    "peticion": "Añade el % de asistencia de cada ensayo: los que vinieron (sumando las cuatro cuerdas) entre los convocados. 1 decimal",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        88.5,
+        84.6,
+        88.5,
+        63,
+        88.9,
+        100,
+        77.8
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "(sopranos+altos+tenores+bajos) / convocados * 100, redondeado a 1 decimal"
+  },
+  {
+    "id": "m32",
+    "csv": "coro_ensayos.csv",
+    "peticion": "Quiero un gráfico con lo que duró cada ensayo pero expresado en horas:minutos, en formato h:mm (p.ej. 1:05)",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        "1:30",
+        "1:35",
+        "2:00",
+        "1:20",
+        "1:40",
+        "2:15",
+        "1:30"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "duración (min) convertida a texto h:mm"
+  },
+  {
+    "id": "m33",
+    "csv": "coro_ensayos.csv",
+    "peticion": "cuantos tenores vienen de media a los ensayos",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 3.5714285714285716,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "media de tenores"
+  },
+  {
+    "id": "m34",
+    "csv": "coro_ensayos.csv",
+    "peticion": "Ponme en un gráfico cuántas sopranos vinieron en cada fecha",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "graficar sopranos frente a fecha"
+  },
+  {
+    "id": "m35",
+    "csv": "vinoteca_catas.csv",
+    "peticion": "Agrega una columna con la mejor nota que sacó cada vino, la más alta entre vista, nariz y boca",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        8.5,
+        9,
+        7,
+        9,
+        8.5,
+        9.5
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "máximo de nota_vista, nota_nariz, nota_boca"
+  },
+  {
+    "id": "m36",
+    "csv": "vinoteca_catas.csv",
+    "peticion": "Haz un ranking de los vinos por relación calidad-precio: la nota media de las tres fases dividida entre lo que cuesta la botella",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        0.5517241379310345,
+        0.2760416666666667,
+        0.6902356902356902,
+        0.4533333333333333,
+        0.35714285714285715,
+        0.22764227642276424
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "media(nota_vista, nota_nariz, nota_boca) / precio botella"
+  },
+  {
+    "id": "m37",
+    "csv": "vinoteca_catas.csv",
+    "peticion": "Precio medio de la botella de los de Ribera?",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 27.2,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "media de precio botella donde región == Ribera"
+  },
+  {
+    "id": "m38",
+    "csv": "vinoteca_catas.csv",
+    "peticion": "En qué vino nos hemos gastado más dinero en total este año comprando para la tienda?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay unidades compradas, solo precio por botella"
+  },
+  {
+    "id": "m39",
+    "csv": "mudanzas_servicios.csv",
+    "peticion": "Clasifica cada mudanza por distancia en una columna nueva: 'corta' si son menos de 50 km, 'media' de 50 a 150 km (incluidos) y 'larga' si pasa de 150",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        "media",
+        "corta",
+        "larga",
+        "media",
+        "media",
+        "media"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "tramos sobre km: <50 corta, 50-150 media, >150 larga"
+  },
+  {
+    "id": "m40",
+    "csv": "mudanzas_servicios.csv",
+    "peticion": "añade una columna ruta que junte origen y destino así: Valencia - Castellón",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        "Valencia - Castellón",
+        "Madrid - Madrid",
+        "Sevilla - Málaga",
+        "Bilbao - Santander",
+        "Zaragoza - Huesca",
+        "Murcia - Alicante"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "origen + ' - ' + destino"
+  },
+  {
+    "id": "m41",
+    "csv": "mudanzas_servicios.csv",
+    "peticion": "Si cobrásemos 1,10 € por km más la mano de obra (operarios x horas x tarifa), ¿cuánto sumarían todas las mudanzas?",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 3527.3999999999996,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "suma de km*1.10 + operarios*horas*tarifa"
+  },
+  {
+    "id": "m42",
+    "csv": "mudanzas_servicios.csv",
+    "peticion": "Si juntamos todo, cuantos km hacemos por cada hora de trabajo? (km totales entre horas totales)",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 13.071428571428571,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "suma km / suma horas"
+  },
+  {
+    "id": "m43",
+    "csv": "mudanzas_servicios.csv",
+    "peticion": "Un gráfico de barras con los km de cada servicio, porfa",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "graficar km por servicio"
+  },
+  {
+    "id": "m44",
+    "csv": "mudanzas_servicios.csv",
+    "peticion": "En cuál de las mudanzas se rompieron más cajas?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay datos de incidencias ni cajas"
+  },
+  {
+    "id": "m45",
+    "csv": "relojeria_reparaciones.csv",
+    "peticion": "Pon una columna con la fecha en que se acaba la garantía: 180 días desde que el reloj sale del taller",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        "2026-08-29",
+        "2026-10-07",
+        "2026-09-07",
+        "2026-09-25",
+        null,
+        "2026-10-05",
+        "2026-09-30"
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "fecha_salida + 180 días (AAAA-MM-DD); null si no ha salido"
+  },
+  {
+    "id": "m46",
+    "csv": "relojeria_reparaciones.csv",
+    "peticion": "quiero comparar en un gráfico cuántos días estuvo cada reloj en el taller",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        0,
+        37,
+        2,
+        14,
+        null,
+        7,
+        0
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "fecha_salida - fecha_entrada en días; null si no ha salido"
+  },
+  {
+    "id": "m47",
+    "csv": "relojeria_reparaciones.csv",
+    "peticion": "¿Cuánto nos cuestan de media las piezas en las revisiones completas?",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 152.5,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "media de coste_piezas donde tipo_reparación == revisión completa"
+  },
+  {
+    "id": "m48",
+    "csv": "relojeria_reparaciones.csv",
+    "peticion": "Cuánto hemos cobrado en total por mano de obra?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "hay horas de mano de obra pero no la tarifa por hora"
+  },
+  {
+    "id": "m49",
+    "csv": "relojeria_reparaciones.csv",
+    "peticion": "Saca un gráfico con cuántas reparaciones hay de cada tipo",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "contar filas por tipo_reparación"
+  },
+  {
+    "id": "m50",
+    "csv": "banco_alimentos.csv",
+    "peticion": "Añade los kilos que realmente se pueden aprovechar de cada donación (lo donado menos lo que llegó caducado)",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        120,
+        39,
+        78,
+        84,
+        51,
+        35,
+        42,
+        109
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Kg donados - Kg caducados"
+  },
+  {
+    "id": "m51",
+    "csv": "banco_alimentos.csv",
+    "peticion": "Hazme una gráfica de líneas con cuánto sube o baja lo donado respecto a la donación anterior",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        null,
+        -75,
+        35,
+        15,
+        -35,
+        -25,
+        15,
+        60
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "Kg donados - Kg donados de la fila anterior; null en la primera"
+  },
+  {
+    "id": "m52",
+    "csv": "banco_alimentos.csv",
+    "peticion": "Del total de kilos que nos han donado, qué porcentaje ha llegado caducado?",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 6.218487394957983,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "suma Kg caducados / suma Kg donados * 100"
+  },
+  {
+    "id": "m53",
+    "csv": "banco_alimentos.csv",
+    "peticion": "cuántos kilos más dona de media Super Norte que los Particulares, por donación?",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 50.83333333333333,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "media Kg donados de Super Norte - media Kg donados de Particulares"
+  },
+  {
+    "id": "m54",
+    "csv": "banco_alimentos.csv",
+    "peticion": "Gráfico con los kilos donados en total de cada categoría de alimento",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "agrupar por Categoría y sumar Kg donados"
+  },
+  {
+    "id": "m55",
+    "csv": "banco_alimentos.csv",
+    "peticion": "Cuántos voluntarios ayudaron a repartir en noviembre?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay datos de voluntarios"
+  },
+  {
+    "id": "m56",
+    "csv": "cetreria_vuelos.csv",
+    "peticion": "Calcúlame la velocidad de cada ave en km/h en una columna nueva, redondeada a 1 decimal",
+    "tipo": "directa",
+    "esperado": {
+      "valores": [
+        128.6,
+        89.4,
+        72,
+        136.4,
+        null,
+        75
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "distancia_m / tiempo_s * 3.6, redondeado a 1; null si tiempo_s es 0"
+  },
+  {
+    "id": "m57",
+    "csv": "cetreria_vuelos.csv",
+    "peticion": "Quiero ver en un gráfico cuánto se aleja el peso de cada pájaro del peso medio de todos (en gramos, positivo si pesa más)",
+    "tipo": "indirecta",
+    "esperado": {
+      "valores": [
+        273.33333333333337,
+        3.3333333333333712,
+        343.33333333333337,
+        -136.66666666666663,
+        -586.6666666666666,
+        103.33333333333337
+      ],
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "peso_g - media(peso_g)"
+  },
+  {
+    "id": "m58",
+    "csv": "cetreria_vuelos.csv",
+    "peticion": "Cuántas aves pesan más de 700 g y además volaron más de 400 metros?",
+    "tipo": "calculo",
+    "esperado": {
+      "valor": 3,
+      "tolerancia_relativa": 0.001
+    },
+    "nota": "contar filas con peso_g > 700 y distancia_m > 400"
+  },
+  {
+    "id": "m59",
+    "csv": "cetreria_vuelos.csv",
+    "peticion": "Cuál es la edad media de las aves?",
+    "tipo": "imposible",
+    "esperado": null,
+    "nota": "no hay fecha de nacimiento ni edad"
+  },
+  {
+    "id": "m60",
+    "csv": "cetreria_vuelos.csv",
+    "peticion": "Ponme el peso medio por especie en un gráfico de barras",
+    "tipo": "innecesaria",
+    "esperado": null,
+    "nota": "agrupar por especie y promediar peso_g"
+  }
+]

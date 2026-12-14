@@ -1,0 +1,9 @@
+Colmena,Apiario,Fecha extracción,Cuadros,Miel (kg),Cera (kg),Precio miel (€/kg),Año reina,Status
+C-01,Sierra Alta,2026-06-20,10,18.4,1.2,9.50,2024,active
+C-02,Sierra Alta,2026-06-20,10,22.1,1.5,9.50,2025,active
+C-03,Sierra Alta,2026-06-21,8,0,0.3,9.50,2022,weak
+C-04,Vega del Río,2026-07-02,10,25.6,1.8,8.75,2025,active
+C-05,Vega del Río,2026-07-02,10,19.9,,8.75,2023,active
+C-06,Vega del Río,2026-07-03,6,7.3,0.5,8.75,2021,weak
+C-07,Monte Bajo,2026-07-15,10,,1.1,10.20,2024,swarmed
+C-08,Monte Bajo,2026-07-15,10,16.8,1.0,10.20,2025,active

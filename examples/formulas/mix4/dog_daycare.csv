@@ -1,0 +1,8 @@
+dog_name,size,owner,check_in,check_out,daily_rate,weight_kg,extras_eur
+Toby,M,Laura Gil,2026-07-01,2026-07-05,24,14.2,0
+Luna,S,Marcos Peña,2026-07-02,2026-07-03,20,6.8,12.5
+Bruno,L,Ana Ferrer,2026-07-02,2026-07-12,30,38.5,45
+Kira,M,Laura Gil,2026-07-06,2026-07-09,24,17.9,
+Nala,XL,Jorge Sanz,2026-07-10,2026-07-24,34,52.3,60
+Coco,S,Irene Vidal,2026-07-11,2026-07-13,20,4.1,8
+Rocky,L,Ana Ferrer,2026-07-15,2026-07-18,30,41.0,0

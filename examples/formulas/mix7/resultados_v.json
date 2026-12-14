@@ -1,0 +1,1256 @@
+{
+ "aciertos": 57,
+ "total": 60,
+ "casos": [
+  {
+   "id": "m01",
+   "tipo": "directa",
+   "peticion": "añade una columna con los litros que quedan en cada barrica despues de la merma, con 2 decimales. si no hay merma apuntada dejalo vacio",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'litros_restantes' que calcula el volumen original menos la merma porcentual. Si Merma (%) está vacía, devuelve nulo (vacío). El resultado se redondea a 2 decimales.",
+   "intentos": 2,
+   "segundos": 27.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna calculada por fila: litros restantes tras aplicar la merma, usando Volumen (L) y Merma (%). Si no hay merma apuntada (vacía), debe quedar vacío. Se aplica redondear a 2 decimales.\",\"accion\":\"crear\",\"columna\":\"litros_restantes\",\"formula\":\"si(vacio([Merma (%)]), nulo, redondear([Volumen (L)] * (1 - [Merma (%)] / 100), 2))\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'litros_restantes' que calcula el volumen original menos la merma porcentual. Si Merma (%) está vacía, devuelve nulo (vacío). El resultado se redondea a 2 decimales.\"}",
+    "{\"razonamiento\":\"El usuario pide litros restantes tras merma por fila, con 2 decimales y vacío si no hay merma. La fórmula calcula Volumen (L) * (1 - Merma(%)/100), que es correcto: se resta el porcentaje de pérdida al volumen original. Los resultados verificados son coherentes (225*0.965=217.13, 225*0.959=215.78, 300*0.972=291.6, 225*1.0=225.0). El vacío se maneja con si_vacio devolviendo nulo. Todo correcto.\",\"accion\":\"crear\",\"columna\":\"litros_restantes\",\"formula\":\"si(vacio([Merma (%)]), nulo, redondear([Volumen (L)] * (1 - [Merma (%)] / 100), 2))\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'litros_restantes' que calcula el volumen original menos la merma porcentual. Si Merma (%) está vacía, devuelve nulo (vacío). El resultado se redondea a 2 decimales.\"}"
+   ],
+   "formula": "si(vacio([Merma (%)]), nulo, redondear([Volumen (L)] * (1 - [Merma (%)] / 100), 2))",
+   "columna": "litros_restantes",
+   "valores": [
+    217.13,
+    215.78,
+    291.6,
+    225.0,
+    474.0,
+    216.23,
+    null,
+    215.1
+   ],
+   "ok": true
+  },
+  {
+   "id": "m02",
+   "tipo": "calculo",
+   "peticion": "Cuántos días pasan de media entre el llenado y el trasiego? Las barricas que aún no se han trasegado no las cuentes",
+   "accion": "calcular",
+   "mensaje": "Se calcula la media de los días transcurridos entre el llenado y el trasiego, usando dias_entre con la fecha de llenado como inicio y la de trasiego como fin. Se filtran solo las filas que tienen Fecha trasiego (no vacía), excluyendo así las barricas aún sin trasegar.",
+   "intentos": 2,
+   "segundos": 23.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la media de días entre Fecha llenado y Fecha trasiego, excluyendo las filas sin Fecha trasiego. Se usa dias_entre(Fecha llenado, Fecha trasiego) con media_si para filtrar solo las que tienen Fecha trasiego no vacía.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Media días entre llenado y trasiego\",\"formula\":\"media_si(dias_entre([Fecha llenado], [Fecha trasiego]), no vacio([Fecha trasiego]))\"}],\"explicacion\":\"Se calcula la media de los días transcurridos entre el llenado y el trasiego, usando dias_entre con la fecha de llenado como inicio y la de trasiego como fin. Se filtran solo las filas que tienen Fecha trasiego (no vacía), excluyendo así las barricas aún sin trasegar.\"}",
+    "{\"razonamiento\":\"El usuario pide la media de días entre el llenado y el trasiego, excluyendo las barricas sin trasiego. La fórmula usa dias_entre([Fecha llenado], [Fecha trasiego]) con el orden correcto (primero la fecha anterior = llenado, luego la posterior = trasiego), lo que da valores positivos correctos. Se filtra con no vacio([Fecha trasiego]) para excluir las barricas aún sin trasegar. El resultado de 217,14 días es coherente con las fechas del CSV (marzo-septiembre ≈ 6 meses). No se pide redondeo.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Media días entre llenado y trasiego\",\"formula\":\"media_si(dias_entre([Fecha llenado], [Fecha trasiego]), no vacio([Fecha trasiego]))\"}],\"explicacion\":\"Se calcula la media de los días transcurridos entre el llenado y el trasiego, usando dias_entre con la fecha de llenado como inicio y la de trasiego como fin. Se filtran solo las filas que tienen Fecha trasiego (no vacía), excluyendo así las barricas aún sin trasegar.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media_si(dias_entre([Fecha llenado], [Fecha trasiego]), no vacio([Fecha trasiego]))",
+     "value": 217.14285714285714,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m03",
+   "tipo": "calculo",
+   "peticion": "cuanto vale en total el vino de las barricas de roble frances? volumen por precio por litro, sin tener en cuenta la merma",
+   "accion": "calcular",
+   "mensaje": "Se multiplica el volumen de cada barrica por su precio por litro y se suman solo las filas donde Roble es \"francés\". No se aplica la merma, tal como indica el usuario.",
+   "intentos": 2,
+   "segundos": 21.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el valor total del vino de las barricas con roble francés, calculado como Volumen (L) × Precio/L (€), sin restar merma. Es un único número para todo el CSV filtrado por Roble = \\\"francés\\\".\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Valor total vino roble francés\",\"formula\":\"suma_si(Volumen (L) * [Precio/L (€)], Roble = \\\"francés\\\")\"}],\"explicacion\":\"Se multiplica el volumen de cada barrica por su precio por litro y se suman solo las filas donde Roble es \\\"francés\\\". No se aplica la merma, tal como indica el usuario.\"}",
+    "{\"razonamiento\":\"El usuario pide el valor total del vino de las barricas de roble francés, calculado como volumen por precio por litro, sin tener en cuenta la merma. La fórmula suma_si(Volumen (L) * [Precio/L (€)], Roble = \\\"francés\\\") es correcta: multiplica volumen por precio/litro y suma solo las filas con Roble = \\\"francés\\\". No se aplica merma, no hay redondeo pedido, y el resultado 6.491,25 € es coherente con los datos.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Valor total vino roble francés\",\"formula\":\"suma_si(Volumen (L) * [Precio/L (€)], Roble = \\\"francés\\\")\"}],\"explicacion\":\"Se multiplica el volumen de cada barrica por su precio por litro y se suman solo las filas donde Roble es \\\"francés\\\". No se aplica la merma, tal como indica el usuario.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma_si(Volumen (L) * [Precio/L (€)], Roble = \"francés\")",
+     "value": 6491.25,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m04",
+   "tipo": "innecesaria",
+   "peticion": "cuantas barricas tenemos de cada variedad?",
+   "accion": "no_hace_falta",
+   "mensaje": "La columna Variedad ya existe en los datos, basta con agrupar por ella y contar las filas de cada grupo.",
+   "intentos": 1,
+   "segundos": 10.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere saber cuántas barricas hay de cada variedad. La columna 'Variedad' ya existe en el CSV y se puede agrupar directamente por ella contando las filas.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"La columna Variedad ya existe en los datos, basta con agrupar por ella y contar las filas de cada grupo.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m05",
+   "tipo": "imposible",
+   "peticion": "calcula el grado alcohólico medio de cada variedad",
+   "accion": "faltan_datos",
+   "mensaje": "No hay ninguna columna de grado alcohólico en el CSV. Las columnas disponibles son: ID Barrica, Variedad, Fecha llenado, Fecha trasiego, Volumen (L), Merma (%), Precio/L (€) y Roble. Ninguna permite obtener o deducir el grado alcohólico.",
+   "intentos": 1,
+   "segundos": 12.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el grado alcohólico medio por variedad. Revisando las columnas del CSV (ID Barrica, Variedad, Fecha llenado, Fecha trasiego, Volumen (L), Merma (%), Precio/L (€), Roble), no existe ninguna columna de grado alcohólico ni información que permita calcularlo.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No hay ninguna columna de grado alcohólico en el CSV. Las columnas disponibles son: ID Barrica, Variedad, Fecha llenado, Fecha trasiego, Volumen (L), Merma (%), Precio/L (€) y Roble. Ninguna permite obtener o deducir el grado alcohólico.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m06",
+   "tipo": "directa",
+   "peticion": "Añade el coste total de cada reparación: horas de mano de obra por la tarifa por hora, más materiales, y a todo eso súmale el 21% de IVA. Con 2 decimales y si falta algún dato déjalo vacío",
+   "accion": "crear",
+   "mensaje": "La fórmula es correcta tal cual: multiplica horas por tarifa, suma materiales, aplica IVA del 21% multiplicando por 1,21 y redondea a 2 decimales. Si falta algún dato (como la tarifa en la fila 7), la operación aritmética deja el resultado vacío automáticamente.",
+   "intentos": 2,
+   "segundos": 30.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el coste total por fila: (Horas MO * Tarifa hora (€)) + Materiales (€), más un 21% de IVA sobre esa suma. Si falta algún dato debe quedar vacío, lo que se logra naturalmente con operaciones aritméticas sobre columnas vacías.\",\"accion\":\"crear\",\"columna\":\"coste_total\",\"formula\":\"redondear(((Horas MO * [Tarifa hora (€)]) + [Materiales (€)]) * 1.21, 2)\",\"calculos\":[],\"explicacion\":\"Se crea una columna calculada que multiplica las horas de mano de obra por la tarifa horaria, suma los materiales y aplica un 21% de IVA multiplicando por 1,21. El resultado se redondea a 2 decimales. Si alguna columna está vacía en una fila, la operación aritmética deja el resultado vacío automáticamente.\"}",
+    "{\"razonamiento\":\"El usuario pide el coste total por fila: (Horas MO * Tarifa hora) + Materiales, más 21% de IVA. Verifico las filas: fila 1: (46*38+2150)*1.21 = (1748+2150)*1.21 = 3898*1.21 = 4716.58 ✓; fila 2: (120*42+8740.5)*1.21 = (5040+8740.5)*1.21 = 13780.5*1.21 = 16674.405 → redondear a 2 decimales = 16674.41 ✓; fila 3: (14*38+0)*1.21 = 532*1.21 = 643.72 ✓; fila 4: (32*38+1320.75)*1.21 = (1216+1320.75)*1.21 = 2536.75*1.21 = 3069.4675 → redondear = 3069.47 ✓; fila 7: Tarifa hora vacía → resultado vacío ✓. Todo correcto.\",\"accion\":\"crear\",\"columna\":\"coste_total\",\"formula\":\"redondear(((Horas MO * [Tarifa hora (€)]) + [Materiales (€)]) * 1.21, 2)\",\"calculos\":[],\"explicacion\":\"La fórmula es correcta tal cual: multiplica horas por tarifa, suma materiales, aplica IVA del 21% multiplicando por 1,21 y redondea a 2 decimales. Si falta algún dato (como la tarifa en la fila 7), la operación aritmética deja el resultado vacío automáticamente.\"}"
+   ],
+   "formula": "redondear(((Horas MO * [Tarifa hora (€)]) + [Materiales (€)]) * 1.21, 2)",
+   "columna": "coste_total",
+   "valores": [
+    4716.58,
+    16674.41,
+    643.72,
+    3069.47,
+    11023.1,
+    24091.1,
+    null
+   ],
+   "ok": true
+  },
+  {
+   "id": "m07",
+   "tipo": "calculo",
+   "peticion": "cuanto hemos facturado en mano de obra a los veleros en total? (horas x tarifa)",
+   "accion": "calcular",
+   "mensaje": "Se suman el producto de Horas MO por Tarifa hora únicamente en las filas donde el Tipo embarcación es 'velero'. El resultado es 2.964 €.",
+   "intentos": 2,
+   "segundos": 20.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el total facturado en mano de obra (Horas MO × Tarifa hora) solo para veleros. Se usa la columna [Tipo embarcación] para filtrar por 'velero' y se multiplica [Horas MO] por [Tarifa hora (€)] dentro de una suma condicional.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Total MO veleros\",\"formula\":\"suma_si([Horas MO] * [Tarifa hora (€)], [Tipo embarcación] = \\\"velero\\\")\"}],\"explicacion\":\"Se suman el producto de Horas MO por Tarifa hora únicamente en las filas donde el Tipo embarcación es 'velero'.\"}",
+    "{\"razonamiento\":\"El usuario pide el total facturado en mano de obra a los veleros, calculado como horas × tarifa. Se usa [Horas MO] × [Tarifa hora (€)] filtrando por [Tipo embarcación] = 'velero'. La fórmula suma_si con la expresión multiplicada dentro es correcta y el resultado 2.964 € es coherente.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Total MO veleros\",\"formula\":\"suma_si([Horas MO] * [Tarifa hora (€)], [Tipo embarcación] = \\\"velero\\\")\"}],\"explicacion\":\"Se suman el producto de Horas MO por Tarifa hora únicamente en las filas donde el Tipo embarcación es 'velero'. El resultado es 2.964 €.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma_si([Horas MO] * [Tarifa hora (€)], [Tipo embarcación] = \"velero\")",
+     "value": 2964,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m08",
+   "tipo": "indirecta",
+   "peticion": "ordena los barcos de mayor a menor gasto en materiales por metro de eslora",
+   "accion": "crear",
+   "mensaje": "He creado la columna 'gasto_materiales_por_m' que divide los Materiales (€) entre la Eslora (m) para cada barco. A partir de ahí puedes ordenar el gráfico o tabla por esa columna de mayor a menor.",
+   "intentos": 2,
+   "segundos": 20.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ordenar los barcos por un valor que no existe en ninguna columna: el gasto en materiales dividido entre la eslora (Materiales (€) / [Eslora (m)]). Es una medida por fila que necesita crearse como columna calculada para poder ordenar por ella.\",\"accion\":\"crear\",\"columna\":\"gasto_materiales_por_m\",\"formula\":\"[Materiales (€)] / [Eslora (m)]\",\"calculos\":[],\"explicacion\":\"He creado la columna 'gasto_materiales_por_m' que divide los Materiales (€) entre la Eslora (m) para cada barco. A partir de ahí puedes ordenar el gráfico o tabla por esa columna de mayor a menor.\"}",
+    "{\"razonamiento\":\"El usuario quiere ordenar los barcos por gasto en materiales por metro de eslora. La fórmula Materiales (€) / Eslora (m) es correcta: divide entre la eslora para obtener el coste por metro. Los resultados verificados son coherentes (valores positivos, sin negativos). No se pide redondeo.\",\"accion\":\"crear\",\"columna\":\"gasto_materiales_por_m\",\"formula\":\"[Materiales (€)] / [Eslora (m)]\",\"calculos\":[],\"explicacion\":\"He creado la columna 'gasto_materiales_por_m' que divide los Materiales (€) entre la Eslora (m) para cada barco. A partir de ahí puedes ordenar el gráfico o tabla por esa columna de mayor a menor.\"}"
+   ],
+   "formula": "[Materiales (€)] / [Eslora (m)]",
+   "columna": "gasto_materiales_por_m",
+   "valores": [
+    172.0,
+    480.2472527472528,
+    0.0,
+    130.76732673267327,
+    383.56164383561645,
+    590.0,
+    64.09375
+   ],
+   "ok": true
+  },
+  {
+   "id": "m09",
+   "tipo": "imposible",
+   "peticion": "añade el coste de amarre de cada barco: dias que ha estado en el astillero por la tarifa diaria de amarre",
+   "accion": "faltan_datos",
+   "mensaje": "No hay ninguna columna que represente la 'tarifa diaria de amarre'. La columna 'Tarifa hora (€)' corresponde a la tarifa horaria de mano de obra, no al coste diario de amarre del barco. Sin esa tarifa diaria no es posible calcular el coste de amarre.",
+   "intentos": 1,
+   "segundos": 13.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna calculada: coste de amarre = días en el astillero × tarifa diaria de amarre. Los días se obtienen con dias_entre(Entrada, Salida). Sin embargo, la columna 'Tarifa hora (€)' es una tarifa POR HORA de mano de obra, no una tarifa diaria de amarre. No existe ninguna columna con una tarifa diaria de amarre en el CSV.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No hay ninguna columna que represente la 'tarifa diaria de amarre'. La columna 'Tarifa hora (€)' corresponde a la tarifa horaria de mano de obra, no al coste diario de amarre del barco. Sin esa tarifa diaria no es posible calcular el coste de amarre.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m10",
+   "tipo": "innecesaria",
+   "peticion": "que reparaciones siguen sin fecha de salida?",
+   "accion": "no_hace_falta",
+   "mensaje": "Puedes obtener esta información filtrando directamente la columna 'Salida' para mostrar solo las filas donde su valor esté vacío. No hace falta crear ninguna columna calculada.",
+   "intentos": 1,
+   "segundos": 11.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ver qué filas no tienen fecha de salida. La columna 'Salida' ya existe en el CSV, por lo que basta con filtrar las filas donde Salida esté vacía. No se necesita ningún cálculo ni columna nueva.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"Puedes obtener esta información filtrando directamente la columna 'Salida' para mostrar solo las filas donde su valor esté vacío. No hace falta crear ninguna columna calculada.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m11",
+   "tipo": "directa",
+   "peticion": "ponme una columna con lo que dura cada consulta en minutos",
+   "accion": "crear",
+   "mensaje": "Se crea una columna nueva que calcula los minutos transcurridos entre la hora de entrada y la hora de salida para cada fila.",
+   "intentos": 2,
+   "segundos": 16.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna con la duración de cada consulta en minutos, que se calcula a partir de las columnas [Hora entrada] y [Hora salida] usando minutos_entre().\",\"accion\":\"crear\",\"columna\":\"duracion_minutos\",\"formula\":\"minutos_entre([Hora entrada], [Hora salida])\",\"calculos\":[],\"explicacion\":\"Se crea una columna nueva que calcula los minutos transcurridos entre la hora de entrada y la hora de salida para cada fila.\"}",
+    "{\"razonamiento\":\"El usuario pide una columna con la duración de cada consulta en minutos, que se calcula a partir de las columnas [Hora entrada] y [Hora salida] usando minutos_entre().\",\"accion\":\"crear\",\"columna\":\"duracion_minutos\",\"formula\":\"minutos_entre([Hora entrada], [Hora salida])\",\"calculos\":[],\"explicacion\":\"Se crea una columna nueva que calcula los minutos transcurridos entre la hora de entrada y la hora de salida para cada fila.\"}"
+   ],
+   "formula": "minutos_entre([Hora entrada], [Hora salida])",
+   "columna": "duracion_minutos",
+   "valores": [
+    35,
+    25,
+    90,
+    20,
+    75,
+    30,
+    25,
+    65,
+    80
+   ],
+   "ok": true
+  },
+  {
+   "id": "m12",
+   "tipo": "directa",
+   "peticion": "Añade el importe final aplicando el descuento (Dto es porcentaje). Si el descuento está vacío deja la celda vacía. 2 decimales.",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'importe_final' que multiplica el Importe (€) por (1 - Dto/100) para aplicar el descuento. Si el descuento está vacío, se deja la celda vacía con si(vacio(...), nulo, ...). El resultado se redondea a 2 decimales.",
+   "intentos": 2,
+   "segundos": 23.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna nueva que calcule el importe final aplicando el descuento porcentual sobre Importe (€). La fórmula es Importe * (1 - Dto/100), con 2 decimales. Si Dto está vacío, la celda debe quedar vacía.\",\"accion\":\"crear\",\"columna\":\"importe_final\",\"formula\":\"si(vacio([Dto (%)]), nulo, redondear([Importe (€)] * (1 - [Dto (%)] / 100), 2))\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'importe_final' que multiplica el Importe (€) por (1 - Dto/100) para aplicar el descuento. Si el descuento está vacío, se deja la celda vacía con si(vacio(...), nulo, ...). El resultado se redondea a 2 decimales.\"}",
+    "{\"razonamiento\":\"El usuario pide el importe final aplicando el descuento (Dto es porcentaje). La fórmula Importe * (1 - Dto/100) es correcta: fila 2 con 48.5 y 10% da 43.65, fila 3 con 210 y 5% da 199.5. Si Dto está vacío queda nulo. Redondeo a 2 decimales como pide. Todo coincide exactamente.\",\"accion\":\"crear\",\"columna\":\"importe_final\",\"formula\":\"si(vacio([Dto (%)]), nulo, redondear([Importe (€)] * (1 - [Dto (%)] / 100), 2))\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'importe_final' que multiplica el Importe (€) por (1 - Dto/100) para aplicar el descuento. Si el descuento está vacío, se deja la celda vacía con si(vacio(...), nulo, ...). El resultado se redondea a 2 decimales.\"}"
+   ],
+   "formula": "si(vacio([Dto (%)]), nulo, redondear([Importe (€)] * (1 - [Dto (%)] / 100), 2))",
+   "columna": "importe_final",
+   "valores": [
+    65.0,
+    43.65,
+    199.5,
+    35.0,
+    null,
+    46.75,
+    40.0,
+    88.88,
+    175.0
+   ],
+   "ok": true
+  },
+  {
+   "id": "m13",
+   "tipo": "calculo",
+   "peticion": "que porcentaje de las consultas han sido de gatos? de 0 a 100",
+   "accion": "calcular",
+   "mensaje": "Se calcula dividiendo el número de filas donde Especie es \"gato\" entre el total de filas y multiplicando por 100 para obtener el porcentaje en escala 0-100.",
+   "intentos": 2,
+   "segundos": 18.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un porcentaje concreto: cuántas filas de la columna Especie son \\\"gato\\\" sobre el total de filas. Es un cálculo puntual con contar_si y contar.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"% gatos\",\"formula\":\"contar_si(Especie = \\\"gato\\\") / contar() * 100\"}],\"explicacion\":\"Se calcula dividiendo el número de filas donde Especie es \\\"gato\\\" entre el total de filas y multiplicando por 100 para obtener el porcentaje en escala 0-100.\"}",
+    "{\"razonamiento\":\"El usuario pide un porcentaje concreto: cuántas filas de la columna Especie son \\\"gato\\\" sobre el total de filas. Es un cálculo puntual con contar_si y contar.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"% gatos\",\"formula\":\"contar_si(Especie = \\\"gato\\\") / contar() * 100\"}],\"explicacion\":\"Se calcula dividiendo el número de filas donde Especie es \\\"gato\\\" entre el total de filas y multiplicando por 100 para obtener el porcentaje en escala 0-100.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "contar_si(Especie = \"gato\") / contar() * 100",
+     "value": 33.33333333333333,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m14",
+   "tipo": "indirecta",
+   "peticion": "quiero ver cuantas consultas tenemos cada dia de la semana (lunes, martes, etc)",
+   "accion": "crear",
+   "mensaje": "Se crea una columna calculada que extrae el nombre del día de la semana (lunes, martes, etc.) a partir de la columna Fecha. Luego podrás agrupar por esa columna y contar las consultas.",
+   "intentos": 2,
+   "segundos": 19.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere contar consultas agrupadas por día de la semana. La columna Fecha existe y se puede extraer el día de la semana con dia_semana(Fecha), pero esa columna no existe todavía en el CSV, hay que crearla.\",\"accion\":\"crear\",\"columna\":\"dia_semana\",\"formula\":\"dia_semana(Fecha)\",\"calculos\":[],\"explicacion\":\"Se crea una columna calculada que extrae el nombre del día de la semana (lunes, martes, etc.) a partir de la columna Fecha. Luego podrás agrupar por esa columna y contar las consultas.\"}",
+    "{\"razonamiento\":\"El usuario quiere contar consultas cada día de la semana. La columna Fecha existe y dia_semana(Fecha) extrae correctamente el nombre del día (lunes, martes, etc.). Los resultados verificados coinciden: 2025-04-07 es lunes, 2025-04-08 es martes, 2025-04-09 es miércoles. La fórmula es correcta y la columna creada permite agrupar y contar por día de la semana.\",\"accion\":\"crear\",\"columna\":\"dia_semana\",\"formula\":\"dia_semana(Fecha)\",\"calculos\":[],\"explicacion\":\"Se crea una columna calculada que extrae el nombre del día de la semana (lunes, martes, etc.) a partir de la columna Fecha. Luego podrás agrupar por esa columna y contar las consultas.\"}"
+   ],
+   "formula": "dia_semana(Fecha)",
+   "columna": "dia_semana",
+   "valores": [
+    "lunes",
+    "lunes",
+    "martes",
+    "martes",
+    "miércoles",
+    "jueves",
+    "viernes",
+    "sábado",
+    "sábado"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m15",
+   "tipo": "imposible",
+   "peticion": "añade la edad de cada paciente en años",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible calcular la edad de cada paciente porque el CSV no contiene una columna con la fecha de nacimiento. La columna 'Fecha' disponible corresponde a la fecha de la consulta o visita, no al nacimiento del paciente.",
+   "intentos": 1,
+   "segundos": 12.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la edad de cada paciente en años. Para calcular una edad se necesitaría la fecha de nacimiento del paciente, pero el CSV solo tiene una columna 'Fecha' que corresponde a la fecha de la visita/consulta, no a la fecha de nacimiento del animal.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No es posible calcular la edad de cada paciente porque el CSV no contiene una columna con la fecha de nacimiento. La columna 'Fecha' disponible corresponde a la fecha de la consulta o visita, no al nacimiento del paciente.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m16",
+   "tipo": "directa",
+   "peticion": "añade el % de ocupacion de cada concierto (entradas vendidas entre aforo), de 0 a 100 y con 1 decimal",
+   "accion": "crear",
+   "mensaje": "Se crea una columna calculada que divide las entradas vendidas entre el aforo, multiplica por 100 para obtener el porcentaje y redondea a 1 decimal.",
+   "intentos": 2,
+   "segundos": 20.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna nueva con el porcentaje de ocupación por concierto, calculado como entradas_vendidas / aforo * 100, redondeado a 1 decimal.\",\"accion\":\"crear\",\"columna\":\"% ocupacion\",\"formula\":\"redondear(entradas_vendidas / aforo * 100, 1)\",\"calculos\":[],\"explicacion\":\"Se crea una columna calculada que divide las entradas vendidas entre el aforo, multiplica por 100 para obtener el porcentaje y redondea a 1 decimal.\"}",
+    "{\"razonamiento\":\"El usuario pide una columna nueva con el porcentaje de ocupación por concierto, calculado como entradas_vendidas / aforo * 100, redondeado a 1 decimal. Los valores comprobados son correctos: 4820/5000*100=96.4, 1200/1200*100=100.0, 1655/2000*100=82.75→82.8, etc.\",\"accion\":\"crear\",\"columna\":\"% ocupacion\",\"formula\":\"redondear(entradas_vendidas / aforo * 100, 1)\",\"calculos\":[],\"explicacion\":\"Se crea una columna calculada que divide las entradas vendidas entre el aforo, multiplica por 100 para obtener el porcentaje y redondea a 1 decimal.\"}"
+   ],
+   "formula": "redondear(entradas_vendidas / aforo * 100, 1)",
+   "columna": "% ocupacion",
+   "valores": [
+    96.4,
+    100.0,
+    82.8,
+    78.0,
+    53.3,
+    0.0,
+    88.2,
+    84.6
+   ],
+   "ok": true
+  },
+  {
+   "id": "m17",
+   "tipo": "indirecta",
+   "peticion": "Quiero un ranking de artistas segun lo que nos ha costado cada entrada vendida (caché entre entradas). Si no se puede calcular, déjalo en blanco",
+   "accion": "crear",
+   "mensaje": "Se crea una columna calculada dividiendo [caché (€)] entre entradas_vendidas. Si alguna fila tiene entradas_vendidas a 0 o caché vacío, la división devuelve automáticamente un valor vacío (en blanco), tal como pide el usuario.",
+   "intentos": 2,
+   "segundos": 19.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un valor por fila (por artista) que divide el caché entre las entradas vendidas. Esta columna no existe en el CSV, hay que crearla.\",\"accion\":\"crear\",\"columna\":\"coste_por_entrada\",\"formula\":\"[caché (€)] / entradas_vendidas\",\"calculos\":[],\"explicacion\":\"Se crea una columna calculada dividiendo [caché (€)] entre entradas_vendidas. Si alguna fila tiene entradas_vendidas a 0 o vacío, la división devuelve automáticamente un valor vacío (en blanco).\"}",
+    "{\"razonamiento\":\"El usuario pide caché entre entradas vendidas. La fórmula divide [caché (€)] / entradas_vendidas, que es exactamente lo pedido. Cuando entradas_vendidas=0 la división devuelve vacío (en blanco), y cuando caché es None también devuelve vacío. Esto cumple con 'si no se puede calcular, déjalo en blanco'. El usuario no pide redondeo.\",\"accion\":\"crear\",\"columna\":\"coste_por_entrada\",\"formula\":\"[caché (€)] / entradas_vendidas\",\"calculos\":[],\"explicacion\":\"Se crea una columna calculada dividiendo [caché (€)] entre entradas_vendidas. Si alguna fila tiene entradas_vendidas a 0 o caché vacío, la división devuelve automáticamente un valor vacío (en blanco), tal como pide el usuario.\"}"
+   ],
+   "formula": "[caché (€)] / entradas_vendidas",
+   "columna": "coste_por_entrada",
+   "valores": [
+    3.7344398340248963,
+    3.75,
+    3.6253776435045317,
+    3.2051282051282053,
+    4.375,
+    null,
+    null,
+    3.7438423645320196
+   ],
+   "ok": true
+  },
+  {
+   "id": "m18",
+   "tipo": "calculo",
+   "peticion": "cuantos minutos de musica hay en total en el escenario Electro?",
+   "accion": "calcular",
+   "mensaje": "Se suman los minutos de duración (calculados entre las columnas inicio y fin) de todas las filas donde el escenario es \"Electro\". La función minutos_entre gestiona correctamente los cruces de medianoche.",
+   "intentos": 2,
+   "segundos": 19.8,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el total de minutos de música en el escenario Electro. Se calcula la duración de cada actuación con minutos_entre(inicio, fin) y se suma filtrando por escenario = \\\"Electro\\\".\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Total minutos Electro\",\"formula\":\"suma_si(minutos_entre(inicio, fin), escenario = \\\"Electro\\\")\"}],\"explicacion\":\"Se suman los minutos de duración (calculados entre las columnas inicio y fin) de todas las filas donde el escenario es \\\"Electro\\\".\"}",
+    "{\"razonamiento\":\"El usuario pide el total de minutos de música en el escenario Electro. Se calcula la duración de cada actuación con minutos_entre(inicio, fin) y se suma filtrando por escenario = \\\"Electro\\\". Las columnas inicio y fin son horas del día, y minutos_entre maneja correctamente el cruce de medianoche (como DJ Kraken que termina a la 01:15). El resultado es un número suelto en minutos.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Total minutos Electro\",\"formula\":\"suma_si(minutos_entre(inicio, fin), escenario = \\\"Electro\\\")\"}],\"explicacion\":\"Se suman los minutos de duración (calculados entre las columnas inicio y fin) de todas las filas donde el escenario es \\\"Electro\\\". La función minutos_entre gestiona correctamente los cruces de medianoche.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma_si(minutos_entre(inicio, fin), escenario = \"Electro\")",
+     "value": 180,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m19",
+   "tipo": "innecesaria",
+   "peticion": "cuantas entradas se vendieron por escenario?",
+   "accion": "no_hace_falta",
+   "mensaje": "No hace falta crear nada: basta con agrupar por la columna \"escenario\" y sumar \"entradas_vendidas\" en el gráfico.",
+   "intentos": 1,
+   "segundos": 11.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere saber cuántas entradas se vendieron agrupadas por escenario. Ambas columnas (escenario y entradas_vendidas) ya existen en el CSV, solo hay que agrupar por escenario y sumar entradas_vendidas.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No hace falta crear nada: basta con agrupar por la columna \\\"escenario\\\" y sumar \\\"entradas_vendidas\\\" en el gráfico.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m20",
+   "tipo": "imposible",
+   "peticion": "calcula lo que se ha recaudado en taquilla con cada concierto",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible calcular la recaudación de taquilla porque el CSV no incluye una columna con el precio de la entrada. Las columnas disponibles son: artista, escenario, fecha, inicio, fin, aforo, entradas_vendidas y caché (€). El caché es lo que se paga al artista, no el precio del billete. Sin el precio por entrada no se puede obtener la recaudación.",
+   "intentos": 1,
+   "segundos": 13.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere saber la recaudación de taquilla por concierto. No hay una columna de ingresos por taquilla; se calcula multiplicando entradas_vendidas por el precio de la entrada, pero no existe ninguna columna con el precio de la entrada en el CSV.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No es posible calcular la recaudación de taquilla porque el CSV no incluye una columna con el precio de la entrada. Las columnas disponibles son: artista, escenario, fecha, inicio, fin, aforo, entradas_vendidas y caché (€). El caché es lo que se paga al artista, no el precio del billete. Sin el precio por entrada no se puede obtener la recaudación.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m21",
+   "tipo": "directa",
+   "peticion": "añade una columna 'estado': 'completado' si lo ejecutado es igual o mayor que el presupuesto, 'en curso' si se ha ejecutado al menos la mitad, y 'retrasado' si menos de la mitad. Si no hay dato de ejecutado, vacío",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'estado' con una fórmula anidada: primero comprueba si Ejecutado está vacío (en ese caso devuelve nulo), luego si ejecutado >= presupuesto asigna 'completado', si no pero es al menos la mitad asigna 'en curso', y en cualquier otro caso 'retrasado'.",
+   "intentos": 2,
+   "segundos": 28.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna nueva 'estado' que clasifique cada proyecto comparando Ejecutado (€) con Presupuesto (€): completado si ejecutado >= presupuesto, en curso si >= 50%, retrasado si < 50%. Si Ejecutado está vacío, el resultado debe ser vacío.\",\"accion\":\"crear\",\"columna\":\"estado\",\"formula\":\"si(vacio([Ejecutado (€)]), nulo, si([Ejecutado (€)] >= [Presupuesto (€)], \\\"completado\\\", si([Ejecutado (€)] >= [Presupuesto (€)] / 2, \\\"en curso\\\", \\\"retrasado\\\")))\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'estado' con una fórmula anidada: primero comprueba si Ejecutado está vacío (en ese caso devuelve nulo), luego si ejecutado >= presupuesto asigna 'completado', si no pero es al menos la mitad asigna 'en curso', y en cualquier otro caso 'retrasado'.\"}",
+    "{\"razonamiento\":\"El usuario pide clasificar cada proyecto comparando Ejecutado (€) con Presupuesto (€): completado si ejecutado >= presupuesto, en curso si >= 50%, retrasado si < 50%. Si Ejecutado está vacío, el resultado debe ser vacío. La fórmula propuesta produce exactamente esos resultados: fila 1 (98500/120000=82% → en curso), fila 2 (85000/85000=100% → completado), fila 3 (12300/40000=30.75% → retrasado), fila 4 (143250/150000=95.5% → en curso), fila 5 (vacío → nulo). Todo correcto.\",\"accion\":\"crear\",\"columna\":\"estado\",\"formula\":\"si(vacio([Ejecutado (€)]), nulo, si([Ejecutado (€)] >= [Presupuesto (€)], \\\"completado\\\", si([Ejecutado (€)] >= [Presupuesto (€)] / 2, \\\"en curso\\\", \\\"retrasado\\\")))\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'estado' con una fórmula anidada: primero comprueba si Ejecutado está vacío (en ese caso devuelve nulo), luego si ejecutado >= presupuesto asigna 'completado', si no pero es al menos la mitad asigna 'en curso', y en cualquier otro caso 'retrasado'.\"}"
+   ],
+   "formula": "si(vacio([Ejecutado (€)]), nulo, si([Ejecutado (€)] >= [Presupuesto (€)], \"completado\", si([Ejecutado (€)] >= [Presupuesto (€)] / 2, \"en curso\", \"retrasado\")))",
+   "columna": "estado",
+   "valores": [
+    "en curso",
+    "completado",
+    "retrasado",
+    "en curso",
+    null,
+    "en curso",
+    "en curso"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m22",
+   "tipo": "calculo",
+   "peticion": "cuanto cuesta cada beneficiario en los proyectos de agua? presupuesto total entre beneficiarios totales de esos proyectos",
+   "accion": "calcular",
+   "mensaje": "Se suman los presupuestos y los beneficiarios solo de las filas donde el Área es \"agua\", y se divide un total entre el otro para obtener el coste por beneficiario.",
+   "intentos": 2,
+   "segundos": 20.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el coste por beneficiario en los proyectos de agua: Presupuesto (€) total de los proyectos con Área = \\\"agua\\\" dividido entre Beneficiarios total de esos mismos proyectos. Es un cálculo puntual que da un solo número.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Coste por beneficiario en agua\",\"formula\":\"suma_si([Presupuesto (€)], Área = \\\"agua\\\") / suma_si(Beneficiarios, Área = \\\"agua\\\")\"}],\"explicacion\":\"Se suman los presupuestos y los beneficiarios solo de las filas donde el Área es \\\"agua\\\", y se divide un total entre el otro para obtener el coste por beneficiario.\"}",
+    "{\"razonamiento\":\"El usuario pide el coste por beneficiario en los proyectos de agua: Presupuesto (€) total entre Beneficiarios totales de esos proyectos. Es un cálculo puntual que da un solo número. La fórmula suma_si([Presupuesto (€)], Área = \\\"agua\\\") / suma_si(Beneficiarios, Área = \\\"agua\\\") es correcta: divide el presupuesto total de los proyectos de agua entre sus beneficiarios totales.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Coste por beneficiario en agua\",\"formula\":\"suma_si([Presupuesto (€)], Área = \\\"agua\\\") / suma_si(Beneficiarios, Área = \\\"agua\\\")\"}],\"explicacion\":\"Se suman los presupuestos y los beneficiarios solo de las filas donde el Área es \\\"agua\\\", y se divide un total entre el otro para obtener el coste por beneficiario.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma_si([Presupuesto (€)], Área = \"agua\") / suma_si(Beneficiarios, Área = \"agua\")",
+     "value": 25.0,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m23",
+   "tipo": "calculo",
+   "peticion": "Qué % del presupuesto global se ha ejecutado? Usa solo los proyectos que tengan dato de ejecutado (de 0 a 100)",
+   "accion": "calcular",
+   "mensaje": "Se calcula la suma de Ejecutado (€) y la suma de Presupuesto (€) solo en las filas que tienen dato de ejecutado, y se divide para obtener el porcentaje. El resultado es 82,53%.",
+   "intentos": 2,
+   "segundos": 21.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un porcentaje puntual: ejecutado global / presupuesto global * 100. Filtra solo filas donde Ejecutado (€) no esté vacío, usando suma_si para ambos totales.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"% ejecución del presupuesto\",\"formula\":\"suma_si([Ejecutado (€)], no vacio([Ejecutado (€)])) / suma_si([Presupuesto (€)], no vacio([Ejecutado (€)])) * 100\"}],\"explicacion\":\"Se calcula la suma de Ejecutado (€) y la suma de Presupuesto (€) solo en las filas que tienen dato de ejecutado, y se divide para obtener el porcentaje.\"}",
+    "{\"razonamiento\":\"El usuario pide el % del presupuesto global ejecutado, filtrando solo proyectos con dato de ejecutado. La fórmula divide suma_si(Ejecutado) entre suma_si(Presupuesto) solo en filas con ejecutado no vacío, multiplicado por 100 para escala 0-100. El resultado 82,53% es coherente: se ha ejecutado aproximadamente el 82,5% del presupuesto total de los proyectos que tienen dato de ejecución.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"% ejecución del presupuesto\",\"formula\":\"suma_si([Ejecutado (€)], no vacio([Ejecutado (€)])) / suma_si([Presupuesto (€)], no vacio([Ejecutado (€)])) * 100\"}],\"explicacion\":\"Se calcula la suma de Ejecutado (€) y la suma de Presupuesto (€) solo en las filas que tienen dato de ejecutado, y se divide para obtener el porcentaje. El resultado es 82,53%.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma_si([Ejecutado (€)], no vacio([Ejecutado (€)])) / suma_si([Presupuesto (€)], no vacio([Ejecutado (€)])) * 100",
+     "value": 82.52884615384616,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m24",
+   "tipo": "indirecta",
+   "peticion": "agrupa los proyectos por el año en que empezaron y dime cuantos hay en cada año",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'año_inicio' extrayendo el año de [Fecha inicio]. Con esa columna ya puedes agrupar y contar los proyectos por año en tu gráfico.",
+   "intentos": 2,
+   "segundos": 19.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere agrupar los proyectos por el año de inicio y contar cuántos hay en cada grupo. La columna [Fecha inicio] ya existe, pero para agrupar por año se necesita extraer el año con una función (año()), lo cual requiere una columna calculada.\",\"accion\":\"crear\",\"columna\":\"año_inicio\",\"formula\":\"año([Fecha inicio])\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'año_inicio' extrayendo el año de [Fecha inicio]. Con esa columna ya puedes agrupar y contar los proyectos por año en tu gráfico.\"}",
+    "{\"razonamiento\":\"El usuario quiere agrupar los proyectos por el año en que empezaron y contar cuántos hay en cada grupo. La columna [Fecha inicio] ya existe, pero para agrupar por año se necesita extraer el año con la función año(), lo cual requiere una columna calculada. Los valores de prueba confirman que la fórmula funciona correctamente: 2023-02-01→2023, 2023-09-15→2023, 2024-01-10→2024, etc.\",\"accion\":\"crear\",\"columna\":\"año_inicio\",\"formula\":\"año([Fecha inicio])\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'año_inicio' extrayendo el año de [Fecha inicio]. Con esa columna ya puedes agrupar y contar los proyectos por año en tu gráfico.\"}"
+   ],
+   "formula": "año([Fecha inicio])",
+   "columna": "año_inicio",
+   "valores": [
+    2023,
+    2023,
+    2024,
+    2022,
+    2024,
+    2023,
+    2024
+   ],
+   "ok": true
+  },
+  {
+   "id": "m25",
+   "tipo": "imposible",
+   "peticion": "saca el coste por hora de voluntariado de cada proyecto (presupuesto entre horas de voluntarios)",
+   "accion": "crear",
+   "mensaje": "Se crea una columna calculada dividiendo Presupuesto (€) entre Voluntarios para obtener el coste por hora de voluntariado de cada proyecto. Cuando Voluntarios es 0, la división deja el resultado vacío automáticamente.",
+   "intentos": 2,
+   "segundos": 19.8,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el coste por hora de voluntariado, que es Presupuesto (€) dividido entre las horas de voluntarios. La columna 'Voluntarios' contiene el número de horas de voluntariado según la descripción del usuario.\",\"accion\":\"crear\",\"columna\":\"coste_hora_voluntariado\",\"formula\":\"[Presupuesto (€)] / Voluntarios\",\"calculos\":[],\"explicacion\":\"Se crea una columna calculada dividiendo Presupuesto (€) entre Voluntarios para obtener el coste por hora de voluntariado de cada proyecto.\"}",
+    "{\"razonamiento\":\"El usuario pide el coste por hora de voluntariado como Presupuesto (€) dividido entre horas de voluntarios. La columna 'Voluntarios' contiene el número de horas de voluntariado según la descripción del usuario. La fórmula [Presupuesto (€)] / Voluntarios es correcta: cuando Voluntarios=0, dividir entre 0 deja vacío automáticamente (no es un error real). El orden de la división es correcto (presupuesto entre voluntarios), no hay redondeo pedido ni problema de escala.\",\"accion\":\"crear\",\"columna\":\"coste_hora_voluntariado\",\"formula\":\"[Presupuesto (€)] / Voluntarios\",\"calculos\":[],\"explicacion\":\"Se crea una columna calculada dividiendo Presupuesto (€) entre Voluntarios para obtener el coste por hora de voluntariado de cada proyecto. Cuando Voluntarios es 0, la división deja el resultado vacío automáticamente.\"}"
+   ],
+   "formula": "[Presupuesto (€)] / Voluntarios",
+   "columna": "coste_hora_voluntariado",
+   "ok": false,
+   "fallo": "acción crear (se esperaba faltan_datos)"
+  },
+  {
+   "id": "m26",
+   "tipo": "directa",
+   "peticion": "añade el MTBF en horas: horas de operacion entre numero de averias. Si no ha tenido averias dejalo vacio. 1 decimal",
+   "accion": "crear",
+   "mensaje": "Se crea la columna MTBF en horas dividiendo las Horas operación entre el Nº averías. Cuando el número de averías es 0 se deja vacío (nulo) para evitar división por cero, y el resultado se redondea a 1 decimal.",
+   "intentos": 2,
+   "segundos": 19.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna calculada: MTBF = Horas operación / Nº averías, con 1 decimal. Si Nº averías es 0 debe quedar vacío.\",\"accion\":\"crear\",\"columna\":\"mtbf_horas\",\"formula\":\"si([Nº averías] = 0, nulo, redondear([Horas operación] / [Nº averías], 1))\",\"calculos\":[],\"explicacion\":\"Se crea la columna MTBF en horas dividiendo las Horas operación entre el Nº averías. Cuando el número de averías es 0 se deja vacío (nulo) para evitar división por cero, y el resultado se redondea a 1 decimal.\"}",
+    "{\"razonamiento\":\"El usuario pide MTBF = Horas operación / Nº averías, vacío si no hay averías, con 1 decimal. La fórmula calcula exactamente eso: divide horas entre averías, deja nulo cuando averías=0 y redondea a 1 decimal. Los resultados verificados son correctos.\",\"accion\":\"crear\",\"columna\":\"mtbf_horas\",\"formula\":\"si([Nº averías] = 0, nulo, redondear([Horas operación] / [Nº averías], 1))\",\"calculos\":[],\"explicacion\":\"Se crea la columna MTBF en horas dividiendo las Horas operación entre el Nº averías. Cuando el número de averías es 0 se deja vacío (nulo) para evitar división por cero, y el resultado se redondea a 1 decimal.\"}"
+   ],
+   "formula": "si([Nº averías] = 0, nulo, redondear([Horas operación] / [Nº averías], 1))",
+   "columna": "mtbf_horas",
+   "valores": [
+    613.3,
+    null,
+    442.0,
+    960.0,
+    435.7,
+    1300.0,
+    495.0,
+    550.0
+   ],
+   "ok": true
+  },
+  {
+   "id": "m27",
+   "tipo": "calculo",
+   "peticion": "cuantos dias hay entre la revision mas antigua y la mas reciente?",
+   "accion": "calcular",
+   "mensaje": "Calculo los días transcurridos entre la fecha mínima (más antigua) y la máxima (más reciente) de la columna 'Última revisión'. El resultado es 125 días.",
+   "intentos": 2,
+   "segundos": 19.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un único número: los días entre la revisión más antigua y la más reciente de la columna 'Última revisión'. Se usa minimo(fecha) y maximo(fecha) sobre esa columna.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Días entre revisión más antigua y más reciente\",\"formula\":\"dias_entre(minimo([Última revisión]), maximo([Última revisión]))\"}],\"explicacion\":\"Calculo los días transcurridos entre la fecha mínima (más antigua) y la máxima (más reciente) de la columna 'Última revisión'.\"}",
+    "{\"razonamiento\":\"El usuario pide un único número: los días entre la revisión más antigua y la más reciente de la columna 'Última revisión'. Se usa minimo(fecha) y maximo(fecha) sobre esa columna. El orden es correcto: dias_entre(antes, después) = positivo (125). La columna 'Última revisión' corresponde a lo que pide el usuario.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Días entre revisión más antigua y más reciente\",\"formula\":\"dias_entre(minimo([Última revisión]), maximo([Última revisión]))\"}],\"explicacion\":\"Calculo los días transcurridos entre la fecha mínima (más antigua) y la máxima (más reciente) de la columna 'Última revisión'. El resultado es 125 días.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "dias_entre(minimo([Última revisión]), maximo([Última revisión]))",
+     "value": 125,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m28",
+   "tipo": "innecesaria",
+   "peticion": "suma el coste de repuestos por planta",
+   "accion": "no_hace_falta",
+   "mensaje": "No hace falta crear nada: la columna 'Coste repuestos (€)' ya existe y se puede sumar directamente agrupando por 'Planta' en un gráfico de barras o tabla dinámica.",
+   "intentos": 1,
+   "segundos": 11.8,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide sumar el coste de repuestos agrupado por planta. Ambas columnas (Coste repuestos (€) y Planta) ya existen en el CSV, por lo que basta con un gráfico que sume una columna agrupando por otra.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No hace falta crear nada: la columna 'Coste repuestos (€)' ya existe y se puede sumar directamente agrupando por 'Planta' en un gráfico de barras o tabla dinámica.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m29",
+   "tipo": "indirecta",
+   "peticion": "que maquinas llevan mas tiempo sin revisar a dia 1 de abril de 2025? ordenalas de mas a menos",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'dias_sin_revisar' que calcula los días entre la fecha de última revisión y el 1 de abril de 2025. Luego puedes ordenar las filas por esa columna de mayor a menor para ver qué máquinas llevan más tiempo sin revisar.",
+   "intentos": 2,
+   "segundos": 21.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ordenar las máquinas por días transcurridos desde su última revisión hasta el 1 de abril de 2025. La columna 'Última revisión' existe pero hay que calcular los días entre esa fecha y una fecha fija (2025-04-01), lo cual requiere una fórmula nueva.\",\"accion\":\"crear\",\"columna\":\"dias_sin_revisar\",\"formula\":\"dias_entre([Última revisión], \\\"2025-04-01\\\")\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'dias_sin_revisar' que calcula los días entre la fecha de última revisión y el 1 de abril de 2025. Luego puedes ordenar las filas por esa columna de mayor a menor para ver qué máquinas llevan más tiempo sin revisar.\"}",
+    "{\"razonamiento\":\"El usuario quiere ordenar las máquinas por días transcurridos desde su última revisión hasta el 1 de abril de 2025. La columna 'Última revisión' existe pero hay que calcular los días entre esa fecha y una fecha fija (2025-04-01), lo cual requiere una fórmula nueva.\",\"accion\":\"crear\",\"columna\":\"dias_sin_revisar\",\"formula\":\"dias_entre([Última revisión], \\\"2025-04-01\\\")\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'dias_sin_revisar' que calcula los días entre la fecha de última revisión y el 1 de abril de 2025. Luego puedes ordenar las filas por esa columna de mayor a menor para ver qué máquinas llevan más tiempo sin revisar.\"}"
+   ],
+   "formula": "dias_entre([Última revisión], \"2025-04-01\")",
+   "columna": "dias_sin_revisar",
+   "valores": [
+    46,
+    31,
+    102,
+    63,
+    147,
+    33,
+    null,
+    22
+   ],
+   "ok": true
+  },
+  {
+   "id": "m30",
+   "tipo": "imposible",
+   "peticion": "Añade lo que nos ha costado la parada de cada equipo: minutos parados por el coste por minuto de parada de su línea",
+   "accion": "faltan_datos",
+   "mensaje": "No hay una columna que indique el coste por minuto de parada (ni por equipo ni por planta/línea). El CSV solo tiene Horas operación, Nº averías, MTTR (min), Coste repuestos (€), Última revisión y Criticidad. Sin ese dato no es posible calcular el coste de parada.",
+   "intentos": 1,
+   "segundos": 13.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un valor por fila: coste de parada = minutos parados × coste por minuto. Las columnas disponibles son Horas operación, Nº averías, MTTR (min), Coste repuestos (€), etc. No existe ninguna columna con el 'coste por minuto de parada' ni por línea/planta. Sin ese dato no se puede calcular.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No hay una columna que indique el coste por minuto de parada (ni por equipo ni por planta/línea). El CSV solo tiene Horas operación, Nº averías, MTTR (min), Coste repuestos (€), Última revisión y Criticidad. Sin ese dato no es posible calcular el coste de parada.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m31",
+   "tipo": "directa",
+   "peticion": "añade una columna 'tratar' que sea true si la varroa pasa del 3% y false si no. Si no hay dato de varroa, vacio",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'tratar': si [varroa (%)] está vacío devuelve nulo; si supera el 3% devuelve verdadero y si no, falso.",
+   "intentos": 2,
+   "segundos": 21.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna nueva 'tratar' que clasifique cada colmena según si su varroa (%) supera el 3%. Se usa la columna [varroa (%)] y se debe manejar el caso de dato vacío.\",\"accion\":\"crear\",\"columna\":\"tratar\",\"formula\":\"si(vacio([varroa (%)]), nulo, si([varroa (%)] > 3, verdadero, falso))\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'tratar': si [varroa (%)] está vacío devuelve nulo; si supera el 3% devuelve verdadero y si no, falso.\"}",
+    "{\"razonamiento\":\"El usuario pide una columna 'tratar' que sea verdadero si varroa > 3%, falso si no, y vacío (nulo) si no hay dato. La fórmula propuesta usa [varroa (%)] correctamente, maneja los vacíos con nulo, y la comparación es estrictamente mayor que 3 ('pasa del 3%'). Los resultados verificados coinciden: 1.5→falso, 3.2→verdadero, 6.8→verdadero, 0.9→falso, None→nulo.\",\"accion\":\"crear\",\"columna\":\"tratar\",\"formula\":\"si(vacio([varroa (%)]), nulo, si([varroa (%)] > 3, verdadero, falso))\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'tratar': si [varroa (%)] está vacío devuelve nulo; si supera el 3% devuelve verdadero y si no, falso.\"}"
+   ],
+   "formula": "si(vacio([varroa (%)]), nulo, si([varroa (%)] > 3, verdadero, falso))",
+   "columna": "tratar",
+   "valores": [
+    false,
+    true,
+    true,
+    false,
+    false,
+    true,
+    null,
+    false,
+    true
+   ],
+   "ok": true
+  },
+  {
+   "id": "m32",
+   "tipo": "directa",
+   "peticion": "pon la edad de la reina en años en el momento de la cata (año de la cata menos año de la reina)",
+   "accion": "crear",
+   "mensaje": "Se crea una columna nueva que resta el año de la reina al año extraído de la fecha de cata, dando la edad en años.",
+   "intentos": 2,
+   "segundos": 19.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna calculada: la edad de la reina en el momento de la cata, que es año(fecha_cata) menos año_reina. Ambas columnas existen en el CSV.\",\"accion\":\"crear\",\"columna\":\"edad_reina\",\"formula\":\"año(fecha_cata) - año_reina\",\"calculos\":[],\"explicacion\":\"Se crea una columna nueva que resta el año de la reina al año extraído de la fecha de cata, dando la edad en años.\"}",
+    "{\"razonamiento\":\"El usuario pide la edad de la reina en años en el momento de la cata: año de la cata menos año de la reina. La fórmula año(fecha_cata) - año_reina produce exactamente eso, con resultados positivos y coherentes (2025-2023=2, 2025-2024=1, etc.). No hay vacíos problemáticos ni redondeo pedido.\",\"accion\":\"crear\",\"columna\":\"edad_reina\",\"formula\":\"año(fecha_cata) - año_reina\",\"calculos\":[],\"explicacion\":\"Se crea una columna nueva que resta el año de la reina al año extraído de la fecha de cata, dando la edad en años.\"}"
+   ],
+   "formula": "año(fecha_cata) - año_reina",
+   "columna": "edad_reina",
+   "valores": [
+    2,
+    1,
+    4,
+    1,
+    3,
+    2,
+    1,
+    3,
+    2
+   ],
+   "ok": true
+  },
+  {
+   "id": "m33",
+   "tipo": "calculo",
+   "peticion": "cuantos kg de miel por cuadro saca el apiario Brezal? total de miel entre total de cuadros",
+   "accion": "calcular",
+   "mensaje": "Se suman los kg de miel y los cuadros solo de las filas del apiario Brezal, y se divide un total entre el otro.",
+   "intentos": 2,
+   "segundos": 18.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el total de miel_kg dividido entre el total de cuadros, filtrando solo las filas del apiario Brezal. Es un cálculo puntual (un solo número).\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"kg de miel por cuadro en Brezal\",\"formula\":\"suma_si(miel_kg, apiario = \\\"Brezal\\\") / suma_si(cuadros, apiario = \\\"Brezal\\\")\"}],\"explicacion\":\"Se suman los kg de miel y los cuadros solo de las filas del apiario Brezal, y se divide un total entre el otro.\"}",
+    "{\"razonamiento\":\"El usuario pide el total de miel_kg dividido entre el total de cuadros, filtrando solo las filas del apiario Brezal. Es un cálculo puntual (un solo número).\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"kg de miel por cuadro en Brezal\",\"formula\":\"suma_si(miel_kg, apiario = \\\"Brezal\\\") / suma_si(cuadros, apiario = \\\"Brezal\\\")\"}],\"explicacion\":\"Se suman los kg de miel y los cuadros solo de las filas del apiario Brezal, y se divide un total entre el otro.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma_si(miel_kg, apiario = \"Brezal\") / suma_si(cuadros, apiario = \"Brezal\")",
+     "value": 1.9269230769230767,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m34",
+   "tipo": "indirecta",
+   "peticion": "pinta un grafico de la produccion de miel acumulada colmena a colmena, en el orden en que estan en la tabla",
+   "accion": "crear",
+   "mensaje": "Se crea la columna miel_acumulada con acumulado(miel_kg), que suma progresivamente la miel de cada colmena en el orden en que aparecen en la tabla. Con esta columna se puede pintar un gráfico mostrando la producción acumulada colmena a colmena.",
+   "intentos": 2,
+   "segundos": 19.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un gráfico de producción de miel acumulada colmena a colmena en el orden del CSV. La columna miel_kg ya existe pero se necesita una versión acumulada (acumulado) para ver la progresión colmena a colmena.\",\"accion\":\"crear\",\"columna\":\"miel_acumulada\",\"formula\":\"acumulado(miel_kg)\",\"calculos\":[],\"explicacion\":\"Se crea la columna miel_acumulada con acumulado(miel_kg), que suma progresivamente la miel de cada colmena en el orden en que aparecen en la tabla. Con esta columna se puede pintar un gráfico de barras o líneas mostrando la producción acumulada colmena a colmena.\"}",
+    "{\"razonamiento\":\"El usuario pide un gráfico de la producción de miel acumulada colmena a colmena en el orden de la tabla. La columna miel_kg ya existe y acumulado(miel_kg) suma progresivamente la miel fila a fila, mostrando la producción acumulada. El resultado es correcto: cada fila muestra la suma de miel_kg desde la primera hasta esa fila.\",\"accion\":\"crear\",\"columna\":\"miel_acumulada\",\"formula\":\"acumulado(miel_kg)\",\"calculos\":[],\"explicacion\":\"Se crea la columna miel_acumulada con acumulado(miel_kg), que suma progresivamente la miel de cada colmena en el orden en que aparecen en la tabla. Con esta columna se puede pintar un gráfico mostrando la producción acumulada colmena a colmena.\"}"
+   ],
+   "formula": "acumulado(miel_kg)",
+   "columna": "miel_acumulada",
+   "valores": [
+    18.4,
+    30.5,
+    30.5,
+    53.2,
+    60.7,
+    80.6,
+    95.8,
+    121.1,
+    141.7
+   ],
+   "ok": true
+  },
+  {
+   "id": "m35",
+   "tipo": "imposible",
+   "peticion": "añade una columna con los kg de polen recogidos por cuadro",
+   "accion": "faltan_datos",
+   "mensaje": "No hay ninguna columna de polen en el dataset. Las columnas disponibles son: colmena, apiario, cuadros, miel_kg, cera (kg), fecha_cata, año_reina y varroa (%). Sin un dato de kilos de polen no es posible calcular los kg de polen por cuadro.",
+   "intentos": 1,
+   "segundos": 12.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna calculada: kg de polen por cuadro. Sin embargo, en el CSV no existe ninguna columna de polen (solo miel_kg y cera (kg)). No se puede calcular sin ese dato.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No hay ninguna columna de polen en el dataset. Las columnas disponibles son: colmena, apiario, cuadros, miel_kg, cera (kg), fecha_cata, año_reina y varroa (%). Sin un dato de kilos de polen no es posible calcular los kg de polen por cuadro.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m36",
+   "tipo": "directa",
+   "peticion": "añade la duracion de cada trayecto en horas, con 2 decimales",
+   "accion": "crear",
+   "mensaje": "Se crea una columna calculada que convierte la diferencia entre la fecha/hora de salida y la fecha/hora de llegada en horas (dividiendo los minutos entre 60), redondeada a 2 decimales.",
+   "intentos": 2,
+   "segundos": 23.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la duración de cada trayecto en horas, que se calcula a partir de las fechas y horas de salida y llegada. Como hay fecha y hora separadas, se usa minutos_entre con ambos pares y luego se divide entre 60 para obtener horas.\",\"accion\":\"crear\",\"columna\":\"duracion_horas\",\"formula\":\"redondear(minutos_entre(Salida, [Hora salida], Llegada, [Hora llegada]) / 60, 2)\",\"calculos\":[],\"explicacion\":\"Se crea una columna calculada que convierte la diferencia entre la fecha/hora de salida y la fecha/hora de llegada en horas (dividiendo los minutos entre 60), redondeada a 2 decimales.\"}",
+    "{\"razonamiento\":\"El usuario pide la duración de cada trayecto en horas con 2 decimales. La fórmula usa minutos_entre con los pares fecha/hora de salida y llegada, divide entre 60 para pasar a horas y redondea a 2 decimales. Los resultados son todos positivos y coherentes: fila 1 = 20.5h (de 06:00 a 02:30 al día siguiente), fila 2 = 58.5h (de 22:15 a 08:45 tres días después), fila 3 = 35h, fila 4 = 17.5h, fila 5 = 18.33h. Todo correcto.\",\"accion\":\"crear\",\"columna\":\"duracion_horas\",\"formula\":\"redondear(minutos_entre(Salida, [Hora salida], Llegada, [Hora llegada]) / 60, 2)\",\"calculos\":[],\"explicacion\":\"Se crea una columna calculada que convierte la diferencia entre la fecha/hora de salida y la fecha/hora de llegada en horas (dividiendo los minutos entre 60), redondeada a 2 decimales.\"}"
+   ],
+   "formula": "redondear(minutos_entre(Salida, [Hora salida], Llegada, [Hora llegada]) / 60, 2)",
+   "columna": "duracion_horas",
+   "valores": [
+    20.5,
+    58.5,
+    35.0,
+    17.5,
+    18.33,
+    2.5,
+    33.67
+   ],
+   "ok": true
+  },
+  {
+   "id": "m37",
+   "tipo": "calculo",
+   "peticion": "Cuántos litros por km gasta la flota en conjunto? Solo los viajes que tengan el consumo apuntado",
+   "accion": "calcular",
+   "mensaje": "Se calcula el total de litros consumidos en los viajes con consumo registrado dividido entre la distancia total recorrida en esos mismos viajes, dando el resultado en L/km. El resultado es 75,83 L/km.",
+   "intentos": 2,
+   "segundos": 24.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un número global: litros por km de toda la flota, considerando solo los viajes con Consumo (L) apuntado. Se divide suma(Consumo (L)) entre suma(Distancia (km)), filtrando solo filas donde Consumo (L) no esté vacío.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Litros por km (flota)\",\"formula\":\"suma_si([Consumo (L)], no vacio([Consumo (L)])) / suma_si([Distancia (km)], no vacio([Consumo (L)]))\"}],\"explicacion\":\"Se calcula el total de litros consumidos en los viajes con consumo registrado dividido entre la distancia total recorrida en esos mismos viajes, dando el resultado en L/km.\"}",
+    "{\"razonamiento\":\"El usuario pide cuántos litros por km gasta la flota en conjunto, solo los viajes con consumo apuntado. La fórmula divide suma_si(Consumo (L)) entre suma_si(Distancia (km)), ambos filtrando por no vacio([Consumo (L)]), lo cual es correcto: litros totales / km totales = L/km. El resultado 75,83 L/km parece muy alto para un buque, pero revisando los datos de ejemplo (41200 L en 560 km ≈ 73,6 L/km) la magnitud es coherente con el CSV. La fórmula y el orden de la división son correctos.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Litros por km (flota)\",\"formula\":\"suma_si([Consumo (L)], no vacio([Consumo (L)])) / suma_si([Distancia (km)], no vacio([Consumo (L)]))\"}],\"explicacion\":\"Se calcula el total de litros consumidos en los viajes con consumo registrado dividido entre la distancia total recorrida en esos mismos viajes, dando el resultado en L/km. El resultado es 75,83 L/km.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma_si([Consumo (L)], no vacio([Consumo (L)])) / suma_si([Distancia (km)], no vacio([Consumo (L)]))",
+     "value": 75.82916855974557,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m38",
+   "tipo": "calculo",
+   "peticion": "a que velocidad media fue el viaje de Bilbao a Rotterdam, en km/h?",
+   "accion": "calcular",
+   "mensaje": "Se calcula la velocidad media dividiendo la distancia (1480 km) entre la duración total en horas del viaje de Bilbao a Rotterdam. El resultado es aproximadamente 25,3 km/h, coherente con la velocidad de un buque de carga.",
+   "intentos": 3,
+   "segundos": 32.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la velocidad media (km/h) del viaje de Bilbao a Rotterdam. Se necesita calcular la duración total en horas usando las fechas y horas de salida y llegada, y dividir la distancia entre esas horas. Las columnas usadas son: Distancia (km), Salida, Hora salida, Llegada, Hora llegada.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Velocidad media km/h\",\"formula\":\"suma_si([Distancia (km)], Origen = \\\"Bilbao\\\" y Destino = \\\"Rotterdam\\\") / ((horas_entre(Salida, [Hora salida], Llegada, [Hora llegada])) * contar_si(Origen = \\\"Bilbao\\\" y Destino = \\\"Rotterdam\\\"))\"}],\"explicacion\":\"Se calcula la velocidad media dividiendo la distancia del viaje de Bilbao a Rotterdam entre la duración total en horas (calculada con las fechas y horas de salida y llegada).\"}",
+    "{\"razonamiento\":\"El usuario pide la velocidad media del viaje de Bilbao a Rotterdam en km/h. Se necesita dividir la distancia entre la duración total en horas. El problema es que horas_entre() es una función por fila, así que debo envolverla en una agregación como suma_si(). Como solo hay un viaje de Bilbao a Rotterdam, puedo usar suma_si para obtener el valor único.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Velocidad media km/h\",\"formula\":\"suma_si([Distancia (km)], Origen = \\\"Bilbao\\\" y Destino = \\\"Rotterdam\\\") / suma_si(horas_entre(Salida, [Hora salida], Llegada, [Hora llegada]), Origen = \\\"Bilbao\\\" y Destino = \\\"Rotterdam\\\")\"}],\"explicacion\":\"Se calcula la velocidad media dividiendo la distancia del viaje de Bilbao a Rotterdam entre la duración total en horas. Se usa suma_si() para agregar los valores por fila (distancia y horas) filtrando solo las filas correspondientes a ese viaje.\"}",
+    "{\"razonamiento\":\"El usuario pide la velocidad media del viaje de Bilbao a Rotterdam en km/h. La fórmula calcula distancia / horas_entre(salida, hora_salida, llegada, hora_llegada). El resultado 25,3 km/h es razonable para un buque (los barcos van lentos). Las columnas coinciden: Distancia (km) y fechas/horas de salida y llegada. No se pide redondeo específico.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Velocidad media km/h\",\"formula\":\"suma_si([Distancia (km)], Origen = \\\"Bilbao\\\" y Destino = \\\"Rotterdam\\\") / suma_si(horas_entre(Salida, [Hora salida], Llegada, [Hora llegada]), Origen = \\\"Bilbao\\\" y Destino = \\\"Rotterdam\\\")\"}],\"explicacion\":\"Se calcula la velocidad media dividiendo la distancia (1480 km) entre la duración total en horas del viaje de Bilbao a Rotterdam. El resultado es aproximadamente 25,3 km/h, coherente con la velocidad de un buque de carga.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma_si([Distancia (km)], Origen = \"Bilbao\" y Destino = \"Rotterdam\") / suma_si(horas_entre(Salida, [Hora salida], Llegada, [Hora llegada]), Origen = \"Bilbao\" y Destino = \"Rotterdam\")",
+     "value": 25.299145299145298,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m39",
+   "tipo": "innecesaria",
+   "peticion": "cuantos TEU ha movido cada buque en total?",
+   "accion": "no_hace_falta",
+   "mensaje": "Se puede responder directamente agrupando por la columna \"Buque\" y sumando la columna \"TEU\". No se necesita ninguna columna calculada ni cálculo puntual.",
+   "intentos": 1,
+   "segundos": 11.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la suma de TEU agrupada por buque. La columna TEU ya existe y Buque también, solo hay que agrupar por Buque y sumar TEU.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"Se puede responder directamente agrupando por la columna \\\"Buque\\\" y sumando la columna \\\"TEU\\\". No se necesita ninguna columna calculada ni cálculo puntual.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m40",
+   "tipo": "indirecta",
+   "peticion": "sacame un ranking de los viajes del mas eficiente al menos segun los litros gastados por cada TEU transportado",
+   "accion": "crear",
+   "mensaje": "Se crea la columna litros_por_teu dividiendo Consumo (L) entre TEU. Con esta columna se puede ordenar de menor a mayor para obtener el ranking del más eficiente al menos eficiente.",
+   "intentos": 2,
+   "segundos": 20.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un ranking por eficiencia, calculando litros consumidos por cada TEU transportado. Se necesita dividir Consumo (L) entre TEU para obtener una medida nueva que no existe en ninguna columna.\",\"accion\":\"crear\",\"columna\":\"litros_por_teu\",\"formula\":\"Consumo (L) / TEU\",\"calculos\":[],\"explicacion\":\"Se crea la columna calculada litros_por_teu dividiendo Consumo (L) entre TEU. Con esta columna ya se puede ordenar de menor a mayor para obtener el ranking del más eficiente al menos eficiente.\"}",
+    "{\"razonamiento\":\"El usuario pide un ranking por eficiencia según litros gastados por cada TEU transportado. La fórmula Consumo (L) / TEU es correcta: divide entre TEU ('por cada TEU'). El caso fila 4 con TEU=0 produce vacío automáticamente (división entre 0), lo cual es el comportamiento esperado. La fila 5 con Consumo vacío también da vacío, correcto. No se pide redondeo.\",\"accion\":\"crear\",\"columna\":\"litros_por_teu\",\"formula\":\"Consumo (L) / TEU\",\"calculos\":[],\"explicacion\":\"Se crea la columna litros_por_teu dividiendo Consumo (L) entre TEU. Con esta columna se puede ordenar de menor a mayor para obtener el ranking del más eficiente al menos eficiente.\"}"
+   ],
+   "formula": "Consumo (L) / TEU",
+   "columna": "litros_por_teu",
+   "valores": [
+    48.470588235294116,
+    73.14814814814815,
+    63.90909090909091,
+    null,
+    null,
+    17.0,
+    61.02040816326531
+   ],
+   "ok": true
+  },
+  {
+   "id": "m41",
+   "tipo": "directa",
+   "peticion": "añade el importe de cada reserva (horas x tarifa). A los del plan Pro aplicales un 20% de descuento",
+   "accion": "crear",
+   "mensaje": "Se calcula la duración en horas de cada reserva con horas_entre(hora_inicio, hora_fin), se multiplica por la tarifa horaria y, si el plan es Pro, se aplica un 20% de descuento multiplicando por 0.8.",
+   "intentos": 2,
+   "segundos": 25.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna calculada con el importe de cada reserva: horas (diferencia entre hora_fin y hora_inicio) multiplicadas por la tarifa, y si el plan es Pro se aplica un 20% de descuento. Se usan las columnas hora_inicio, hora_fin, tarifa (€/h) y plan.\",\"accion\":\"crear\",\"columna\":\"importe\",\"formula\":\"si(plan = \\\"Pro\\\", horas_entre(hora_inicio, hora_fin) * [tarifa (€/h)] * 0.8, horas_entre(hora_inicio, hora_fin) * [tarifa (€/h)])\",\"calculos\":[],\"explicacion\":\"Se calcula la duración en horas de cada reserva con horas_entre(hora_inicio, hora_fin), se multiplica por la tarifa horaria y, si el plan es Pro, se aplica un 20% de descuento multiplicando por 0.8.\"}",
+    "{\"razonamiento\":\"El usuario pide el importe de cada reserva (horas × tarifa) con un 20% de descuento para plan Pro. La fórmula calcula horas_entre(hora_inicio, hora_fin) multiplicado por la tarifa, y aplica ×0.8 si es Pro. Las filas de ejemplo confirman que los resultados son correctos: fila 1 = 2.5h×18=45, fila 2 = 0.75h×6×0.8=3.6, fila 3 = 3h×18=54, fila 4 = 3.5h×25=87.5, fila 5 = 1.5h×25×0.8=30.\",\"accion\":\"crear\",\"columna\":\"importe\",\"formula\":\"si(plan = \\\"Pro\\\", horas_entre(hora_inicio, hora_fin) * [tarifa (€/h)] * 0.8, horas_entre(hora_inicio, hora_fin) * [tarifa (€/h)])\",\"calculos\":[],\"explicacion\":\"Se calcula la duración en horas de cada reserva con horas_entre(hora_inicio, hora_fin), se multiplica por la tarifa horaria y, si el plan es Pro, se aplica un 20% de descuento multiplicando por 0.8.\"}"
+   ],
+   "formula": "si(plan = \"Pro\", horas_entre(hora_inicio, hora_fin) * [tarifa (€/h)] * 0.8, horas_entre(hora_inicio, hora_fin) * [tarifa (€/h)])",
+   "columna": "importe",
+   "valores": [
+    45.0,
+    3.6,
+    54.0,
+    87.5,
+    30.0,
+    4.800000000000001,
+    13.5,
+    50.0,
+    45.0
+   ],
+   "ok": true
+  },
+  {
+   "id": "m42",
+   "tipo": "calculo",
+   "peticion": "cuantas horas de sala ha reservado Ana Ruiz en total?",
+   "accion": "calcular",
+   "mensaje": "Se calcula la duración en minutos de cada reserva de Ana Ruiz usando minutos_entre(hora_inicio, hora_fin) y se suman solo las filas donde miembro es 'Ana Ruiz'. Se divide entre 60 para obtener el resultado en horas. Total: 4,75 horas.",
+   "intentos": 2,
+   "segundos": 22.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el total de horas reservadas por Ana Ruiz. Hay que calcular la duración de cada reserva (hora_fin - hora_inicio) y sumar solo las filas donde miembro = 'Ana Ruiz'. No existe una columna de duración, pero como se pide un único número total, es un cálculo puntual.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Horas totales Ana Ruiz\",\"formula\":\"suma_si(minutos_entre(hora_inicio, hora_fin), miembro = \\\"Ana Ruiz\\\") / 60\"}],\"explicacion\":\"Se calcula la duración en minutos de cada reserva de Ana Ruiz usando minutos_entre(hora_inicio, hora_fin) y se suman solo las filas donde miembro es 'Ana Ruiz'. Se divide entre 60 para obtener el resultado en horas.\"}",
+    "{\"razonamiento\":\"El usuario pide el total de horas reservadas por Ana Ruiz. La fórmula calcula la duración en minutos de cada reserva (minutos_entre(hora_inicio, hora_fin)), suma solo las filas de Ana Ruiz y divide entre 60 para obtener horas. El resultado es 4,75 horas. Las columnas coinciden: 'miembro' identifica a la persona, 'hora_inicio' y 'hora_fin' dan el intervalo. La división por 60 convierte minutos a horas correctamente. No hay problemas de orden, unidades ni vacíos.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Horas totales Ana Ruiz\",\"formula\":\"suma_si(minutos_entre(hora_inicio, hora_fin), miembro = \\\"Ana Ruiz\\\") / 60\"}],\"explicacion\":\"Se calcula la duración en minutos de cada reserva de Ana Ruiz usando minutos_entre(hora_inicio, hora_fin) y se suman solo las filas donde miembro es 'Ana Ruiz'. Se divide entre 60 para obtener el resultado en horas. Total: 4,75 horas.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma_si(minutos_entre(hora_inicio, hora_fin), miembro = \"Ana Ruiz\") / 60",
+     "value": 4.75,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m43",
+   "tipo": "indirecta",
+   "peticion": "haz un grafico de cuantas reservas hay de mañana y cuantas de tarde (de mañana = empiezan antes de las 14:00)",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'franja' que asigna cada reserva a 'mañana' si hora_inicio es anterior a las 14:00, o 'tarde' en caso contrario. Con esa columna el gráfico puede agrupar por franja y contar reservas.",
+   "intentos": 2,
+   "segundos": 22.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere un gráfico que agrupe las reservas por franja (mañana/tarde) según la hora de inicio. Hay que clasificar cada fila en 'mañana' o 'tarde' comparando hora_inicio con 14:00, lo cual requiere una columna calculada para poder agrupar y contar.\",\"accion\":\"crear\",\"columna\":\"franja\",\"formula\":\"si(minutos(hora_inicio) < minutos(\\\"14:00\\\"), \\\"mañana\\\", \\\"tarde\\\")\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'franja' que asigna cada reserva a 'mañana' si hora_inicio es anterior a las 14:00, o 'tarde' en caso contrario. Con esa columna el gráfico puede agrupar por franja y contar reservas.\"}",
+    "{\"razonamiento\":\"El usuario quiere un gráfico que agrupe las reservas por franja (mañana/tarde) según la hora de inicio. La columna calculada clasifica cada reserva como 'mañana' si hora_inicio < 14:00, o 'tarde' en caso contrario. Se verifica con ejemplos: 09:00→mañana, 10:00→mañana, 15:00→tarde, 09:30→mañana, 16:15→tarde. Todo correcto.\",\"accion\":\"crear\",\"columna\":\"franja\",\"formula\":\"si(minutos(hora_inicio) < minutos(\\\"14:00\\\"), \\\"mañana\\\", \\\"tarde\\\")\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'franja' que asigna cada reserva a 'mañana' si hora_inicio es anterior a las 14:00, o 'tarde' en caso contrario. Con esa columna el gráfico puede agrupar por franja y contar reservas.\"}"
+   ],
+   "formula": "si(minutos(hora_inicio) < minutos(\"14:00\"), \"mañana\", \"tarde\")",
+   "columna": "franja",
+   "valores": [
+    "mañana",
+    "mañana",
+    "tarde",
+    "mañana",
+    "tarde",
+    "mañana",
+    "mañana",
+    "mañana",
+    "mañana"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m44",
+   "tipo": "imposible",
+   "peticion": "calcula el % de ocupacion de cada sala respecto a su capacidad maxima",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible calcular el porcentaje de ocupación porque falta la columna de capacidad máxima de cada sala en el CSV. Solo se dispone de los datos de uso (sala, fecha, horas, invitados), pero no del aforo o capacidad de cada sala.",
+   "intentos": 1,
+   "segundos": 12.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el porcentaje de ocupación de cada sala respecto a su capacidad máxima. Sin embargo, el CSV no tiene ninguna columna con la capacidad máxima de cada sala; solo tiene sala, fecha, hora_inicio, hora_fin, tarifa e invitados. No hay dato de capacidad.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No es posible calcular el porcentaje de ocupación porque falta la columna de capacidad máxima de cada sala en el CSV. Solo se dispone de los datos de uso (sala, fecha, horas, invitados), pero no del aforo o capacidad de cada sala.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m45",
+   "tipo": "innecesaria",
+   "peticion": "lista las reservas de la Sala Ola ordenadas por fecha",
+   "accion": "no_hace_falta",
+   "mensaje": "Se pueden listar directamente las filas filtrando la columna **sala** por \"Sala Ola\" y ordenando por la columna **fecha**, sin necesidad de crear ninguna columna calculada.",
+   "intentos": 1,
+   "segundos": 11.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ver las reservas filtradas por sala = \\\"Sala Ola\\\" y ordenadas por fecha. Ambas columnas (sala y fecha) ya existen en el CSV, no se necesita ningún cálculo ni columna nueva.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"Se pueden listar directamente las filas filtrando la columna **sala** por \\\"Sala Ola\\\" y ordenando por la columna **fecha**, sin necesidad de crear ninguna columna calculada.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m46",
+   "tipo": "directa",
+   "peticion": "Añade la cuota mensual de cada alumno (clases al mes por precio de la clase). Los menores de 12 años a fecha 1 de septiembre de 2025 tienen un 10% de descuento",
+   "accion": "crear",
+   "mensaje": "Se crea la columna cuota_mensual que multiplica Clases/mes por Precio clase (€) y aplica un 10% de descuento (multiplica por 0.9) solo a los alumnos cuya edad a fecha 2025-09-01 es inferior a 12 años.",
+   "intentos": 2,
+   "segundos": 32.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna con la cuota mensual = Clases/mes × Precio clase (€), y aplica un 10% de descuento si el alumno tiene menos de 12 años a fecha 2025-09-01. La edad se calcula con años_entre(Fecha nacimiento, \\\"2025-09-01\\\") < 12.\",\"accion\":\"crear\",\"columna\":\"cuota_mensual\",\"formula\":\"si(años_entre([Fecha nacimiento], \\\"2025-09-01\\\") < 12, [Clases/mes] * [Precio clase (€)] * 0.9, [Clases/mes] * [Precio clase (€)])\",\"calculos\":[],\"explicacion\":\"Se crea la columna cuota_mensual que multiplica Clases/mes por Precio clase (€) y aplica un 10% de descuento (multiplica por 0.9) solo a los alumnos cuya edad a fecha 2025-09-01 es inferior a 12 años.\"}",
+    "{\"razonamiento\":\"Reviso fila 1: Irene Campos, nacida 2012-05-14, a fecha 2025-09-01 tiene 13 años cumplidos (>=12), así que NO aplica descuento. Cuota = 8 × 22.5 = 180.0 ✓. Fila 2: Daniel Sanz, nacido 2009-11-02, a fecha 2025-09-01 tiene 15 años (>=12), sin descuento. Cuota = 4 × 30 = 120.0 ✓. Fila 3: Carla Méndez, nacida 2015-01-20, a fecha 2025-09-01 tiene 10 años (<12), aplica 10% descuento. Cuota = 8 × 18 × 0.9 = 129.6 ✓. Fila 4: nacido 2007-07-07, 18 años, sin descuento. 4 × 28 = 112.0 ✓. Fila 5: nacido 2013-03-30, 12 años cumplidos a fecha 2025-09-01 (cumpleaños 30 marzo ya pasó), >=12, sin descuento. Cuota = 8 × 30 = 240.0 ✓. Todo correcto.\",\"accion\":\"crear\",\"columna\":\"cuota_mensual\",\"formula\":\"si(años_entre([Fecha nacimiento], \\\"2025-09-01\\\") < 12, [Clases/mes] * [Precio clase (€)] * 0.9, [Clases/mes] * [Precio clase (€)])\",\"calculos\":[],\"explicacion\":\"Se crea la columna cuota_mensual que multiplica Clases/mes por Precio clase (€) y aplica un 10% de descuento (multiplica por 0.9) solo a los alumnos cuya edad a fecha 2025-09-01 es inferior a 12 años.\"}"
+   ],
+   "formula": "si(años_entre([Fecha nacimiento], \"2025-09-01\") < 12, [Clases/mes] * [Precio clase (€)] * 0.9, [Clases/mes] * [Precio clase (€)])",
+   "columna": "cuota_mensual",
+   "valores": [
+    180.0,
+    120.0,
+    129.6,
+    112.0,
+    240.0,
+    140.0,
+    144.0,
+    108.0
+   ],
+   "ok": true
+  },
+  {
+   "id": "m47",
+   "tipo": "directa",
+   "peticion": "pon el % de asistencia de cada alumno (asistencias / clases al mes), de 0 a 100 y sin decimales",
+   "accion": "crear",
+   "mensaje": "Se crea una columna calculada que divide las Asistencias entre las Clases/mes, multiplica por 100 y redondea a 0 decimales para obtener el porcentaje de asistencia de cada alumno.",
+   "intentos": 2,
+   "segundos": 20.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un valor por fila: el porcentaje de asistencia de cada alumno, calculado como Asistencias / [Clases/mes] * 100, sin decimales. No existe esa columna en el CSV.\",\"accion\":\"crear\",\"columna\":\"% asistencia\",\"formula\":\"redondear(Asistencias / [Clases/mes] * 100, 0)\",\"calculos\":[],\"explicacion\":\"Se crea una columna calculada que divide las Asistencias entre las Clases/mes, multiplica por 100 y redondea a 0 decimales para obtener el porcentaje de asistencia de cada alumno.\"}",
+    "{\"razonamiento\":\"El usuario pide el % de asistencia de cada alumno como Asistencias / [Clases/mes] * 100, escala 0-100 y sin decimales. La fórmula redondear(Asistencias / [Clases/mes] * 100, 0) produce exactamente eso: fila 1 = 88, fila 2 = 100, fila 3 = 63, fila 4 = 0, fila 5 = 100. Todo correcto.\",\"accion\":\"crear\",\"columna\":\"% asistencia\",\"formula\":\"redondear(Asistencias / [Clases/mes] * 100, 0)\",\"calculos\":[],\"explicacion\":\"Se crea una columna calculada que divide las Asistencias entre las Clases/mes, multiplica por 100 y redondea a 0 decimales para obtener el porcentaje de asistencia de cada alumno.\"}"
+   ],
+   "formula": "redondear(Asistencias / [Clases/mes] * 100, 0)",
+   "columna": "% asistencia",
+   "valores": [
+    88.0,
+    100.0,
+    63.0,
+    0.0,
+    100.0,
+    75.0,
+    75.0,
+    100.0
+   ],
+   "ok": true
+  },
+  {
+   "id": "m48",
+   "tipo": "calculo",
+   "peticion": "cual es la nota media de los alumnos de piano?",
+   "accion": "calcular",
+   "mensaje": "Se calcula la media de la columna [Nota examen] solo para las filas donde Instrumento es \"piano\". El resultado es 8.",
+   "intentos": 2,
+   "segundos": 18.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un número suelto: la media de Nota examen filtrando por Instrumento = piano. Se usa una fórmula de media_si sobre Nota examen.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Nota media piano\",\"formula\":\"media_si([Nota examen], Instrumento = \\\"piano\\\")\"}],\"explicacion\":\"Se calcula la media de la columna [Nota examen] solo para las filas donde Instrumento es \\\"piano\\\".\"}",
+    "{\"razonamiento\":\"El usuario pide la nota media de los alumnos de piano. La columna [Nota examen] contiene las notas y Instrumento permite filtrar por 'piano'. El resultado es un número suelto (8), lo que confirma que la fórmula media_si([Nota examen], Instrumento = \\\"piano\\\") es correcta. No se pide redondeo, no hay problemas de orden ni unidades.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Nota media piano\",\"formula\":\"media_si([Nota examen], Instrumento = \\\"piano\\\")\"}],\"explicacion\":\"Se calcula la media de la columna [Nota examen] solo para las filas donde Instrumento es \\\"piano\\\". El resultado es 8.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media_si([Nota examen], Instrumento = \"piano\")",
+     "value": 8.0,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m49",
+   "tipo": "calculo",
+   "peticion": "Diferencia entre la nota media de piano y la de guitarra (piano menos guitarra). Quien no tenga nota no cuenta",
+   "accion": "calcular",
+   "mensaje": "La fórmula es correcta tal cual. media_si ya excluye automáticamente las filas donde [Nota examen] está vacío, así que los alumnos sin nota no cuentan en ninguna de las dos medias. El orden piano menos guitarra respeta lo que pide el usuario.",
+   "intentos": 3,
+   "segundos": 28.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la diferencia entre dos valores agregados: la nota media de los alumnos de piano y la de guitarra, excluyendo filas sin Nota examen. Es un cálculo puntual con una sola cifra.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Diferencia nota media piano - guitarra\",\"formula\":\"media_si([Nota examen], Instrumento = \\\"piano\\\" and no vacio([Nota examen])) - media_si([Nota examen], Instrumento = \\\"guitarra\\\" and no vacio([Nota examen]))\"}],\"explicacion\":\"Se calcula la media de Nota examen solo para los alumnos con instrumento piano (excluyendo los que tienen nota vacía) y se resta la misma media para guitarra. El resultado es un único número.\"}",
+    "{\"razonamiento\":\"El error es que en las condiciones de media_si no se puede usar 'and' como operador lógico; hay que usar la palabra 'y'. Además, media_si ya ignora los vacíos de la columna x automáticamente, así que no hace falta filtrar por no vacio.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Diferencia nota media piano - guitarra\",\"formula\":\"media_si([Nota examen], Instrumento = \\\"piano\\\") - media_si([Nota examen], Instrumento = \\\"guitarra\\\")\"}],\"explicacion\":\"Se corrige la fórmula: se elimina el 'and no vacio(...)' porque media_si ya excluye automáticamente las filas donde la columna x (Nota examen) está vacía. La resta entre ambas medias da un único número.\"}",
+    "{\"razonamiento\":\"El usuario pide la diferencia entre la nota media de piano y guitarra, excluyendo quien no tenga nota. La fórmula actual ya es correcta: media_si ignora automáticamente los vacíos de [Nota examen], por lo que las filas sin nota no cuentan en ninguna de las dos partes. El orden de la resta (piano menos guitarra) es el correcto. El resultado 2,6 parece razonable.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Diferencia nota media piano - guitarra\",\"formula\":\"media_si([Nota examen], Instrumento = \\\"piano\\\") - media_si([Nota examen], Instrumento = \\\"guitarra\\\")\"}],\"explicacion\":\"La fórmula es correcta tal cual. media_si ya excluye automáticamente las filas donde [Nota examen] está vacío, así que los alumnos sin nota no cuentan en ninguna de las dos medias. El orden piano menos guitarra respeta lo que pide el usuario.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media_si([Nota examen], Instrumento = \"piano\") - media_si([Nota examen], Instrumento = \"guitarra\")",
+     "value": 2.5999999999999996,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "m50",
+   "tipo": "imposible",
+   "peticion": "calcula cuanto cobra al mes cada profesor",
+   "accion": "faltan_datos",
+   "mensaje": "No existe una columna de \"profesor\" en el CSV. Las columnas disponibles son: Alumno, Instrumento, Fecha nacimiento, Clases/mes, Precio clase (€), Asistencias, Nota examen y Nivel. Sin una columna que identifique al profesor, no es posible calcular cuánto cobra cada uno.",
+   "intentos": 1,
+   "segundos": 12.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el cobro mensual de cada profesor, pero en el CSV solo hay datos de alumnos (Alumno, Instrumento, Clases/mes, Precio clase), no hay ninguna columna de profesor. No se puede agrupar ni calcular por profesor.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No existe una columna de \\\"profesor\\\" en el CSV. Las columnas disponibles son: Alumno, Instrumento, Fecha nacimiento, Clases/mes, Precio clase (€), Asistencias, Nota examen y Nivel. Sin una columna que identifique al profesor, no es posible calcular cuánto cobra cada uno.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m51",
+   "tipo": "directa",
+   "peticion": "Importe total de cada reserva: noches x personas x precio por noche. Si tienen media pension, suma 28 € por persona y noche. Si falta algo, vacío",
+   "accion": "crear",
+   "mensaje": "Se crea la columna importe_total. Si falta algún dato necesario queda vacío; en otro caso se calcula noches × personas × precio/noche/pers y, si tiene media pensión, se suman 28 € por persona y noche.",
+   "intentos": 4,
+   "segundos": 40.2,
+   "raw": [
+    "{\"razonamiento\":\"Se pide un importe total por cada reserva, calculado como noches × personas × precio noche/pers (€), más 28 € por persona y noche si tiene media pensión. Se necesitan las columnas Salida, Llegada, Personas, [Precio noche/pers (€)] y [Media pensión]. Es un valor por fila que no existe en ninguna columna.\",\"accion\":\"crear\",\"columna\":\"importe_total\",\"formula\":\"si(vacio(Salida) o vacio(Llegada) o vacio(Personas) o vacio([Precio noche/pers (€)]) o vacio([Media pensión])), nulo, dias_entre(Llegada, Salida) * Personas * [Precio noche/pers (€)] + si([Media pensión] = \\\"sí\\\", 28 * Personas * dias_entre(Llegada, Salida), 0))\",\"calculos\":[],\"explicacion\":\"Se crea una columna calculada que multiplica las noches (días entre Llegada y Salida) por el número de personas y por el precio por noche/persona. Si la reserva tiene media pensión (\\\"sí\\\"), se suman además 28 € por persona y noche. Si cualquier dato necesario está vacío, el resultado queda vacío.\"}",
+    "{\"razonamiento\":\"Se pide un importe total por cada reserva, calculado como noches × personas × precio noche/pers (€), más 28 € por persona y noche si tiene media pensión. Se necesitan las columnas Salida, Llegada, Personas, [Precio noche/pers (€)] y [Media pensión]. Es un valor por fila que no existe en ninguna columna.\",\"accion\":\"crear\",\"columna\":\"importe_total\",\"formula\":\"si(vacio(Salida) o vacio(Llegada) o vacio(Personas) o vacio([Precio noche/pers (€)]) o vacio([Media pensión])), nulo, dias_entre(Llegada, Salida) * Personas * [Precio noche/pers (€)] + si([Media pensión] = \\\"sí\\\", 28 * Personas * dias_entre(Llegada, Salida), 0))\",\"calculos\":[],\"explicacion\":\"Se crea una columna calculada que multiplica las noches (días entre Llegada y Salida) por el número de personas y por el precio por noche/persona. Si la reserva tiene media pensión (\\\"sí\\\"), se suman además 28 € por persona y noche. Si cualquier dato necesario está vacío, el resultado queda vacío.\"}",
+    "{\"razonamiento\":\"El error era la coma extra entre el primer argumento y el segundo de si(). La fórmula correcta usa si(condición, valor_si, valor_no) sin comas sobrantes. Se calculan noches con dias_entre(Llegada, Salida), se multiplica por Personas y [Precio noche/pers (€)], y si [Media pensión] = \\\"sí\\\" se suman 28 * Personas * noches.\",\"accion\":\"crear\",\"columna\":\"importe_total\",\"formula\":\"si(vacio(Salida) o vacio(Llegada) o vacio(Personas) o vacio([Precio noche/pers (€)]) o vacio([Media pensión])), nulo, dias_entre(Llegada, Salida) * Personas * [Precio noche/pers (€)] + si([Media pensión] = \\\"sí\\\", 28 * Personas * dias_entre(Llegada, Salida), 0))\",\"calculos\":[],\"explicacion\":\"Se crea la columna importe_total. Si falta algún dato necesario queda vacío; en otro caso se calcula noches × personas × precio/noche/pers y, si tiene media pensión, se suman 28 € por persona y noche.\"}",
+    "{\"razonamiento\":\"El error es la coma extra después del primer argumento de si(). La sintaxis correcta es si(condición, valor_si_verdadero, valor_si_falso) sin comas sobrantes. Se calculan noches con dias_entre(Llegada, Salida), se multiplica por Personas y [Precio noche/pers (€)], y si tiene media pensión se suman 28 * Personas * noches.\",\"accion\":\"crear\",\"columna\":\"importe_total\",\"formula\":\"si(vacio(Salida) o vacio(Llegada) o vacio(Personas) o vacio([Precio noche/pers (€)]) o vacio([Media pensión])), nulo, dias_entre(Llegada, Salida) * Personas * [Precio noche/pers (€)] + si([Media pensión] = \\\"sí\\\", 28 * Personas * dias_entre(Llegada, Salida), 0))\",\"calculos\":[],\"explicacion\":\"Se crea la columna importe_total. Si falta algún dato necesario queda vacío; en otro caso se calcula noches × personas × precio/noche/pers y, si tiene media pensión, se suman 28 € por persona y noche.\"}"
+   ],
+   "formula": "si(vacio(Salida) o vacio(Llegada) o vacio(Personas) o vacio([Precio noche/pers (€)]) o vacio([Media pensión])), nulo, dias_entre(Llegada, Salida) * Personas * [Precio noche/pers (€)] + si([Media pensión] = \"sí\", 28 * Personas * dias_entre(Llegada, Salida), 0))",
+   "columna": "importe_total",
+   "ok": false,
+   "fallo": "fórmula inválida: sobra «,» al final de la fórmula"
+  },
+  {
+   "id": "m52",
+   "tipo": "calculo",
+   "peticion": "cuantas pernoctaciones (personas x noches) hubo en julio? ojo que la ultima reserva se pasa a agosto, cuenta solo las noches de julio. La reserva sin numero de personas no la cuentes",
+   "accion": "crear",
+   "mensaje": "La fórmula es correcta. Para cada reserva calcula las noches dentro de julio recortando Salida al 31 de julio como máximo (minimo(Salida, '2025-07-31')) y usando Llegada tal cual (todas caen en julio). Multiplica por Personas y excluye filas sin Personas con si(vacio(...)). Los resultados verificados fila a fila coinciden con lo esperado.",
+   "intentos": 2,
+   "segundos": 32.4,
+   "raw": [
+    "{\"razonamiento\":\"Se pide el total de pernoctaciones (personas × noches en julio). Se necesita una columna calculada por fila que cuente solo las noches dentro de julio (día 1–31) y multiplique por Personas, excluyendo filas sin Personas. Luego se suma esa columna para obtener un único número.\",\"accion\":\"crear\",\"columna\":\"pernoctaciones_julio\",\"formula\":\"si(vacio(Personas), nulo, minimo(Salida, \\\"2025-07-31\\\") - minimo(Llegada, \\\"2025-07-31\\\")) * Personas\",\"calculos\":[],\"explicacion\":\"Para cada reserva se calcula cuántas noches caen dentro de julio: se toman el mínimo entre Llegada y Salida respecto al 31 de julio (tope superior) y el mínimo entre Salida y el 31 de julio (tope inferior), y se resta. Si la reserva no tiene Personas, se deja vacía para excluirla del total. Al sumar esta columna se obtiene el número total de pernoctaciones en julio.\"}",
+    "{\"razonamiento\":\"El usuario pide pernoctaciones (personas × noches) en julio, contando solo las noches dentro de julio y excluyendo reservas sin Personas. La fórmula propuesta usa minimo(Salida, '2025-07-31') - minimo(Llegada, '2025-07-31'), pero falta acotar también el inicio por si una reserva llegara antes del 1 de julio (no es el caso actual, pero la lógica correcta sería maximo(Llegada, '2025-07-01')). Sin embargo, revisando los datos: todas las Llegadas son en julio y ninguna es anterior al 1 de julio, así que minimo(Salida, '2025-07-31') - minimo(Llegada, '2025-07-31') da el mismo resultado. Las filas verificadas son correctas: fila1=min(06,31)-min(04,31)=06-04=2*4=8✓, fila2=06-05=1*2=2✓, fila3=14-11=3*6=18✓, fila4=13-12=1*3=3✓, fila5=nulo✓. La fórmula es correcta para estos datos.\",\"accion\":\"crear\",\"columna\":\"pernoctaciones_julio\",\"formula\":\"si(vacio(Personas), nulo, minimo(Salida, \\\"2025-07-31\\\") - minimo(Llegada, \\\"2025-07-31\\\")) * Personas\",\"calculos\":[],\"explicacion\":\"La fórmula es correcta. Para cada reserva calcula las noches dentro de julio recortando Salida al 31 de julio como máximo (minimo(Salida, '2025-07-31')) y usando Llegada tal cual (todas caen en julio). Multiplica por Personas y excluye filas sin Personas con si(vacio(...)). Los resultados verificados fila a fila coinciden con lo esperado.\"}"
+   ],
+   "formula": "si(vacio(Personas), nulo, minimo(Salida, \"2025-07-31\") - minimo(Llegada, \"2025-07-31\")) * Personas",
+   "columna": "pernoctaciones_julio",
+   "ok": false,
+   "fallo": "acción crear (se esperaba calcular)"
+  },
+  {
+   "id": "m53",
+   "tipo": "indirecta",
+   "peticion": "agrupa las reservas por numero de noches y dime cuantas hay de cada",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'noches' con los días entre la fecha de Llegada y la fecha de Salida. Luego el gráfico puede agrupar por esa columna y contar las reservas de cada grupo.",
+   "intentos": 2,
+   "segundos": 18.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere agrupar por número de noches, que se calcula como la diferencia entre Salida y Llegada (dias_entre). No existe una columna de noches en el CSV.\",\"accion\":\"crear\",\"columna\":\"noches\",\"formula\":\"dias_entre(Llegada, Salida)\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'noches' con los días entre la fecha de Llegada y la fecha de Salida. Luego el gráfico puede agrupar por esa columna y contar las reservas de cada grupo.\"}",
+    "{\"razonamiento\":\"El usuario quiere agrupar por número de noches y contar reservas. dias_entre(Llegada, Salida) calcula correctamente las noches: fila 1 = 2, fila 2 = 1, fila 3 = 3, etc. El orden es correcto (Llegada antes que Salida), no hay negativos ni problemas con vacíos.\",\"accion\":\"crear\",\"columna\":\"noches\",\"formula\":\"dias_entre(Llegada, Salida)\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'noches' con los días entre la fecha de Llegada y la fecha de Salida. Luego el gráfico puede agrupar por esa columna y contar las reservas de cada grupo.\"}"
+   ],
+   "formula": "dias_entre(Llegada, Salida)",
+   "columna": "noches",
+   "valores": [
+    2,
+    1,
+    3,
+    1,
+    2,
+    2,
+    1,
+    2
+   ],
+   "ok": true
+  },
+  {
+   "id": "m54",
+   "tipo": "innecesaria",
+   "peticion": "cuantas personas han ido a cada refugio?",
+   "accion": "no_hace_falta",
+   "mensaje": "Se puede responder directamente agrupando por la columna Refugio y sumando la columna Personas, sin necesidad de crear ninguna columna calculada.",
+   "intentos": 1,
+   "segundos": 10.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere saber cuántas personas han ido a cada refugio, lo que implica agrupar por Refugio y sumar la columna Personas. Ambas columnas ya existen en el CSV.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"Se puede responder directamente agrupando por la columna Refugio y sumando la columna Personas, sin necesidad de crear ninguna columna calculada.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m55",
+   "tipo": "imposible",
+   "peticion": "calcula el desnivel que sube cada grupo desde el parking hasta el refugio",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible calcular el desnivel porque falta la altitud del parking (punto de partida). El CSV solo incluye la altitud del refugio, pero no sabemos desde qué cota arranca cada grupo. Sería necesario disponer de una columna con la altitud de inicio/parking para poder restar y obtener el desnivel.",
+   "intentos": 1,
+   "segundos": 12.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el desnivel desde el parking hasta cada refugio, lo que requeriría la altitud del parking de partida. Sin embargo, el CSV solo tiene la columna 'Altitud (m)' que corresponde al refugio, y no hay ninguna columna con la altitud del parking o punto de inicio.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No es posible calcular el desnivel porque falta la altitud del parking (punto de partida). El CSV solo incluye la altitud del refugio, pero no sabemos desde qué cota arranca cada grupo. Sería necesario disponer de una columna con la altitud de inicio/parking para poder restar y obtener el desnivel.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m56",
+   "tipo": "directa",
+   "peticion": "añade el rendimiento quesero: kg de queso por cada 100 litros de leche, con 2 decimales",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'rendimiento_quesero' que indica cuántos kilos de queso se obtienen por cada 100 litros de leche utilizados. La fórmula divide los kg de queso entre los litros de leche y multiplica por 100, redondeando a 2 decimales.",
+   "intentos": 2,
+   "segundos": 25.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna calculada: rendimiento quesero = kg de queso por cada 100 litros de leche. Se usa la columna 'queso (kg)' dividida entre '[leche (L)]' multiplicado por 100, con redondear a 2 decimales.\",\"accion\":\"crear\",\"columna\":\"rendimiento_quesero\",\"formula\":\"redondear(queso (kg) / [leche (L)] * 100, 2)\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'rendimiento_quesero' que indica cuántos kilos de queso se obtienen por cada 100 litros de leche utilizados. La fórmula divide los kg de queso entre los litros de leche y multiplica por 100, redondeando a 2 decimales.\"}",
+    "{\"razonamiento\":\"El usuario pide kg de queso por cada 100 litros de leche, con 2 decimales. La fórmula queso (kg) / [leche (L)] * 100 redondeada a 2 decimales es correcta: fila 1 = 148.2/820*100 = 18.07, fila 2 = 92.8/640*100 = 14.5, fila 3 = 165/1500*100 = 11.0, fila 4 con queso vacío da None (división con vacío deja fila vacía), fila 5 = 140.8/1100*100 = 12.8. Todo coincide exactamente con lo pedido.\",\"accion\":\"crear\",\"columna\":\"rendimiento_quesero\",\"formula\":\"redondear(queso (kg) / [leche (L)] * 100, 2)\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'rendimiento_quesero' que indica cuántos kilos de queso se obtienen por cada 100 litros de leche utilizados. La fórmula divide los kg de queso entre los litros de leche y multiplica por 100, redondeando a 2 decimales.\"}"
+   ],
+   "formula": "redondear(queso (kg) / [leche (L)] * 100, 2)",
+   "columna": "rendimiento_quesero",
+   "valores": [
+    18.07,
+    14.5,
+    11.0,
+    null,
+    12.8,
+    14.64,
+    11.2
+   ],
+   "ok": true
+  },
+  {
+   "id": "m57",
+   "tipo": "directa",
+   "peticion": "necesito la fecha en que termina la curacion de cada lote (fecha de elaboracion + dias de curacion), en formato AAAA-MM-DD",
+   "accion": "crear",
+   "mensaje": "Se crea una columna nueva que suma los días de curación a la fecha de elaboración usando la función fecha + n. El resultado se muestra en formato AAAA-MM-DD.",
+   "intentos": 2,
+   "segundos": 19.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una fecha por fila que se calcula sumando los días de curación a la fecha de elaboración. No existe ninguna columna con esa fecha, hay que crearla.\",\"accion\":\"crear\",\"columna\":\"fecha_fin_curacion\",\"formula\":\"fecha_elaboracion + dias_curacion\",\"calculos\":[],\"explicacion\":\"Se crea una columna nueva que suma los días de curación a la fecha de elaboración usando la función fecha + n. El resultado se muestra en formato AAAA-MM-DD.\"}",
+    "{\"razonamiento\":\"El usuario pide la fecha de fin de curación de cada lote, calculada como fecha_elaboracion + dias_curacion. Las fechas verificadas son correctas: 2025-01-08 + 180 días = 2025-07-07, 2025-01-15 + 60 días = 2025-03-16, etc. La fórmula y las columnas coinciden exactamente con lo pedido.\",\"accion\":\"crear\",\"columna\":\"fecha_fin_curacion\",\"formula\":\"fecha_elaboracion + dias_curacion\",\"calculos\":[],\"explicacion\":\"Se crea una columna nueva que suma los días de curación a la fecha de elaboración usando la función fecha + n. El resultado se muestra en formato AAAA-MM-DD.\"}"
+   ],
+   "formula": "fecha_elaboracion + dias_curacion",
+   "columna": "fecha_fin_curacion",
+   "valores": [
+    "2025-07-07",
+    "2025-03-16",
+    "2025-02-21",
+    "2025-10-01",
+    "2025-05-13",
+    "2025-02-20",
+    "2025-06-29"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m58",
+   "tipo": "innecesaria",
+   "peticion": "que lotes tienen mas de 90 dias de curacion?",
+   "accion": "no_hace_falta",
+   "mensaje": "La columna 'dias_curacion' ya está disponible en el dataset. Puedes filtrar los lotes donde dias_curacion > 90 para verlos.",
+   "intentos": 1,
+   "segundos": 11.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere ver qué lotes tienen más de 90 días de curación. La columna 'dias_curacion' ya existe en el CSV, y solo se necesita filtrar por > 90. No hay que crear ni calcular nada.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"La columna 'dias_curacion' ya está disponible en el dataset. Puedes filtrar los lotes donde dias_curacion > 90 para verlos.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "m59",
+   "tipo": "indirecta",
+   "peticion": "Quiero comparar qué lotes valen más una vez curados: el valor es los kg de queso menos la merma de curación, por el precio por kg",
+   "accion": "crear",
+   "mensaje": "La columna 'valor_curado' calcula el peso neto tras aplicar la merma de curación al queso y lo multiplica por el precio por kg. Los resultados verificados son correctos: fila 1 = 3195.192, fila 2 = 1613.6064, fila 3 = 1755.6, fila 4 = None (por queso vacío), fila 5 = 2018.016.",
+   "intentos": 2,
+   "segundos": 27.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere el valor post-curación de cada lote: (queso (kg) - queso (kg) * Merma curado (%) / 100) * precio_kg (€). Es un valor por fila que no existe en ninguna columna, por lo que hay que crear una columna calculada.\",\"accion\":\"crear\",\"columna\":\"valor_curado\",\"formula\":\"(queso (kg) - queso (kg) * [Merma curado (%)] / 100) * [precio_kg (€)]\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'valor_curado' que calcula el peso neto tras aplicar la merma de curación al queso y lo multiplica por el precio por kg. La fórmula resta primero la merma (queso * merma% / 100) al total de queso y luego multiplica el resultado por el precio_kg.\"}",
+    "{\"razonamiento\":\"El usuario pide el valor post-curación: kg de queso menos la merma, por el precio por kg. La fórmula (queso - queso * merma/100) * precio calcula el peso neto tras merma y lo multiplica por el precio/kg. Los valores de las 5 filas son correctos: fila 1 = (148.2 - 17.784) * 24.5 = 3195.192, fila 4 con queso vacío da None correctamente. La merma está en escala 0-100 y se divide entre 100. El orden de operaciones es correcto.\",\"accion\":\"crear\",\"columna\":\"valor_curado\",\"formula\":\"(queso (kg) - queso (kg) * [Merma curado (%)] / 100) * [precio_kg (€)]\",\"calculos\":[],\"explicacion\":\"La columna 'valor_curado' calcula el peso neto tras aplicar la merma de curación al queso y lo multiplica por el precio por kg. Los resultados verificados son correctos: fila 1 = 3195.192, fila 2 = 1613.6064, fila 3 = 1755.6, fila 4 = None (por queso vacío), fila 5 = 2018.016.\"}"
+   ],
+   "formula": "(queso (kg) - queso (kg) * [Merma curado (%)] / 100) * [precio_kg (€)]",
+   "columna": "valor_curado",
+   "valores": [
+    3195.192,
+    1613.6064,
+    1755.6,
+    null,
+    2018.0160000000003,
+    1382.4,
+    1917.54
+   ],
+   "ok": true
+  },
+  {
+   "id": "m60",
+   "tipo": "calculo",
+   "peticion": "que diferencia hay en €/kg entre el precio medio de los quesos de oveja y el de los de vaca?",
+   "accion": "calcular",
+   "mensaje": "Calculo la media del precio por kg para los quesos de oveja y para los de vaca, y luego la diferencia entre ambas medias. El resultado es 12,95 €/kg más caro el queso de oveja que el de vaca.",
+   "intentos": 2,
+   "segundos": 26.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la diferencia entre el precio medio por kg de quesos de oveja y de vaca. Se usa la columna [precio_kg (€)] filtrada por tipo_leche = \\\"oveja\\\" y tipo_leche = \\\"vaca\\\", y se resta una media de otra.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Precio medio oveja\",\"formula\":\"media_si([precio_kg (€)], tipo_leche = \\\"oveja\\\")\"},{\"nombre\":\"Precio medio vaca\",\"formula\":\"media_si([precio_kg (€)], tipo_leche = \\\"vaca\\\")\"},{\"nombre\":\"Diferencia (oveja - vaca)\",\"formula\":\"media_si([precio_kg (€)], tipo_leche = \\\"oveja\\\") - media_si([precio_kg (€)], tipo_leche = \\\"vaca\\\")\"}],\"explicacion\":\"Calculo la media del precio por kg para los quesos de oveja y para los de vaca, y luego la diferencia entre ambas medias.\"}",
+    "{\"razonamiento\":\"El usuario pide la diferencia entre el precio medio por kg de quesos de oveja y de vaca. Se usa [precio_kg (€)] filtrada por tipo_leche = \\\"oveja\\\" y tipo_leche = \\\"vaca\\\". Las medias se calculan sobre grupos distintos (oveja vs vaca), lo cual es correcto porque cada media usa sus propias filas según la condición del filtro. La resta oveja - vaca da un positivo (12,95) que tiene sentido ya que los quesos de oveja son más caros.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Precio medio oveja\",\"formula\":\"media_si([precio_kg (€)], tipo_leche = \\\"oveja\\\")\"},{\"nombre\":\"Precio medio vaca\",\"formula\":\"media_si([precio_kg (€)], tipo_leche = \\\"vaca\\\")\"},{\"nombre\":\"Diferencia (oveja - vaca)\",\"formula\":\"media_si([precio_kg (€)], tipo_leche = \\\"oveja\\\") - media_si([precio_kg (€)], tipo_leche = \\\"vaca\\\")\"}],\"explicacion\":\"Calculo la media del precio por kg para los quesos de oveja y para los de vaca, y luego la diferencia entre ambas medias. El resultado es 12,95 €/kg más caro el queso de oveja que el de vaca.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media_si([precio_kg (€)], tipo_leche = \"oveja\")",
+     "value": 25.25,
+     "problems": []
+    },
+    {
+     "formula": "media_si([precio_kg (€)], tipo_leche = \"vaca\")",
+     "value": 12.3,
+     "problems": []
+    },
+    {
+     "formula": "media_si([precio_kg (€)], tipo_leche = \"oveja\") - media_si([precio_kg (€)], tipo_leche = \"vaca\")",
+     "value": 12.95,
+     "problems": []
+    }
+   ],
+   "ok": true
+  }
+ ]
+}

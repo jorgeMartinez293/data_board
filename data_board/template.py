@@ -22,11 +22,18 @@ va en leer el prompt: por eso ``GUIDE`` (agent.py) también es corto.
 
 from __future__ import annotations
 
+from datetime import datetime
+from difflib import get_close_matches
 from typing import Any
+
+import polars as pl
 
 from .board import ACTION_SIZES
 from .profile import Dataset
+from .repair import norm
 from .queries import query_schema
+from .stats.catalogo import esquema as stats_schema
+from .stats.enlace import MAX_TESTS
 
 TYPES = ["bar", "line", "area", "scatter", "pie", "histogram"]
 AGGS = ["sum", "mean", "median", "count", "min", "max"]
@@ -94,7 +101,7 @@ def actions_schema(board_ids: list[str] | None) -> dict:
     }
 
 
-def response_schema(ds: Dataset, board_ids: list[str] | None = None) -> dict:
+def response_schema(ds: Dataset, board_ids: list[str] | None = None, model_ids: list[str] | None = None) -> dict:
     # Orden = orden de generación. Sin "message": cada token de salida cuesta ~60 ms en Strata, así que
     # el aviso "Listo: ..." lo compone el programa con los títulos (agent._local_message).
     # "actions" (gestionar el tablero) y "queries" (pedir resúmenes) son opcionales: casi siempre se omiten.
@@ -106,11 +113,40 @@ def response_schema(ds: Dataset, board_ids: list[str] | None = None) -> dict:
             "charts": {"type": "array", "maxItems": MAX_CHARTS, "items": chart_template_schema(ds)},
             "actions": actions_schema(board_ids),
             "queries": query_schema(ds),
+            "tests": tests_schema(ds),
+            "modelo": modelo_schema(ds, model_ids),
+            "estudio": {"type": "boolean"},
             "analyze": {"type": "boolean"},
         },
         "required": ["charts", "analyze"],
         "additionalProperties": False,
     }
+
+
+def tests_schema(ds: Dataset) -> dict:
+    """Bloque [STATS]: tests del catálogo con columnas reales como enum (sin «pregunta»: la pone el programa)."""
+    item = stats_schema([c.name for c in ds.columns])
+    item["properties"].pop("pregunta", None)
+    return {"type": "array", "maxItems": MAX_TESTS, "items": item}
+
+
+def modelo_schema(ds: Dataset, model_ids: list[str] | None = None) -> dict:
+    """Bloque [MODELO]: un modelo predictivo, columnas reales como enum. `base` solo puede ser un modelo ya ajustado
+    en esta conversación (sin ninguno, no se ofrece)."""
+    from .modelos.spec import esquema as modelo_esquema
+
+    fechas = [c.name for c in ds.columns if c.kind == "date"]
+    item = modelo_esquema([c.name for c in ds.columns], fases=("M", "S") if fechas else ("M",))
+    props = item["properties"]
+    if model_ids:
+        props["base"] = {"type": "string", "enum": list(model_ids)}
+    else:
+        props.pop("base", None)
+    if fechas:   # series: solo columnas de fecha
+        props["fecha"] = {"type": "string", "enum": fechas}
+    for k in ("valor", "pregunta") + (() if fechas else ("fecha",)):   # lo que pone el programa
+        props.pop(k, None)
+    return item
 
 
 def suggestions_schema() -> dict:
@@ -124,9 +160,53 @@ def suggestions_schema() -> dict:
 
 
 # ------------------------------------------------------------ plantilla -> spec
-def _coerce(ds: Dataset, col: str, value: Any) -> Any:
-    """El esquema pide ``value`` como texto; lo convertimos al tipo de la columna."""
+_DATE_FORMATS = ("%Y-%m-%d", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S", "%d/%m/%Y", "%Y-%m", "%Y")
+
+
+def _to_date(value: Any, dtype: pl.DataType) -> str:
+    """'2024-03-01', '01/03/2024', '2024-03' o '2024' -> '2024-03-01' (ISO; data.py lo convierte a fecha al filtrar,
+    la spec guarda texto para seguir siendo JSON). Sin esto, Polars no compara una fecha con un texto y el filtro falla."""
+    text = str(value).strip()
+    for f in _DATE_FORMATS:
+        try:
+            d = datetime.strptime(text, f)
+        except ValueError:
+            continue
+        return d.isoformat(sep=" ") if dtype == pl.Datetime else d.date().isoformat()
+    raise ValueError(f"filtro sobre la fecha «{text}»: no se entiende; usa el formato AAAA-MM-DD")
+
+
+def _anchor_text(ds: Dataset, col: str, op: str, value: Any) -> Any:
+    """Filtros de texto: el valor tiene que EXISTIR en la columna. Si solo difiere en mayúsculas, acentos o espacios
+    de un único valor real, se usa el real; si no existe, error (vuelve al modelo con los valores más parecidos).
+    Sin esto, «!= norte» con la categoría «Norte» no filtra nada y nadie se entera."""
+    if op not in ("==", "!=", "contains") or not isinstance(value, str):
+        return value
+    values = [v for v in ds.df[col].drop_nulls().cast(pl.Utf8).unique().to_list()]
+    if op == "contains":
+        if any(value in v for v in values):
+            return value
+        hits = [v for v in values if norm(value) and norm(value) in norm(v)]
+        if len(hits) == 1:
+            return hits[0]
+    else:
+        if value in values:
+            return value
+        hits = [v for v in values if norm(v) == norm(value)]
+        if len(hits) == 1:
+            return hits[0]
+    close = get_close_matches(value, values[:5000], n=5, cutoff=0.4) or sorted(values)[:5]
+    raise ValueError(f"filtro {col} {op} «{value}»: ese valor no existe en la columna; valores reales parecidos: "
+                     + ", ".join(f"«{v}»" for v in close))
+
+
+def _coerce(ds: Dataset, col: str, value: Any, op: str = "==") -> Any:
+    """El esquema pide ``value`` como texto; lo convertimos al tipo de la columna (y lo anclamos a valores reales)."""
     info = next((c for c in ds.columns if c.name == col), None)
+    if col in ds.df.columns and ds.df[col].dtype.is_temporal() and value is not None and op != "contains":
+        return _to_date(value, ds.df[col].dtype)
+    if info and info.kind == "text" and col in ds.df.columns and ds.df[col].dtype == pl.Utf8:
+        return _anchor_text(ds, col, op, value)
     if info and info.kind == "numeric":
         try:
             f = float(str(value).replace(",", "."))
@@ -173,7 +253,7 @@ def to_draft(t: dict, ds: Dataset) -> dict:
         if t.get(k):
             tr[k] = t[k]
     if t.get("filters"):
-        tr["filters"] = [{"column": f["col"], "op": f.get("op", "=="), "value": _coerce(ds, f["col"], f.get("value"))}
+        tr["filters"] = [{"column": f["col"], "op": f.get("op", "=="), "value": _coerce(ds, f["col"], f.get("value"), f.get("op", "=="))}
                          for f in t["filters"] if isinstance(f, dict) and "col" in f]
 
     style: dict[str, Any] = {}

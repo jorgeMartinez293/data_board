@@ -1,0 +1,7 @@
+perro,raza,peso (kg),servicio,precio_base,dto %,fecha_cita,hora_llegada,hora_recogida,dueño
+Toby,caniche,7.5,baño y corte,45,10,2026-11-20,09:15,11:00,Elena Martín
+Luna,golden retriever,31.2,baño,55,0,2026-11-20,10:00,11:40,Paco Díaz
+Kira,pastor alemán,34.8,deslanado,65,15,2026-11-21,09:30,12:15,Rosa León
+Coco,yorkshire,3.1,corte,35,,2026-11-21,11:00,12:10,Iván Sáez
+Bruno,bulldog francés,12.4,baño,40,5,2026-11-22,16:00,17:05,Celia Ramos
+Maya,border collie,18.9,baño y corte,50,20,2026-11-22,17:20,19:00,Ángel Vela

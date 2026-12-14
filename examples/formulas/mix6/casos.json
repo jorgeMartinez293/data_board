@@ -1,0 +1,843 @@
+[
+ {
+  "id": "m01",
+  "csv": "comedor_escolar.csv",
+  "peticion": "añade una columna con el margen por menu: precio del menu menos lo que nos cuesta la materia prima por cada menu servido, con 2 decimales. Si ese dia no se sirvio ningun menu dejalo vacio",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    2.75,
+    2.69,
+    2.75,
+    2.66,
+    null,
+    2.67,
+    3.03,
+    3.01
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "precio menú (€) - coste materia prima (€)/menús servidos, redondeado a 2 decimales; null si menús servidos = 0."
+ },
+ {
+  "id": "m02",
+  "csv": "comedor_escolar.csv",
+  "peticion": "Cuánto facturamos en total en el CEIP Arenal esa semana? Los precios van sin IVA, súmale el 10%",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 3325.41,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "suma(menús servidos * precio menú) para CEIP Arenal * 1.10."
+ },
+ {
+  "id": "m03",
+  "csv": "comedor_escolar.csv",
+  "peticion": "hazme un grafico de barras por dia y colegio con el % de comida que se tira (raciones desperdiciadas sobre menus servidos, de 0 a 100)",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    8.4905660377,
+    6.0810810811,
+    null,
+    0.0,
+    null,
+    8.6330935252,
+    9.5890410959,
+    4.8611111111
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "columna intermedia: raciones desperdiciadas / menús servidos * 100; null si falta el dato de raciones o si menús servidos = 0."
+ },
+ {
+  "id": "m04",
+  "csv": "comedor_escolar.csv",
+  "peticion": "cuantos menus para alergicos (sin gluten, sin lactosa...) se sirvieron en Los Olmos?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay columna que distinga menús especiales/alérgenos; solo el total de menús servidos."
+ },
+ {
+  "id": "m05",
+  "csv": "comedor_escolar.csv",
+  "peticion": "dime el total de raciones desperdiciadas de cada cole",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Agrupar por centro y sumar 'raciones desperdiciadas' (columna existente)."
+ },
+ {
+  "id": "m06",
+  "csv": "rutas_autobus.csv",
+  "peticion": "Añade la duración de cada viaje en minutos. Ojo que hay alguno que llega pasada la medianoche",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    67,
+    81,
+    65,
+    72,
+    95,
+    88,
+    64,
+    80
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "hora llegada - hora salida en minutos; si sale negativo se suman 1440 (cruce de medianoche)."
+ },
+ {
+  "id": "m07",
+  "csv": "rutas_autobus.csv",
+  "peticion": "cuantos pasajeros movio la L1 en total por cada litro de combustible gastado?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 5.3579676674,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "suma(pasajeros L1) / suma(combustible L1) = 232/43.3."
+ },
+ {
+  "id": "m08",
+  "csv": "rutas_autobus.csv",
+  "peticion": "que linea gasta mas? quiero comparar el consumo medio a los 100 km de cada linea",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    36.8831168831,
+    39.2207792208,
+    40.0,
+    39.2857142857,
+    35.9855334539,
+    36.8896925859,
+    36.3636363636,
+    41.1904761905
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "columna intermedia por viaje: combustible (L) / km recorridos * 100."
+ },
+ {
+  "id": "m09",
+  "csv": "rutas_autobus.csv",
+  "peticion": "Sácame un ranking de los viajes del más rápido al más lento según su velocidad media en km/h",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    34.4776119403,
+    28.5185185185,
+    38.7692307692,
+    35.0,
+    34.9263157895,
+    37.7045454545,
+    36.09375,
+    31.5
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "columna intermedia: km recorridos / (duración en min / 60), con duración que cruza medianoche corregida (+1440)."
+ },
+ {
+  "id": "m10",
+  "csv": "rutas_autobus.csv",
+  "peticion": "que conductor ha hecho mas km esta semana?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay columna de conductor; solo línea."
+ },
+ {
+  "id": "m11",
+  "csv": "fisio_pacientes.csv",
+  "peticion": "añade el IMC de cada paciente con 1 decimal (peso entre la altura en metros al cuadrado)",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    25.7,
+    26.9,
+    24.2,
+    30.8,
+    20.9,
+    27.6,
+    28.9
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "peso (kg) / (altura (cm)/100)^2, redondeado a 1 decimal."
+ },
+ {
+  "id": "m12",
+  "csv": "fisio_pacientes.csv",
+  "peticion": "de los que ya han terminado el tratamiento, cuantos dias dura de media?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 38.0,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "media de (fecha fin tto - fecha inicio tto) en días, excluyendo el paciente sin fecha fin."
+ },
+ {
+  "id": "m13",
+  "csv": "fisio_pacientes.csv",
+  "peticion": "Cuántos puntos baja el dolor de media entre el inicio y el final? solo los que tienen dolor final apuntado",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 3.3333333333,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "media de (dolor inicial - dolor final) sobre los 6 pacientes con dolor final."
+ },
+ {
+  "id": "m14",
+  "csv": "fisio_pacientes.csv",
+  "peticion": "que porcentaje de los pacientes nos vienen derivados por la mutua y cuantos son privados?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay columna de origen/derivación ni aseguradora."
+ },
+ {
+  "id": "m15",
+  "csv": "obra_partidas.csv",
+  "peticion": "pon una columna con el importe de cada partida (cantidad por precio unitario) con el 21% de IVA ya metido, a 2 decimales",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    6504.96,
+    14913.25,
+    35658.7,
+    44605.44,
+    23256.2,
+    22385.0,
+    14883.0,
+    20037.6,
+    17684.15
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "cantidad * precio unitario * 1.21, redondeado a 2 decimales."
+ },
+ {
+  "id": "m16",
+  "csv": "obra_partidas.csv",
+  "peticion": "añade el trimestre en el que empieza cada partida, en formato T1, T2, T3 o T4",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    "T1",
+    "T1",
+    "T1",
+    "T2",
+    "T2",
+    "T2",
+    "T2",
+    "T3",
+    "T3"
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "'T' + ((mes de fecha inicio - 1)//3 + 1)."
+ },
+ {
+  "id": "m17",
+  "csv": "obra_partidas.csv",
+  "peticion": "cuanto dinero de obra llevamos ejecutado hasta ahora, sin IVA? si alguna partida no tiene % cuentala como 0",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 57324.1,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "suma(cantidad * precio unitario * % ejecutado/100), % vacío = 0."
+ },
+ {
+  "id": "m18",
+  "csv": "obra_partidas.csv",
+  "peticion": "ordena las partidas de la mas larga a la mas corta segun su duracion prevista en semanas",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    2.5714285714,
+    3.5714285714,
+    11.5714285714,
+    9.5714285714,
+    5.5714285714,
+    19.5714285714,
+    15.5714285714,
+    5.5714285714,
+    3.5714285714
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "columna intermedia: (fecha fin prevista - fecha inicio) en días / 7."
+ },
+ {
+  "id": "m19",
+  "csv": "obra_partidas.csv",
+  "peticion": "lista las partidas que se miden en m2",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Filtrar ud == 'm2' (columna existente)."
+ },
+ {
+  "id": "m20",
+  "csv": "teatro_funciones.csv",
+  "peticion": "añade el % de ocupacion de cada funcion contando vendidas + invitaciones sobre el aforo, de 0 a 100 y con 1 decimal",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    95.2,
+    100.0,
+    71.7,
+    67.9,
+    83.3,
+    52.4,
+    null,
+    100.0
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "(entradas vendidas + invitaciones) / aforo * 100, 1 decimal; null si falta entradas vendidas."
+ },
+ {
+  "id": "m21",
+  "csv": "teatro_funciones.csv",
+  "peticion": "Quiero una columna con la hora a la que acaba cada función (formato HH:MM)",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    "22:35",
+    "22:35",
+    "20:05",
+    "22:20",
+    "22:20",
+    "13:15",
+    "22:40",
+    "22:40"
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "hora + duración (min), como texto HH:MM."
+ },
+ {
+  "id": "m22",
+  "csv": "teatro_funciones.csv",
+  "peticion": "cuanto se recaudo en taquilla con La vida es sueño? las invitaciones no pagan",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 23084.0,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "suma(entradas vendidas * precio entrada) para 'La vida es sueño'."
+ },
+ {
+  "id": "m23",
+  "csv": "teatro_funciones.csv",
+  "peticion": "que dia de la semana vendemos mas entradas de media? sacame una tabla",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    "viernes",
+    "sábado",
+    "domingo",
+    "viernes",
+    "sábado",
+    "domingo",
+    "viernes",
+    "sábado"
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "columna intermedia: día de la semana de 'fecha' (lunes..domingo, en español)."
+ },
+ {
+  "id": "m24",
+  "csv": "teatro_funciones.csv",
+  "peticion": "cuanto nos dejo de beneficio cada funcion despues de pagar el cache de la compañia?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay columna de caché/coste de la compañía; solo precio de entrada."
+ },
+ {
+  "id": "m25",
+  "csv": "granja_lechera.csv",
+  "peticion": "añade la edad de cada vaca en años cumplidos a dia 1 de diciembre de 2026",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    7,
+    6,
+    8,
+    5,
+    4,
+    6,
+    5,
+    3
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "años cumplidos entre fecha nacimiento y 2026-12-01."
+ },
+ {
+  "id": "m26",
+  "csv": "granja_lechera.csv",
+  "peticion": "cuantos kg de grasa salen al dia en total de todo el rebaño? (litros x % grasa / 100, la que no tenga dato cuenta 0)",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 7.6297,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "suma(litros/día * grasa(%)/100), grasa vacía = 0."
+ },
+ {
+  "id": "m27",
+  "csv": "granja_lechera.csv",
+  "peticion": "Qué porcentaje de la leche diaria total producen las Jersey?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 24.1472658365,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "suma(litros/día Jersey) / suma(litros/día) * 100."
+ },
+ {
+  "id": "m28",
+  "csv": "granja_lechera.csv",
+  "peticion": "media de litros al dia por raza",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Agrupar por raza y promediar 'litros/día'."
+ },
+ {
+  "id": "m29",
+  "csv": "granja_lechera.csv",
+  "peticion": "cuantos kg de pienso se come cada vaca al dia? quiero ver si las frisonas comen mas",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay columna de consumo de pienso/alimentación."
+ },
+ {
+  "id": "m30",
+  "csv": "albergue_reservas.csv",
+  "peticion": "añade el importe total de cada reserva: noches x huespedes x tarifa por persona. Si no hay fecha de salida dejalo en blanco",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    144.0,
+    26.5,
+    616.0,
+    144.0,
+    0.0,
+    255.0,
+    null,
+    315.0
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "(check-out - check-in en días) * huéspedes * tarifa/noche pp; null si falta check-out."
+ },
+ {
+  "id": "m31",
+  "csv": "albergue_reservas.csv",
+  "peticion": "Pon una columna 'tipo' que diga Grupo si son 3 huéspedes o más y Normal si no",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    "Normal",
+    "Normal",
+    "Grupo",
+    "Grupo",
+    "Normal",
+    "Normal",
+    "Normal",
+    "Grupo"
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "'Grupo' si huéspedes >= 3, si no 'Normal'."
+ },
+ {
+  "id": "m32",
+  "csv": "albergue_reservas.csv",
+  "peticion": "cual es la estancia media en noches? la reserva sin check-out no la cuentes",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 3.4285714286,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "media de (check-out - check-in) en días sobre las 7 reservas con check-out = 24/7."
+ },
+ {
+  "id": "m33",
+  "csv": "albergue_reservas.csv",
+  "peticion": "Booking se queda un 15% y Hostelworld un 12%, lo directo no paga comision. hazme un resumen de cuanto pagamos de comisiones por canal",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    21.6,
+    0.0,
+    92.4,
+    17.28,
+    0.0,
+    38.25,
+    null,
+    0.0
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "columna intermedia: importe reserva (noches*huéspedes*tarifa) * % comisión del canal; null si falta check-out."
+ },
+ {
+  "id": "m34",
+  "csv": "albergue_reservas.csv",
+  "peticion": "que porcentaje de huespedes son menores de edad?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay edad ni desglose adultos/niños; solo nº de huéspedes."
+ },
+ {
+  "id": "m35",
+  "csv": "albergue_reservas.csv",
+  "peticion": "cuantas reservas tenemos de cada nacionalidad",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Agrupar por nacionalidad y contar."
+ },
+ {
+  "id": "m36",
+  "csv": "recogida_residuos.csv",
+  "peticion": "añade el % de reciclaje: organico + envases + papel sobre el total recogido (incluido el resto), de 0 a 100 con 1 decimal. Si falta algun dato deja en blanco",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    56.6,
+    50.8,
+    56.3,
+    21.8,
+    57.0,
+    null,
+    56.4,
+    21.9
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "(orgánico+envases+papel)/(orgánico+envases+papel+resto)*100, 1 decimal; null si alguna fracción vacía."
+ },
+ {
+  "id": "m37",
+  "csv": "recogida_residuos.csv",
+  "peticion": "quiero comparar los barrios por kg de resto por habitante, hazme un grafico",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    1.8443548387,
+    1.754491018,
+    1.7365853659,
+    2.5204081633,
+    1.8870967742,
+    1.7976047904,
+    1.7902439024,
+    2.5816326531
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "columna intermedia: resto (kg) / habitantes."
+ },
+ {
+  "id": "m38",
+  "csv": "recogida_residuos.csv",
+  "peticion": "En el Centro, cuanto crecio en % el papel de septiembre a octubre?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 4.5009784736,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "(papel Centro oct - papel Centro sep) / papel Centro sep * 100."
+ },
+ {
+  "id": "m39",
+  "csv": "recogida_residuos.csv",
+  "peticion": "total de kg de envases recogidos cada mes",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Agrupar por fecha recogida (mes) y sumar 'envases (kg)'."
+ },
+ {
+  "id": "m40",
+  "csv": "recogida_residuos.csv",
+  "peticion": "cuantos kg de vidrio se recogieron en cada barrio?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay fracción vidrio; solo orgánico, envases, papel y resto."
+ },
+ {
+  "id": "m41",
+  "csv": "laboratorio_ensayos.csv",
+  "peticion": "añade la densidad de cada muestra en g/mL con 3 decimales",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    1.248,
+    1.305,
+    1.253,
+    null,
+    0.0,
+    1.344,
+    1.236
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "masa (g) / volumen (mL), 3 decimales; null si falta volumen."
+ },
+ {
+  "id": "m42",
+  "csv": "laboratorio_ensayos.csv",
+  "peticion": "absorbancia media de las muestras sin contar el blanco (el de masa 0)",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 0.4205,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "media de absorbancia de las filas con masa != 0 (6 muestras)."
+ },
+ {
+  "id": "m43",
+  "csv": "laboratorio_ensayos.csv",
+  "peticion": "Cuántos grados más de media tenía el lab cuando midió AFS que cuando midió MLR?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 1.6,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "media temp AFS - media temp MLR = 23.3 - 21.7."
+ },
+ {
+  "id": "m44",
+  "csv": "laboratorio_ensayos.csv",
+  "peticion": "cual es el pH medio de las muestras que analizo JGP?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay columna de pH; solo absorbancia y temperatura."
+ },
+ {
+  "id": "m45",
+  "csv": "laboratorio_ensayos.csv",
+  "peticion": "cuantas muestras analizo cada operador?",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Agrupar por operador y contar."
+ },
+ {
+  "id": "m46",
+  "csv": "biblioteca_prestamos.csv",
+  "peticion": "añade los dias de retraso en la devolucion. si lo devolvio a tiempo pon 0 y si todavia no lo ha devuelto deja vacio",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    0,
+    8,
+    null,
+    0,
+    14,
+    0,
+    11,
+    0
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "max(0, fecha devolución - fecha límite) en días; null si no hay fecha devolución."
+ },
+ {
+  "id": "m47",
+  "csv": "biblioteca_prestamos.csv",
+  "peticion": "Si cobramos 0,20 € por cada día de retraso, cuánto suman las multas de los libros ya devueltos?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 6.6,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "suma(max(0, devolución - límite)) * 0.20 = 33 * 0.20."
+ },
+ {
+  "id": "m48",
+  "csv": "biblioteca_prestamos.csv",
+  "peticion": "quiero un grafico de cuantas paginas por dia se leyo cada libro (de media, desde que se presto hasta que se devolvio)",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    33.3333333333,
+    11.0344827586,
+    null,
+    13.7142857143,
+    7.3142857143,
+    46.3157894737,
+    6.0,
+    16.0
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "columna intermedia: páginas / (fecha devolución - fecha préstamo en días); null si no devuelto."
+ },
+ {
+  "id": "m49",
+  "csv": "biblioteca_prestamos.csv",
+  "peticion": "cuantos de estos prestamos son de socios con carnet infantil?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay tipo de carnet/edad del socio; solo su código."
+ },
+ {
+  "id": "m50",
+  "csv": "biblioteca_prestamos.csv",
+  "peticion": "cuantos libros se ha llevado cada socio",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Agrupar por socio y contar."
+ },
+ {
+  "id": "m51",
+  "csv": "vivero_plantas.csv",
+  "peticion": "añade cuanto se desvia la altura de cada lote respecto a la media de todos los lotes que tienen altura, con 1 decimal (positivo si es mas alto). Los que no tienen altura en blanco",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    1.7,
+    -1.6,
+    6.1,
+    null,
+    0.2,
+    -4.4,
+    null,
+    -2.0
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "altura media (cm) - media de las 6 alturas no vacías, 1 decimal; null si vacía."
+ },
+ {
+  "id": "m52",
+  "csv": "vivero_plantas.csv",
+  "peticion": "Cuánto nos ha costado de semilla cada planta viva en todo el vivero (coste total entre plantas vivas totales)? sin contar el lote que no tiene dato de vivas",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 0.1219395866,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "suma(coste semilla) / suma(plantones vivos), excluyendo L-07 (vivos vacío)."
+ },
+ {
+  "id": "m53",
+  "csv": "vivero_plantas.csv",
+  "peticion": "si vendemos todas las plantas vivas a su PVP cuanto ingresariamos en total?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 14406.2,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "suma(plantones vivos * PVP), ignorando el lote sin dato de vivos."
+ },
+ {
+  "id": "m54",
+  "csv": "vivero_plantas.csv",
+  "peticion": "hazme un ranking de lotes por beneficio potencial (vivas x PVP menos lo que costo la semilla)",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    2593.0,
+    1603.2,
+    2853.6,
+    -40.0,
+    2246.0,
+    3061.2,
+    null,
+    1705.7
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "columna intermedia: plantones vivos * PVP - coste semilla; null si falta vivos."
+ },
+ {
+  "id": "m55",
+  "csv": "vivero_plantas.csv",
+  "peticion": "cuanto nos gastamos en sustrato en cada lote?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "Solo existe coste de semilla; no hay coste de sustrato."
+ },
+ {
+  "id": "m56",
+  "csv": "lonja_pesca.csv",
+  "peticion": "añade una columna con el valor de las capturas en euros acumulado fila a fila en el orden de la tabla, con 2 decimales. Si no hay precio cuenta como 0",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    3465.0,
+    6821.2,
+    9258.7,
+    11904.7,
+    12984.38,
+    12984.38,
+    12984.38,
+    15089.78
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "suma acumulada de capturas (kg) * precio lonja (precio vacío = 0), redondeada a 2 decimales."
+ },
+ {
+  "id": "m57",
+  "csv": "lonja_pesca.csv",
+  "peticion": "Ponme una columna que junte el barco y la especie con un guion, tipo 'Nuevo Amanecer - merluza'",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    "Nuevo Amanecer - merluza",
+    "Nuevo Amanecer - merluza",
+    "Virgen del Mar - sardina",
+    "Virgen del Mar - boquerón",
+    "Hermanos Pérez - pulpo",
+    "Hermanos Pérez - pulpo",
+    "Virgen del Mar - sardina",
+    "Nuevo Amanecer - rape"
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "barco + ' - ' + especie."
+ },
+ {
+  "id": "m58",
+  "csv": "lonja_pesca.csv",
+  "peticion": "cuantos kilos pesca de media cada tripulante del Virgen del Mar por salida?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 303.3333333333,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "suma(capturas Virgen del Mar) / suma(tripulantes Virgen del Mar) = 3640/12 (equivale a la media por salida al ser 4 siempre)."
+ },
+ {
+  "id": "m59",
+  "csv": "lonja_pesca.csv",
+  "peticion": "compara los barcos por euros sacados por hora de faena (de salida a regreso). Las salidas sin precio no las cuentes",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    324.84375,
+    317.1212598425,
+    384.8684210526,
+    401.9240506329,
+    143.9573333333,
+    0.0,
+    null,
+    185.7705882353
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "columna intermedia: capturas*precio / horas (regreso - salida); null si precio vacío."
+ },
+ {
+  "id": "m60",
+  "csv": "lonja_pesca.csv",
+  "peticion": "total de kilos capturados por especie",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Agrupar por especie y sumar 'capturas (kg)'."
+ }
+]

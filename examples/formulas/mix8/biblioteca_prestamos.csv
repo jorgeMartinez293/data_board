@@ -1,0 +1,10 @@
+ID préstamo,Socio,Título,Género,Fecha préstamo,Fecha límite,Fecha devolución,Páginas,Multa por día (€)
+L-201,Marta Quiles,La sombra del viento,Novela,2026-09-01,2026-09-15,2026-09-14,576,0.20
+L-202,Raúl Benet,Sapiens,Ensayo,2026-09-02,2026-09-16,2026-09-20,496,0.20
+L-203,Irene Sala,Mortadelo y Filemón,Cómic,2026-09-03,2026-09-10,2026-09-10,48,0.10
+L-204,Marta Quiles,Patria,Novela,2026-09-05,2026-09-19,,648,0.20
+L-205,Hugo Ferrán,Cosmos,Ensayo,2026-09-08,2026-09-22,2026-10-01,365,0.20
+L-206,Nuria Vega,Astérix en Hispania,Cómic,2026-09-10,2026-09-17,2026-09-25,48,0.10
+L-207,Raúl Benet,El infinito en un junco,Ensayo,2026-09-12,2026-09-26,2026-09-26,452,0.20
+L-208,Irene Sala,Rayuela,Novela,2026-09-15,2026-09-29,2026-10-06,600,0.20
+L-209,Pau Riera,Watchmen,Cómic,2026-09-18,2026-09-25,2026-09-24,416,0.10

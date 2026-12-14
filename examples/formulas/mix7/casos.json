@@ -1,0 +1,841 @@
+[
+ {
+  "id": "m01",
+  "csv": "bodega_barricas.csv",
+  "peticion": "añade una columna con los litros que quedan en cada barrica despues de la merma, con 2 decimales. si no hay merma apuntada dejalo vacio",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    217.13,
+    215.78,
+    291.6,
+    225,
+    474,
+    216.23,
+    null,
+    215.1
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Volumen (L) * (1 - Merma (%)/100), 2 decimales; merma vacía -> null; merma 0 -> volumen completo."
+ },
+ {
+  "id": "m02",
+  "csv": "bodega_barricas.csv",
+  "peticion": "Cuántos días pasan de media entre el llenado y el trasiego? Las barricas que aún no se han trasegado no las cuentes",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 217.1428571429,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Media de (Fecha trasiego - Fecha llenado) en días sobre las 7 barricas con trasiego (excluye B03)."
+ },
+ {
+  "id": "m03",
+  "csv": "bodega_barricas.csv",
+  "peticion": "cuanto vale en total el vino de las barricas de roble frances? volumen por precio por litro, sin tener en cuenta la merma",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 6491.25,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Suma de Volumen (L) * Precio/L (€) para Roble == francés (B01, B03, B04)."
+ },
+ {
+  "id": "m04",
+  "csv": "bodega_barricas.csv",
+  "peticion": "cuantas barricas tenemos de cada variedad?",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Basta con agrupar por Variedad y contar."
+ },
+ {
+  "id": "m05",
+  "csv": "bodega_barricas.csv",
+  "peticion": "calcula el grado alcohólico medio de cada variedad",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay columna de grado alcohólico."
+ },
+ {
+  "id": "m06",
+  "csv": "astillero_reparaciones.csv",
+  "peticion": "Añade el coste total de cada reparación: horas de mano de obra por la tarifa por hora, más materiales, y a todo eso súmale el 21% de IVA. Con 2 decimales y si falta algún dato déjalo vacío",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    4716.58,
+    16674.41,
+    643.72,
+    3069.47,
+    11023.1,
+    24091.1,
+    null
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "(Horas MO * Tarifa hora (€) + Materiales (€)) * 1.21, 2 decimales; AST-107 sin tarifa -> null."
+ },
+ {
+  "id": "m07",
+  "csv": "astillero_reparaciones.csv",
+  "peticion": "cuanto hemos facturado en mano de obra a los veleros en total? (horas x tarifa)",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 2964,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Suma de Horas MO * Tarifa hora (€) para Tipo embarcación == velero: 46*38 + 32*38."
+ },
+ {
+  "id": "m08",
+  "csv": "astillero_reparaciones.csv",
+  "peticion": "ordena los barcos de mayor a menor gasto en materiales por metro de eslora",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    172,
+    480.2472527472528,
+    0,
+    130.76732673267327,
+    383.56164383561645,
+    590,
+    64.09375
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Columna intermedia: Materiales (€) / Eslora (m) (sin redondear); AST-103 vale 0."
+ },
+ {
+  "id": "m09",
+  "csv": "astillero_reparaciones.csv",
+  "peticion": "añade el coste de amarre de cada barco: dias que ha estado en el astillero por la tarifa diaria de amarre",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No existe ninguna columna con la tarifa diaria de amarre (los días sí se podrían calcular)."
+ },
+ {
+  "id": "m10",
+  "csv": "astillero_reparaciones.csv",
+  "peticion": "que reparaciones siguen sin fecha de salida?",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Filtrar filas con Salida vacía (AST-105)."
+ },
+ {
+  "id": "m11",
+  "csv": "veterinario_consultas.csv",
+  "peticion": "ponme una columna con lo que dura cada consulta en minutos",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    35,
+    25,
+    90,
+    20,
+    75,
+    30,
+    25,
+    65,
+    80
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Hora salida - Hora entrada en minutos."
+ },
+ {
+  "id": "m12",
+  "csv": "veterinario_consultas.csv",
+  "peticion": "Añade el importe final aplicando el descuento (Dto es porcentaje). Si el descuento está vacío deja la celda vacía. 2 decimales.",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    65,
+    43.65,
+    199.5,
+    35,
+    null,
+    46.75,
+    40,
+    88.88,
+    175
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Importe (€) * (1 - Dto (%)/100), 2 decimales; Nala sin Dto -> null; Dto 0 -> importe igual."
+ },
+ {
+  "id": "m13",
+  "csv": "veterinario_consultas.csv",
+  "peticion": "que porcentaje de las consultas han sido de gatos? de 0 a 100",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 33.3333333333,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "3 gatos de 9 consultas * 100 = 33.333..."
+ },
+ {
+  "id": "m14",
+  "csv": "veterinario_consultas.csv",
+  "peticion": "quiero ver cuantas consultas tenemos cada dia de la semana (lunes, martes, etc)",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    "lunes",
+    "lunes",
+    "martes",
+    "martes",
+    "miércoles",
+    "jueves",
+    "viernes",
+    "sábado",
+    "sábado"
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Columna intermedia: día de la semana de Fecha en español, minúsculas (2025-04-07 es lunes)."
+ },
+ {
+  "id": "m15",
+  "csv": "veterinario_consultas.csv",
+  "peticion": "añade la edad de cada paciente en años",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay fecha de nacimiento ni edad; solo fecha de la consulta."
+ },
+ {
+  "id": "m16",
+  "csv": "festival_conciertos.csv",
+  "peticion": "añade el % de ocupacion de cada concierto (entradas vendidas entre aforo), de 0 a 100 y con 1 decimal",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    96.4,
+    100,
+    82.8,
+    78,
+    53.3,
+    0,
+    88.2,
+    84.6
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "100 * entradas_vendidas / aforo, 1 decimal (mitad hacia arriba). Niebla = 0."
+ },
+ {
+  "id": "m17",
+  "csv": "festival_conciertos.csv",
+  "peticion": "Quiero un ranking de artistas segun lo que nos ha costado cada entrada vendida (caché entre entradas). Si no se puede calcular, déjalo en blanco",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    3.7344398340248963,
+    3.75,
+    3.6253776435045317,
+    3.2051282051282053,
+    4.375,
+    null,
+    null,
+    3.7438423645320196
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Columna intermedia: caché (€) / entradas_vendidas; Niebla (0 vendidas) y Orquesta Mondariz (sin caché) -> null."
+ },
+ {
+  "id": "m18",
+  "csv": "festival_conciertos.csv",
+  "peticion": "cuantos minutos de musica hay en total en el escenario Electro?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 180,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Suma de (fin - inicio) en minutos en Electro; DJ Kraken cruza la medianoche (23:45-01:15 = 90). 90 + 90."
+ },
+ {
+  "id": "m19",
+  "csv": "festival_conciertos.csv",
+  "peticion": "cuantas entradas se vendieron por escenario?",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Agrupar por escenario y sumar entradas_vendidas."
+ },
+ {
+  "id": "m20",
+  "csv": "festival_conciertos.csv",
+  "peticion": "calcula lo que se ha recaudado en taquilla con cada concierto",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay precio de la entrada (el caché es lo que cobra el artista, no el precio de venta)."
+ },
+ {
+  "id": "m21",
+  "csv": "ong_proyectos.csv",
+  "peticion": "añade una columna 'estado': 'completado' si lo ejecutado es igual o mayor que el presupuesto, 'en curso' si se ha ejecutado al menos la mitad, y 'retrasado' si menos de la mitad. Si no hay dato de ejecutado, vacío",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    "en curso",
+    "completado",
+    "retrasado",
+    "en curso",
+    null,
+    "en curso",
+    "en curso"
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Condicional sobre Ejecutado/Presupuesto; Microcréditos sin ejecutado -> null."
+ },
+ {
+  "id": "m22",
+  "csv": "ong_proyectos.csv",
+  "peticion": "cuanto cuesta cada beneficiario en los proyectos de agua? presupuesto total entre beneficiarios totales de esos proyectos",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 25,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "(120000 + 95000) / (3400 + 5200) = 25."
+ },
+ {
+  "id": "m23",
+  "csv": "ong_proyectos.csv",
+  "peticion": "Qué % del presupuesto global se ha ejecutado? Usa solo los proyectos que tengan dato de ejecutado (de 0 a 100)",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 82.5288461538,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "100 * suma Ejecutado / suma Presupuesto, excluyendo Microcréditos Mujeres (sin ejecutado)."
+ },
+ {
+  "id": "m24",
+  "csv": "ong_proyectos.csv",
+  "peticion": "agrupa los proyectos por el año en que empezaron y dime cuantos hay en cada año",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    2023,
+    2023,
+    2024,
+    2022,
+    2024,
+    2023,
+    2024
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Columna intermedia: año de Fecha inicio."
+ },
+ {
+  "id": "m25",
+  "csv": "ong_proyectos.csv",
+  "peticion": "saca el coste por hora de voluntariado de cada proyecto (presupuesto entre horas de voluntarios)",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "Solo hay número de voluntarios, no horas de voluntariado."
+ },
+ {
+  "id": "m26",
+  "csv": "mantenimiento_maquinas.csv",
+  "peticion": "añade el MTBF en horas: horas de operacion entre numero de averias. Si no ha tenido averias dejalo vacio. 1 decimal",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    613.3,
+    null,
+    442,
+    960,
+    435.7,
+    1300,
+    495,
+    550
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Horas operación / Nº averías, 1 decimal; CNC-02 con 0 averías -> null."
+ },
+ {
+  "id": "m27",
+  "csv": "mantenimiento_maquinas.csv",
+  "peticion": "cuantos dias hay entre la revision mas antigua y la mas reciente?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 125,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Máx - mín de Última revisión (ignorando vacía): 2025-03-10 - 2024-11-05."
+ },
+ {
+  "id": "m28",
+  "csv": "mantenimiento_maquinas.csv",
+  "peticion": "suma el coste de repuestos por planta",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Agrupar por Planta y sumar Coste repuestos (€)."
+ },
+ {
+  "id": "m29",
+  "csv": "mantenimiento_maquinas.csv",
+  "peticion": "que maquinas llevan mas tiempo sin revisar a dia 1 de abril de 2025? ordenalas de mas a menos",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    46,
+    31,
+    102,
+    63,
+    147,
+    33,
+    null,
+    22
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Columna intermedia: días desde Última revisión hasta 2025-04-01; Horno-K4 sin fecha -> null."
+ },
+ {
+  "id": "m30",
+  "csv": "mantenimiento_maquinas.csv",
+  "peticion": "Añade lo que nos ha costado la parada de cada equipo: minutos parados por el coste por minuto de parada de su línea",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay coste por minuto de parada (los minutos parados sí saldrían de averías x MTTR)."
+ },
+ {
+  "id": "m31",
+  "csv": "apicultura_colmenas.csv",
+  "peticion": "añade una columna 'tratar' que sea true si la varroa pasa del 3% y false si no. Si no hay dato de varroa, vacio",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    false,
+    true,
+    true,
+    false,
+    false,
+    true,
+    null,
+    false,
+    true
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "varroa (%) > 3 -> true; C-07 sin dato -> null."
+ },
+ {
+  "id": "m32",
+  "csv": "apicultura_colmenas.csv",
+  "peticion": "pon la edad de la reina en años en el momento de la cata (año de la cata menos año de la reina)",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    2,
+    1,
+    4,
+    1,
+    3,
+    2,
+    1,
+    3,
+    2
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Año de fecha_cata - año_reina."
+ },
+ {
+  "id": "m33",
+  "csv": "apicultura_colmenas.csv",
+  "peticion": "cuantos kg de miel por cuadro saca el apiario Brezal? total de miel entre total de cuadros",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 1.9269230769,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "(22.7 + 7.5 + 19.9) / (10 + 6 + 10)."
+ },
+ {
+  "id": "m34",
+  "csv": "apicultura_colmenas.csv",
+  "peticion": "pinta un grafico de la produccion de miel acumulada colmena a colmena, en el orden en que estan en la tabla",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    18.4,
+    30.5,
+    30.5,
+    53.2,
+    60.7,
+    80.6,
+    95.8,
+    121.1,
+    141.7
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Columna intermedia: suma acumulada de miel_kg en el orden de la tabla."
+ },
+ {
+  "id": "m35",
+  "csv": "apicultura_colmenas.csv",
+  "peticion": "añade una columna con los kg de polen recogidos por cuadro",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay datos de polen (sí de miel y cera)."
+ },
+ {
+  "id": "m36",
+  "csv": "naviera_rutas.csv",
+  "peticion": "añade la duracion de cada trayecto en horas, con 2 decimales",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    20.5,
+    58.5,
+    35,
+    17.5,
+    18.33,
+    2.5,
+    33.67
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "(Llegada + Hora llegada) - (Salida + Hora salida) en horas, 2 decimales."
+ },
+ {
+  "id": "m37",
+  "csv": "naviera_rutas.csv",
+  "peticion": "Cuántos litros por km gasta la flota en conjunto? Solo los viajes que tengan el consumo apuntado",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 75.8291685597,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Suma Consumo (L) / suma Distancia (km), excluyendo Cierzo Rotterdam-Hamburgo (sin consumo)."
+ },
+ {
+  "id": "m38",
+  "csv": "naviera_rutas.csv",
+  "peticion": "a que velocidad media fue el viaje de Bilbao a Rotterdam, en km/h?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 25.2991452991,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "1480 km / 58.5 h."
+ },
+ {
+  "id": "m39",
+  "csv": "naviera_rutas.csv",
+  "peticion": "cuantos TEU ha movido cada buque en total?",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Agrupar por Buque y sumar TEU."
+ },
+ {
+  "id": "m40",
+  "csv": "naviera_rutas.csv",
+  "peticion": "sacame un ranking de los viajes del mas eficiente al menos segun los litros gastados por cada TEU transportado",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    48.470588235294116,
+    73.14814814814815,
+    63.90909090909091,
+    null,
+    null,
+    17,
+    61.02040816326531
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Columna intermedia: Consumo (L) / TEU; Atlántida Lisboa-Cádiz (0 TEU) y Cierzo sin consumo -> null."
+ },
+ {
+  "id": "m41",
+  "csv": "coworking_reservas.csv",
+  "peticion": "añade el importe de cada reserva (horas x tarifa). A los del plan Pro aplicales un 20% de descuento",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    45,
+    3.6,
+    54,
+    87.5,
+    30,
+    4.8,
+    13.5,
+    50,
+    45
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "(hora_fin - hora_inicio en horas) * tarifa (€/h) * 0.8 si plan == Pro."
+ },
+ {
+  "id": "m42",
+  "csv": "coworking_reservas.csv",
+  "peticion": "cuantas horas de sala ha reservado Ana Ruiz en total?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 4.75,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "2.5 + 2.25 = 4.75 h."
+ },
+ {
+  "id": "m43",
+  "csv": "coworking_reservas.csv",
+  "peticion": "haz un grafico de cuantas reservas hay de mañana y cuantas de tarde (de mañana = empiezan antes de las 14:00)",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    "mañana",
+    "mañana",
+    "tarde",
+    "mañana",
+    "tarde",
+    "mañana",
+    "mañana",
+    "mañana",
+    "mañana"
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Columna intermedia: 'mañana' si hora_inicio < 14:00, si no 'tarde'."
+ },
+ {
+  "id": "m44",
+  "csv": "coworking_reservas.csv",
+  "peticion": "calcula el % de ocupacion de cada sala respecto a su capacidad maxima",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay capacidad de las salas (solo nº de invitados)."
+ },
+ {
+  "id": "m45",
+  "csv": "coworking_reservas.csv",
+  "peticion": "lista las reservas de la Sala Ola ordenadas por fecha",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Filtrar sala == Sala Ola y ordenar por fecha."
+ },
+ {
+  "id": "m46",
+  "csv": "escuela_musica.csv",
+  "peticion": "Añade la cuota mensual de cada alumno (clases al mes por precio de la clase). Los menores de 12 años a fecha 1 de septiembre de 2025 tienen un 10% de descuento",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    180,
+    120,
+    129.6,
+    112,
+    240,
+    140,
+    144,
+    108
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Clases/mes * Precio clase (€), *0.9 si edad < 12 a 2025-09-01 (Carla 10 y Leo 9; Sofía ya tiene 12)."
+ },
+ {
+  "id": "m47",
+  "csv": "escuela_musica.csv",
+  "peticion": "pon el % de asistencia de cada alumno (asistencias / clases al mes), de 0 a 100 y sin decimales",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    88,
+    100,
+    63,
+    0,
+    100,
+    75,
+    75,
+    100
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "100 * Asistencias / Clases/mes redondeado a entero mitad hacia arriba (87.5 -> 88, 62.5 -> 63)."
+ },
+ {
+  "id": "m48",
+  "csv": "escuela_musica.csv",
+  "peticion": "cual es la nota media de los alumnos de piano?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 8,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "(9.2 + 7.8 + 7.0) / 3 = 8."
+ },
+ {
+  "id": "m49",
+  "csv": "escuela_musica.csv",
+  "peticion": "Diferencia entre la nota media de piano y la de guitarra (piano menos guitarra). Quien no tenga nota no cuenta",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 2.6,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "8.0 - 5.4 (Carla sin nota no cuenta) = 2.6."
+ },
+ {
+  "id": "m50",
+  "csv": "escuela_musica.csv",
+  "peticion": "calcula cuanto cobra al mes cada profesor",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "No hay columna de profesor ni de lo que cobra."
+ },
+ {
+  "id": "m51",
+  "csv": "refugio_pernoctaciones.csv",
+  "peticion": "Importe total de cada reserva: noches x personas x precio por noche. Si tienen media pension, suma 28 € por persona y noche. Si falta algo, vacío",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    380,
+    39,
+    855,
+    135,
+    null,
+    170,
+    47.5,
+    190
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "noches * Personas * (Precio + 28 si Media pensión == sí); R-2305 sin personas -> null."
+ },
+ {
+  "id": "m52",
+  "csv": "refugio_pernoctaciones.csv",
+  "peticion": "cuantas pernoctaciones (personas x noches) hubo en julio? ojo que la ultima reserva se pasa a agosto, cuenta solo las noches de julio. La reserva sin numero de personas no la cuentes",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 44,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Suma Personas * noches dentro de julio; R-2308 solo 1 noche (31 jul); R-2305 excluida."
+ },
+ {
+  "id": "m53",
+  "csv": "refugio_pernoctaciones.csv",
+  "peticion": "agrupa las reservas por numero de noches y dime cuantas hay de cada",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    2,
+    1,
+    3,
+    1,
+    2,
+    2,
+    1,
+    2
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Columna intermedia: Salida - Llegada en días."
+ },
+ {
+  "id": "m54",
+  "csv": "refugio_pernoctaciones.csv",
+  "peticion": "cuantas personas han ido a cada refugio?",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Agrupar por Refugio y sumar Personas."
+ },
+ {
+  "id": "m55",
+  "csv": "refugio_pernoctaciones.csv",
+  "peticion": "calcula el desnivel que sube cada grupo desde el parking hasta el refugio",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "Solo hay altitud del refugio, no la del parking/punto de partida."
+ },
+ {
+  "id": "m56",
+  "csv": "queseria_lotes.csv",
+  "peticion": "añade el rendimiento quesero: kg de queso por cada 100 litros de leche, con 2 decimales",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    18.07,
+    14.5,
+    11,
+    null,
+    12.8,
+    14.64,
+    11.2
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "100 * queso (kg) / leche (L), 2 decimales; L-504 sin queso -> null."
+ },
+ {
+  "id": "m57",
+  "csv": "queseria_lotes.csv",
+  "peticion": "necesito la fecha en que termina la curacion de cada lote (fecha de elaboracion + dias de curacion), en formato AAAA-MM-DD",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    "2025-07-07",
+    "2025-03-16",
+    "2025-02-21",
+    "2025-10-01",
+    "2025-05-13",
+    "2025-02-20",
+    "2025-06-29"
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "fecha_elaboracion + dias_curacion días, texto ISO; L-506 con 0 días = misma fecha."
+ },
+ {
+  "id": "m58",
+  "csv": "queseria_lotes.csv",
+  "peticion": "que lotes tienen mas de 90 dias de curacion?",
+  "tipo": "innecesaria",
+  "esperado": null,
+  "nota": "Filtrar dias_curacion > 90."
+ },
+ {
+  "id": "m59",
+  "csv": "queseria_lotes.csv",
+  "peticion": "Quiero comparar qué lotes valen más una vez curados: el valor es los kg de queso menos la merma de curación, por el precio por kg",
+  "tipo": "indirecta",
+  "esperado": {
+   "valores": [
+    3195.19,
+    1613.61,
+    1755.6,
+    null,
+    2018.02,
+    1382.4,
+    1917.54
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Columna intermedia: queso (kg) * (1 - Merma curado (%)/100) * precio_kg (€); L-504 sin queso -> null."
+ },
+ {
+  "id": "m60",
+  "csv": "queseria_lotes.csv",
+  "peticion": "que diferencia hay en €/kg entre el precio medio de los quesos de oveja y el de los de vaca?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 12.95,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "(24.50 + 26.00)/2 - (11.20 + 13.40)/2 = 12.95."
+ }
+]

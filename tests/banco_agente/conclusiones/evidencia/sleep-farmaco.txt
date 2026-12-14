@@ -1,0 +1,9 @@
+## RESULTADO t pareada (extra, group, ID)
+n = 10
+t(9) = 4,06
+p = 0,003
+H0: μ(2 − 1) = 0 · H1: μ(2 − 1) ≠ 0
+1,58
+[0,7; 2,46]
+d_z = 1,3 [0,45; 2,1] (grande)
+conclusión: «2» difiere de «1» en los mismos sujetos (p = 0,003; diferencia media 1,58 [0,7; 2,46]; d_z = 1,3 [0,45; 2,1] (grande)).

@@ -1,0 +1,9 @@
+Servicio,Cliente,Fecha,Plaga,Superficie tratada (m²),Producto (L),Duración (min),Precio (€),IVA (%),Garantía (días)
+CP-01,Restaurante El Faro,2026-04-03,Cucarachas,120,1.8,95,180,21,90
+CP-02,Colegio Rosales,2026-04-07,Roedores,850,0,140,420,21,180
+CP-03,Hotel Miramar,2026-04-10,Chinches,60,0.9,75,260,21,60
+CP-04,Comunidad Pino 4,2026-04-15,Termitas,200,6.5,210,950,21,365
+CP-05,Restaurante El Faro,2026-05-05,Cucarachas,120,1.5,80,150,21,90
+CP-06,Nave Logística Sur,2026-05-12,Roedores,2400,0,260,780,21,180
+CP-07,Panadería Trigal,2026-05-20,Polillas,90,,60,140,10,60
+CP-08,Hotel Miramar,2026-06-02,Chinches,45,0.7,70,230,21,60

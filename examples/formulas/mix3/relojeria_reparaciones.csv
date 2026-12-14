@@ -1,0 +1,8 @@
+ticket,marca,tipo_reparación,fecha_entrada,fecha_salida,coste_piezas,horas_mano_obra,iva_%
+R01,Seiko,pila,2026-03-02,2026-03-02,8.50,0.25,21
+R02,Omega,revisión completa,2026-03-04,2026-04-10,145.00,4.5,21
+R03,Casio,correa,2026-03-09,2026-03-11,22.00,0.5,21
+R04,Tissot,cristal,2026-03-15,2026-03-29,38.00,1.0,21
+R05,Longines,revisión completa,2026-03-20,,160.00,5.0,21
+R06,Seiko,cristal,2026-04-01,2026-04-08,30.00,1.0,21
+R07,Orient,pila,2026-04-03,2026-04-03,7.00,0.25,21

@@ -1,0 +1,8 @@
+colmena_id,apiario,fecha_revision,kg_miel,kg_cera,cuadros_ocupados,cuadros_totales,varroa_por_100
+C01,Robledal,2026-05-12,18.5,1.2,8,10,1.5
+C02,Robledal,2026-05-12,22.0,1.6,9,10,0.8
+C03,Brezal,2026-05-14,12.3,0.9,6,10,2.4
+C04,Brezal,2026-05-14,0,0.3,3,10,
+C05,Brezal,2026-05-15,15.8,1.1,7,12,1.9
+C06,Robledal,2026-05-16,25.4,1.8,11,12,0.6
+C07,Castañar,2026-05-18,9.7,0.7,5,8,3.1

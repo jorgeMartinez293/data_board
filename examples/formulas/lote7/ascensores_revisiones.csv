@@ -1,0 +1,7 @@
+edificio,direccion,paradas,viajes_mes,averias_año,ult_revision,periodicidad_dias,carga_max_kg,personas_max
+Torre Alba,C/ Mayor 12,14,9200,3,2026-09-15,90,1000,13
+Residencial Olivo,Av. del Río 4,6,2100,0,2026-10-02,180,450,6
+Oficinas Puerto,Pl. del Puerto 1,9,5400,5,2026-07-28,90,800,10
+Hotel Brisa,Paseo Marítimo 33,8,7600,2,2026-08-30,120,675,8
+Colegio Arce,C/ Arce 7,4,1300,1,2026-06-10,180,450,6
+Parking Norte,C/ Norte s/n,5,0,0,2026-11-20,180,1600,21

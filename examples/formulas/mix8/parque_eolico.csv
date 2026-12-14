@@ -1,0 +1,9 @@
+Aerogenerador,Fabricante,Fecha revisión,Potencia nominal (kW),Energía generada (MWh),Horas parada,Viento medio (m/s),Altura buje (m)
+AG-01,Vestas,2026-01-12,2000,412.5,36,7.2,80
+AG-02,Vestas,2026-02-03,2000,388.1,0,6.9,80
+AG-03,Gamesa,2025-11-28,850,150.3,12,7.0,55
+AG-04,Gamesa,2026-01-30,850,0,720,,55
+AG-05,Siemens,2025-12-15,3000,655.8,48,7.8,95
+AG-06,Siemens,2026-02-20,3000,701.2,5,8.1,95
+AG-07,Nordex,2025-10-05,2500,498.0,,7.5,90
+AG-08,Nordex,2026-03-01,2500,530.6,20,7.6,90

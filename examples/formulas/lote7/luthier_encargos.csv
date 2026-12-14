@@ -1,0 +1,7 @@
+encargo,instrumento,cliente,Coste madera (€),coste_herrajes,horas taller,tarifa €/h,precio_final,fecha_encargo,fecha_entrega
+L-101,guitarra clásica,Marta Ibáñez,320,85.5,140,22,4900,2026-01-12,2026-03-20
+L-102,ukelele,Jorge Peña,95,30,48,22,1450,2026-02-03,2026-03-01
+L-103,violín,Ana Soler,410,120.75,210,25,7200,2026-02-15,2026-06-30
+L-104,laúd,Pablo Ruiz,280,,160,22,5100,2026-03-02,2026-05-18
+L-105,guitarra flamenca,Lucía Mora,350,90,150,24,5600,2026-04-10,
+L-106,bandurria,Tomás Gil,150,45.25,90,22,2600,2026-04-22,2026-06-05

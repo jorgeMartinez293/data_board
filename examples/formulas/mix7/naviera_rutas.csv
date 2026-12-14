@@ -1,0 +1,8 @@
+Buque,Origen,Destino,Distancia (km),Consumo (L),TEU,Salida,Hora salida,Llegada,Hora llegada
+Atlántida,Vigo,Lisboa,560,41200,850,2025-05-02,06:00,2025-05-03,02:30
+Cierzo,Bilbao,Rotterdam,1480,118500,1620,2025-05-03,22:15,2025-05-06,08:45
+Maris Stella,Valencia,Génova,980,70300,1100,2025-05-05,14:00,2025-05-07,01:00
+Atlántida,Lisboa,Cádiz,520,38900,0,2025-05-06,09:30,2025-05-07,03:00
+Cierzo,Rotterdam,Hamburgo,500,,1400,2025-05-08,05:00,2025-05-08,23:20
+Poniente,Algeciras,Tánger,62,5100,300,2025-05-09,07:45,2025-05-09,10:15
+Maris Stella,Génova,Barcelona,800,59800,980,2025-05-10,18:30,2025-05-12,04:10

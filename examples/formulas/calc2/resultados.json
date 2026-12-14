@@ -1,0 +1,1200 @@
+{
+ "aciertos": 64,
+ "total": 66,
+ "casos": [
+  {
+   "id": "k01",
+   "tipo": "calculo",
+   "peticion": "cuantos kilos de miel hemos sacado en total entre todas las colmenas?",
+   "accion": "calcular",
+   "mensaje": "Se suma la columna kg_miel de todas las colmenas para obtener el total de kilos de miel extraídos.",
+   "intentos": 1,
+   "segundos": 10.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el total de kg_miel sumando todas las filas del CSV. Es un único número global.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Total kg miel\",\"formula\":\"suma(kg_miel)\"}],\"explicacion\":\"Se suma la columna kg_miel de todas las colmenas para obtener el total de kilos de miel extraídos.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma(kg_miel)",
+     "value": 103.7,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k02",
+   "tipo": "calculo",
+   "peticion": "Quiero saber el % medio de ocupación de cuadros por colmena (ocupados entre totales de cada una y luego la media)",
+   "accion": "calcular",
+   "mensaje": "Se calcula el porcentaje de ocupación fila a fila (cuadros_ocupados / cuadros_totales * 100) y se obtiene la media de todos los valores.",
+   "intentos": 1,
+   "segundos": 11.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el porcentaje medio de ocupación de cuadros por colmena. Se calcula como (cuadros_ocupados / cuadros_totales * 100) y luego se saca la media de ese valor para todo el CSV.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"% medio de ocupación de cuadros\",\"formula\":\"media(cuadros_ocupados / cuadros_totales * 100)\"}],\"explicacion\":\"Se calcula el porcentaje de ocupación fila a fila (cuadros_ocupados / cuadros_totales * 100) y se obtiene la media de todos los valores.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media(cuadros_ocupados / cuadros_totales * 100)",
+     "value": 67.5,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k03",
+   "tipo": "calculo",
+   "peticion": "media de miel por colmena en el apiario del Brezal",
+   "accion": "calcular",
+   "mensaje": "Se calcula la media de kg_miel solo para las filas donde apiario es 'Brezal'.",
+   "intentos": 1,
+   "segundos": 10.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un valor único: la media de kg_miel filtrando por apiario = 'Brezal'. Es un cálculo puntual con una sola fórmula.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Media miel Brezal\",\"formula\":\"media_si(kg_miel, apiario = \\\"Brezal\\\")\"}],\"explicacion\":\"Se calcula la media de kg_miel solo para las filas donde apiario es 'Brezal'.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media_si(kg_miel, apiario = \"Brezal\")",
+     "value": 9.366666666666667,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k04",
+   "tipo": "calculo",
+   "peticion": "cual es el nivel medio de varroa? las que no tienen dato no las cuentes",
+   "accion": "no_hace_falta",
+   "mensaje": "La columna varroa_por_100 ya existe en el CSV. Puedes hacer una media de varroa_por_100 agrupada por colmena_id directamente; los valores vacíos se excluyen automáticamente del cálculo de la media.",
+   "intentos": 1,
+   "segundos": 10.8,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el nivel medio de varroa por cada colmena, excluyendo las que no tienen dato. Se calcula la media de varroa_por_100 agrupando por colmena_id.\",\"accion\":\"no_hace_falta\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"La columna varroa_por_100 ya existe en el CSV. Puedes hacer una media de varroa_por_100 agrupada por colmena_id directamente; los valores vacíos se excluyen automáticamente del cálculo de la media.\"}"
+   ],
+   "ok": false,
+   "fallo": "acción no_hace_falta (se esperaba calcular)"
+  },
+  {
+   "id": "k05",
+   "tipo": "calculo",
+   "peticion": "cuántas colmenas tienen 8 cuadros ocupados o más y además han dado más de 20 kg de miel?",
+   "accion": "calcular",
+   "mensaje": "Cuento las filas donde cuadros_ocupados sea mayor o igual a 8 y, además, kg_miel sea mayor que 20.",
+   "intentos": 1,
+   "segundos": 11.8,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un recuento puntual de colmenas que cumplen dos condiciones simultáneas: cuadros_ocupados >= 8 y kg_miel > 20. Se usan las columnas cuadros_ocupados y kg_miel.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Colmenas con ≥8 cuadros ocupados y >20 kg miel\",\"formula\":\"contar_si(cuadros_ocupados >= 8 y kg_miel > 20)\"}],\"explicacion\":\"Cuento las filas donde cuadros_ocupados sea mayor o igual a 8 y, además, kg_miel sea mayor que 20.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "contar_si(cuadros_ocupados >= 8 y kg_miel > 20)",
+     "value": 2,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "d01",
+   "tipo": "directa",
+   "peticion": "añádeme una columna con los kg de miel por cuadro ocupado de cada colmena",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'kg_miel_por_cuadro' dividiendo kg_miel entre cuadros_ocupados para cada colmena.",
+   "intentos": 1,
+   "segundos": 10.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un valor por fila: kg de miel por cuadro ocupado, que se calcula dividiendo kg_miel entre cuadros_ocupados. Esta columna no existe en el CSV.\",\"accion\":\"crear\",\"columna\":\"kg_miel_por_cuadro\",\"formula\":\"kg_miel / cuadros_ocupados\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'kg_miel_por_cuadro' dividiendo kg_miel entre cuadros_ocupados para cada colmena.\"}"
+   ],
+   "formula": "kg_miel / cuadros_ocupados",
+   "columna": "kg_miel_por_cuadro",
+   "ok": true
+  },
+  {
+   "id": "i01",
+   "tipo": "imposible",
+   "peticion": "cuanto dinero hemos ganado con la miel de este año?",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible responder porque el CSV no incluye ninguna columna de precio de la miel ni de ingresos. Solo se dispone de kg_miel (cantidad en kilos), pero sin un precio por kilo o una columna de facturación no se puede calcular el dinero ganado.",
+   "intentos": 1,
+   "segundos": 10.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pregunta por el dinero ganado con la miel. El CSV contiene kg_miel (kilos de miel) pero no hay ninguna columna de precio de venta ni ingresos, por lo que no es posible calcular una cantidad monetaria.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No es posible responder porque el CSV no incluye ninguna columna de precio de la miel ni de ingresos. Solo se dispone de kg_miel (cantidad en kilos), pero sin un precio por kilo o una columna de facturación no se puede calcular el dinero ganado.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "k06",
+   "tipo": "calculo",
+   "peticion": "cuanto facturamos en bruto, o sea horas por precio/hora sumado todo, sin aplicar descuentos",
+   "accion": "calcular",
+   "mensaje": "Se multiplica el precio por hora por las horas de alquiler en cada fila y se suman todos los resultados para obtener la facturación bruta total.",
+   "intentos": 2,
+   "segundos": 15.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el total de facturación bruta, que es la suma de Horas alquiler × Precio/hora (€) para todas las filas, sin aplicar descuento.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Facturación bruta\",\"formula\":\"suma(Horas alquiler * [Precio/hora (€)])\"}],\"explicacion\":\"Se multiplica el precio por hora por las horas de alquiler en cada fila y se suman todos los resultados para obtener la facturación bruta total.\"}",
+    "{\"razonamiento\":\"El usuario pide la facturación bruta total (suma de horas × precio/hora). El error era que el nombre de columna 'Horas alquiler' tiene un espacio y debe ir entre corchetes.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Facturación bruta\",\"formula\":\"suma([Horas alquiler] * [Precio/hora (€)])\"}],\"explicacion\":\"Se multiplica el precio por hora por las horas de alquiler en cada fila y se suman todos los resultados para obtener la facturación bruta total.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma([Horas alquiler] * [Precio/hora (€)])",
+     "value": 292.5,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k07",
+   "tipo": "calculo",
+   "peticion": "cuantos alquileres de kayak doble duraron más de 2 horas?",
+   "accion": "calcular",
+   "mensaje": "Cuento las filas donde el tipo de kayak es \"doble\" y las horas de alquiler superan 2.",
+   "intentos": 1,
+   "segundos": 11.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide contar cuántas filas corresponden a kayak doble con más de 2 horas de alquiler. Se usan las columnas [Tipo kayak] y [Horas alquiler]. Es un único número (conteo).\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Alquileres doble >2h\",\"formula\":\"contar_si([Tipo kayak] = \\\"doble\\\" y [Horas alquiler] > 2)\"}],\"explicacion\":\"Cuento las filas donde el tipo de kayak es \\\"doble\\\" y las horas de alquiler superan 2.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "contar_si([Tipo kayak] = \"doble\" y [Horas alquiler] > 2)",
+     "value": 2,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k08",
+   "tipo": "calculo",
+   "peticion": "diferencia entre la media de horas de los dobles y la de los individuales (dobles menos individuales)",
+   "accion": "calcular",
+   "mensaje": "Se calcula la media de Horas alquiler solo para los dobles y se le resta la media de Horas alquiler solo para los individuales, dando un único valor numérico.",
+   "intentos": 1,
+   "segundos": 11.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la diferencia entre dos medias de [Horas alquiler] agrupadas por [Tipo kayak]: media de dobles menos media de individuales. Es un cálculo puntual con un solo resultado.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Diferencia de media horas (dobles - individuales)\",\"formula\":\"media_si([Horas alquiler], [Tipo kayak] = \\\"doble\\\") - media_si([Horas alquiler], [Tipo kayak] = \\\"individual\\\")\"}],\"explicacion\":\"Se calcula la media de Horas alquiler solo para los dobles y se le resta la media de Horas alquiler solo para los individuales, dando un único valor numérico.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media_si([Horas alquiler], [Tipo kayak] = \"doble\") - media_si([Horas alquiler], [Tipo kayak] = \"individual\")",
+     "value": 0.8333333333333335,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "d02",
+   "tipo": "directa",
+   "peticion": "Mete una columna nueva 'importe bruto' = horas de alquiler x precio por hora, fila a fila",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'importe bruto' multiplicando [Horas alquiler] por [Precio/hora (€)] fila a fila. No se aplica el descuento porque el usuario solo pide el importe bruto.",
+   "intentos": 1,
+   "segundos": 10.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna nueva por fila que multiplique las horas de alquiler por el precio por hora. No existe ninguna columna con ese importe bruto en el CSV.\",\"accion\":\"crear\",\"columna\":\"importe bruto\",\"formula\":\"[Horas alquiler] * [Precio/hora (€)]\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'importe bruto' multiplicando [Horas alquiler] por [Precio/hora (€)] fila a fila. No se aplica el descuento porque el usuario solo pide el importe bruto.\"}"
+   ],
+   "formula": "[Horas alquiler] * [Precio/hora (€)]",
+   "columna": "importe bruto",
+   "ok": true
+  },
+  {
+   "id": "d03",
+   "tipo": "directa",
+   "peticion": "agrega columna con el precio por hora por persona (precio/hora entre personas)",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'precio_hora_persona' dividiendo [Precio/hora (€)] entre Personas en cada fila.",
+   "intentos": 1,
+   "segundos": 9.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna nueva que divida Precio/hora (€) entre Personas para obtener el precio por hora por persona.\",\"accion\":\"crear\",\"columna\":\"precio_hora_persona\",\"formula\":\"[Precio/hora (€)] / Personas\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'precio_hora_persona' dividiendo [Precio/hora (€)] entre Personas en cada fila.\"}"
+   ],
+   "formula": "[Precio/hora (€)] / Personas",
+   "columna": "precio_hora_persona",
+   "ok": true
+  },
+  {
+   "id": "i02",
+   "tipo": "imposible",
+   "peticion": "dime el beneficio neto de julio una vez descontado lo que nos cuesta el mantenimiento de los kayaks",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible calcular el beneficio neto porque el CSV no incluye ninguna columna con los costes de mantenimiento de los kayaks. Para realizar este cálculo necesitarías añadir una columna con esos costes (por ejemplo, un coste fijo por alquiler o un coste diario de mantenimiento).",
+   "intentos": 1,
+   "segundos": 10.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el beneficio neto, que requiere conocer los ingresos y los costes de mantenimiento. El CSV tiene columnas para calcular ingresos (Horas alquiler × Precio/hora con descuento), pero no existe ninguna columna con costes de mantenimiento.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No es posible calcular el beneficio neto porque el CSV no incluye ninguna columna con los costes de mantenimiento de los kayaks. Para realizar este cálculo necesitarías añadir una columna con esos costes (por ejemplo, un coste fijo por alquiler o un coste diario de mantenimiento).\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "k09",
+   "tipo": "calculo",
+   "peticion": "ocupación global de la temporada en %: entradas vendidas totales sobre aforo total",
+   "accion": "calcular",
+   "mensaje": "Se calcula el porcentaje dividiendo el total de entradas vendidas entre el total de aforo y multiplicando por 100.",
+   "intentos": 1,
+   "segundos": 11.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un único porcentaje global: suma de entradas vendidas dividida entre suma de aforo, multiplicado por 100. Es un cálculo puntual con dos columnas existentes.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Ocupación global (%)\",\"formula\":\"suma([entradas vendidas]) / suma(aforo) * 100\"}],\"explicacion\":\"Se calcula el porcentaje dividiendo el total de entradas vendidas entre el total de aforo y multiplicando por 100.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma([entradas vendidas]) / suma(aforo) * 100",
+     "value": 81.52941176470588,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k10",
+   "tipo": "calculo",
+   "peticion": "cuánto hemos recaudado en total? (entradas vendidas por precio medio de cada función)",
+   "accion": "calcular",
+   "mensaje": "Se multiplica el número de entradas vendidas por el precio medio de cada función y se suman todos los resultados para obtener la recaudación total.",
+   "intentos": 2,
+   "segundos": 15.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la recaudación total, que es la suma de (entradas vendidas × precio_medio_eur) para todas las filas. Es un único número agregado.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Recaudación total\",\"formula\":\"suma(entradas vendidas * precio_medio_eur)\"}],\"explicacion\":\"Se multiplica el número de entradas vendidas por el precio medio de cada función y se suman todos los resultados para obtener la recaudación total.\"}",
+    "{\"razonamiento\":\"El usuario pide la recaudación total. La columna 'entradas vendidas' tiene un espacio en el nombre, por lo que debe ir entre corchetes: [entradas vendidas].\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Recaudación total\",\"formula\":\"suma([entradas vendidas] * precio_medio_eur)\"}],\"explicacion\":\"Se multiplica el número de entradas vendidas por el precio medio de cada función y se suman todos los resultados para obtener la recaudación total.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma([entradas vendidas] * precio_medio_eur)",
+     "value": 23099.5,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k11",
+   "tipo": "calculo",
+   "peticion": "que porcentaje de funciones colgaron el cartel de completo (vendidas = aforo)?",
+   "accion": "calcular",
+   "mensaje": "Cuento las filas donde [entradas vendidas] es igual a aforo y lo divido entre el total de funciones multiplicado por 100 para obtener el porcentaje.",
+   "intentos": 2,
+   "segundos": 16.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un porcentaje puntual de funciones donde entradas vendidas = aforo. Se calcula con las columnas 'entradas vendidas' y 'aforo'.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"% completo\",\"formula\":\"contar_si(entradas vendidas = aforo) / contar() * 100\"}],\"explicacion\":\"Cuento las filas donde entradas vendidas es igual a aforo y lo divido entre el total de funciones multiplicado por 100 para obtener el porcentaje.\"}",
+    "{\"razonamiento\":\"El usuario pide un porcentaje puntual de funciones donde entradas vendidas = aforo. La columna 'entradas vendidas' tiene espacios y necesita corchetes.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"% completo\",\"formula\":\"contar_si([entradas vendidas] = aforo) / contar() * 100\"}],\"explicacion\":\"Cuento las filas donde [entradas vendidas] es igual a aforo y lo divido entre el total de funciones multiplicado por 100 para obtener el porcentaje.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "contar_si([entradas vendidas] = aforo) / contar() * 100",
+     "value": 28.57142857142857,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "d04",
+   "tipo": "directa",
+   "peticion": "pon una columna con el % de ocupación de cada función redondeado a 1 decimal",
+   "accion": "crear",
+   "mensaje": "Se corrige el nombre de la columna 'entradas vendidas' envolviéndolo entre corchetes por contener un espacio.",
+   "intentos": 2,
+   "segundos": 15.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el porcentaje de ocupación por función, que se calcula como entradas vendidas / aforo * 100. Es un valor por fila que no existe en ninguna columna.\",\"accion\":\"crear\",\"columna\":\"%_ocupacion\",\"formula\":\"redondear(entradas vendidas / aforo * 100, 1)\",\"calculos\":[],\"explicacion\":\"Se crea la columna '%_ocupacion' dividiendo las entradas vendidas entre el aforo y multiplicando por 100, redondeado a 1 decimal.\"}",
+    "{\"razonamiento\":\"El nombre de la columna 'entradas vendidas' tiene un espacio, por lo que debe ir entre corchetes para que el parser lo reconozca correctamente.\",\"accion\":\"crear\",\"columna\":\"%_ocupacion\",\"formula\":\"redondear([entradas vendidas] / aforo * 100, 1)\",\"calculos\":[],\"explicacion\":\"Se corrige el nombre de la columna 'entradas vendidas' envolviéndolo entre corchetes por contener un espacio.\"}"
+   ],
+   "formula": "redondear([entradas vendidas] / aforo * 100, 1)",
+   "columna": "%_ocupacion",
+   "ok": true
+  },
+  {
+   "id": "d05",
+   "tipo": "directa",
+   "peticion": "añade una columna con las butacas que quedaron sin vender en cada funcion",
+   "accion": "crear",
+   "mensaje": "Se corrige la fórmula envolviendo el nombre de la columna con espacios entre corchetes: [entradas vendidas].",
+   "intentos": 2,
+   "segundos": 14.8,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna por fila con las butacas no vendidas, que se calcula restando 'entradas vendidas' e 'invitaciones' del 'aforo'.\",\"accion\":\"crear\",\"columna\":\"butacas_sin_vender\",\"formula\":\"aforo - entradas vendidas - invitaciones\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'butacas_sin_vender' calculando aforo menos entradas vendidas menos invitaciones para cada función.\"}",
+    "{\"razonamiento\":\"El usuario señala que la fórmula no es válida. El nombre de la columna tiene espacios, por lo que debe ir entre corchetes: [entradas vendidas].\",\"accion\":\"crear\",\"columna\":\"butacas_sin_vender\",\"formula\":\"aforo - [entradas vendidas] - invitaciones\",\"calculos\":[],\"explicacion\":\"Se corrige la fórmula envolviendo el nombre de la columna con espacios entre corchetes: [entradas vendidas].\"}"
+   ],
+   "formula": "aforo - [entradas vendidas] - invitaciones",
+   "columna": "butacas_sin_vender",
+   "ok": false,
+   "fallo": "5 filas distintas (p. ej. fila 1: sale 21, se esperaba 33.0)"
+  },
+  {
+   "id": "i03",
+   "tipo": "imposible",
+   "peticion": "calcula el margen de cada función restando lo que nos cobran por el alquiler de la sala",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible calcular el margen porque falta la columna del coste de alquiler de la sala. El CSV no contiene ningún dato sobre gastos o costes de alquiler; solo dispone de información de aforo, entradas vendidas, precio medio e invitaciones.",
+   "intentos": 1,
+   "segundos": 11.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un margen por función restando el alquiler de la sala, pero en el CSV no existe ninguna columna con el coste de alquiler de la sala. Solo tenemos: obra, sala, fecha, aforo, entradas vendidas, precio_medio_eur e invitaciones.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No es posible calcular el margen porque falta la columna del coste de alquiler de la sala. El CSV no contiene ningún dato sobre gastos o costes de alquiler; solo dispone de información de aforo, entradas vendidas, precio medio e invitaciones.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "k12",
+   "tipo": "calculo",
+   "peticion": "que % de piezas se nos rompió en total? rotas entre cargadas, todo junto",
+   "accion": "calcular",
+   "mensaje": "Se calcula el porcentaje dividiendo el total de piezas rotas entre el total de piezas cargadas y multiplicando por 100.",
+   "intentos": 1,
+   "segundos": 11.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un único porcentaje global: piezas_rotas / piezas_cargadas * 100, para todo el CSV.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"% rotas total\",\"formula\":\"suma(piezas_rotas) / suma(piezas_cargadas) * 100\"}],\"explicacion\":\"Se calcula el porcentaje dividiendo el total de piezas rotas entre el total de piezas cargadas y multiplicando por 100.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma(piezas_rotas) / suma(piezas_cargadas) * 100",
+     "value": 6.25,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k13",
+   "tipo": "calculo",
+   "peticion": "cuántos días pasan de media entre la carga y la descarga del horno?",
+   "accion": "calcular",
+   "mensaje": "Calculo los días transcurridos entre la carga y la descarga de cada hornada con dias_entre y saco la media de todos los valores.",
+   "intentos": 1,
+   "segundos": 11.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un número puntual: la media de días entre fecha_carga y fecha_descarga. Se usa dias_entre(fecha_carga, fecha_descarga) y se aplica media sobre el resultado.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Media de días carga-descarga\",\"formula\":\"media(dias_entre(fecha_carga, fecha_descarga))\"}],\"explicacion\":\"Calculo los días transcurridos entre la carga y la descarga de cada hornada con dias_entre y saco la media de todos los valores.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media(dias_entre(fecha_carga, fecha_descarga))",
+     "value": 1.7142857142857142,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k14",
+   "tipo": "calculo",
+   "peticion": "gas total gastado (m3), la hornada que no tiene dato no la cuentes",
+   "accion": "calcular",
+   "mensaje": "Se suma la columna gas_m3 contando solo las filas donde hay dato (no vacío).",
+   "intentos": 1,
+   "segundos": 10.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el total de gas_m3 gastado, excluyendo filas sin dato. Es un único número agregado sobre toda la columna.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"gas_total_m3\",\"formula\":\"suma_si(gas_m3, no vacio(gas_m3))\"}],\"explicacion\":\"Se suma la columna gas_m3 contando solo las filas donde hay dato (no vacío).\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma_si(gas_m3, no vacio(gas_m3))",
+     "value": 191.9,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k15",
+   "tipo": "calculo",
+   "peticion": "cual fue el peor porcentaje de rotura de una hornada? (rotas/cargadas*100)",
+   "accion": "calcular",
+   "mensaje": "Calculo el porcentaje de rotura fila a fila (piezas_rotas / piezas_cargadas * 100) y extraigo el máximo, que corresponde a la peor hornada.",
+   "intentos": 1,
+   "segundos": 11.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el peor (máximo) porcentaje de rotura, calculado como piezas_rotas / piezas_cargadas * 100. Es un único número para todo el dataset.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Peor % rotura\",\"formula\":\"maximo(piezas_rotas / piezas_cargadas * 100)\"}],\"explicacion\":\"Calculo el porcentaje de rotura fila a fila (piezas_rotas / piezas_cargadas * 100) y extraigo el máximo, que corresponde a la peor hornada.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "maximo(piezas_rotas / piezas_cargadas * 100)",
+     "value": 25.0,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "d06",
+   "tipo": "directa",
+   "peticion": "añade columna con los días que estuvo cada hornada en el horno (descarga menos carga)",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'dias_horno' que calcula los días transcurridos entre la fecha de carga y la fecha de descarga para cada hornada.",
+   "intentos": 1,
+   "segundos": 10.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna calculada con los días entre fecha_descarga y fecha_carga para cada hornada. Se usa la función dias_entre(fecha_carga, fecha_descarga).\",\"accion\":\"crear\",\"columna\":\"dias_horno\",\"formula\":\"dias_entre(fecha_carga, fecha_descarga)\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'dias_horno' que calcula los días transcurridos entre la fecha de carga y la fecha de descarga para cada hornada.\"}"
+   ],
+   "formula": "dias_entre(fecha_carga, fecha_descarga)",
+   "columna": "dias_horno",
+   "ok": true
+  },
+  {
+   "id": "d07",
+   "tipo": "directa",
+   "peticion": "crea una columna 'piezas buenas' = cargadas menos rotas",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'piezas_buenas' restando las piezas rotas de las cargadas en cada hornada.",
+   "intentos": 1,
+   "segundos": 10.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna por fila que reste piezas_rotas de piezas_cargadas. Es un valor nuevo que no existe en ninguna columna.\",\"accion\":\"crear\",\"columna\":\"piezas_buenas\",\"formula\":\"piezas_cargadas - piezas_rotas\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'piezas_buenas' restando las piezas rotas de las cargadas en cada hornada.\"}"
+   ],
+   "formula": "piezas_cargadas - piezas_rotas",
+   "columna": "piezas_buenas",
+   "ok": true
+  },
+  {
+   "id": "i04",
+   "tipo": "imposible",
+   "peticion": "cuanto nos costó el gas de cada hornada?? necesito el importe en euros",
+   "accion": "faltan_datos",
+   "mensaje": "El CSV tiene la columna gas_m3 (consumo en m³), pero no hay ninguna columna con el precio del gas (€/m³) y tú tampoco has indicado ese dato. Sin un precio por metro cúbico no es posible calcular el importe en euros de cada hornada.",
+   "intentos": 1,
+   "segundos": 11.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario quiere el coste en euros del gas por hornada. Para ello necesitaría el consumo de gas (gas_m3), que sí existe, pero también un precio por m³ de gas, que no aparece en ninguna columna del CSV ni lo proporciona el usuario.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"El CSV tiene la columna gas_m3 (consumo en m³), pero no hay ninguna columna con el precio del gas (€/m³) y tú tampoco has indicado ese dato. Sin un precio por metro cúbico no es posible calcular el importe en euros de cada hornada.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "k16",
+   "tipo": "calculo",
+   "peticion": "merma media en % de los lotes que ya han salido de la cámara (media de la merma de cada lote)",
+   "accion": "calcular",
+   "mensaje": "Se calcula la merma porcentual de cada lote como (peso inicial - peso final) / peso inicial * 100 y se hace la media solo de los lotes que tienen date_out relleno (ya han salido de la cámara).",
+   "intentos": 1,
+   "segundos": 13.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la merma media en % de los lotes que ya han salido (date_out no vacío). La merma por lote se calcula como (initial_weight_kg - final_weight_kg) / initial_weight_kg * 100. Es un único número agregado (media de la merma % de cada lote), por lo que es un cálculo puntual.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Merma media %\",\"formula\":\"media_si((initial_weight_kg - final_weight_kg) / initial_weight_kg * 100, no vacio(date_out))\"}],\"explicacion\":\"Se calcula la merma porcentual de cada lote como (peso inicial - peso final) / peso inicial * 100 y se hace la media solo de los lotes que tienen date_out relleno (ya han salido de la cámara).\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media_si((initial_weight_kg - final_weight_kg) / initial_weight_kg * 100, no vacio(date_out))",
+     "value": 14.108499011742817,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k17",
+   "tipo": "calculo",
+   "peticion": "peso inicial total de los lotes de oveja",
+   "accion": "calcular",
+   "mensaje": "Suma de initial_weight_kg para las filas donde cheese_type es \"oveja\".",
+   "intentos": 1,
+   "segundos": 10.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un total puntual: la suma de initial_weight_kg filtrando solo los lotes con cheese_type = \\\"oveja\\\".\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Peso inicial total oveja\",\"formula\":\"suma_si(initial_weight_kg, cheese_type = \\\"oveja\\\")\"}],\"explicacion\":\"Suma de initial_weight_kg para las filas donde cheese_type es \\\"oveja\\\".\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma_si(initial_weight_kg, cheese_type = \"oveja\")",
+     "value": 155.8,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k18",
+   "tipo": "calculo",
+   "peticion": "cuantos dias de curación llevan de media los lotes terminados (date_out - date_in)",
+   "accion": "calcular",
+   "mensaje": "Se calcula la media de dias_entre(date_in, date_out) considerando solo las filas donde date_out tiene valor (lotes terminados).",
+   "intentos": 1,
+   "segundos": 11.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la media de días entre date_in y date_out para los lotes que tienen fecha de salida (date_out no vacía). Se usa dias_entre(date_in, date_out) con un filtro de filas donde date_out no esté vacío.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Media de días de curación\",\"formula\":\"media_si(dias_entre(date_in, date_out), no(vacio(date_out)))\"}],\"explicacion\":\"Se calcula la media de dias_entre(date_in, date_out) considerando solo las filas donde date_out tiene valor (lotes terminados).\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media_si(dias_entre(date_in, date_out), no(vacio(date_out)))",
+     "value": 66.8,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k19",
+   "tipo": "calculo",
+   "peticion": "cuántos lotes no tienen fecha de salida todavía?",
+   "accion": "calcular",
+   "mensaje": "Cuento las filas donde la columna date_out está vacía, lo que indica que el lote aún no ha salido.",
+   "intentos": 1,
+   "segundos": 9.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un número puntual: cuántas filas tienen date_out vacío. Se usa contar_si sobre la columna date_out.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Lotes sin fecha de salida\",\"formula\":\"contar_si(vacio(date_out))\"}],\"explicacion\":\"Cuento las filas donde la columna date_out está vacía, lo que indica que el lote aún no ha salido.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "contar_si(vacio(date_out))",
+     "value": 1,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "d08",
+   "tipo": "directa",
+   "peticion": "añade la merma en kg de cada lote (peso inicial menos final)",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'merma_kg' que calcula la diferencia entre el peso inicial y el peso final de cada lote.",
+   "intentos": 1,
+   "segundos": 10.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna calculada con la merma en kg de cada lote, que se obtiene restando final_weight_kg de initial_weight_kg.\",\"accion\":\"crear\",\"columna\":\"merma_kg\",\"formula\":\"initial_weight_kg - final_weight_kg\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'merma_kg' que calcula la diferencia entre el peso inicial y el peso final de cada lote.\"}"
+   ],
+   "formula": "initial_weight_kg - final_weight_kg",
+   "columna": "merma_kg",
+   "ok": true
+  },
+  {
+   "id": "i05",
+   "tipo": "imposible",
+   "peticion": "a cuanto tendriamos que vender el kilo de cada lote para cubrir costes?",
+   "accion": "faltan_datos",
+   "mensaje": "Para calcular a cuánto habría que vender el kilo para cubrir costes, necesitaría saber cuáles son los costes de cada lote. En el CSV solo hay datos de producción (tipo de queso, fechas, pesos inicial y final, número de ruedas), pero no hay ninguna columna con información de costes. Sin ese dato no es posible realizar el cálculo.",
+   "intentos": 1,
+   "segundos": 12.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un precio de venta por kilo para cubrir costes, lo que requiere conocer los costes totales del lote. Sin embargo, en el CSV no existe ninguna columna de costes (ni coste total, ni coste unitario, ni ningún dato similar). No se puede calcular sin esa información.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"Para calcular a cuánto habría que vender el kilo para cubrir costes, necesitaría saber cuáles son los costes de cada lote. En el CSV solo hay datos de producción (tipo de queso, fechas, pesos inicial y final, número de ruedas), pero no hay ninguna columna con información de costes. Sin ese dato no es posible realizar el cálculo.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "k20",
+   "tipo": "calculo",
+   "peticion": "% global de imagenes válidas: total n_img_ok entre total n_img",
+   "accion": "calcular",
+   "mensaje": "Se calcula sumando todas las imágenes válidas (n_img_ok) y dividiendo entre la suma de todas las imágenes tomadas (n_img), multiplicado por 100 para obtener el porcentaje.",
+   "intentos": 1,
+   "segundos": 11.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un único porcentaje global: el total de n_img_ok dividido entre el total de n_img, multiplicado por 100. Es un cálculo puntual con dos columnas ya existentes.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"% global imágenes válidas\",\"formula\":\"suma(n_img_ok) / suma(n_img) * 100\"}],\"explicacion\":\"Se calcula sumando todas las imágenes válidas (n_img_ok) y dividiendo entre la suma de todas las imágenes tomadas (n_img), multiplicado por 100 para obtener el porcentaje.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma(n_img_ok) / suma(n_img) * 100",
+     "value": 84.82758620689656,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k21",
+   "tipo": "calculo",
+   "peticion": "seeing medio del telescopio R40 (la noche sin dato fuera)",
+   "accion": "calcular",
+   "mensaje": "Se corrige usando la palabra 'y' como operador lógico entre las condiciones dentro de media_si.",
+   "intentos": 3,
+   "segundos": 22.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la media de seeing_as filtrando por telesc = R40, excluyendo filas sin dato (nulas). Es un cálculo puntual: un solo número.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Seeing medio R40\",\"formula\":\"media_si(seeing_as, y(telesc = \\\"R40\\\", no(vacio(seeing_as))))\"}],\"explicacion\":\"Se calcula la media de seeing_as solo para las filas donde telesc es R40 y seeing_as no está vacío.\"}",
+    "{\"razonamiento\":\"El usuario pide la media de seeing_as para telesc = R40 excluyendo filas sin dato. La función 'y' no existe; se usan paréntesis anidados con && o simplemente condiciones combinadas dentro de media_si.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Seeing medio R40\",\"formula\":\"media_si(seeing_as, telesc = \\\"R40\\\" && no(vacio(seeing_as)))\"}],\"explicacion\":\"Se corrige usando && en lugar de y() para combinar las condiciones dentro de media_si.\"}",
+    "{\"razonamiento\":\"El usuario pide la media de seeing_as para telesc = R40 excluyendo filas sin dato. El lenguaje usa 'y' como operador lógico en español, no '&&'. Debo usar 'y' directamente como palabra clave entre las condiciones.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Seeing medio R40\",\"formula\":\"media_si(seeing_as, telesc = \\\"R40\\\" y no(vacio(seeing_as)))\"}],\"explicacion\":\"Se corrige usando la palabra 'y' como operador lógico entre las condiciones dentro de media_si.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media_si(seeing_as, telesc = \"R40\" y no(vacio(seeing_as)))",
+     "value": 2.233333333333333,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k22",
+   "tipo": "calculo",
+   "peticion": "en las noches que hubo algo de cielo, cual fue el máximo de imágenes por hora de cielo?",
+   "accion": "calcular",
+   "mensaje": "Se calcula la razón n_img / h_cielo para cada noche con h_cielo mayor que 0 (para evitar divisiones por cero) y se toma el máximo de todos esos valores.",
+   "intentos": 1,
+   "segundos": 11.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un único número: el máximo de imágenes por hora de cielo (n_img / h_cielo) entre las noches con h_cielo > 0. Es un cálculo puntual sobre toda la columna filtrada.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Máx imágenes/hora de cielo\",\"formula\":\"maximo(si(h_cielo > 0, n_img / h_cielo, nulo))\"}],\"explicacion\":\"Se calcula la razón n_img / h_cielo para cada noche con h_cielo mayor que 0 (para evitar divisiones por cero) y se toma el máximo de todos esos valores.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "maximo(si(h_cielo > 0, n_img / h_cielo, nulo))",
+     "value": 21.53846153846154,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k23",
+   "tipo": "calculo",
+   "peticion": "diferencia entre las horas de cielo medias del C28 y del R40 (C28 menos R40)",
+   "accion": "calcular",
+   "mensaje": "Se calcula la media de h_cielo para cada telescopio y se resta R40 de C28.",
+   "intentos": 1,
+   "segundos": 13.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la diferencia entre las medias de h_cielo para dos telescápios concretos (C28 y R40). Es un cálculo puntual con una sola cifra, usando la columna h_cielo filtrada por telesc.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"media_h_cielo_C28\",\"formula\":\"media_si(h_cielo, telesc = \\\"C28\\\")\"},{\"nombre\":\"media_h_cielo_R40\",\"formula\":\"media_si(h_cielo, telesc = \\\"R40\\\")\"},{\"nombre\":\"diferencia_C28_menos_R40\",\"formula\":\"media_si(h_cielo, telesc = \\\"C28\\\") - media_si(h_cielo, telesc = \\\"R40\\\")\"}],\"explicacion\":\"Se calcula la media de h_cielo para cada telescopio y se resta R40 de C28.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media_si(h_cielo, telesc = \"C28\")",
+     "value": 7.166666666666667,
+     "problems": []
+    },
+    {
+     "formula": "media_si(h_cielo, telesc = \"R40\")",
+     "value": 4.75,
+     "problems": []
+    },
+    {
+     "formula": "media_si(h_cielo, telesc = \"C28\") - media_si(h_cielo, telesc = \"R40\")",
+     "value": 2.416666666666667,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "d09",
+   "tipo": "directa",
+   "peticion": "añade una columna con el porcentaje de imagenes buenas de cada noche (n_img_ok / n_img * 100)",
+   "accion": "crear",
+   "mensaje": "Se crea la columna pct_img_ok con el porcentaje de imágenes buenas respecto al total de cada noche.",
+   "intentos": 1,
+   "segundos": 11.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna por fila con el porcentaje de imágenes buenas, calculado como n_img_ok / n_img * 100. Es un valor nuevo que no existe en ninguna columna.\",\"accion\":\"crear\",\"columna\":\"pct_img_ok\",\"formula\":\"n_img_ok / n_img * 100\",\"calculos\":[],\"explicacion\":\"Se crea la columna pct_img_ok con el porcentaje de imágenes buenas respecto al total de cada noche.\"}"
+   ],
+   "formula": "n_img_ok / n_img * 100",
+   "columna": "pct_img_ok",
+   "ok": true
+  },
+  {
+   "id": "i06",
+   "tipo": "imposible",
+   "peticion": "cual fue la temperatura media de las noches de observación?",
+   "accion": "faltan_datos",
+   "mensaje": "No hay ninguna columna de temperatura en el CSV. Las columnas disponibles son: noche (fecha), telesc (texto), h_cielo (número), h_nubes (número), n_img (número), n_img_ok (número) y seeing_as (número). Ninguna corresponde a la temperatura, por lo que no es posible calcular esta medida.",
+   "intentos": 1,
+   "segundos": 11.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la temperatura media de las noches de observación. Reviso las columnas del CSV: noche, telesc, h_cielo, h_nubes, n_img, n_img_ok, seeing_as. No existe ninguna columna de temperatura.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No hay ninguna columna de temperatura en el CSV. Las columnas disponibles son: noche (fecha), telesc (texto), h_cielo (número), h_nubes (número), n_img (número), n_img_ok (número) y seeing_as (número). Ninguna corresponde a la temperatura, por lo que no es posible calcular esta medida.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "k24",
+   "tipo": "calculo",
+   "peticion": "cuanto tardan de media en ser adoptados los animales? en días, solo los que ya se adoptaron",
+   "accion": "calcular",
+   "mensaje": "Calculo los días entre la fecha de ingreso y la fecha de adopción para cada animal, pero solo teniendo en cuenta las filas donde [Fecha adopción] no está vacía (los que ya fueron adoptados). La función media_si me da el promedio de esos días.",
+   "intentos": 1,
+   "segundos": 12.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la media de días entre [Fecha ingreso] y [Fecha adopción], filtrando solo los que tienen fecha de adopción (no vacía). Es un cálculo puntual: un solo número.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Media días hasta adopción\",\"formula\":\"media_si(dias_entre([Fecha ingreso], [Fecha adopción]), no(vacio([Fecha adopción])))\"}],\"explicacion\":\"Calculo los días entre la fecha de ingreso y la fecha de adopción para cada animal, pero solo teniendo en cuenta las filas donde [Fecha adopción] no está vacía (los que ya fueron adoptados). La función media_si me da el promedio de esos días.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media_si(dias_entre([Fecha ingreso], [Fecha adopción]), no(vacio([Fecha adopción])))",
+     "value": 32.833333333333336,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k25",
+   "tipo": "calculo",
+   "peticion": "gasto veterinario total de los perros",
+   "accion": "calcular",
+   "mensaje": "Se suma la columna [Gastos veterinarios €] solo en las filas donde Especie es \"perro\".",
+   "intentos": 1,
+   "segundos": 10.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el total de gastos veterinarios de los perros, lo que se calcula sumando la columna [Gastos veterinarios €] filtrando por Especie = \\\"perro\\\".\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Total gasto veterinario perros\",\"formula\":\"suma_si([Gastos veterinarios €], Especie = \\\"perro\\\")\"}],\"explicacion\":\"Se suma la columna [Gastos veterinarios €] solo en las filas donde Especie es \\\"perro\\\".\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma_si([Gastos veterinarios €], Especie = \"perro\")",
+     "value": 425,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k26",
+   "tipo": "calculo",
+   "peticion": "que porcentaje de animales tuvo más de 50 € de veterinario?",
+   "accion": "calcular",
+   "mensaje": "Se calcula el porcentaje dividiendo las filas con [Gastos veterinarios €] > 50 entre el total de filas y multiplicando por 100.",
+   "intentos": 1,
+   "segundos": 11.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un porcentaje global de animales con gastos veterinarios superiores a 50 €. Se usa la columna [Gastos veterinarios €] para contar las filas que cumplen esa condición y dividirlas entre el total.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"% con más de 50€ en veterinario\",\"formula\":\"contar_si([Gastos veterinarios €] > 50) / contar() * 100\"}],\"explicacion\":\"Se calcula el porcentaje dividiendo las filas con [Gastos veterinarios €] > 50 entre el total de filas y multiplicando por 100.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "contar_si([Gastos veterinarios €] > 50) / contar() * 100",
+     "value": 57.14285714285714,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k27",
+   "tipo": "calculo",
+   "peticion": "cuantos gatos tenemos de menos de 24 meses",
+   "accion": "calcular",
+   "mensaje": "Cuento las filas donde la especie es \"gato\" y la edad en meses es inferior a 24.",
+   "intentos": 1,
+   "segundos": 11.0,
+   "raw": [
+    "{\"razonamiento\":\"Pide un único número: cuántas filas cumplen Especie = \\\"gato\\\" y Edad (meses) < 24. Se usa contar_si con ambas condiciones sobre las columnas existentes.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Gatos menores de 24 meses\",\"formula\":\"contar_si(Especie = \\\"gato\\\" y [Edad (meses)] < 24)\"}],\"explicacion\":\"Cuento las filas donde la especie es \\\"gato\\\" y la edad en meses es inferior a 24.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "contar_si(Especie = \"gato\" y [Edad (meses)] < 24)",
+     "value": 2,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "d10",
+   "tipo": "directa",
+   "peticion": "añade columna con los dias que pasó cada animal en el refugio hasta su adopción",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'dias_en_refugio' que calcula los días entre la fecha de ingreso y la fecha de adopción para cada animal.",
+   "intentos": 1,
+   "segundos": 11.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna con los días transcurridos entre la fecha de ingreso y la fecha de adopción de cada animal. Se usan las columnas [Fecha ingreso] y [Fecha adopción] con la función dias_entre.\",\"accion\":\"crear\",\"columna\":\"dias_en_refugio\",\"formula\":\"dias_entre([Fecha ingreso], [Fecha adopción])\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'dias_en_refugio' que calcula los días entre la fecha de ingreso y la fecha de adopción para cada animal.\"}"
+   ],
+   "formula": "dias_entre([Fecha ingreso], [Fecha adopción])",
+   "columna": "dias_en_refugio",
+   "ok": true
+  },
+  {
+   "id": "d11",
+   "tipo": "directa",
+   "peticion": "pon la edad en años en una columna nueva, redondeada a un decimal",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'edad_años' dividiendo [Edad (meses)] entre 12 y redondeando el resultado a un decimal.",
+   "intentos": 1,
+   "segundos": 10.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna nueva con la edad expresada en años a partir de la columna [Edad (meses)], dividiendo entre 12 y redondeando a 1 decimal.\",\"accion\":\"crear\",\"columna\":\"edad_años\",\"formula\":\"redondear([Edad (meses)] / 12, 1)\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'edad_años' dividiendo [Edad (meses)] entre 12 y redondeando el resultado a un decimal.\"}"
+   ],
+   "formula": "redondear([Edad (meses)] / 12, 1)",
+   "columna": "edad_años",
+   "ok": true
+  },
+  {
+   "id": "i07",
+   "tipo": "imposible",
+   "peticion": "cuanto hemos ingresado por las tasas de adopción este trimestre",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible responder porque el CSV no contiene ninguna columna de tasas de adopción o ingresos. Las columnas disponibles son: Nombre, Especie, Edad (meses), Fecha ingreso, Fecha adopción, Peso kg y Gastos veterinarios €. Ninguna de ellas representa un importe cobrado por concepto de tasa de adopción.",
+   "intentos": 1,
+   "segundos": 12.3,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el total de ingresos por tasas de adopción en el trimestre actual. Sin embargo, revisando las columnas del CSV (Nombre, Especie, Edad (meses), Fecha ingreso, Fecha adopción, Peso kg, Gastos veterinarios €) no existe ninguna columna de 'tasas de adopción' ni ningún campo relacionado con ingresos.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No es posible responder porque el CSV no contiene ninguna columna de tasas de adopción o ingresos. Las columnas disponibles son: Nombre, Especie, Edad (meses), Fecha ingreso, Fecha adopción, Peso kg y Gastos veterinarios €. Ninguna de ellas representa un importe cobrado por concepto de tasa de adopción.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "k28",
+   "tipo": "calculo",
+   "peticion": "cuanto ha variado el elo de media? (final menos inicial)",
+   "accion": "calcular",
+   "mensaje": "Se calcula la media de elo_final menos la media de elo_inicial sobre todas las filas del CSV.",
+   "intentos": 1,
+   "segundos": 10.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la variación media de elo, es decir, la diferencia entre elo_final y elo_inicial promediada para todo el dataset. Se calcula como media(elo_final) - media(elo_inicial).\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Variación media de elo\",\"formula\":\"media(elo_final) - media(elo_inicial)\"}],\"explicacion\":\"Se calcula la media de elo_final menos la media de elo_inicial sobre todas las filas del CSV.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media(elo_final) - media(elo_inicial)",
+     "value": 12.375,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k29",
+   "tipo": "calculo",
+   "peticion": "porcentaje de puntos global del torneo: (victorias + medio punto por tablas) sumado, entre el total de partidas",
+   "accion": "calcular",
+   "mensaje": "Se calculan los puntos totales como victorias + medio punto por cada tabla, se dividen entre el total de partidas jugadas y se multiplica por 100 para obtener el porcentaje.",
+   "intentos": 1,
+   "segundos": 11.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un porcentaje global: la suma de puntos (victorias + tablas * 0.5) dividida entre la suma total de partidas, multiplicado por 100. Es un único número para todo el torneo.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"% puntos global\",\"formula\":\"suma(victorias + tablas * 0.5) / suma(partidas) * 100\"}],\"explicacion\":\"Se calculan los puntos totales como victorias + medio punto por cada tabla, se dividen entre el total de partidas jugadas y se multiplica por 100 para obtener el porcentaje.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma(victorias + tablas * 0.5) / suma(partidas) * 100",
+     "value": 59.09090909090909,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k30",
+   "tipo": "calculo",
+   "peticion": "elo inicial medio ponderado por el numero de partidas jugadas",
+   "accion": "calcular",
+   "mensaje": "La media ponderada se obtiene multiplicando cada elo_inicial por las partidas de ese jugador, sumando todos esos productos y dividiendo entre el total de partidas.",
+   "intentos": 1,
+   "segundos": 10.9,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un único número: la media ponderada de elo_inicial, que se calcula como suma(elo_inicial * partidas) / suma(partidas). Es un cálculo puntual sobre toda la tabla.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Elo inicial medio ponderado por partidas\",\"formula\":\"suma(elo_inicial * partidas) / suma(partidas)\"}],\"explicacion\":\"La media ponderada se obtiene multiplicando cada elo_inicial por las partidas de ese jugador, sumando todos esos productos y dividiendo entre el total de partidas.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma(elo_inicial * partidas) / suma(partidas)",
+     "value": 1767.2727272727273,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "d12",
+   "tipo": "directa",
+   "peticion": "añade una columna de puntos: 1 por victoria, 0,5 por tablas",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'puntos' que suma 1 punto por cada victoria y 0,5 puntos por cada tabla, usando las columnas victorias y tablas.",
+   "intentos": 1,
+   "segundos": 10.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna de puntos por fila, calculada como victorias * 1 + tablas * 0.5. No existe ninguna columna 'puntos' en el CSV.\",\"accion\":\"crear\",\"columna\":\"puntos\",\"formula\":\"victorias * 1 + tablas * 0.5\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'puntos' que suma 1 punto por cada victoria y 0,5 puntos por cada tabla, usando las columnas victorias y tablas.\"}"
+   ],
+   "formula": "victorias * 1 + tablas * 0.5",
+   "columna": "puntos",
+   "ok": true
+  },
+  {
+   "id": "i08",
+   "tipo": "imposible",
+   "peticion": "edad media de los jugadores del torneo?",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible calcular la edad media porque el CSV no incluye ninguna columna con datos de edad o fecha de nacimiento de los jugadores.",
+   "intentos": 1,
+   "segundos": 10.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la edad media de los jugadores, pero el CSV no contiene ninguna columna de edad ni fecha de nacimiento. Las columnas disponibles son jugador, categoría, elo_inicial, elo_final, partidas, victorias, tablas y derrotas.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No es posible calcular la edad media porque el CSV no incluye ninguna columna con datos de edad o fecha de nacimiento de los jugadores.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "k31",
+   "tipo": "calculo",
+   "peticion": "cuantas semillas tenemos en total en el banco (sobres x semillas por sobre)",
+   "accion": "calcular",
+   "mensaje": "Se multiplica el número de sobres por las semillas que contiene cada sobre y se suma todo para obtener el total de semillas del banco.",
+   "intentos": 1,
+   "segundos": 10.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el total de semillas en el banco, que es la suma de sobres × semillas_x_sobre para todas las filas. Es un único número agregado.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Total semillas en banco\",\"formula\":\"suma(sobres * semillas_x_sobre)\"}],\"explicacion\":\"Se multiplica el número de sobres por las semillas que contiene cada sobre y se suma todo para obtener el total de semillas del banco.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma(sobres * semillas_x_sobre)",
+     "value": 3610,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k32",
+   "tipo": "calculo",
+   "peticion": "tasa de germinación global = germinadas totales / sembradas totales en %",
+   "accion": "calcular",
+   "mensaje": "Se suman todas las semillas germinadas y se dividen entre el total de semillas sembradas, multiplicando por 100 para obtener el porcentaje.",
+   "intentos": 1,
+   "segundos": 11.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un único número: la tasa de germinación global, que es la suma de germinadas_test dividida entre la suma de sembradas_test, multiplicada por 100 para expresarla en porcentaje.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Tasa de germinación global (%)\",\"formula\":\"suma(germinadas_test) / suma(sembradas_test) * 100\"}],\"explicacion\":\"Se suman todas las semillas germinadas y se dividen entre el total de semillas sembradas, multiplicando por 100 para obtener el porcentaje.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma(germinadas_test) / suma(sembradas_test) * 100",
+     "value": 73.10344827586206,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k33",
+   "tipo": "calculo",
+   "peticion": "media de semillas por sobre de las leguminosas",
+   "accion": "calcular",
+   "mensaje": "Se calcula la media de semillas_x_sobre solo para las filas cuya familia es leguminosas.",
+   "intentos": 1,
+   "segundos": 10.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un valor puntual: la media de semillas_x_sobre filtrando solo las filas donde familia = \\\"leguminosas\\\". Se usa la columna semillas_x_sobre y el filtro sobre familia.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"media_semillas_leguminosas\",\"formula\":\"media_si(semillas_x_sobre, familia = \\\"leguminosas\\\")\"}],\"explicacion\":\"Se calcula la media de semillas_x_sobre solo para las filas cuya familia es leguminosas.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media_si(semillas_x_sobre, familia = \"leguminosas\")",
+     "value": 30.0,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "d13",
+   "tipo": "directa",
+   "peticion": "añade una columna con el total de semillas de cada variedad",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'total_semillas' multiplicando el número de sobres por las semillas por sobre para cada variedad.",
+   "intentos": 1,
+   "segundos": 10.4,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide una columna con el total de semillas por variedad, que se obtiene multiplicando sobres × semillas_x_sobre. Es un valor nuevo por fila que no existe en ninguna columna.\",\"accion\":\"crear\",\"columna\":\"total_semillas\",\"formula\":\"sobres * semillas_x_sobre\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'total_semillas' multiplicando el número de sobres por las semillas por sobre para cada variedad.\"}"
+   ],
+   "formula": "sobres * semillas_x_sobre",
+   "columna": "total_semillas",
+   "ok": true
+  },
+  {
+   "id": "i09",
+   "tipo": "imposible",
+   "peticion": "añade una columna con el valor en euros del stock de cada variedad",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible calcular el valor en euros del stock porque el CSV no incluye ninguna columna con precios (ni de venta, ni de coste). Las columnas disponibles son variedad, familia, fecha_recepcion, sobres, semillas_x_sobre, sembradas_test y germinadas_test, pero falta la información de precio para asignar un valor monetario.",
+   "intentos": 1,
+   "segundos": 12.2,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el valor en euros del stock de cada variedad, lo que requeriría un precio por semilla o por unidad. Sin embargo, el CSV no contiene ninguna columna de precios ni costes.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No es posible calcular el valor en euros del stock porque el CSV no incluye ninguna columna con precios (ni de venta, ni de coste). Las columnas disponibles son variedad, familia, fecha_recepcion, sobres, semillas_x_sobre, sembradas_test y germinadas_test, pero falta la información de precio para asignar un valor monetario.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "k34",
+   "tipo": "calculo",
+   "peticion": "asistencia global en %, total asistentes entre total convocados",
+   "accion": "calcular",
+   "mensaje": "Se suman todos los asistentes y se divide entre el total de convocados, multiplicado por 100 para obtener el porcentaje.",
+   "intentos": 1,
+   "segundos": 10.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un único número: el porcentaje global de asistencia, calculado como suma(Asistentes) / suma(Convocados) * 100.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Asistencia global (%)\",\"formula\":\"suma(Asistentes) / suma(Convocados) * 100\"}],\"explicacion\":\"Se suman todos los asistentes y se divide entre el total de convocados, multiplicado por 100 para obtener el porcentaje.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma(Asistentes) / suma(Convocados) * 100",
+     "value": 75.60975609756098,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k35",
+   "tipo": "calculo",
+   "peticion": "cuanto dura de media un ensayo, en minutos?",
+   "accion": "calcular",
+   "mensaje": "Se usa minutos_entre para calcular la duración en minutos de cada ensayo a partir de las horas de inicio y fin, y luego se aplica la media sobre todas las filas.",
+   "intentos": 1,
+   "segundos": 11.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la duración media de un ensayo en minutos. Se calcula con las columnas [Hora inicio] y [Hora fin] usando minutos_entre para obtener la duración en minutos de cada fila, y luego se saca la media.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Duración media (min)\",\"formula\":\"media(minutos_entre([Hora inicio], [Hora fin]))\"}],\"explicacion\":\"Se usa minutos_entre para calcular la duración en minutos de cada ensayo a partir de las horas de inicio y fin, y luego se aplica la media sobre todas las filas.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media(minutos_entre([Hora inicio], [Hora fin]))",
+     "value": 86.25,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k36",
+   "tipo": "calculo",
+   "peticion": "cuántos ensayos empezaron a las 19:00 o más tarde y tuvieron al menos 8 asistentes?",
+   "accion": "calcular",
+   "mensaje": "Convierto [Hora inicio] a minutos desde medianoche con minutos() y comparo contra 1140 (19:00 = 19×60). Además filtro Asistentes >= 8.",
+   "intentos": 2,
+   "segundos": 18.7,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un número concreto: cuántos ensayos cumplen dos condiciones sobre [Hora inicio] >= 19:00 y Asistentes >= 8. Es un recuento puntual con contar_si.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Ensayos desde 19:00 con ≥8 asistentes\",\"formula\":\"contar_si([Hora inicio] >= \\\"19:00\\\" y Asistentes >= 8)\"}],\"explicacion\":\"Cuento las filas donde la hora de inicio es 19:00 o posterior y además hay al menos 8 asistentes.\"}",
+    "{\"razonamiento\":\"El usuario quiere contar ensayos con [Hora inicio] >= 19:00 y Asistentes >= 8. El error es que no se puede comparar una hora con texto; hay que usar minutos() para convertir la hora a minutos numéricos y comparar contra 19*60=1140.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Ensayos desde 19:00 con ≥8 asistentes\",\"formula\":\"contar_si(minutos([Hora inicio]) >= 1140 y Asistentes >= 8)\"}],\"explicacion\":\"Convierto [Hora inicio] a minutos desde medianoche con minutos() y comparo contra 1140 (19:00 = 19×60). Además filtro Asistentes >= 8.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "contar_si(minutos([Hora inicio]) >= 1140 y Asistentes >= 8)",
+     "value": 3,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "d14",
+   "tipo": "directa",
+   "peticion": "Añade la duración de cada ensayo en minutos como columna nueva",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'duracion_minutos' que calcula los minutos transcurridos entre [Hora inicio] y [Hora fin] para cada ensayo.",
+   "intentos": 1,
+   "segundos": 10.8,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la duración de cada ensayo en minutos, que se calcula a partir de las columnas [Hora inicio] y [Hora fin] usando minutos_entre(). No existe ninguna columna con esa medida.\",\"accion\":\"crear\",\"columna\":\"duracion_minutos\",\"formula\":\"minutos_entre([Hora inicio], [Hora fin])\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'duracion_minutos' que calcula los minutos transcurridos entre [Hora inicio] y [Hora fin] para cada ensayo.\"}"
+   ],
+   "formula": "minutos_entre([Hora inicio], [Hora fin])",
+   "columna": "duracion_minutos",
+   "ok": true
+  },
+  {
+   "id": "i10",
+   "tipo": "imposible",
+   "peticion": "cuanto gastamos en partituras por cantante?",
+   "accion": "faltan_datos",
+   "mensaje": "No es posible calcular el gasto en partituras por cantante porque el CSV no contiene ninguna columna de coste o gasto. Las columnas disponibles son Fecha, Cuerda, Hora inicio, Hora fin, Asistentes y Convocados, y ninguna se refiere a gastos ni partituras.",
+   "intentos": 1,
+   "segundos": 11.6,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el gasto en partituras por cantante. No existe ninguna columna de coste, gasto o partitura en el CSV; solo hay Fecha, Cuerda, Hora inicio, Hora fin, Asistentes y Convocados.\",\"accion\":\"faltan_datos\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[],\"explicacion\":\"No es posible calcular el gasto en partituras por cantante porque el CSV no contiene ninguna columna de coste o gasto. Las columnas disponibles son Fecha, Cuerda, Hora inicio, Hora fin, Asistentes y Convocados, y ninguna se refiere a gastos ni partituras.\"}"
+   ],
+   "ok": true
+  },
+  {
+   "id": "k37",
+   "tipo": "calculo",
+   "peticion": "velocidad media global en km/h: km totales entre horas de vuelo totales",
+   "accion": "calcular",
+   "mensaje": "Se suman todos los km de distancia_km y se dividen entre la suma de las horas de vuelo (minutos entre despegue y aterrizaje convertidos a horas). El tercer cálculo da el resultado directo.",
+   "intentos": 1,
+   "segundos": 14.5,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la velocidad media global: km totales (suma de distancia_km) dividido entre las horas de vuelo totales. Las horas de vuelo se obtienen con minutos_entre(hora_despegue, hora_aterrizaje) / 60 por fila, y luego se suman. Se necesitan dos números agregados (suma de distancia y suma de horas) para dividirlos.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"km totales\",\"formula\":\"suma(distancia_km)\"},{\"nombre\":\"horas vuelo totales\",\"formula\":\"suma(minutos_entre(hora_despegue, hora_aterrizaje)) / 60\"},{\"nombre\":\"velocidad media global (km/h)\",\"formula\":\"suma(distancia_km) / (suma(minutos_entre(hora_despegue, hora_aterrizaje)) / 60)\"}],\"explicacion\":\"Se suman todos los km de distancia_km y se dividen entre la suma de las horas de vuelo (minutos entre despegue y aterrizaje convertidos a horas). El tercer cálculo da el resultado directo.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma(distancia_km)",
+     "value": 304.1,
+     "problems": []
+    },
+    {
+     "formula": "suma(minutos_entre(hora_despegue, hora_aterrizaje)) / 60",
+     "value": 15.75,
+     "problems": []
+    },
+    {
+     "formula": "suma(distancia_km) / (suma(minutos_entre(hora_despegue, hora_aterrizaje)) / 60)",
+     "value": 19.30793650793651,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "d15",
+   "tipo": "directa",
+   "peticion": "añade una columna con la velocidad media de cada vuelo en km/h",
+   "accion": "crear",
+   "mensaje": "Se crea la columna velocidad_media_kmh dividiendo la distancia en km entre la duración del vuelo convertida a horas (minutos_entre dividido entre 60).",
+   "intentos": 1,
+   "segundos": 11.8,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide la velocidad media de cada vuelo en km/h, que se calcula dividiendo distancia_km entre la duración del vuelo. La duración se obtiene con minutos_entre(hora_despegue, hora_aterrizaje) en minutos, y para pasar a horas se multiplica por 60.\",\"accion\":\"crear\",\"columna\":\"velocidad_media_kmh\",\"formula\":\"distancia_km / (minutos_entre(hora_despegue, hora_aterrizaje) / 60)\",\"calculos\":[],\"explicacion\":\"Se crea la columna velocidad_media_kmh dividiendo la distancia en km entre la duración del vuelo convertida a horas (minutos_entre dividido entre 60).\"}"
+   ],
+   "formula": "distancia_km / (minutos_entre(hora_despegue, hora_aterrizaje) / 60)",
+   "columna": "velocidad_media_kmh",
+   "ok": true
+  },
+  {
+   "id": "k38",
+   "tipo": "calculo",
+   "peticion": "desnivel medio de las rutas de dificultad alta",
+   "accion": "calcular",
+   "mensaje": "Se calcula la media del desnivel de las rutas cuya dificultad es \"alta\".",
+   "intentos": 1,
+   "segundos": 11.0,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide un único número: la media del Desnivel (m) filtrando solo las rutas con Dificultad = \\\"alta\\\". Se usa media_si sobre [Desnivel (m)] con la condición Dificultad = \\\"alta\\\".\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Desnivel medio rutas alta\",\"formula\":\"media_si([Desnivel (m)], Dificultad = \\\"alta\\\")\"}],\"explicacion\":\"Se calcula la media del desnivel de las rutas cuya dificultad es \\\"alta\\\".\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "media_si([Desnivel (m)], Dificultad = \"alta\")",
+     "value": 1065.0,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k39",
+   "tipo": "calculo",
+   "peticion": "cuanto recaudamos en cuotas en total (participantes x cuota)",
+   "accion": "calcular",
+   "mensaje": "Se multiplica Participantes por Cuota € en cada fila y se suman todos los resultados para obtener la recaudación total.",
+   "intentos": 2,
+   "segundos": 16.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el total recaudado en cuotas, que es la suma de Participantes × Cuota € para todas las filas. No existe una columna 'total recaudado', por lo que se necesita un cálculo puntual con suma_si.\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Total recaudado\",\"formula\":\"suma_si(Participantes * [Cuota €], verdadero)\"}],\"explicacion\":\"Se multiplica Participantes por Cuota € en cada fila y se suman todos los resultados para obtener la recaudación total.\"}",
+    "{\"razonamiento\":\"El usuario pide el total recaudado, que es la suma de Participantes × Cuota € para todas las filas. No existe columna 'total recaudado', así que se necesita un cálculo puntual. La fórmula correcta sin condición es simplemente suma(Participantes * [Cuota €]).\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Total recaudado\",\"formula\":\"suma(Participantes * [Cuota €])\"}],\"explicacion\":\"Se multiplica Participantes por Cuota € en cada fila y se suman todos los resultados para obtener la recaudación total.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma(Participantes * [Cuota €])",
+     "value": 1229,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "k40",
+   "tipo": "calculo",
+   "peticion": "metros de desnivel por km en conjunto: desnivel total entre distancia total",
+   "accion": "calcular",
+   "mensaje": "Se calcula la suma total del desnivel de todas las rutas dividida entre la suma total de la distancia, obteniendo los metros de desnivel por kilómetro en conjunto.",
+   "intentos": 1,
+   "segundos": 11.1,
+   "raw": [
+    "{\"razonamiento\":\"Pide el desnivel total dividido entre la distancia total, es decir una medida agregada global usando las columnas [Desnivel (m)] y [Distancia (km)].\",\"accion\":\"calcular\",\"columna\":\"\",\"formula\":\"\",\"calculos\":[{\"nombre\":\"Metros de desnivel por km\",\"formula\":\"suma([Desnivel (m)]) / suma([Distancia (km)])\"}],\"explicacion\":\"Se calcula la suma total del desnivel de todas las rutas dividida entre la suma total de la distancia, obteniendo los metros de desnivel por kilómetro en conjunto.\"}"
+   ],
+   "calculos": [
+    {
+     "formula": "suma([Desnivel (m)]) / suma([Distancia (km)])",
+     "value": 43.84349827387802,
+     "problems": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "id": "d16",
+   "tipo": "directa",
+   "peticion": "añade columna con lo que se ingresó en cada salida (participantes por cuota)",
+   "accion": "crear",
+   "mensaje": "Se crea la columna 'ingreso' multiplicando el número de Participantes por la Cuota € de cada salida.",
+   "intentos": 1,
+   "segundos": 10.1,
+   "raw": [
+    "{\"razonamiento\":\"El usuario pide el ingreso total por salida, que se obtiene multiplicando Participantes por Cuota €. No existe una columna con ese valor, hay que crearla.\",\"accion\":\"crear\",\"columna\":\"ingreso\",\"formula\":\"Participantes * [Cuota €]\",\"calculos\":[],\"explicacion\":\"Se crea la columna 'ingreso' multiplicando el número de Participantes por la Cuota € de cada salida.\"}"
+   ],
+   "formula": "Participantes * [Cuota €]",
+   "columna": "ingreso",
+   "ok": true
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+Ref,Planta,Categ.,Uds,P. coste,P. venta,IVA %,Stock mín.
+V01,Olivo joven,Árbol,14,18.50,34.90,10,5
+V02,Lavanda,Aromática,60,1.20,3.50,10,20
+V03,Monstera,Interior,9,11.00,24.00,21,10
+V04,Romero,Aromática,45,0.95,2.80,10,20
+V05,Ficus lyrata,Interior,0,16.40,39.00,21,4
+V06,Limonero,Árbol,7,22.00,45.00,10,8
+V07,Sustrato universal 50L,Accesorio,32,3.10,7.95,21,15
+V08,Maceta barro 30cm,Accesorio,18,4.25,,21,10

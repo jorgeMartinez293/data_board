@@ -1,0 +1,828 @@
+[
+ {
+  "id": "k01",
+  "csv": "colmenas.csv",
+  "peticion": "cuantos kilos de miel hemos sacado en total entre todas las colmenas?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 103.7,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "SUMA(kg_miel)"
+ },
+ {
+  "id": "k02",
+  "csv": "colmenas.csv",
+  "peticion": "Quiero saber el % medio de ocupación de cuadros por colmena (ocupados entre totales de cada una y luego la media)",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 67.5,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "media por fila de cuadros_ocupados/cuadros_totales*100"
+ },
+ {
+  "id": "k03",
+  "csv": "colmenas.csv",
+  "peticion": "media de miel por colmena en el apiario del Brezal",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 9.366666666666667,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "PROMEDIO(kg_miel) con apiario=Brezal (incluye el 0)"
+ },
+ {
+  "id": "k04",
+  "csv": "colmenas.csv",
+  "peticion": "cual es el nivel medio de varroa? las que no tienen dato no las cuentes",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 1.7166666666666666,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "PROMEDIO(varroa_por_100) ignorando el vacío"
+ },
+ {
+  "id": "k05",
+  "csv": "colmenas.csv",
+  "peticion": "cuántas colmenas tienen 8 cuadros ocupados o más y además han dado más de 20 kg de miel?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 2,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "contar filas con cuadros_ocupados>=8 y kg_miel>20"
+ },
+ {
+  "id": "d01",
+  "csv": "colmenas.csv",
+  "peticion": "añádeme una columna con los kg de miel por cuadro ocupado de cada colmena",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    2.3125,
+    2.4444444444444446,
+    2.0500000000000003,
+    0.0,
+    2.257142857142857,
+    2.309090909090909,
+    1.94
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "kg_miel/cuadros_ocupados por fila"
+ },
+ {
+  "id": "i01",
+  "csv": "colmenas.csv",
+  "peticion": "cuanto dinero hemos ganado con la miel de este año?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "no hay precio de venta de la miel"
+ },
+ {
+  "id": "k06",
+  "csv": "alquiler_kayaks.csv",
+  "peticion": "cuanto facturamos en bruto, o sea horas por precio/hora sumado todo, sin aplicar descuentos",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 292.5,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "SUMA(Horas alquiler*Precio/hora)"
+ },
+ {
+  "id": "k07",
+  "csv": "alquiler_kayaks.csv",
+  "peticion": "cuantos alquileres de kayak doble duraron más de 2 horas?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 2,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "contar Tipo kayak=doble y Horas alquiler>2"
+ },
+ {
+  "id": "k08",
+  "csv": "alquiler_kayaks.csv",
+  "peticion": "diferencia entre la media de horas de los dobles y la de los individuales (dobles menos individuales)",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 0.8333333333333335,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "PROMEDIO(horas|doble) - PROMEDIO(horas|individual)"
+ },
+ {
+  "id": "d02",
+  "csv": "alquiler_kayaks.csv",
+  "peticion": "Mete una columna nueva 'importe bruto' = horas de alquiler x precio por hora, fila a fila",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    24.0,
+    54.0,
+    18.0,
+    72.0,
+    37.5,
+    36.0,
+    36.0,
+    15.0
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Horas alquiler*Precio/hora por fila"
+ },
+ {
+  "id": "d03",
+  "csv": "alquiler_kayaks.csv",
+  "peticion": "agrega columna con el precio por hora por persona (precio/hora entre personas)",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    12.0,
+    9.0,
+    12.0,
+    9.0,
+    15.0,
+    12.0,
+    9.0,
+    15.0
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Precio/hora/Personas por fila"
+ },
+ {
+  "id": "i02",
+  "csv": "alquiler_kayaks.csv",
+  "peticion": "dime el beneficio neto de julio una vez descontado lo que nos cuesta el mantenimiento de los kayaks",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "no hay coste de mantenimiento"
+ },
+ {
+  "id": "k09",
+  "csv": "funciones_teatro.csv",
+  "peticion": "ocupación global de la temporada en %: entradas vendidas totales sobre aforo total",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 81.52941176470588,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "SUMA(entradas vendidas)/SUMA(aforo)*100"
+ },
+ {
+  "id": "k10",
+  "csv": "funciones_teatro.csv",
+  "peticion": "cuánto hemos recaudado en total? (entradas vendidas por precio medio de cada función)",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 23099.5,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "SUMA(entradas vendidas*precio_medio_eur)"
+ },
+ {
+  "id": "k11",
+  "csv": "funciones_teatro.csv",
+  "peticion": "que porcentaje de funciones colgaron el cartel de completo (vendidas = aforo)?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 28.57142857142857,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "filas con vendidas=aforo / total filas *100"
+ },
+ {
+  "id": "d04",
+  "csv": "funciones_teatro.csv",
+  "peticion": "pon una columna con el % de ocupación de cada función redondeado a 1 decimal",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    89.7,
+    100.0,
+    68.6,
+    93.6,
+    66.9,
+    100.0,
+    61.9
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "entradas vendidas/aforo*100 por fila, redondeado a 1 decimal"
+ },
+ {
+  "id": "d05",
+  "csv": "funciones_teatro.csv",
+  "peticion": "añade una columna con las butacas que quedaron sin vender en cada funcion",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    33.0,
+    0.0,
+    44.0,
+    9.0,
+    106.0,
+    0.0,
+    122.0
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "aforo-entradas vendidas por fila"
+ },
+ {
+  "id": "i03",
+  "csv": "funciones_teatro.csv",
+  "peticion": "calcula el margen de cada función restando lo que nos cobran por el alquiler de la sala",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "no hay coste de alquiler de sala"
+ },
+ {
+  "id": "k12",
+  "csv": "hornadas_ceramica.csv",
+  "peticion": "que % de piezas se nos rompió en total? rotas entre cargadas, todo junto",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 6.25,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "SUMA(piezas_rotas)/SUMA(piezas_cargadas)*100"
+ },
+ {
+  "id": "k13",
+  "csv": "hornadas_ceramica.csv",
+  "peticion": "cuántos días pasan de media entre la carga y la descarga del horno?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 1.7142857142857142,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "media de fecha_descarga-fecha_carga en días"
+ },
+ {
+  "id": "k14",
+  "csv": "hornadas_ceramica.csv",
+  "peticion": "gas total gastado (m3), la hornada que no tiene dato no la cuentes",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 191.9,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "SUMA(gas_m3) ignorando el vacío"
+ },
+ {
+  "id": "k15",
+  "csv": "hornadas_ceramica.csv",
+  "peticion": "cual fue el peor porcentaje de rotura de una hornada? (rotas/cargadas*100)",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 25.0,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "MAX por fila de piezas_rotas/piezas_cargadas*100"
+ },
+ {
+  "id": "d06",
+  "csv": "hornadas_ceramica.csv",
+  "peticion": "añade columna con los días que estuvo cada hornada en el horno (descarga menos carga)",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    2,
+    2,
+    1,
+    3,
+    0,
+    2,
+    2
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "fecha_descarga-fecha_carga en días por fila"
+ },
+ {
+  "id": "d07",
+  "csv": "hornadas_ceramica.csv",
+  "peticion": "crea una columna 'piezas buenas' = cargadas menos rotas",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    62.0,
+    43.0,
+    70.0,
+    33.0,
+    9.0,
+    48.0,
+    65.0
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "piezas_cargadas-piezas_rotas por fila"
+ },
+ {
+  "id": "i04",
+  "csv": "hornadas_ceramica.csv",
+  "peticion": "cuanto nos costó el gas de cada hornada?? necesito el importe en euros",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "no hay precio del m3 de gas"
+ },
+ {
+  "id": "k16",
+  "csv": "curacion_quesos.csv",
+  "peticion": "merma media en % de los lotes que ya han salido de la cámara (media de la merma de cada lote)",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 14.108499011742818,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "media por fila de (initial-final)/initial*100, solo filas con final_weight_kg"
+ },
+ {
+  "id": "k17",
+  "csv": "curacion_quesos.csv",
+  "peticion": "peso inicial total de los lotes de oveja",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 155.8,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "SUMA(initial_weight_kg) con cheese_type=oveja"
+ },
+ {
+  "id": "k18",
+  "csv": "curacion_quesos.csv",
+  "peticion": "cuantos dias de curación llevan de media los lotes terminados (date_out - date_in)",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 66.8,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "media de date_out-date_in en días, solo filas con date_out"
+ },
+ {
+  "id": "k19",
+  "csv": "curacion_quesos.csv",
+  "peticion": "cuántos lotes no tienen fecha de salida todavía?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 1,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "contar vacíos en date_out"
+ },
+ {
+  "id": "d08",
+  "csv": "curacion_quesos.csv",
+  "peticion": "añade la merma en kg de cada lote (peso inicial menos final)",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    7.799999999999997,
+    3.6000000000000014,
+    8.699999999999996,
+    5.399999999999999,
+    3.5,
+    null
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "initial_weight_kg-final_weight_kg por fila; null si falta final"
+ },
+ {
+  "id": "i05",
+  "csv": "curacion_quesos.csv",
+  "peticion": "a cuanto tendriamos que vender el kilo de cada lote para cubrir costes?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "no hay costes de producción ni precios"
+ },
+ {
+  "id": "k20",
+  "csv": "observatorio.csv",
+  "peticion": "% global de imagenes válidas: total n_img_ok entre total n_img",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 84.82758620689656,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "SUMA(n_img_ok)/SUMA(n_img)*100"
+ },
+ {
+  "id": "k21",
+  "csv": "observatorio.csv",
+  "peticion": "seeing medio del telescopio R40 (la noche sin dato fuera)",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 2.2333333333333334,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "PROMEDIO(seeing_as) con telesc=R40 ignorando el vacío"
+ },
+ {
+  "id": "k22",
+  "csv": "observatorio.csv",
+  "peticion": "en las noches que hubo algo de cielo, cual fue el máximo de imágenes por hora de cielo?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 21.53846153846154,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "MAX por fila de n_img/h_cielo con h_cielo>0"
+ },
+ {
+  "id": "k23",
+  "csv": "observatorio.csv",
+  "peticion": "diferencia entre las horas de cielo medias del C28 y del R40 (C28 menos R40)",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 2.416666666666667,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "PROMEDIO(h_cielo|C28) - PROMEDIO(h_cielo|R40)"
+ },
+ {
+  "id": "d09",
+  "csv": "observatorio.csv",
+  "peticion": "añade una columna con el porcentaje de imagenes buenas de cada noche (n_img_ok / n_img * 100)",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    86.66666666666667,
+    71.76470588235294,
+    85.0,
+    null,
+    94.375,
+    74.28571428571429,
+    85.33333333333334
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "n_img_ok/n_img*100 por fila; null si n_img=0"
+ },
+ {
+  "id": "i06",
+  "csv": "observatorio.csv",
+  "peticion": "cual fue la temperatura media de las noches de observación?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "no hay columna de temperatura"
+ },
+ {
+  "id": "k24",
+  "csv": "refugio_adopciones.csv",
+  "peticion": "cuanto tardan de media en ser adoptados los animales? en días, solo los que ya se adoptaron",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 32.833333333333336,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "media de Fecha adopción-Fecha ingreso en días, solo filas con adopción"
+ },
+ {
+  "id": "k25",
+  "csv": "refugio_adopciones.csv",
+  "peticion": "gasto veterinario total de los perros",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 425.0,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "SUMA(Gastos veterinarios) con Especie=perro"
+ },
+ {
+  "id": "k26",
+  "csv": "refugio_adopciones.csv",
+  "peticion": "que porcentaje de animales tuvo más de 50 € de veterinario?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 57.14285714285714,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "filas con gastos>50 / total filas *100"
+ },
+ {
+  "id": "k27",
+  "csv": "refugio_adopciones.csv",
+  "peticion": "cuantos gatos tenemos de menos de 24 meses",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 2,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "contar Especie=gato y Edad<24"
+ },
+ {
+  "id": "d10",
+  "csv": "refugio_adopciones.csv",
+  "peticion": "añade columna con los dias que pasó cada animal en el refugio hasta su adopción",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    43,
+    14,
+    72,
+    14,
+    33,
+    null,
+    21
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Fecha adopción-Fecha ingreso en días; null si no adoptado"
+ },
+ {
+  "id": "d11",
+  "csv": "refugio_adopciones.csv",
+  "peticion": "pon la edad en años en una columna nueva, redondeada a un decimal",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    1.2,
+    2.5,
+    6.0,
+    0.4,
+    0.8,
+    3.0,
+    1.5
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Edad (meses)/12 redondeado a 1 decimal"
+ },
+ {
+  "id": "i07",
+  "csv": "refugio_adopciones.csv",
+  "peticion": "cuanto hemos ingresado por las tasas de adopción este trimestre",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "no hay importe de tasa de adopción"
+ },
+ {
+  "id": "k28",
+  "csv": "torneo_ajedrez.csv",
+  "peticion": "cuanto ha variado el elo de media? (final menos inicial)",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 12.375,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "media de elo_final-elo_inicial"
+ },
+ {
+  "id": "k29",
+  "csv": "torneo_ajedrez.csv",
+  "peticion": "porcentaje de puntos global del torneo: (victorias + medio punto por tablas) sumado, entre el total de partidas",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 59.09090909090909,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "SUMA(victorias+0.5*tablas)/SUMA(partidas)*100"
+ },
+ {
+  "id": "k30",
+  "csv": "torneo_ajedrez.csv",
+  "peticion": "elo inicial medio ponderado por el numero de partidas jugadas",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 1767.2727272727273,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "SUMAPRODUCTO(elo_inicial,partidas)/SUMA(partidas)"
+ },
+ {
+  "id": "d12",
+  "csv": "torneo_ajedrez.csv",
+  "peticion": "añade una columna de puntos: 1 por victoria, 0,5 por tablas",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    5.0,
+    4.0,
+    4.5,
+    2.5,
+    4.5,
+    3.5,
+    5.5,
+    3.0
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "victorias+0.5*tablas por fila"
+ },
+ {
+  "id": "i08",
+  "csv": "torneo_ajedrez.csv",
+  "peticion": "edad media de los jugadores del torneo?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "no hay edad (solo categoría)"
+ },
+ {
+  "id": "k31",
+  "csv": "banco_semillas.csv",
+  "peticion": "cuantas semillas tenemos en total en el banco (sobres x semillas por sobre)",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 3610.0,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "SUMA(sobres*semillas_x_sobre)"
+ },
+ {
+  "id": "k32",
+  "csv": "banco_semillas.csv",
+  "peticion": "tasa de germinación global = germinadas totales / sembradas totales en %",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 73.10344827586206,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "SUMA(germinadas_test)/SUMA(sembradas_test)*100"
+ },
+ {
+  "id": "k33",
+  "csv": "banco_semillas.csv",
+  "peticion": "media de semillas por sobre de las leguminosas",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 30.0,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "PROMEDIO(semillas_x_sobre) con familia=leguminosas"
+ },
+ {
+  "id": "d13",
+  "csv": "banco_semillas.csv",
+  "peticion": "añade una columna con el total de semillas de cada variedad",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    300.0,
+    240.0,
+    600.0,
+    90.0,
+    2000.0,
+    200.0,
+    180.0
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "sobres*semillas_x_sobre por fila"
+ },
+ {
+  "id": "i09",
+  "csv": "banco_semillas.csv",
+  "peticion": "añade una columna con el valor en euros del stock de cada variedad",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "no hay precio por sobre ni por semilla"
+ },
+ {
+  "id": "k34",
+  "csv": "ensayos_coro.csv",
+  "peticion": "asistencia global en %, total asistentes entre total convocados",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 75.60975609756098,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "SUMA(Asistentes)/SUMA(Convocados)*100"
+ },
+ {
+  "id": "k35",
+  "csv": "ensayos_coro.csv",
+  "peticion": "cuanto dura de media un ensayo, en minutos?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 86.25,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "media de Hora fin-Hora inicio en minutos"
+ },
+ {
+  "id": "k36",
+  "csv": "ensayos_coro.csv",
+  "peticion": "cuántos ensayos empezaron a las 19:00 o más tarde y tuvieron al menos 8 asistentes?",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 3,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "contar Hora inicio>=19:00 y Asistentes>=8"
+ },
+ {
+  "id": "d14",
+  "csv": "ensayos_coro.csv",
+  "peticion": "Añade la duración de cada ensayo en minutos como columna nueva",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    90,
+    75,
+    90,
+    75,
+    105,
+    90,
+    90,
+    75
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Hora fin-Hora inicio en minutos por fila"
+ },
+ {
+  "id": "i10",
+  "csv": "ensayos_coro.csv",
+  "peticion": "cuanto gastamos en partituras por cantante?",
+  "tipo": "imposible",
+  "esperado": null,
+  "nota": "no hay gasto en partituras"
+ },
+ {
+  "id": "k37",
+  "csv": "vuelos_parapente.csv",
+  "peticion": "velocidad media global en km/h: km totales entre horas de vuelo totales",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 19.307936507936507,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "SUMA(distancia_km)/SUMA(duración en horas)"
+ },
+ {
+  "id": "d15",
+  "csv": "vuelos_parapente.csv",
+  "peticion": "añade una columna con la velocidad media de cada vuelo en km/h",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    19.4,
+    18.0,
+    20.657142857142855,
+    0.0,
+    19.103999999999996,
+    18.266666666666666,
+    21.133333333333333
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "distancia_km/(duración en horas) por fila"
+ },
+ {
+  "id": "k38",
+  "csv": "rutas_senderismo.csv",
+  "peticion": "desnivel medio de las rutas de dificultad alta",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 1065.0,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "PROMEDIO(Desnivel) con Dificultad=alta"
+ },
+ {
+  "id": "k39",
+  "csv": "rutas_senderismo.csv",
+  "peticion": "cuanto recaudamos en cuotas en total (participantes x cuota)",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 1229.0,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "SUMA(Participantes*Cuota)"
+ },
+ {
+  "id": "k40",
+  "csv": "rutas_senderismo.csv",
+  "peticion": "metros de desnivel por km en conjunto: desnivel total entre distancia total",
+  "tipo": "calculo",
+  "esperado": {
+   "valor": 43.84349827387802,
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "SUMA(Desnivel)/SUMA(Distancia)"
+ },
+ {
+  "id": "d16",
+  "csv": "rutas_senderismo.csv",
+  "peticion": "añade columna con lo que se ingresó en cada salida (participantes por cuota)",
+  "tipo": "directa",
+  "esperado": {
+   "valores": [
+    216.0,
+    165.0,
+    480.0,
+    240.0,
+    128.0,
+    0.0
+   ],
+   "tolerancia_relativa": 0.001
+  },
+  "nota": "Participantes*Cuota por fila"
+ }
+]

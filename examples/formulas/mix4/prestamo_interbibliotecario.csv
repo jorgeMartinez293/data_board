@@ -1,0 +1,7 @@
+id_solicitud,título,biblioteca_origen,fecha_petición,fecha_llegada,fecha_devolución_prevista,páginas,coste_envío
+PI-501,Historia de la cartografía,Bib. Univ. Salamanca,2026-01-08,2026-01-15,2026-02-12,412,6.50
+PI-502,Flora de los Pirineos,Bib. Regional Huesca,2026-01-09,2026-01-20,2026-02-17,288,4.80
+PI-503,Manual de encuadernación,Bib. Nacional,2026-01-12,,2026-02-20,156,0
+PI-504,Arquitectura mudéjar,Bib. Univ. Sevilla,2026-01-15,2026-01-19,2026-02-16,530,7.25
+PI-505,Memorias de un farero,Bib. Regional Huesca,2026-01-20,2026-02-03,2026-03-03,204,4.80
+PI-506,Atlas de aves marinas,Bib. Univ. Salamanca,2026-01-22,2026-01-27,2026-02-24,348,6.50

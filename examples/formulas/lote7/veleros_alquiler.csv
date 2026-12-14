@@ -1,0 +1,6 @@
+barco,modelo,LOA_ft,salida,regreso,tarifa_dia,fianza,millas,gasoil_l,con_patron,tripulantes
+Brisa,Bavaria 37,37,2026-08-01,2026-08-08,310,1500,182,95,no,6
+Gaviota,Beneteau 41,41,2026-08-03,2026-08-06,390,2000,74,40,sí,8
+Albatros,Dufour 35,35,2026-08-05,2026-08-15,280,1500,260,130,no,4
+Marea,Hanse 45,45,2026-08-10,2026-08-12,450,2500,0,12,sí,9
+Céfiro,Jeanneau 33,33,2026-08-12,2026-08-19,250,1200,151,70,no,5

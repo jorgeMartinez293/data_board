@@ -45,6 +45,8 @@ class FakeLLM:
                 item = outer.script.pop(0) if outer.script else {"message": "ok", "charts": []}
                 timings = item.pop("__timings", None) if isinstance(item, dict) else None
                 think = item.pop("__think", 0) if isinstance(item, dict) else 0  # nº de tokens de razonamiento
+                blanco = item.pop("__blanco", 0) if isinstance(item, dict) else 0  # respuesta degenerada: solo "\n"
+                error = item.pop("__error", None) if isinstance(item, dict) else None  # error dentro del stream
                 content = item if isinstance(item, str) else json.dumps(item, ensure_ascii=False)
                 usage = {"prompt_tokens": 500, "completion_tokens": 80 + think}
                 if not req.get("stream"):
@@ -62,6 +64,16 @@ class FakeLLM:
                     self.wfile.flush()
 
                 time.sleep(outer.prefill_s)
+                if blanco or error:
+                    try:
+                        for _ in range(blanco):
+                            sse({"choices": [{"delta": {"content": "\n"}}]})
+                        if error:
+                            sse({"error": {"message": error}})
+                        sse(b"[DONE]")
+                    except OSError:  # el cliente cortó al ver la respuesta degenerada
+                        pass
+                    return
                 for _ in range(think):
                     sse({"choices": [{"delta": {"reasoning_content": "hmm"}}]})
                 step = max(1, len(content) // 4)

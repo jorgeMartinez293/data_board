@@ -1,0 +1,7 @@
+Job,Customer,Paper,Copies,Pages/copy,Cost per page (EUR),Setup fee (EUR),Due date,Delivered
+J-880,Ayto. Villanueva,A4 80g,500,12,0.035,25,2026-11-03,2026-11-02
+J-881,Club Ciclista Ribera,A3 170g,150,1,0.42,30,2026-11-04,2026-11-06
+J-882,Academia Babel,A4 80g,80,48,0.03,15,2026-11-05,2026-11-05
+J-883,Bodegas Lain,A5 300g,1000,2,0.09,40,2026-11-06,
+J-884,Ayto. Villanueva,A4 100g,250,4,0.05,20,2026-11-09,2026-11-10
+J-885,Peña Taurina El Quite,A3 170g,60,1,0.42,30,2026-11-10,2026-11-09

@@ -1,0 +1,7 @@
+fecha,sala,grupo,n_jug,min_usados,limite_min,pistas,precio_pp,escapado
+2026-11-06,La Cripta,Los Linces,4,52,60,2,18,sí
+2026-11-06,Laboratorio X,Familia Ortega,6,60,60,5,16,no
+2026-11-07,La Cripta,Team Bravo,3,47,60,1,20,sí
+2026-11-07,El Submarino,Amigas del 5º,5,68,75,3,17,sí
+2026-11-08,Laboratorio X,Los Chicos,2,55,60,0,22,sí
+2026-11-08,El Submarino,Despedida Ana,7,75,75,6,15,no

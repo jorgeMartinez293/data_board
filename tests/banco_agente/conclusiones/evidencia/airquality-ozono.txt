@@ -1,0 +1,13 @@
+## MODELO m6 Regresión binomial negativa
+modo: auto
+Regresión binomial negativa · Ozone ~ Temp + Wind + Solar.R
+Binomial negativa porque «Ozone» son recuentos con sobredispersión (dispersión de Poisson = 7,58, test de sobredispersión p < 0,001).
+n = 111 de 153 (42 filas descartadas por nulos)
+Coeficientes (IC 95 %): Temp: IRR = 1,04 [1,03; 1,06], p < 0,001; Wind: IRR = 0,933 [0,907; 0,958], p < 0,001; Solar.R: IRR = 1 [1; 1], p < 0,001
+Cada unidad más de Temp multiplica el recuento esperado de «Ozone» por 1,04. Cada unidad más de Wind multiplica el recuento esperado de «Ozone» por 0,933. Cada unidad más de Solar.R multiplica el recuento esperado de «Ozone» por 1.
+AIC = 918,9, devianza = 118,6, pseudo-R² de McFadden = 0,124, θ = 6,18
+Contraste global: χ² (razón de verosimilitudes)(3) = 129, p < 0,001
+Selección por AIC hacia atrás: no se quitó ningún predictor.
+Validación 5-fold sobre datos no vistos: RMSE = 17,4, MAE = 12,9, R² fuera de muestra = 0,704, devianza de Poisson media = 6,54 (dentro de muestra 6,99).
+Predicción (valor esperado, IC 95 %) con Temp = 57: 13,6 [10,8; 17,3], intervalo de predicción de una observación nueva [3; 29]; con Temp = 77,3: 33,3 [30,7; 36,2], intervalo de predicción de una observación nueva [11; 67]; con Temp = 97: 79,1 [63,9; 97,9], intervalo de predicción de una observación nueva [28; 155]. Resto fijado en: Wind = 9,94, Solar.R = 185.
+Sin multicolinealidad: VIF máximo = 1,43 («Temp»); Puntos influyentes: 0 con distancia de Cook > 1; 10 por encima de 4/n

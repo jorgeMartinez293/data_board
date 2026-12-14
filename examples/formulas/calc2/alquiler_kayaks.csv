@@ -1,0 +1,9 @@
+Fecha,Tipo kayak,Horas alquiler,Precio/hora (€),Descuento %,Personas
+2026-07-03,individual,2,12,0,1
+2026-07-03,doble,3,18,10,2
+2026-07-04,individual,1.5,12,0,1
+2026-07-05,doble,4,18,15,2
+2026-07-05,sit-on-top,2.5,15,,1
+2026-07-06,individual,3,12,5,1
+2026-07-07,doble,2,18,0,2
+2026-07-07,sit-on-top,1,15,0,1

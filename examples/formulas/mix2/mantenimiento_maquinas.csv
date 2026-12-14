@@ -1,0 +1,7 @@
+orden,máquina,fecha_aviso,fecha_cierre,horas_parada,coste_piezas_eur,coste_mano_obra_eur,tecnico
+OT-101,Prensa hidráulica,2025-03-02,2025-03-04,14.5,320.00,180.00,Marta
+OT-102,Torno CNC,2025-03-05,2025-03-05,3.0,0,95.50,Luis
+OT-103,Compresor,2025-03-10,2025-03-17,40.0,1250.75,410.00,Marta
+OT-104,Cinta transportadora,2025-03-12,,6.5,88.20,60.00,Iván
+OT-105,Fresadora,2025-03-20,2025-03-22,11.0,540.00,,Luis
+OT-106,Prensa hidráulica,2025-03-25,2025-03-26,8.0,215.40,150.00,Iván

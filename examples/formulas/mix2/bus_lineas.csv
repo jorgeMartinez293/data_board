@@ -1,0 +1,9 @@
+line,route_name,daily_riders,trips_per_day,km_per_trip,revenue_eur,operating_cost_eur,avg_delay_min
+L1,Centro - Hospital,5400,64,11.2,4320,6150,3.5
+L2,Estación - Universidad,7200,80,9.8,5760,6980,4.8
+L3,Puerto - Polígono,1850,30,14.5,1480,3900,2.1
+L4,Circular Norte,3300,48,16.0,2640,5200,6.2
+N1,Búho nocturno,420,8,18.3,378,1150,0.0
+L5,Aeropuerto,2100,36,22.4,3150,4980,7.9
+L6,Barrios Altos,960,24,8.7,768,2210,
+L7,Playa (verano),0,0,12.0,0,0,0.0

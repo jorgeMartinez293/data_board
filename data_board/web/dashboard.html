@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Data board</title>
 <link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="stats.css">
 </head>
 <body>
 <div id="app">
@@ -17,13 +18,15 @@
       <span class="spacer"></span>
       <div class="seg" id="layout-seg">
         <button data-layout="grid" title="Rejilla: todos los gráficos a la vez" aria-label="Rejilla"><i data-i="grid"></i></button>
-        <button data-layout="tabs" title="Pestañas: un gráfico cada vez" aria-label="Pestañas"><i data-i="tabs"></i></button>
+        <button data-layout="tabs" title="Histórico: todos los gráficos creados, el más nuevo primero" aria-label="Histórico"><i data-i="tabs"></i></button>
         <button data-layout="data" title="Datos: la tabla del CSV" aria-label="Datos"><i data-i="table"></i></button>
       </div>
       <button id="btn-chat-open" class="icon" type="button" title="Mostrar el chat" aria-label="Mostrar el chat" hidden><i data-i="sidebar"></i></button>
     </header>
-    <nav id="tabbar" hidden></nav>
     <div id="stage"></div>
+    <div id="histv" hidden>
+      <div class="hv-scroll" id="hv-scroll"><div id="hv-list"></div><p class="hv-empty" id="hv-empty" hidden>Aún no hay gráficos en el histórico. Pide uno en el chat: se apilan aquí, el más nuevo arriba.</p></div>
+    </div>
     <div id="datav" hidden>
       <div class="dv-bar">
         <label class="dv-search"><i data-i="search"></i><input id="dv-q" type="search" placeholder="Buscar en todas las columnas" autocomplete="off" spellcheck="false"></label>
