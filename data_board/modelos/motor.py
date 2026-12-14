@@ -302,6 +302,8 @@ def _ajustar(df: pl.DataFrame, d: dict[str, Any], fh: str, base_id: str | None =
     spec_res.update({"predictores": [vars(p) for p in s_final.predictores], "interacciones": s_final.interacciones,
                      "modelo": s.modelo})
     spec_res.pop("candidatos", None)
+    if d.get("derivadas"):
+        spec_res["derivadas"] = d["derivadas"]        # calendar columns that are not in the file (moments.py)
     r.spec = spec_res
     r.columnas = {"respuesta": s.respuesta, "predictores": [p.col for p in s_final.predictores],
                   **({"exposicion": s.exposicion} if s.exposicion else {})}

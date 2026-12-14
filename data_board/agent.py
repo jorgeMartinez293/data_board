@@ -46,6 +46,7 @@ from .stats import Familia, verificar
 from .stats import enlace as stats_link
 from .modelos import Almacen
 from .modelos import enlace as modelos_link
+from .modelos.moments import moment_problems, names as predictor_names
 from .template import MAX_CHARTS, response_schema, suggestions_schema, to_draft
 
 TABLE_ROWS = 30
@@ -430,8 +431,9 @@ class ChartAgent:
         """Ajusta (o compara, predice, explica) el modelo pedido. Su resultado va al [ANALISIS] y al histórico (vista
         con todos los gráficos); al tablero, la predicción y el diagnóstico principal, delante de todo."""
         cols = [c.name for c in dataset.columns]
-        pet = modelos_link.limpiar(resolve_model(reply.modelo, text), cols, list(self.almacen.modelos))
         specs = {i: m["spec"] for i, m in self.almacen.modelos.items()}
+        cols += [n for s in specs.values() for n in predictor_names(s.get("predictores")) if n not in cols]   # "hora" of a study
+        pet = modelos_link.limpiar(resolve_model(reply.modelo, text), cols, list(specs))
         pet = complete_comparison(keep_the_rest(pet, specs), specs)
         if pet.get("filtros"):
             pet["filtros"] = subset.resolve(dataset, pet["filtros"])
@@ -482,7 +484,7 @@ class ChartAgent:
         progress = progress or (lambda _p: None)
         lang = self._lang(text)
         board = "\n" + "\n".join(board_summary) if board_summary else " empty"
-        modelos = fitted_models(self.almacen)
+        modelos = fitted_models(self.almacen, dataset.df)
         extra = ("MODELS:\n" + "\n".join(modelos) + "\n") if modelos else ""
         if dataset.formulas:
             extra += "CALCULATED COLUMNS:\n" + "\n".join(computed.describe(dataset)) + "\n"
@@ -523,6 +525,7 @@ class ChartAgent:
                 dataset, ops, problems = computed.add_columns(dataset, raw.get("columns"), said, lang.code == "es")
                 problems += computed.calc_problems(dataset, raw.get("queries"), said) + subset.problems(dataset, raw)
                 problems += event_problems(raw, dataset) + computed.undefined(dataset, raw)
+                problems += moment_problems(dataset.df, raw.get("model"), {i: m["spec"] for i, m in self.almacen.modelos.items()})
                 reply.columns += ops
                 if ops:
                     reply.dataset = dataset

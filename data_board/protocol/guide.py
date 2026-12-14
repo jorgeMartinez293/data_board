@@ -54,7 +54,8 @@ like a chart. Two values of one column with == mean either of them.
 
 model: one predictive model {{"target":column}}. The program picks the type, the predictors and validates it. Add only \
 what the user says:
-- "predictors":[columns]; "predict":{{"at":[{{column:value}}]}} for a concrete case (also its probability), {{"vary":column,"from","to"}} for a \
+- "predictors":[columns]; "predict":{{"at":[{{column:value}}]}} for a concrete case (also its probability; a moment goes in the date column, \
+"YYYY-MM-DD HH:MM", and the program takes its hour and weekday), {{"vary":column,"from","to"}} for a \
 curve, {{"horizon":n,"unit":day|week|month|quarter|year}} ahead; "event": the value that counts as yes.
 - Future values of a column over time: add "date":column; "aggregate":"sum" for totals.
 - If the user names a type, "type": {_MODELS}. To change a fitted model (MODELS line): {{"base":id, only what changes}}, \

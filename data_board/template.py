@@ -184,7 +184,8 @@ def suggestions_schema() -> dict:
 
 
 # ------------------------------------------------------------ plantilla -> spec
-_DATE_FORMATS = ("%Y-%m-%d", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S", "%d/%m/%Y", "%Y-%m", "%Y")
+_DATE_FORMATS = ("%Y-%m-%d", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M",
+                 "%Y-%m-%dT%H:%M", "%d/%m/%Y", "%d/%m/%Y %H:%M", "%Y-%m", "%Y")
 
 
 def _to_date(value: Any, dtype: pl.DataType) -> str:

@@ -13,10 +13,13 @@ from typing import Any
 
 import polars as pl
 
+from ..stats.errores import NoAplica
 from ..stats.multiplicidad import Familia
 from ..subset import rows_of
 from .graficos import construir
+from .moments import with_calendar
 from .motor import Almacen, ejecutar_modelo
+from .motor_series import es_serie
 from .resultado import ResultadoModelo
 
 GRAFICOS_TABLERO = 2  # por defecto el tablero recibe la predicción y el diagnóstico principal
@@ -38,6 +41,13 @@ def ejecutar_cacheado(df: pl.DataFrame, pet: dict, familia: Familia | None = Non
         return _CACHE[clave]
     filtros = pet.get("filtros")
     filas, pet, nota = rows_of(df, pet)
+    base = (almacen.modelos.get(pet.get("base")) or {}).get("spec") if almacen is not None else None
+    if not es_serie(pet, base):
+        try:
+            filas, pet = with_calendar(filas, pet, base)
+        except NoAplica as e:
+            return ResultadoModelo(estado="no_aplica", motivo=e.motivo, alternativa=e.alternativa,
+                                   pregunta=str(pet.get("pregunta", "")))
     r = ejecutar_modelo(filas, pet, familia=familia, almacen=almacen)
     if filtros:
         for x in [r, *getattr(r, "candidatos", [])]:            # cada modelo recuerda de qué filas salió

@@ -666,6 +666,9 @@ def resolve_model(block: Any, text: str | None = None) -> dict[str, Any]:
         elif key in ("accion", "seleccion", "validacion", "agregacion"):
             v = _value(v)
         out[key] = v
+    ahead = out.get("prediccion") or {}
+    if out.get("fecha") and not ahead.get("horizonte") and any(out["fecha"] in r and len(r) > 1 for r in ahead.get("filas") or []):
+        del out["fecha"]               # "at 285 degrees on 12 February at 12:00" is one case, not a forecast of the series
     if "modo" not in out and out.get("accion", "ajustar") == "ajustar" and (out.get("base") or out.get("modelo")):
         if out.get("base") or out.get("predictores") or out.get("fecha"):
             out["modo"] = "manual"     # a type without predictors keeps the automatic choice of predictors

@@ -288,7 +288,7 @@ def _contraste(e: Estudio, p: Paso, ctx: Contexto):
 
 
 def _modelo(e: Estudio, p: Paso, ctx: Contexto):
-    pet = dict(p.params.get("peticion") or {})
+    pet = {**(p.params.get("peticion") or {}), **({"derivadas": ctx.derivadas} if ctx.derivadas else {})}
     r = ejecutar_modelo(ctx.df, pet, familia=ctx.familia, almacen=ctx.almacen)
     if isinstance(r, ResultadoComparacion):       # no debería pasar: el estudio no compara
         r = r.candidatos[0] if r.candidatos else r

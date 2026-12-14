@@ -82,6 +82,11 @@ _PHRASES = [  # engine notices the model should pass on; anything not listed is 
     (r"La (.+?) solo admite valores positivos y «(.+?)» tiene ceros.*", r"that distribution only takes positive values and \2 has zeros or negatives."),
     (r"Faltan (?:columnas|parámetros): (.*)", r"missing columns or parameters: \1"),
     (r"No existe la columna «(.+?)»\.", r"column \1 does not exist."),
+    (r"Falta decir cuándo: el modelo usa (.+) de «(.+?)»\.", r"this model needs the moment of the prediction: it uses \1, taken from \2, and no date was given."),
+    (r"Falta la hora: .*«(.+?)» solo dice el día\.", r"this model uses the hour of the day and \1 only says the day: the hour is needed."),
+    (r"No se entiende la fecha «(.+?)».*", r"the date \1 of the prediction was not understood."),
+    (r"La columna «(.+?)» no tiene horas, días.*", r"a model cannot use a single date of \1: its rows are too far apart to have hours or weekdays."),
+    (r"una predicción de la serie a lo largo del tiempo", "a forecast of the series over time"),
 ]
 _CHECKS = {"normalidad": "normality", "normalidad de las diferencias": "normality of the differences",
            "varianzas iguales": "equal variances", "frecuencias esperadas ≥ 5": "expected counts of at least 5",
@@ -444,13 +449,17 @@ def stand_outs(r: Any, df: pl.DataFrame) -> str:
     return f"highest {target} for what the model expects, by {label}: {line(rows[:3])}\nlowest: {line(rows[:-4:-1])}"
 
 
-def fitted_models(store: Any, last: int = 6) -> list[str]:
+def fitted_models(store: Any, df: pl.DataFrame | None = None, last: int = 6) -> list[str]:
     """One line per model already fitted in this chat, so the model can name its `base`."""
+    from ..modelos.moments import from_dates
+
     out = []
     for id_, m in list(store.modelos.items())[-last:]:
         r = m["resultado"]
         out.append(f"{id_}: {V.MODEL_NAMES.get(r.get('modelo'), r.get('nombre_modelo', ''))} {r.get('formula', '')}"
-                   f" ({'automatic' if r.get('modo') == 'auto' else 'by the user'})")
+                   f" ({'automatic' if r.get('modo') == 'auto' else 'by the user'})"
+                   + "".join(f'; {" and ".join(parts)} come from {date}: to predict, give "{date}":"YYYY-MM-DD HH:MM" in "at"'
+                             for date, parts in (from_dates(df, m["spec"]) if df is not None else {}).items()))
     return out
 
 
