@@ -56,6 +56,10 @@ kbd { font: var(--fs-meta) var(--mono); color: var(--faint); margin-left: auto; 
 #layout-seg { position: relative; overflow: visible; padding: 3px; gap: 0; border-radius: var(--r-card); }
 #layout-seg button { position: relative; z-index: 1; height: 26px; border-radius: var(--r-ctl); }
 #layout-seg button.on { background: none; }
+/* Aviso de gráfico nuevo fuera del tablero: punto azul arriba a la izquierda del icono */
+#layout-seg button.nuevo::after { content: ""; position: absolute; top: 3px; left: 4px; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 0 1.5px var(--bg, #fff); animation: nuevo-in .3s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+@keyframes nuevo-in { from { transform: scale(0); } to { transform: scale(1); } }
 #layout-seg::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 0; width: var(--pw, 0px);
   transform: translateX(var(--px, 3px)); border-radius: var(--r-ctl); background: rgba(128,128,128,.28); opacity: 0; pointer-events: none; }
 #layout-seg.ready::before { opacity: 1; transition: transform .28s cubic-bezier(.2,.8,.2,1), width .28s cubic-bezier(.2,.8,.2,1); }

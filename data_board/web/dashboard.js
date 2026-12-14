@@ -102,7 +102,7 @@
     }
     return {
       el: box, setPhase, setPasos,
-      stop() { clearInterval(dotTimer); clearInterval(clock); if (orb) orb.destroy(); box.remove(); },
+      stop() { clearInterval(dotTimer); clearInterval(clock); if (orb) orb.destroy(); box.remove(); if (this.onstop) this.onstop(); },
     };
   }
 
@@ -121,6 +121,11 @@
   // ------------------------------------------------------------------ chat
   const log = $("#log");
   const scrollDown = () => { log.scrollTop = log.scrollHeight; };
+  // While the agent works the chat follows what it writes (answer AND progress steps), unless the user has
+  // scrolled up to read: then it stays put until they come back down to the end.
+  let follow = true;
+  log.addEventListener("scroll", () => { follow = log.scrollHeight - log.scrollTop - log.clientHeight < 24; }, { passive: true });
+  const followDown = () => { if (follow) scrollDown(); };
   function addMsg(kind, text) {
     const el = document.createElement("div");
     el.className = "msg " + kind;
@@ -213,7 +218,7 @@
         const speed = Math.max(60, backlog * 6);            // car/s: se acelera si va retrasado
         shown = Math.min(target.length, shown + Math.max(1, Math.round(speed * dt / 1000)));
         renderMd(el, target.slice(0, shown));
-        scrollDown();
+        followDown();
       }
       if (shown < target.length) raf = requestAnimationFrame(step);
       else if (done) { done(); done = null; }
@@ -257,9 +262,14 @@
     log.appendChild(status.el);
     scrollDown();
     let turn = null, typer = null;   // la burbuja se crea al llegar el primer texto (streaming)
+    // Each new step (✓ line, detail, bar) makes the box taller: keep following it like the typed answer.
+    const followRO = new ResizeObserver(followDown);
+    followRO.observe(status.el);
+    status.onstop = () => followRO.disconnect();
     const stopPoll = poll((p) => {
       if (p.phase) status.setPhase(p);
       status.setPasos(p.pasos);
+      followDown();
       if (p.partial) {
         if (!turn) { turn = addTurn(status.el); typer = makeTyper(turn.bubble); }
         typer.set(p.partial);
@@ -280,6 +290,7 @@
     });
     hv.add(res.historial);               // el histórico recibe también los nuevos (si se está viendo, se apilan arriba)
     renderBoard();                       // un único reparto: los nuevos entran uno tras otro y el resto se recoloca
+    if (res.new.length && board.layout !== "grid") $("#layout-seg [data-layout=grid]").classList.add("nuevo");   // aviso: punto azul
     const queue = sleep(res.new.length * 140 + DUR);
 
     let message = res.message, stats = res.stats, verif = null;
@@ -692,6 +703,7 @@
     });
     $("#empty").classList.toggle("show", board.charts.length === 0 && !dataView && !hist);
     document.querySelectorAll("#layout-seg button").forEach((b) => b.classList.toggle("on", b.dataset.layout === board.layout));
+    if (board.layout === "grid") $("#layout-seg [data-layout=grid]").classList.remove("nuevo");   // abrir el tablero quita el aviso
     moveSegPill();
   }
 

@@ -55,7 +55,8 @@ def test_schema_pins_columns_as_enums_per_dataset():
     ds = load_dataset(EX / "ventas.csv")
     props = response_schema(ds)["properties"]["charts"]["items"]["properties"]
     assert props["x"]["enum"] == ["fecha", "region", "producto", "unidades", "importe"]
-    assert props["y"]["enum"] == ["unidades", "importe"]  # y solo admite numéricas
+    one, several = props["y"]["anyOf"]          # una columna o varias (una serie por columna)
+    assert one["enum"] == several["items"]["enum"] == ["unidades", "importe"]  # y solo admite numéricas
     assert props["group"]["enum"] == ["region", "producto"]  # group solo categóricas
     assert len(str(response_schema(ds))) < 9000  # compacto (incluye acciones, consultas, tests y el bloque modelo con series)
 
@@ -313,7 +314,79 @@ def test_plan_reports_prefill_before_first_token(fake):
     f = fake([{"charts": [BAR], "analyze": False}])
     phases = []
     ChartAgent(client(f)).ask("ventas", load_dataset(EX / "ventas.csv"), [], phases.append)
-    assert phases[0] == "prefill" and "plan" in phases
+    assert phases[0] == "prefill" and "plan" in phases and "build" in phases
+
+
+def test_steps_only_announce_a_chart_when_one_is_drawn(fake):
+    """«Cambia las entradas...» (a data edit) once showed «Creando el gráfico»: the steps say what is really done."""
+    f = fake([{"columns": [{"name": "doble", "formula": "importe * 2"}], "message": "Hecho."}])
+    phases = []
+    ChartAgent(client(f)).ask("crea la columna doble", load_dataset(EX / "ventas.csv"), [], phases.append)
+    assert "columns" in phases and "build" not in phases
+    from data_board.dashboard import PHASES
+    assert PHASES["plan"]["label"] != PHASES["build"]["label"] == "Creando el gráfico"
+
+
+def test_dashboard_steps_of_a_plain_answer_have_no_chart():
+    from data_board.dashboard import DashboardApi
+    api = DashboardApi(Settings(), mock=True, dataset_path=str(EX / "ventas.csv"))
+    seen = []
+    api._set_phase = (lambda orig: lambda ph: (seen.append(ph), orig(ph)))(api._set_phase)
+    ws = api._ws
+    ws.agent.ask = lambda *a, **k: _reply_without_charts(a[3])
+    api.send("hola")
+    assert seen[0] == "prefill" and "build" not in seen
+
+
+def _reply_without_charts(progress):
+    from data_board.agent import AgentReply
+    from data_board.protocol.language import SPANISH
+    progress("prefill")
+    progress("plan")
+    return AgentReply(message="Hecho.", lang=SPANISH)
+
+
+def test_one_chart_with_several_series_when_asked(fake):
+    """«En un solo gráfico la evolución de vivienda, trastero y garaje»: Qwen wrote one chart per column."""
+    lines = [{"type": "line", "title": "Evolución de unidades e importe", "x": "fecha", "y": "unidades", "agg": "sum", "bucket": "month"},
+             {"type": "line", "x": "fecha", "y": "importe", "agg": "sum", "bucket": "month"}]
+    f = fake([{"charts": lines, "message": "He creado dos gráficos separados.", "answer": False}])
+    r = ChartAgent(client(f)).ask("muéstrame en un solo gráfico unidades e importe por mes", load_dataset(EX / "ventas.csv"))
+    assert len(r.charts) == 1
+    spec, payload = r.charts[0]
+    assert spec.encoding.y == ["unidades", "importe"] and len(payload["option"]["series"]) == 2
+    assert spec.title == "Evolución de unidades e importe" and "separados" not in r.message
+
+
+def test_separate_charts_stay_separate_and_get_a_title(fake):
+    lines = [{"type": "line", "x": "fecha", "y": "unidades", "agg": "sum", "bucket": "month"},
+             {"type": "line", "x": "fecha", "y": "importe", "agg": "sum", "bucket": "month"}]
+    f = fake([{"charts": lines, "answer": False}])
+    r = ChartAgent(client(f)).ask("unidades e importe por mes", load_dataset(EX / "ventas.csv"))
+    assert [s.title for s, _ in r.charts] == ["unidades por fecha", "importe por fecha"]
+
+
+def test_default_titles():
+    from data_board.protocol.plan import default_title
+    from data_board.protocol.language import SPANISH, ENGLISH
+    t = SPANISH.texts
+    assert default_title({"type": "line", "x": "ano", "y": ["viv-pm2", "gar-pm2", "tras-pm2"]}, t) == "viv-pm2, gar-pm2 y tras-pm2 por ano"
+    assert default_title({"type": "histogram", "x": "edad"}, t) == "Distribución de edad"
+    assert default_title({"type": "scatter", "x": "a", "y": "b"}, ENGLISH.texts) == "b vs a"
+
+
+def test_horizontal_bar_labels_stay_outside_the_bars():
+    """The first label (top) was aligned "left", behind the bar, and the name of the category axis, rotated in the
+    middle, fell on top of a label (CATALUÑA)."""
+    ds = load_dataset(EX / "ventas.csv")
+    _, payload, _ = ChartAgent._build({"type": "bar", "title": "t", "x": "region", "y": "importe", "agg": "mean",
+                                       "sort": "-y", "horizontal": True}, ds)
+    y, x = payload["option"]["yAxis"], payload["option"]["xAxis"]
+    assert y["type"] == "category" and y["inverse"] and y["nameLocation"] == "start" and y.get("nameRotate") == 0
+    assert "alignMinLabel" not in y["axisLabel"] and "alignMaxLabel" not in y["axisLabel"]
+    assert x["axisLabel"]["alignMinLabel"] == "left"       # on the horizontal axis it still keeps 0 inside
+    _, payload, _ = ChartAgent._build(BAR, ds)
+    assert "alignMinLabel" not in payload["option"]["yAxis"]["axisLabel"]
 
 
 # ------------------------------------------------------------------ control del tablero
@@ -409,7 +482,7 @@ def test_profile_has_fixed_budget_for_wide_and_huge_csv(tmp_path):
     ds = load_dataset(tmp_path / "ancho.csv")
     txt = profile_text(ds)
     assert len(txt) < 8000 and "more columns" in txt and len(ds.columns) == 400
-    assert len(system_prompt(ds)) < 19200           # el prompt NO crece con el nº de columnas (guía ~9 KB + perfil ≤ 6-7 KB)
+    assert len(system_prompt(ds)) < 19300           # el prompt NO crece con el nº de columnas (guía ~9 KB + perfil ≤ 6-7 KB)
     schema = response_schema(ds)["properties"]["charts"]["items"]["properties"]
     assert schema["x"] == {"type": "string"}        # >150 columnas: sin enum gigante (se valida después)
 

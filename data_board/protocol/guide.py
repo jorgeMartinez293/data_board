@@ -39,6 +39,7 @@ sum|mean|median|count|min|max,"bucket":day|week|month|quarter|year,"sort":x|-x|y
 "horizontal","donut","smooth","panel":s|m|w|l|xl,"filters":[{{"col","op":==|!=|>|>=|<|<=|contains,"value"}}]}}
 - Compare categories: bar + agg + sort "-y". Over time: line, x = date + bucket + agg: sum for amounts, mean for levels, prices and rates. Two numeric columns: scatter. \
 Shares of 7 or fewer parts: pie. Distribution: histogram, only x. "title" is short and in the language of the request.
+- Several columns on one x "in one chart": ONE chart, "y":[col1,col2].
 - Whether columns are related or differ needs stats, not only a chart.
 - Do not add a chart for what stats or model already cover: the program draws their own charts. Never repeat a chart \
 that is on the BOARD.

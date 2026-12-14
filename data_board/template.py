@@ -61,7 +61,7 @@ def chart_template_schema(ds: Dataset) -> dict:
             "type": {"type": "string", "enum": TYPES},
             "title": {"type": "string", "maxLength": 40},
             "x": _enum(cols),
-            "y": _enum(num),
+            "y": {"anyOf": [_enum(num), {"type": "array", "items": _enum(num), "minItems": 1, "maxItems": 6}]},  # varias series
             "group": _enum(cat),
             "size": _enum(num),
             "agg": {"type": "string", "enum": AGGS},

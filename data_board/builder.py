@@ -160,6 +160,13 @@ def _axis(theme: dict, kind: str, name: str | None, **kw) -> dict:
     }
 
 
+def _vertical_labels(axis: dict) -> None:
+    """En un eje vertical, alignMinLabel/alignMaxLabel mueven la etiqueta en HORIZONTAL: «left» en la primera la
+    mete dentro de la rejilla, detrás de la barra o la línea. Solo tienen sentido en el eje X."""
+    for k in ("alignMinLabel", "alignMaxLabel"):
+        axis["axisLabel"].pop(k, None)
+
+
 def _cartesian(spec: ChartSpec, df: pl.DataFrame, option: dict, theme: dict) -> int:
     st = spec.style
     cats, series = _series_list(spec, df)
@@ -173,10 +180,14 @@ def _cartesian(spec: ChartSpec, df: pl.DataFrame, option: dict, theme: dict) -> 
     if not horizontal:  # nombre del eje Y arriba, sin pisar las etiquetas
         val_axis.update(nameLocation="end", nameGap=14, nameTextStyle={"color": theme["muted"], "align": "left"})
     else:  # barras horizontales: el nombre del eje de valores, al final (derecha) y alineado a la derecha, dentro del área
-        val_axis.update(nameLocation="end", nameGap=10, nameTextStyle={"color": theme["muted"], "align": "right", "verticalAlign": "top", "padding": [28, 0, 0, 0]})
-    option["xAxis"], option["yAxis"] = (val_axis, cat_axis) if horizontal else (cat_axis, val_axis)
-    if horizontal:
+        val_axis.update(nameLocation="end", nameGap=10, nameTextStyle={"color": theme["muted"], "align": "right", "verticalAlign": "top", "padding": [22, 0, 0, 0]})
         cat_axis["inverse"] = True  # el primero arriba, como se lee
+        # El nombre del eje de categorías, encima de la columna de etiquetas (con inverse, «start» es arriba). En el
+        # centro y girado, como en un eje vertical de valores, caería encima de las etiquetas, que aquí son largas.
+        cat_axis.update(nameLocation="start", nameGap=10, nameRotate=0,
+                        nameTextStyle={"color": theme["muted"], "align": "right", "verticalAlign": "bottom"})
+    option["xAxis"], option["yAxis"] = (val_axis, cat_axis) if horizontal else (cat_axis, val_axis)
+    _vertical_labels(option["yAxis"])
 
     radius = [0, 4, 4, 0] if horizontal else [4, 4, 0, 0]
     # En barras apiladas solo el tramo SUPERIOR de cada columna lleva esquinas
@@ -221,6 +232,7 @@ def _scatter(spec: ChartSpec, df: pl.DataFrame, option: dict, theme: dict) -> in
     option["xAxis"] = _axis(theme, x_kind, st.x_label or e.x, scale=True)
     option["yAxis"] = _axis(theme, "value", st.y_label or e.y[0], scale=True, nameLocation="end",
                             nameGap=14, nameTextStyle={"color": theme["muted"], "align": "left"})
+    _vertical_labels(option["yAxis"])
 
     size_fn = None
     if e.size:

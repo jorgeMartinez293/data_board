@@ -90,7 +90,10 @@
       option.legend = Object.assign({}, option.legend, { show: false });
     } else if (option.legend) option.legend = Object.assign({}, option.legend, { top: 6, right: 12 });
     const top = option.legend && option.legend.show !== false ? 40 : 30;   // 30: sitio para el nombre del eje vertical
-    if (option.grid && !Array.isArray(option.grid)) option.grid = Object.assign({}, option.grid, { top, left: 16, right: 20, bottom: 12 });
+    // Barras horizontales: el nombre del eje de valores va debajo de sus etiquetas, a la derecha (builder.py); con 12 px se cortaba.
+    const xa = option.xAxis && !Array.isArray(option.xAxis) ? option.xAxis : null;
+    const bottom = xa && xa.name && xa.nameLocation === "end" && xa.type === "value" ? 30 : 12;
+    if (option.grid && !Array.isArray(option.grid)) option.grid = Object.assign({}, option.grid, { top, left: 16, right: 20, bottom });
     if (onLegend) onLegend(items);
   }
 

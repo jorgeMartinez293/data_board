@@ -244,7 +244,7 @@ def count_by_condition(plan: dict, columns: list[str]) -> dict:
     calcs = [m for q in plan.get("queries") or [] if isinstance(q, dict) and q.get("op") == "calc"
              and (m := _CONDITION.match(str(q.get("formula"))))]
     charts = [c for c in plan.get("charts") or [] if isinstance(c, dict) and c.get("type") == "bar" and str(c.get("agg")).startswith("count")
-              and not c.get("filters") and not c.get("group") and c.get("y") not in {x.get("name") for x in plan.get("columns") or [] if isinstance(x, dict)}]
+              and not c.get("filters") and not c.get("group") and not isinstance(c.get("y"), list) and c.get("y") not in {x.get("name") for x in plan.get("columns") or [] if isinstance(x, dict)}]
     if len(calcs) != 1 or len(charts) != 1 or "count" in calcs[0][1] or str(charts[0].get("x")) in calcs[0][1]:
         return plan
     share = bool(calcs[0][2])

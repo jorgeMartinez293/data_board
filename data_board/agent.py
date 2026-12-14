@@ -40,7 +40,7 @@ from .protocol.guide import system_prompt
 from .protocol.language import (DEFAULT, LANGUAGES, Language, detect, drop_invented_units, english_values, is_question, localize, other_language, promise,
                                 plain as _plain)
 from .protocol.numbers import num as fmt_num
-from .protocol.plan import (columns_of, complete_comparison, joint_model, keep_the_rest, normalize, periods_ahead, ranking_instead, repeated_rows, resolve_model, resolve_stats,
+from .protocol.plan import (columns_of, complete_comparison, default_title, one_chart, joint_model, keep_the_rest, normalize, periods_ahead, ranking_instead, repeated_rows, resolve_model, resolve_stats,
                             peaks, unexplained)
 from .stats import Familia, verificar
 from .stats import enlace as stats_link
@@ -525,6 +525,8 @@ class ChartAgent:
             raw = complete(raw, dataset, text)
             subset.share(raw, text)
             if first:
+                if raw.get("columns"):
+                    progress("columns")
                 dataset, ops, problems = computed.add_columns(dataset, raw.get("columns"), said, lang.code == "es")
                 problems += computed.calc_problems(dataset, raw.get("queries"), said) + subset.problems(dataset, raw)
                 problems += event_problems(raw, dataset) + computed.undefined(dataset, raw)
@@ -543,6 +545,10 @@ class ChartAgent:
                 if subset.problems(dataset, {"model": raw.get("model")}):
                     raw["model"] = {}
             obj = normalize(raw, [c.name for c in dataset.columns])
+            if first:
+                obj["charts"], joined = one_chart(obj.get("charts") or [], bool(lang.together.search(_plain(text))))
+                if joined:     # its sentence speaks of the charts it wrote ("three separate charts"), not of the one drawn
+                    obj["message"] = ""
             reply.message = reply.message or str(obj.get("message") or "").strip()  # si el servidor no fuerza el esquema
             reply.analyze = reply.analyze or bool(obj.get("answer")) or is_question(text, lang)
             if first:
@@ -569,6 +575,11 @@ class ChartAgent:
             if first:  # top/agg se pueden dibujar: se hacen gráfico y dejan de ser consulta
                 extra, reply.queries = queries_to_charts(reply.queries, dataset, lang)
                 tpls += extra
+            for tpl in tpls:
+                if isinstance(tpl, dict) and not tpl.get("title"):
+                    tpl["title"] = default_title(tpl, lang.texts)
+            if tpls:
+                progress("build")   # only when there are charts to draw: a data edit or a plain answer has none
             for tpl in tpls[:MAX_CHARTS]:
                 try:
                     spec, payload, df = self._build(tpl, dataset)

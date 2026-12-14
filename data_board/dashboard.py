@@ -68,8 +68,12 @@ PHASES: dict[str, dict[str, Any]] = {
     "clean": {"label": "Revisando el CSV", "orb": {"state": "searching"}},  # mismo orbe que "leer el CSV"
     "suggest": {"label": "Preparando propuestas", "orb": {"state": "background", "variant": "spiral"}},
     "prefill": {"label": "Leyendo la petición", "orb": {"state": "idle"}},
-    "plan": {"label": "Creando el gráfico", "orb": {"state": "working"}},
-    "fix": {"label": "Corrigiendo el gráfico", "orb": {"state": "retrying"}},
+    # «plan»: el modelo escribe su plan (gráficos, consultas, cambios en los datos...); aún no se sabe qué hará.
+    # Los pasos concretos se anuncian después, solo si ocurren («columns», «build», «tests», «model»).
+    "plan": {"label": "Decidiendo qué hacer", "orb": {"state": "working"}},
+    "fix": {"label": "Corrigiendo la respuesta", "orb": {"state": "retrying"}},
+    "columns": {"label": "Cambiando los datos", "orb": {"state": "working"}},
+    "build": {"label": "Creando el gráfico", "orb": {"state": "working"}},
     "estudio_objetivo": {"label": "Preparando el estudio", "orb": {"state": "idle"}},
     "estudio_pasos": {"label": "Calculando los pasos del estudio", "orb": {"state": "compacting", "variant": "squeeze"}},
     "estudio_informe": {"label": "Escribiendo las conclusiones", "orb": {"state": "compacting", "variant": "squeeze"}},
@@ -81,6 +85,10 @@ PHASES: dict[str, dict[str, Any]] = {
     "prune": {"label": "Eligiendo los 6 principales", "orb": {"state": "compacting", "variant": "fuse"}},
     "test": {"label": "Probando la conexión", "orb": {"state": "searching", "variant": "lighthouse"}},
 }
+
+
+# Steps that are real work (something was changed or drawn): shown even if they took a few milliseconds.
+_DONE_STEPS = {"columns", "build"}
 
 
 def _err(title: str, detail: str) -> dict:
@@ -181,8 +189,8 @@ class DashboardApi:
         pasos = self._pasos
         if pasos is not None and phase and phase in PHASES and (not pasos or pasos[-1]["phase"] != phase):
             now = time.perf_counter()
-            if pasos and pasos[-1]["t1"] is None and now - pasos[-1]["t0"] < 0.05:
-                pasos.pop()   # a step that took no time (e.g. «creando» right before «leyendo») is not shown
+            if pasos and pasos[-1]["t1"] is None and now - pasos[-1]["t0"] < 0.05 and pasos[-1]["phase"] not in _DONE_STEPS:
+                pasos.pop()   # a step that took no time (a mere hand-over) is not shown
             elif pasos and pasos[-1]["t1"] is None:
                 pasos[-1]["t1"] = now
             pasos.append({"phase": phase, "label": PHASES[phase]["label"], "t0": now, "t1": None,
@@ -804,7 +812,7 @@ class DashboardApi:
         try:
             self._acquire_llm()
             try:
-                self._set_phase("plan")
+                self._set_phase("prefill")   # hasta saber qué pide el plan, no se anuncia ningún gráfico
                 if hist_mode:
                     reply = ws.agent.ask(prompt, ds, ["MODO HISTÓRICO: los gráficos nuevos se apilan solos; no uses actions."],
                                          self._set_phase, [])

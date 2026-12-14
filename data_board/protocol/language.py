@@ -35,6 +35,7 @@ class Language:
     normality: re.Pattern = re.compile(r"(?!)")
     texts: dict[str, str] = field(default_factory=dict)
     adds: re.Pattern = re.compile(r"(?!)")   # words of "add it to what is on screen" (plain text)
+    together: re.Pattern = re.compile(r"(?!)")   # words of "all of it in one chart" (plain text)
 
 
 SPANISH = Language(
@@ -59,8 +60,11 @@ SPANISH = Language(
     {"done": "Hecho.", "failed": "No he podido generar ese gráfico.", "ready": "Listo: {items}.", "and": " y ",
      "quote": "«{}»", "nulls_chart": "Nulos por columna", "unique_chart": "Valores distintos por columna",
      "top_chart": "{col}: más frecuentes", "agg_chart": "{agg} de {col} por {by}", "count_chart": "Registros por {by}",
+     "by_chart": "{cols} por {x}", "dist_chart": "Distribución de {col}", "vs_chart": "{y} frente a {x}",
      "sum": "Suma", "mean": "Media", "median": "Mediana", "count": "Recuento", "min": "Mínimo", "max": "Máximo"},
     adds=_rx(r"anad\w*|agreg(a|ar|ame|anos|alo|ala)|incorpora\w*|tambien|ademas|junto (a|al|con)|al lado|y otr[oa]s?"),
+    together=_rx(r"(un|una) (solo|sola|unico|unica|mism[oa]) (grafic[oa]|figura|lienzo)|(el|la) mism[oa] (grafic[oa]|figura)|"
+                 r"grafic[oa] (unic[oa]|conjunt[oa]|combinad[oa])|juntas|juntos|superpuest\w*|a la vez"),
 )
 
 ENGLISH = Language(
@@ -81,9 +85,11 @@ ENGLISH = Language(
     _rx(r"normal(ity|ly)?( distribut\w*)?|gaussian|bell curve"),
     {"done": "Done.", "failed": "I could not make that chart.", "ready": "Ready: {items}.", "and": " and ", "quote": "“{}”",
      "nulls_chart": "Nulls per column", "unique_chart": "Distinct values per column", "top_chart": "{col}: most frequent",
-     "agg_chart": "{agg} of {col} by {by}", "count_chart": "Rows by {by}", "sum": "Sum", "mean": "Mean", "median": "Median",
+     "agg_chart": "{agg} of {col} by {by}", "count_chart": "Rows by {by}",
+     "by_chart": "{cols} by {x}", "dist_chart": "Distribution of {col}", "vs_chart": "{y} vs {x}", "sum": "Sum", "mean": "Mean", "median": "Median",
      "count": "Count", "min": "Minimum", "max": "Maximum"},
     adds=_rx(r"add|also|too|as well|alongside|besides|in addition|next to"),
+    together=_rx(r"(one|a single|single|the same) (chart|graph|plot|figure)|together|overlaid|overlay|combined (chart|graph|plot)|same axes"),
 )
 
 LANGUAGES = {x.code: x for x in (SPANISH, ENGLISH)}
