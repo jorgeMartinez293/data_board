@@ -38,6 +38,7 @@ from .spec import ChartSpec, chart_key
 from .stats import Familia, para_qwen, verificar
 from .stats.formato import num as fmt_num
 from .stats import enlace as stats_link
+from .estudio.qwen import GUIA_ESTUDIO
 from .modelos import Almacen
 from .modelos import enlace as modelos_link
 from .template import MAX_CHARTS, response_schema, suggestions_schema, to_draft
@@ -45,7 +46,7 @@ from .template import MAX_CHARTS, response_schema, suggestions_schema, to_draft
 TABLE_ROWS = 30
 
 GUIDE = """Eres el asistente de gráficos de Data board. Cada mensaje del usuario empieza con una etiqueta de tarea.
-[PLAN] Responde SOLO con JSON {"charts":[...],"actions":[...],"queries":[...],"tests":[...],"modelo":{...},"analyze":bool} (actions, queries, tests y modelo solo si hacen falta).
+[PLAN] Responde SOLO con JSON {"charts":[...],"actions":[...],"queries":[...],"tests":[...],"modelo":{...},"estudio":bool,"analyze":bool} (actions, queries, tests, modelo y estudio solo si hacen falta).
 - charts: de 0 a 4 gráficos NUEVOS (no repitas los del tablero). Cada uno rellena esta plantilla (omite lo que no uses; \
 las columnas son las del dataset, con su nombre exacto):
 {"type": bar|line|area|scatter|pie|histogram, "title": "...", "x": columna, "y": columna numérica, \
@@ -98,6 +99,10 @@ defecto auto.arima o dinámica con calendario si predice mejor. Solo si el usuar
 "estacional":[P,D,Q], "ets":"AAA" (error/tendencia/estación: A|M|N), "amortiguada", "lambda" (Box-Cox).
 - missing: si la pregunta necesita una columna o magnitud que NO existe en el dataset, escribe aquí qué falta (una \
 frase). Comprueba las columnas; no sustituyas una magnitud por otra parecida ni dibujes un gráfico sustituto. Si no falta nada, omítelo.
+- estudio: true SOLO si el usuario pide un ESTUDIO o ANÁLISIS COMPLETO de un objetivo amplio, que necesita varios \
+pasos («estudia a fondo qué mueve el consumo», «haz un análisis completo de las ventas», «quiero entender estos datos \
+de principio a fin»). Entonces deja charts vacío y no pidas tests ni modelo: el programa prepara un plan de pasos que \
+el usuario aprueba. Una pregunta concreta, un gráfico, un test o un modelo sueltos NO son un estudio.
 - analyze: true si el usuario pide información, una explicación, una cifra, una conclusión o hace una pregunta (aunque \
 la formule como orden: "dame más información de…", "cuéntame…"); entonces haz el gráfico que lo muestra (la respuesta \
 se redacta después con los datos). false si solo pide ver o gestionar gráficos.
@@ -136,6 +141,7 @@ _STATS_PARAMS = ("col2: segunda columna (correlación, χ², pareados en ancho);
                  "exponencial|t; exito: valor que cuenta como éxito; periodo, retardos (series); potencia: referencia "
                  "t|t_pareada|anova|proporciones|correlacion y efecto supuesto")
 GUIDE = GUIDE.replace("@@TESTS@@", para_qwen()).replace("@@PARAMS@@", _STATS_PARAMS)
+GUIDE += GUIA_ESTUDIO   # tareas del estudio guiado (etapa 9): mismo mensaje de sistema -> misma caché de prompt
 
 
 _ASK = re.compile(r"^\W*(d[aá]me|d[aá]nos|d[eé]jame|cu[eé]ntame|h[aá]blame|expl[ií]came|ind[ií]came|se[ñn][aá]lame|enum[eé]ra|calcula|halla|encuentra|busca|informaci[oó]n|datos|y qu[eé]|y cu[aá]l|qu[eé]|cu[aá]l(es)?|cu[aá]nt[oa]s?|c[oó]mo|por qu[eé]|qui[eé]n(es)?|d[oó]nde|cu[aá]ndo|en qu[eé]|hay|existe|es |son |dime|cu[eé]ntame|explica|resume|analiza|interpreta|compara|puedes (decir|ver|sacar|contar)|se puede (decir|sacar))", re.I)
@@ -271,6 +277,7 @@ class AgentReply:
     tests: list[dict] = field(default_factory=list)  # peticiones al motor estadístico (bloque tests del [PLAN])
     results: list = field(default_factory=list)  # ResultadoTest de esas peticiones (y el del modelo)
     modelo: dict = field(default_factory=dict)  # bloque [MODELO] del [PLAN], ya limpio
+    estudio: bool = False  # el usuario pide un estudio completo: la interfaz arranca el estudio guiado (etapa 9)
     modelo_resultado: dict | None = None  # resultado (dict) del modelo o la comparación, para la vista del histórico
     resultados: dict[str, dict] = field(default_factory=dict)  # chart_key del gráfico de un test -> su resultado (dict), para el histórico
     verificacion: dict | None = None  # {"ok", "extrañas", "modo"}: comprobación de las cifras de la respuesta
@@ -540,6 +547,10 @@ class ChartAgent:
                 reply.queries = [q for q in (obj.get("queries") or []) if isinstance(q, dict)][:4]
                 reply.tests = [q for q in (obj.get("tests") or []) if isinstance(q, dict)][:stats_link.MAX_TESTS]
                 reply.modelo = obj.get("modelo") if isinstance(obj.get("modelo"), dict) else {}
+                if obj.get("estudio") is True:   # estudio completo: lo prepara el estudio guiado, no este plan
+                    reply.estudio, reply.analyze = True, False
+                    reply.tests, reply.modelo, reply.queries, reply.actions = [], {}, [], []
+                    break
             failed: list[tuple[dict, str]] = []
             t_b = time.perf_counter()
             tpls = list(obj.get("charts") or [])
@@ -581,6 +592,10 @@ class ChartAgent:
                          {"role": "user", "content": "[PLAN] Estos gráficos fallaron al validarse:\n" + fix +
                           "\nDevuelve el mismo JSON con SOLO los gráficos corregidos. Usa solo columnas del dataset."}]
 
+        if reply.estudio:
+            reply.total_s = time.perf_counter() - t_all
+            self._remember(text, reply)
+            return reply
         reply.queries = merge_queries(auto_queries(text, dataset), reply.queries)
         self._profile_charts(reply, dataset)
         self._run_tests(reply, dataset, text)
@@ -800,6 +815,8 @@ class ChartAgent:
             obj["modelo"] = reply.modelo
         if reply.actions:
             obj["actions"] = reply.actions
+        if reply.estudio:
+            obj["estudio"] = True
         if reply.queries:
             obj["queries"] = reply.queries
         asst = json.dumps(obj, ensure_ascii=False)

@@ -115,6 +115,7 @@ def response_schema(ds: Dataset, board_ids: list[str] | None = None, model_ids: 
             "queries": query_schema(ds),
             "tests": tests_schema(ds),
             "modelo": modelo_schema(ds, model_ids),
+            "estudio": {"type": "boolean"},
             "analyze": {"type": "boolean"},
         },
         "required": ["charts", "analyze"],
