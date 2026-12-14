@@ -32,11 +32,15 @@
 
   function applyAnimation(option, anim) {
     if (!anim.enabled) { option.animation = false; return; }
-    const { stagger, seriesOffset, duration, type, pieEffect } = anim;
+    const { seriesOffset, duration, type, pieEffect } = anim;
+    // La cascada entera dura como mucho MAX_CASCADA ms, haya los elementos que haya: los gráficos de los análisis
+    // traían un stagger fijo (12 ms) y con 1.800 puntos la dispersión tardaba ~20 s en terminar de aparecer.
+    const MAX_CASCADA = 1400;
 
     option.series.forEach((s, si) => {
       const base = si * seriesOffset;
       const n = Array.isArray(s.data) ? s.data.length : 0;
+      const stagger = n > 1 ? Math.min(anim.stagger, MAX_CASCADA / n) : anim.stagger;
 
       if ((type === "bar" || type === "histogram") && anim.stacked) {
         // Apiladas: la columna entera crece como UNA sola barra. Cada tramo
