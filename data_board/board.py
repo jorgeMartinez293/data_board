@@ -299,21 +299,24 @@ class Board:
 
     # ------------------------------------------------------- persistencia
     def to_dict(self) -> dict:
-        """Lo necesario para reconstruir el tablero (sin payloads: se recalculan con el dataset al abrirlo)."""
+        """Lo necesario para reconstruir el tablero . Sin payloads (se recalculan con el dataset al abrirlo), salvo
+        los de modelos: ajustar uno otra vez puede tardar minutos."""
         return {"layout": self.layout, "chart_layout": self.chart_layout, "active": self.active, "focus": self.focus,
                 "seq": self._seq, "size_seq": self._size_seq,
                 "charts": [{"id": c.id, "spec": c.spec.model_dump(mode="json", exclude_none=True), "size": c.size,
-                            "pinned": c.pinned, "sized_at": c.sized_at} for c in self.charts]}
+                            "pinned": c.pinned, "sized_at": c.sized_at, **({"payload": c.payload} if c.spec.modelo else {})}
+                           for c in self.charts]}
 
     @classmethod
-    def from_dict(cls, data: dict, rebuild: Callable[[ChartSpec], dict]) -> tuple["Board", list[str]]:
-        """``rebuild(spec) -> payload``. Un gráfico que ya no se puede construir se descarta (devuelve sus títulos)."""
+    def from_dict(cls, data: dict, rebuild: Callable[[ChartSpec], dict], same_data: bool = False) -> tuple["Board", list[str]]:
+        """``rebuild(spec) -> payload``. Un gráfico que ya no se puede construir se descarta (devuelve sus títulos).
+        ``same_data``: the file has not changed, so a model chart is drawn as it was saved instead of fitting it again."""
         b, lost = cls(), []
         b._seq, b._size_seq = int(data.get("seq", 0)), int(data.get("size_seq", 0))
         for c in data.get("charts", []):
             try:
                 spec = ChartSpec.model_validate(c["spec"])
-                payload = rebuild(spec)
+                payload = (c.get("payload") if same_data else None) or rebuild(spec)
             except Exception:  # noqa: BLE001 - p. ej. una columna que ya no existe
                 lost.append(str((c.get("spec") or {}).get("title") or c.get("id")))
                 continue

@@ -175,3 +175,18 @@ def test_a_predictor_left_with_one_value_by_the_filter_is_dropped(fake):
         {"col": "region", "op": "==", "value": "Norte"}]}, "answer": True})])
     plan = ChartAgent(client(f)).ask("¿cuánto influyen las unidades en el importe en el Norte?", load_dataset(EX / "ventas.csv"), [])
     assert [p["col"] for p in plan.modelo["predictores"]] == ["unidades"]
+
+
+def test_reopening_draws_the_saved_model_and_never_fits_it_again(tmp_path, monkeypatch):
+    api = DashboardApi(Settings(), mock=True, dataset_path=str(EX / "ventas.csv"), home=tmp_path)
+    api.send("predice las unidades")
+    api.answer()
+    drawn = {c.id: c.payload for c in api._board.charts}
+    enlace._CACHE.clear()
+    monkeypatch.setattr(enlace, "ejecutar_modelo", lambda *a, **k: pytest.fail("the model was fitted again"))
+    assert {c.id: c.payload for c in DashboardApi(Settings(), mock=True, home=tmp_path)._board.charts} == json.loads(json.dumps(drawn))
+    path = next(tmp_path.glob("workspaces/*/board.json"))              # a board saved before the payload was kept
+    old = json.loads(path.read_text())
+    path.write_text(json.dumps({**old, "data": None, "charts": [{k: v for k, v in c.items() if k != "payload"} for c in old["charts"]]}))
+    again = DashboardApi(Settings(), mock=True, home=tmp_path)._board.charts
+    assert {c.id for c in again} == set(drawn)

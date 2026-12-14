@@ -46,6 +46,7 @@ from .formulas import FormulaError, FormulaOp
 from .cleaning import apply_fixes, is_copy, propose_fixes, write_copy
 from .data import DataError, prepare
 from .historial import Historial
+from .modelos.enlace import remember
 from .spec import chart_key
 from .llm import LLMCancelled, LLMClient, LLMError
 from .mock import MockLLM
@@ -219,13 +220,18 @@ class DashboardApi:
             except (FormulaError, KeyError, ValueError):   # el fichero cambió y ya no tiene esas columnas
                 continue
         ds = ws.dataset
-        ws.board, ws.lost = Board.from_dict(self._store.load_part(ws.id, "board", {}),
-                                            lambda spec: build_payload(spec, prepare(spec, ds.df), ds.df))
+        ws.historial = Historial.from_list(self._store.load_part(ws.id, "historial", []))
+        saved = self._store.load_part(ws.id, "board", {})
+        in_use = self._datos_en_uso(ws)
+        remember(ds.df, ws.historial.models(*in_use),                 # boards saved before the payload was kept
+                 [m.get("peticion") or {} for c in saved.get("charts", []) if (m := (c.get("spec") or {}).get("modelo"))])
+        ws.board, ws.lost = Board.from_dict(saved,
+                                            lambda spec: build_payload(spec, prepare(spec, ds.df), ds.df),
+                                            same_data=saved.get("data") == list(in_use))
         ws.chat = self._store.load_part(ws.id, "chat", [])
         _set_history(ws.agent, self._store.load_part(ws.id, "history", []))
         ws.agent.load_familia(self._store.load_part(ws.id, "familia", {}))
         ws.agent.load_almacen(self._store.load_part(ws.id, "modelos", {}))
-        ws.historial = Historial.from_list(self._store.load_part(ws.id, "historial", []))
         ws.meta.rows, ws.meta.columns = ds.n_rows, len(ds.columns)
         ws.loaded = True
         return None
@@ -236,7 +242,7 @@ class DashboardApi:
             return
         with self._io_lock:
             if "board" in parts:
-                self._store.save_part(ws.id, "board", ws.board.to_dict())
+                self._store.save_part(ws.id, "board", {**ws.board.to_dict(), "data": self._datos_en_uso(ws)})
                 ws.meta.charts = len(ws.board.charts)
             if "chat" in parts:
                 self._store.save_part(ws.id, "chat", ws.chat)

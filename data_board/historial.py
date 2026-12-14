@@ -78,6 +78,10 @@ class Historial:
         return entry
 
     # --------------------------------------------------------------- lectura
+    def models(self, fichero: str, huella: list[int]) -> list[dict]:
+        """The saved results of the models fitted on the data in use, the oldest first."""
+        return [e["modelo"] for e in reversed(self.items) if e.get("type") == "modelo" and not self._desactualizada(e, fichero, huella)]
+
     @staticmethod
     def _desactualizada(entry: dict, fichero: str, huella: list[int]) -> bool:
         return entry.get("fichero") != fichero or list(entry.get("huella") or []) != list(huella)

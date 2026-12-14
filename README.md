@@ -140,7 +140,7 @@ modelo al aprobar o descartar aún no está medido por separado). ✔ bien, ◐ 
 
 ### Tests automáticos
 
-`uv run pytest`: **716 tests** (14-dic-2026). Incluyen fórmulas, limpieza de los tres bancos ciegos, los motores de
+`uv run pytest`: **717 tests** (14-dic-2026). Incluyen fórmulas, limpieza de los tres bancos ciegos, los motores de
 tests y modelos contra valores de referencia, el agente con un servidor simulado, el tablero y las specs. No llaman al
 modelo real.
 

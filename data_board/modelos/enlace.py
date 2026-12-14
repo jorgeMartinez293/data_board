@@ -55,6 +55,18 @@ def ejecutar_cacheado(df: pl.DataFrame, pet: dict, familia: Familia | None = Non
     return r
 
 
+def remember(df: pl.DataFrame, results: list[dict], requests: list[dict]) -> None:
+    """Saved results for the model charts of a board that is being reopened, so that they are drawn and not fitted
+    again: an automatic ARIMA of an hourly series takes minutes, and the window does not open until it ends."""
+    wanted = {_clave(df, r) for r in requests}
+    for d in results:
+        pet = (d.get("extra") or {}).get("peticion")
+        if d.get("estado") == "ok" and pet and (key := _clave(df, pet)) in wanted:
+            _CACHE[key] = d
+    while len(_CACHE) > _CACHE_MAX:
+        _CACHE.popitem(last=False)
+
+
 def payload(spec: Any, df: pl.DataFrame) -> dict:
     """Payload de un `ChartSpec(type="modelo")`. Lanza ValueError si el modelo ya no se puede ajustar."""
     m = spec.modelo
