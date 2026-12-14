@@ -27,6 +27,8 @@ skewness, kurtosis, nulls) -> queries. Check, test, compare, relate -> stats. Pr
 influences a column, which factors go with it, how several columns together affect one -> model.
 - A value per row that is not in any column but follows from them (margin = sales - cost, speed = distance / time, days \
 between dates; month(date) or weekday(date) for "which month is usually the busiest") -> columns, and then use its name in the other keys. If a column already holds that value, use it.
+- A difference, ratio, % change or total BETWEEN columns is ONE calculated column and the chart draws it, never its \
+parts. A difference with no direction is abs(A - B).
 - Use exact column names. Pick the columns whose meaning matches the question, including the ones it describes in \
 other words.
 - FIRST check that the data hold everything the question names (who, what) and every figure it needs: a margin needs \
@@ -39,6 +41,7 @@ sum|mean|median|count|min|max,"bucket":day|week|month|quarter|year,"sort":x|-x|y
 "horizontal","donut","smooth","panel":s|m|w|l|xl,"filters":[{{"col","op":==|!=|>|>=|<|<=|contains,"value"}}]}}
 - Compare categories: bar + agg + sort "-y". Over time: line, x = date + bucket + agg: sum for amounts, mean for levels, prices and rates. Two numeric columns: scatter. \
 Shares of 7 or fewer parts: pie. Distribution: histogram, only x. "title" is short and in the language of the request.
+- Several columns on one x "in one chart": ONE chart, "y":[col1,col2].
 - Whether columns are related or differ needs stats, not only a chart.
 - Do not add a chart for what stats or model already cover: the program draws their own charts. Never repeat a chart \
 that is on the BOARD.
@@ -101,6 +104,7 @@ Examples:
 "which factors are associated with churn?" -> {{"model":{{"target":"churn"}},"answer":true}}
 "which shop sells more than its size suggests?" -> {{"model":{{"target":"sales","predictors":["size"]}},"answer":true}}
 "profit by product" -> {{"columns":[{{"name":"profit","formula":"sales - cost"}}],"charts":[{{"type":"bar","title":"Profit by product","x":"product","y":"profit","agg":"sum","sort":"-y"}}],"answer":false}}
+"largest gap between rent and salary by city?" -> {{"columns":[{{"name":"gap","formula":"abs(rent - salary)"}}],"charts":[{{"type":"bar","title":"Rent-salary gap by city","x":"city","y":"gap","agg":"mean","sort":"-y"}}],"answer":true}}
 "are price and size related?", BOARD: c1, c2 drawn for "forecast the sales" -> {{"stats":[{{"goal":"association","cols":["price","size"]}}],"actions":[{{"op":"remove","id":"c1"}},{{"op":"remove","id":"c2"}}],"answer":true}}
 "add a histogram of sales", BOARD: c1 drawn for "sales by day" -> {{"charts":[{{"type":"histogram","title":"Sales","x":"sales"}}],"answer":false}}
 "what % of orders arrived late?" -> {{"queries":[{{"op":"calc","name":"% late","formula":"count_if(late = \"yes\") / count() * 100"}}],"answer":true}}

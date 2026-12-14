@@ -35,6 +35,10 @@ class Language:
     normality: re.Pattern = re.compile(r"(?!)")
     texts: dict[str, str] = field(default_factory=dict)
     adds: re.Pattern = re.compile(r"(?!)")   # words of "add it to what is on screen" (plain text)
+    together: re.Pattern = re.compile(r"(?!)")   # words of "all of it in one chart" (plain text)
+    gap: re.Pattern = re.compile(r"(?!)")        # "difference between two columns" (plain text)
+    derived: re.Pattern = re.compile(r"(?!)")    # one quantity made of several columns: gap, ratio, % change, total
+    signed: re.Pattern = re.compile(r"(?!)")     # the request says which side is larger: the sign matters
 
 
 SPANISH = Language(
@@ -59,8 +63,22 @@ SPANISH = Language(
     {"done": "Hecho.", "failed": "No he podido generar ese gráfico.", "ready": "Listo: {items}.", "and": " y ",
      "quote": "«{}»", "nulls_chart": "Nulos por columna", "unique_chart": "Valores distintos por columna",
      "top_chart": "{col}: más frecuentes", "agg_chart": "{agg} de {col} por {by}", "count_chart": "Registros por {by}",
+     "cut_top": "{shown} de {every} valores de {x}: los de mayor valor", "cut_low": "{shown} de {every} valores de {x}: los de menor valor",
+     "cut_some": "{shown} de {every} valores de {x}",
+     "cut_message": "En «{title}» se ven {cut}; el botón del gráfico muestra el resto.",
+     "cut_more": "{shown} de {every} · Ver todas", "cut_more_cap": "{shown} de {every} · Ver las {all} mayores",
+     "cut_less": "{all} de {every} · Ver solo {shown}",
+     "by_chart": "{cols} por {x}", "dist_chart": "Distribución de {col}", "vs_chart": "{y} frente a {x}",
      "sum": "Suma", "mean": "Media", "median": "Mediana", "count": "Recuento", "min": "Mínimo", "max": "Máximo"},
     adds=_rx(r"anad\w*|agreg(a|ar|ame|anos|alo|ala)|incorpora\w*|tambien|ademas|junto (a|al|con)|al lado|y otr[oa]s?"),
+    together=_rx(r"(un|una) (solo|sola|unico|unica|mism[oa]) (grafic[oa]|figura|lienzo)|(el|la) mism[oa] (grafic[oa]|figura)|"
+                 r"grafic[oa] (unic[oa]|conjunt[oa]|combinad[oa])|juntas|juntos|superpuest\w*|a la vez"),
+    gap=_rx(r"diferencias?|brechas?|distancias?|desfases?"),
+    derived=_rx(r"diferencias?|brechas?|distancias?|desfases?|ratios?|cocientes?|razon entre|proporcion entre|variacion\w*|"
+                r"respecto (a|al|de|del)|en relacion (a|al|con)|por cada|sumando|suma de|sumad[oa]s|total conjunto|"
+                r"juntando|en conjunto|combinad[oa]s"),
+    signed=_rx(r"cuanto mas|cuanto menos|mas \w+ que|menos \w+ que|supera\w*|por encima|por debajo|con signo|net[oa]|saldo|"
+               r"resta\w*"),
 )
 
 ENGLISH = Language(
@@ -81,9 +99,20 @@ ENGLISH = Language(
     _rx(r"normal(ity|ly)?( distribut\w*)?|gaussian|bell curve"),
     {"done": "Done.", "failed": "I could not make that chart.", "ready": "Ready: {items}.", "and": " and ", "quote": "“{}”",
      "nulls_chart": "Nulls per column", "unique_chart": "Distinct values per column", "top_chart": "{col}: most frequent",
-     "agg_chart": "{agg} of {col} by {by}", "count_chart": "Rows by {by}", "sum": "Sum", "mean": "Mean", "median": "Median",
+     "agg_chart": "{agg} of {col} by {by}", "count_chart": "Rows by {by}",
+     "cut_top": "{shown} of {every} values of {x}: the highest", "cut_low": "{shown} of {every} values of {x}: the lowest",
+     "cut_some": "{shown} of {every} values of {x}",
+     "cut_message": "“{title}” shows {cut}; the button on the chart shows the rest.",
+     "cut_more": "{shown} of {every} · Show all", "cut_more_cap": "{shown} of {every} · Show the top {all}",
+     "cut_less": "{all} of {every} · Show only {shown}",
+     "by_chart": "{cols} by {x}", "dist_chart": "Distribution of {col}", "vs_chart": "{y} vs {x}", "sum": "Sum", "mean": "Mean", "median": "Median",
      "count": "Count", "min": "Minimum", "max": "Maximum"},
     adds=_rx(r"add|also|too|as well|alongside|besides|in addition|next to"),
+    together=_rx(r"(one|a single|single|the same) (chart|graph|plot|figure)|together|overlaid|overlay|combined (chart|graph|plot)|same axes"),
+    gap=_rx(r"differences?|gaps?|spread|distance between"),
+    derived=_rx(r"differences?|gaps?|spread|distance between|ratios?|relative to|per each|percent(age)? change|change between|"
+                r"summing|added together|combined|in total"),
+    signed=_rx(r"how much (more|less)|more than|less than|\w+er than|exceeds?|exceeding|above|below|signed|net|minus|subtract\w*"),
 )
 
 LANGUAGES = {x.code: x for x in (SPANISH, ENGLISH)}

@@ -784,3 +784,54 @@ def normalize(obj: dict, columns: list[str]) -> dict:
         if isinstance(chart, dict) and chart.get("group") in (chart.get("x"), chart.get("y")):
             chart.pop("group", None)       # a column cannot be an axis and the colour at the same time
     return out
+
+
+# ------------------------------------------------------------------------------------------------ several series
+_SAME_CHART = ("type", "x", "agg", "bucket", "filters", "horizontal", "stacked")
+
+
+def _ys(chart: dict) -> list[str]:
+    y = chart.get("y")
+    return [y] if isinstance(y, str) else [c for c in y or [] if isinstance(c, str)]
+
+
+def one_chart(charts: list, together: bool) -> tuple[list, bool]:
+    """«En un solo gráfico»: the charts of the plan that differ only in "y" become one chart with several series
+    (the model tends to write one chart per column). Returns the charts and whether any were joined."""
+    if not together:
+        return charts, False
+    out: list = []
+    joined = False
+    for c in charts:
+        if not isinstance(c, dict) or c.get("group") or c.get("type") not in ("line", "area", "bar") or not _ys(c):
+            out.append(c)
+            continue
+        host = next((o for o in out if isinstance(o, dict) and not o.get("group") and _ys(o)
+                     and all(o.get(k) == c.get(k) for k in _SAME_CHART)), None)
+        if host is None:
+            out.append(dict(c))
+            continue
+        host["y"] = [*_ys(host), *(y for y in _ys(c) if y not in _ys(host))]
+        host["title"] = host.get("title") or c.get("title")
+        joined = True
+    return out, joined
+
+
+def distinct_titles(charts: list, texts: dict) -> None:
+    """Two charts of one plan with the same title and different content («Diferencia garaje-vivienda» over gar and over
+    viv): the title says what neither shows, so both take the title of what they draw."""
+    titles = [c.get("title") for c in charts if isinstance(c, dict)]
+    for c in charts:
+        if isinstance(c, dict) and c.get("title") and titles.count(c["title"]) > 1:
+            c["title"] = default_title(c, texts)
+
+
+def default_title(chart: dict, texts: dict) -> str:
+    """Title for a chart the model left without one (before: «line: ano»), in the language of the chat."""
+    x, ys = chart.get("x") or "", _ys(chart)
+    if chart.get("type") == "histogram" or not ys:
+        return texts["dist_chart"].format(col=x) if chart.get("type") == "histogram" else texts["count_chart"].format(by=x)
+    if chart.get("type") == "scatter":
+        return texts["vs_chart"].format(y=ys[0], x=x)
+    cols = ys[0] if len(ys) == 1 else ", ".join(ys[:-1]) + texts["and"] + ys[-1]
+    return texts["by_chart"].format(cols=cols, x=x)

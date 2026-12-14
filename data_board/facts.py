@@ -62,13 +62,19 @@ def chart_facts(spec: ChartSpec, df: pl.DataFrame, raw: pl.DataFrame | None = No
         parts = _facts(spec, df, raw)
     except Exception:  # noqa: BLE001 - las cifras son un extra: nunca rompen el turno
         return ""
-    if raw is not None and spec.transform.limit and not df.is_empty() and spec.encoding.x in raw.columns:
-        for f in spec.transform.filters:
-            raw = raw.filter(_filter_expr(f, raw.schema.get(f.column)))
-        shown, every = df[spec.encoding.x].n_unique(), raw[spec.encoding.x].drop_nulls().n_unique()
-        if shown < every and not spec.transform.time_bucket:
-            parts.append(f"only {shown} of the {every} values of {spec.encoding.x} are shown; the rest exist in the data")
+    if cut := shown_of_all(spec, df, raw):
+        parts.append(f"only {cut[0]} of the {cut[1]} values of {spec.encoding.x} are shown; the rest exist in the data")
     return ("Key figures (exact): " + "; ".join(parts)) if parts else ""
+
+
+def shown_of_all(spec: ChartSpec, df: pl.DataFrame, raw: pl.DataFrame | None) -> tuple[int, int] | None:
+    """(shown, all) when ``limit`` leaves values of x out of the chart; None when every value is drawn."""
+    if raw is None or not spec.transform.limit or df.is_empty() or spec.encoding.x not in raw.columns or spec.transform.time_bucket:
+        return None
+    for f in spec.transform.filters:
+        raw = raw.filter(_filter_expr(f, raw.schema.get(f.column)))
+    shown, every = df[spec.encoding.x].n_unique(), raw[spec.encoding.x].drop_nulls().n_unique()
+    return (shown, every) if shown < every else None
 
 
 def incomplete_periods(spec: ChartSpec, raw: pl.DataFrame | None) -> list[str]:

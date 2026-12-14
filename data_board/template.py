@@ -42,6 +42,7 @@ BUCKETS = ["day", "week", "month", "quarter", "year"]
 SORTS = ["x", "-x", "y", "-y"]
 OPS = ["==", "!=", ">", ">=", "<", "<=", "contains"]
 MAX_CHARTS = 4
+AUTO_LIMIT = 30   # barras/tarta sin "limit": las 30 mayores; el gráfico avisa y deja ver todas (agent._build, chart.js)
 
 
 ENUM_LIMIT = 150  # con cientos de columnas el enum sería enorme: se valida después (y el reintento corrige)
@@ -61,7 +62,7 @@ def chart_template_schema(ds: Dataset) -> dict:
             "type": {"type": "string", "enum": TYPES},
             "title": {"type": "string", "maxLength": 40},
             "x": _enum(cols),
-            "y": _enum(num),
+            "y": {"anyOf": [_enum(num), {"type": "array", "items": _enum(num), "minItems": 1, "maxItems": 6}]},  # varias series
             "group": _enum(cat),
             "size": _enum(num),
             "agg": {"type": "string", "enum": AGGS},
@@ -273,10 +274,10 @@ def to_draft(t: dict, ds: Dataset) -> dict:
     sort = t.get("sort") or ("-y" if typ == "pie" else None)
     if sort:
         tr["sort"] = sort
-    if typ in ("bar", "pie") and not t.get("limit"):  # categorías de sobra (CSV grande): solo las 30 mayores
+    if typ in ("bar", "pie") and not t.get("limit"):  # categorías de sobra (CSV grande): solo las AUTO_LIMIT mayores
         info = next((c for c in ds.columns if c.name == x), None)
-        if info and info.kind == "text" and info.n_unique > 30:
-            tr["limit"] = 30
+        if info and info.kind == "text" and info.n_unique > AUTO_LIMIT:
+            tr["limit"] = AUTO_LIMIT
             tr.setdefault("sort", "-y")
     for k in ("limit", "bins"):
         if t.get(k):

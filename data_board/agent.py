@@ -17,7 +17,7 @@ import json
 import re
 import time
 from dataclasses import dataclass, field, replace
-from typing import Callable
+from typing import Any, Callable
 
 import polars as pl
 from pydantic import ValidationError
@@ -27,7 +27,7 @@ from .builder import build_payload
 from .data import DataError, downsample, prepare
 from .llm import LLMCancelled, LLMError, extract_json
 from .profile import Dataset, profile_text, suggestions as static_suggestions
-from .facts import chart_facts
+from .facts import chart_facts, shown_of_all
 from .queries import MAX_QUERIES, run_queries
 from .repair import repair
 from .spec import ChartSpec, chart_key
@@ -40,7 +40,7 @@ from .protocol.guide import system_prompt
 from .protocol.language import (DEFAULT, LANGUAGES, Language, detect, drop_invented_units, english_values, is_question, localize, other_language, promise,
                                 plain as _plain)
 from .protocol.numbers import num as fmt_num
-from .protocol.plan import (columns_of, complete_comparison, joint_model, keep_the_rest, normalize, periods_ahead, ranking_instead, repeated_rows, resolve_model, resolve_stats,
+from .protocol.plan import (columns_of, complete_comparison, default_title, distinct_titles, one_chart, joint_model, keep_the_rest, normalize, periods_ahead, ranking_instead, repeated_rows, resolve_model, resolve_stats,
                             peaks, unexplained)
 from .stats import Familia, verificar
 from .stats import enlace as stats_link
@@ -252,6 +252,28 @@ def table_digest(spec: ChartSpec, df: pl.DataFrame, raw: pl.DataFrame | None = N
     return "\n".join(x for x in (f"## CHART {spec.title or spec.type}", body + more, facts) if x)
 
 
+MAX_ALL = 300   # «Ver todas»: como mucho tantas categorías (con más, barras de menos de 1 px)
+
+
+def _all_categories(spec: ChartSpec, dataset: Dataset, cut: tuple[int, int], t: dict) -> dict:
+    """A chart that leaves values of x out says so ("recorte", also for the reply) and, for bars, carries the rest:
+    chart.js draws them all in the same space when asked (thin bars, names only in the tooltip)."""
+    shown, every = cut
+    key = {"-y": "cut_top", "y": "cut_low"}.get(spec.transform.sort or "", "cut_some")
+    out: dict[str, Any] = {"recorte": t[key].format(shown=shown, every=every, x=spec.encoding.x)}
+    if spec.type != "bar":
+        return out
+    whole = spec.model_copy(deep=True)
+    whole.transform.limit = MAX_ALL
+    opt = build_payload(whole, prepare(whole, dataset.df, sample=False))["option"]
+    axis = opt["yAxis"] if spec.style.orientation == "horizontal" else opt["xAxis"]
+    n = len(axis["data"])
+    out["todas"] = {"cats": axis["data"], "series": [s["data"] for s in opt["series"]],
+                    "mas": t["cut_more" if n >= every else "cut_more_cap"].format(shown=shown, every=every, all=n),
+                    "menos": t["cut_less"].format(shown=shown, every=every, all=n)}
+    return out
+
+
 # --------------------------------------------------------------------- agente
 class ChartAgent:
     def __init__(self, llm, max_retries: int = 2, language: str = "auto"):
@@ -319,12 +341,15 @@ class ChartAgent:
 
     # -- validación + construcción de UN gráfico
     @staticmethod
-    def _build(template: dict, dataset: Dataset) -> tuple[ChartSpec, dict, pl.DataFrame]:
+    def _build(template: dict, dataset: Dataset, texts: dict | None = None) -> tuple[ChartSpec, dict, pl.DataFrame]:
         """Devuelve (spec, payload, tabla COMPLETA). El payload usa la tabla recortada para dibujar; la tabla
         completa es la que va a table_digest/facts, para que las cifras no salgan de una muestra."""
         spec = ChartSpec.model_validate({**to_draft(template, dataset), "source": dataset.source.model_dump(), "version": 1})
         full = prepare(spec, dataset.df, sample=False)  # usa el DataFrame ya cargado: no relee el fichero
-        return spec, build_payload(spec, downsample(spec, full), dataset.df), full
+        payload = build_payload(spec, downsample(spec, full), dataset.df)
+        if cut := shown_of_all(spec, full, dataset.df):      # never leave values out silently
+            payload.update(_all_categories(spec, dataset, cut, texts or DEFAULT.texts))
+        return spec, payload, full
 
     def _profile_charts(self, reply: "AgentReply", dataset: Dataset) -> None:
         """Propiedades del dataset (nulos / valores distintos por columna) se DIBUJAN con el perfil, no con una columna
@@ -337,7 +362,7 @@ class ChartAgent:
                 continue                               # sin nulos no hay nada que dibujar: lo dice el texto
             tpl = {"type": "bar", "title": title, "view": view, "x": "columna", "y": view, "sort": "-y", "limit": 30}
             try:
-                spec, payload, df = self._build(tpl, dataset)
+                spec, payload, df = self._build(tpl, dataset, reply.lang.texts)
             except _CHART_ERRORS:
                 continue
             # un gráfico del modelo con ese tema (p. ej. «Nulos por tipo de producto») queda sustituido por este
@@ -525,7 +550,13 @@ class ChartAgent:
             raw = complete(raw, dataset, text)
             subset.share(raw, text)
             if first:
+                if raw.get("columns"):
+                    progress("columns")
+                computed.unsigned_gaps(dataset, raw.get("columns"), text)
                 dataset, ops, problems = computed.add_columns(dataset, raw.get("columns"), said, lang.code == "es")
+                made = [str(c.get("name") or "").strip() for c in raw.get("columns") or [] if isinstance(c, dict)]
+                computed.use_derived(dataset, raw, [m for m in made if any(f["column"] == m for f in dataset.formulas)])
+                problems += computed.derived_problems(dataset, raw, text)
                 problems += computed.calc_problems(dataset, raw.get("queries"), said) + subset.problems(dataset, raw)
                 problems += event_problems(raw, dataset) + computed.undefined(dataset, raw)
                 problems += moment_problems(dataset.df, raw.get("model"), {i: m["spec"] for i, m in self.almacen.modelos.items()})
@@ -543,6 +574,10 @@ class ChartAgent:
                 if subset.problems(dataset, {"model": raw.get("model")}):
                     raw["model"] = {}
             obj = normalize(raw, [c.name for c in dataset.columns])
+            if first:
+                obj["charts"], joined = one_chart(obj.get("charts") or [], bool(lang.together.search(_plain(text))))
+                if joined:     # its sentence speaks of the charts it wrote ("three separate charts"), not of the one drawn
+                    obj["message"] = ""
             reply.message = reply.message or str(obj.get("message") or "").strip()  # si el servidor no fuerza el esquema
             reply.analyze = reply.analyze or bool(obj.get("answer")) or is_question(text, lang)
             if first:
@@ -569,16 +604,22 @@ class ChartAgent:
             if first:  # top/agg se pueden dibujar: se hacen gráfico y dejan de ser consulta
                 extra, reply.queries = queries_to_charts(reply.queries, dataset, lang)
                 tpls += extra
+            for tpl in tpls:
+                if isinstance(tpl, dict) and not tpl.get("title"):
+                    tpl["title"] = default_title(tpl, lang.texts)
+            distinct_titles(tpls, lang.texts)
+            if tpls:
+                progress("build")   # only when there are charts to draw: a data edit or a plain answer has none
             for tpl in tpls[:MAX_CHARTS]:
                 try:
-                    spec, payload, df = self._build(tpl, dataset)
+                    spec, payload, df = self._build(tpl, dataset, lang.texts)
                 except _CHART_ERRORS as exc:
                     # Antes de gastar otra llamada al modelo: ¿tiene un arreglo mecánico? (repair.py)
                     fixed, notes = repair(tpl, dataset)
                     try:
                         if not notes:
                             raise exc
-                        spec, payload, df = self._build(fixed, dataset)
+                        spec, payload, df = self._build(fixed, dataset, lang.texts)
                     except _CHART_ERRORS:
                         failed.append((tpl, self._error_text(exc)))
                         continue
@@ -643,6 +684,11 @@ class ChartAgent:
         if not reply.analyze and not reply.message:
             reply.message = _local_message(reply)           # respaldo; la frase real la redacta el modelo en analyze()
             reply.brief = bool((reply.charts or reply.actions or reply.columns) and not pending_errors)
+        if not reply.analyze:   # its sentence was written before the chart: «de cada provincia» when some are left out
+            cut = [lang.texts["cut_message"].format(title=sp.title or sp.type, cut=pl["recorte"])
+                   for (sp, pl), tpl in zip(reply.charts, reply.templates)
+                   if pl.get("recorte") and isinstance(tpl, dict) and not tpl.get("limit") and not tpl.get("view")]
+            reply.message = " ".join([reply.message, *cut]).strip()
         reply.errors = pending_errors
         reply.total_s = time.perf_counter() - t_all
         self._remember(*messages[asked:], {"role": "assistant", "content": res.content})
