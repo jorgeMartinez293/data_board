@@ -171,6 +171,21 @@ kbd { font: var(--fs-meta) var(--mono); color: var(--faint); margin-left: auto; 
 .status .elapsed { font: var(--fs-meta) var(--mono); color: var(--faint); font-variant-numeric: tabular-nums; }
 .status.small .phrase { font-size: var(--fs-small); } .status.small .orb { width: 16px; height: 16px; }
 @media (prefers-reduced-motion: reduce) { .status .phrase { animation: none; -webkit-text-fill-color: var(--muted); } }
+/* turn steps: finished ones on top (✓ + duration), the current one with the orb and, below, its detail and bar */
+.trace { align-self: stretch; display: flex; flex-direction: column; gap: 1px; }
+.trace .steps { list-style: none; margin: 0; padding: 0 2px; display: flex; flex-direction: column; gap: 2px; }
+.trace .steps li { display: flex; align-items: center; gap: 8px; font-size: var(--fs-small); color: var(--faint);
+  animation: chip .25s ease both; }
+.trace .steps li svg { width: 12px; height: 12px; flex: none; margin: 0 4px; stroke: currentColor; fill: none; stroke-width: 2.4; }
+.trace .steps li .s { font: var(--fs-meta) var(--mono); font-variant-numeric: tabular-nums; }
+.trace .detail { display: none; align-items: center; gap: 10px; padding: 0 2px 2px 31px; font-size: var(--fs-small);
+  color: var(--faint); }
+.trace .detail.on { display: flex; }
+.trace .detail .dtext { font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trace .detail .bar { flex: 1; max-width: 140px; height: 3px; border-radius: 2px; background: var(--card-2); overflow: hidden; }
+.trace .detail .bar[hidden] { display: none; }
+.trace .detail .bar i { display: block; height: 100%; width: 0; background: var(--orb); transition: width .3s ease; }
+details.meta .acts.pasos { color: var(--faint); }
 
 /* sugerencias: relleno suave, sin borde */
 /* Sin franja propia: la zona mide 0 de alto y las burbujas crecen hacia arriba, flotando sobre el final del chat.

@@ -39,6 +39,7 @@ from typing import Any
 
 import polars as pl
 
+from . import avance
 from .agent import AgentReply, ChartAgent, table_digest
 from .board import LAYOUTS, MAX_ON_BOARD, SIZES, Board
 from .builder import build_payload
@@ -75,6 +76,8 @@ PHASES: dict[str, dict[str, Any]] = {
     "analyze": {"label": "Analizando los datos", "orb": {"state": "compacting", "variant": "squeeze"}},
     "write": {"label": "Redactando la respuesta", "orb": {"state": "reasoning"}},
     "think": {"label": "Pensando", "orb": {"state": "reasoning", "variant": "twins"}},
+    "tests": {"label": "Calculando los contrastes", "orb": {"state": "working", "variant": "gyro"}},
+    "model": {"label": "Ajustando el modelo", "orb": {"state": "working", "variant": "gyro"}},
     "prune": {"label": "Eligiendo los 6 principales", "orb": {"state": "compacting", "variant": "fuse"}},
     "test": {"label": "Probando la conexión", "orb": {"state": "searching", "variant": "lighthouse"}},
 }
@@ -151,9 +154,11 @@ class DashboardApi:
         self._sending = False
         self._phase: str | None = None
         self._partial = ""
+        self._pasos: list[dict] | None = None   # steps of the current turn (what was done and how long it took)
         self._pending: tuple[_Workspace, str, AgentReply] | None = None  # plan a la espera de su [ANALISIS]
         self._cancel = threading.Event()  # «parar»: lo comparte el cliente LLM (corta la petición en curso)
         self._rebuild_llm()
+        avance.fijar(self._avance)
         self._restore()
         if dataset_path:
             self._open_path(dataset_path)
@@ -173,6 +178,48 @@ class DashboardApi:
         self._phase = phase
         if phase in ("analyze", None):
             self._partial = ""
+        pasos = self._pasos
+        if pasos is not None and phase and phase in PHASES and (not pasos or pasos[-1]["phase"] != phase):
+            now = time.perf_counter()
+            if pasos and pasos[-1]["t1"] is None and now - pasos[-1]["t0"] < 0.05:
+                pasos.pop()   # a step that took no time (e.g. «creando» right before «leyendo») is not shown
+            elif pasos and pasos[-1]["t1"] is None:
+                pasos[-1]["t1"] = now
+            pasos.append({"phase": phase, "label": PHASES[phase]["label"], "t0": now, "t1": None,
+                          "detalle": None, "hecho": None, "total": None})
+
+    def _avance(self, texto: str, hecho: int | None, total: int | None) -> None:
+        """Notice from the engine or the server (avance.informar): detail of the current step."""
+        pasos = self._pasos
+        if pasos and pasos[-1]["t1"] is None:
+            pasos[-1].update(detalle=texto, hecho=hecho, total=total)
+
+    def _empezar_pasos(self) -> None:
+        self._pasos = []
+
+    def _pasos_vista(self) -> list[dict]:
+        now = time.perf_counter()
+        return [{"label": p["label"], "s": round((p["t1"] or now) - p["t0"], 2), "done": p["t1"] is not None,
+                 **({"detalle": p["detalle"]} if p["detalle"] else {}),
+                 **({"hecho": p["hecho"], "total": p["total"]} if p["total"] else {})} for p in self._pasos or []]
+
+    def _cerrar_pasos(self) -> list[dict]:
+        """End of the turn: closes the last step and returns the summary (it goes with the message stats)."""
+        pasos = self._pasos or []
+        if pasos and pasos[-1]["t1"] is None:
+            pasos[-1]["t1"] = time.perf_counter()
+        self._pasos = None
+        out = []
+        for p in pasos:   # consecutive steps with the same label (e.g. two reads) are added up
+            s = p["t1"] - p["t0"]
+            if out and out[-1]["label"] == p["label"]:
+                out[-1]["s"] = round(out[-1]["s"] + s, 2)
+            else:
+                out.append({"label": p["label"], "s": round(s, 2)})
+        return out
+
+    def _stats_turno(self, reply: AgentReply) -> dict:
+        return {**reply.stats(), "pasos": self._cerrar_pasos()}
 
     def _acquire_llm(self) -> None:
         if not self._llm_lock.acquire(blocking=False):
@@ -337,7 +384,7 @@ class DashboardApi:
 
     def get_progress(self) -> dict:
         ph = self._phase
-        return {"phase": ph, "partial": self._partial, **({"label": PHASES[ph]["label"], "orb": PHASES[ph]["orb"]} if ph else {})}
+        return {"phase": ph, "partial": self._partial, "pasos": self._pasos_vista(), **({"label": PHASES[ph]["label"], "orb": PHASES[ph]["orb"]} if ph else {})}
 
     def pick_file(self) -> dict:
         if self._window is None:
@@ -597,7 +644,7 @@ class DashboardApi:
 
     # -- chat
     def new_conversation(self) -> dict:
-        """Empieza un chat nuevo en el CSV activo: el modelo olvida la conversación (los gráficos se quedan).
+        """Empieza un chat nuevo en el CSV activo: el modelo olvida la conversación y el tablero se limpia (los fijados se quedan).
         La anterior se archiva en disco (carpeta chats/ del espacio), no se borra."""
         ws = self._ws
         if ws is None:
@@ -610,8 +657,12 @@ class DashboardApi:
         ws.chat = []
         ws.agent.reset()   # vacía también la familia de contrastes: la corrección es por conversación
         ws.historial = Historial()
-        self._save(ws, ("chat", "history", "familia", "modelos", "historial", "meta"))
-        return {"ok": True, "chat": []}
+        # the board also starts clean (pinned charts stay): the previous charts answer nothing in the new
+        # conversation, and the model no longer remembers why they were there
+        ws.board.clear(keep_pinned=True)
+        self._save(ws, ("chat", "history", "familia", "modelos", "historial", "board", "meta"))
+        return {"ok": True, "chat": [], "board": ws.board.state(),
+                "kept": len(ws.board.charts)}
 
     # -- histórico de gráficos (modo «pestañas»)
     def _datos_en_uso(self, ws: _Workspace) -> tuple[str, list[int]]:
@@ -743,6 +794,7 @@ class DashboardApi:
             return _err("No encontrado", "Ese gráfico ya no está en el tablero.")
         self._sending = True
         self._start()
+        self._empezar_pasos()
         keep_busy = False  # si hay análisis pendiente seguimos "ocupados" hasta que termine answer()
         hist_mode = board.layout == "tabs"   # modo histórico: el agente no organiza, solo crea gráficos que se apilan
         user = self._log(ws, "user", text, "message", chart={"id": cited.id, "title": cited.title} if cited else None)
@@ -820,6 +872,14 @@ class DashboardApi:
                 shown_now.append(item)
                 added.append((item, payload))
                 notes.append(f"Creado «{item.title}».")
+            if reply.modelo_resultado and not hist_mode:
+                # a new model replaces the charts of earlier models (forecast, residuals, ACF…): two forecasts at
+                # once are confusing and take room from the answer. They stay in the history.
+                de_ahora = {it.id for it in shown_now}
+                for c in [c for c in board.charts if c.spec.modelo is not None and not c.pinned
+                          and c.id not in de_ahora]:
+                    board.remove(c.id)
+                    notes.append(f"«{c.title}»: quitado (era de un modelo anterior).")
             if not hist_mode and len(board.charts) > MAX_ON_BOARD:   # no caben: el modelo elige los 6 principales
                 notes += self._choose_main(ws, text)
                 added = [(it, p) for it, p in added if board.get(it.id)]
@@ -846,17 +906,19 @@ class DashboardApi:
             needs_text = reply.analyze or reply.brief     # brief: el modelo redacta una frase corta tras mostrar los gráficos
             self._pending = (ws, text, reply) if needs_text else None
             keep_busy = needs_text
+            st = reply.stats() if needs_text else self._stats_turno(reply)
             entry = self._log(ws, "assistant", reply.message, "plan", notes=notes, errors=reply.errors,
-                              stats=None if needs_text else reply.stats())
+                              stats=None if needs_text else st)
             self._save(ws)
             return {"ok": True, "message": reply.message, "new": new, "errors": reply.errors, "notes": notes,
-                    "analyze": needs_text, "stats": reply.stats(), "board": board.state(), "workspace": ws.id,
+                    "analyze": needs_text, "stats": st, "board": board.state(), "workspace": ws.id,
                     "historial": self._vista_historial(ws, stacked) if stacked else [],
                     "user": user, "entry": entry,
                     **({"dataset": self._dataset_info()} if reply.dataset is not None and ws is self._ws else {})}
         finally:
             if not keep_busy:
                 self._sending = False
+                self._pasos = None
 
     def _choose_main(self, ws: _Workspace, text: str) -> list[str]:
         """Más de 6 gráficos: pregunta al modelo cuáles se quedan (los fijados siempre) y quita el resto."""
@@ -879,10 +941,12 @@ class DashboardApi:
         pending, self._pending = self._pending, None
         if pending is None:
             self._sending = False
+            self._pasos = None
             return _err("Nada que analizar", "No hay ninguna pregunta pendiente.")
         ws, text, plan = pending
         if self._cancel.is_set():  # «parar» entre el plan y el análisis
             self._sending = False
+            self._pasos = None
             entry = self._log(ws, "assistant", "", "analysis", cancelled=True)
             self._save(ws, ("chat", "meta"))
             return {"ok": False, "cancelled": True, "message": "", "workspace": ws.id, "entry": entry}
@@ -905,6 +969,7 @@ class DashboardApi:
                 self._llm_lock.release()
                 self._set_phase(None)
             plan.merge(out)
+            st = self._stats_turno(plan)
             extra = {}
             if plan.brief and ws.chat and ws.chat[-1].get("kind") == "plan":   # una sola burbuja: la frase corta lleva las notas
                 prev = ws.chat.pop()
@@ -913,12 +978,13 @@ class DashboardApi:
             verif = out.verificacion if out.verificacion and out.verificacion.get("modo") in ("sustituida", "sin_comprobar") else None
             if verif:
                 extra["verificacion"] = verif   # el chat lo marca: texto sustituido por la conclusión, o cifras sin comprobar
-            entry = self._log(ws, "assistant", out.message, "analysis", stats=plan.stats(), **extra)
+            entry = self._log(ws, "assistant", out.message, "analysis", stats=st, **extra)
             self._save(ws, ("chat", "history", "meta"))
-            return {"ok": True, "message": out.message, "stats": plan.stats(), "workspace": ws.id, "entry": entry,
+            return {"ok": True, "message": out.message, "stats": st, "workspace": ws.id, "entry": entry,
                     "verificacion": verif}
         finally:
             self._sending = False
+            self._pasos = None
 
     def _on_partial(self, text: str) -> None:
         self._partial = text

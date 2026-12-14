@@ -28,6 +28,7 @@ import threading
 
 import httpx
 
+from .avance import informar
 from .protocol.guide import DATASET_MARK, GUIDE
 from .settings import Settings
 
@@ -118,6 +119,9 @@ class LLMClient:
         self._resolved_model: str | None = None
         self._guide_kept = False  # the guide is already in the server's cache (Strata)
         self._strata: bool | None = None  # None = not asked yet
+        # llama.cpp (and its forks) report how much of the prompt they have read when asked with `return_progress`;
+        # if the server rejects the field, it is no longer sent (and the request is repeated without it)
+        self._progress = True
 
     # -------------------------------------------------------------- utilidades
     def _headers(self) -> dict:
@@ -166,6 +170,8 @@ class LLMClient:
                                     "json_schema": {"name": "chart_reply", "strict": True, "schema": schema}}
         elif schema is not None and mode == 2:
             p["response_format"] = {"type": "json_object"}
+        if self._progress:
+            p["return_progress"] = True
         if (mode == 0 or kwargs_ok) and self.s.disable_thinking:
             # La plantilla de Qwen4 en Strata acepta reasoning_effort = off|low|high|xhigh (no "none").
             p["chat_template_kwargs"] = {"enable_thinking": False, "reasoning_effort": "off"}
@@ -191,6 +197,7 @@ class LLMClient:
                 messages = [{"role": "system", "content": GUIDE + DATASET_MARK}, {"role": "user", "content": "[SAY]"}]
                 payload = {**self._payload(messages, None, 0), "max_tokens": 1, "stream": False}
                 payload.pop("stream_options")
+                payload.pop("return_progress", None)
                 httpx.post(f"{self.s.base_url}/chat/completions", headers=self._headers(), timeout=60, json=payload)
         except (httpx.HTTPError, LLMError):
             self._guide_kept = False
@@ -214,7 +221,9 @@ class LLMClient:
         last_err: LLMError | None = None
         partial: list[str] = []
         degradada = False  # esta petición bajó de modo por una respuesta en blanco: no se recuerda
-        for mode in range(self._mode, 4):
+        mode = self._mode - 1
+        while mode < 3:
+            mode += 1
             if degradada and mode < 2:   # tras una respuesta en blanco, directamente sin esquema
                 continue
             t0 = time.perf_counter()
@@ -228,9 +237,16 @@ class LLMClient:
                     self._resp = r
                     if self.cancel_event.is_set():
                         raise LLMCancelled()
-                    if r.status_code in (400, 422) and mode < 3:
-                        last_err = LLMError("El servidor rechazó la petición", f"HTTP {r.status_code}: {r.read().decode(errors='replace')[:300]}")
-                        continue
+                    if r.status_code in (400, 422):
+                        body = r.read().decode(errors="replace")
+                        if self._progress and "progress" in body.lower():
+                            self._progress = False   # unknown field: same mode, without it
+                            mode -= 1
+                            continue
+                        if mode < 3:
+                            last_err = LLMError("El servidor rechazó la petición", f"HTTP {r.status_code}: {body[:300]}")
+                            continue
+                        raise LLMError("Error del servidor", f"HTTP {r.status_code}: {body[:400]}")
                     if r.status_code != 200:
                         raise LLMError("Error del servidor", f"HTTP {r.status_code}: {r.read().decode(errors='replace')[:400]}")
                     res = self._consume(r, t0, mode, on_text, on_first, self.cancel_event, partial)
@@ -300,6 +316,13 @@ class LLMClient:
                 e = obj["error"]
                 raise LLMError("Error del servidor", str(e.get("message") if isinstance(e, dict) else e)[:400])
             usage = obj.get("usage") or usage
+            pp = obj.get("prompt_progress")
+            if isinstance(pp, dict) and t_first is None:   # prompt reading: only the new part, not the cached one
+                try:
+                    cache = int(pp.get("cache") or 0)
+                    informar("Leyendo la petición", int(pp["processed"]) - cache, int(pp["total"]) - cache)
+                except (KeyError, TypeError, ValueError):
+                    pass
             tm = obj.get("timings") or tm
             for ch in obj.get("choices") or []:
                 d = ch.get("delta") or {}

@@ -32,11 +32,15 @@
 
   function applyAnimation(option, anim) {
     if (!anim.enabled) { option.animation = false; return; }
-    const { stagger, seriesOffset, duration, type, pieEffect } = anim;
+    const { seriesOffset, duration, type, pieEffect } = anim;
+    // The whole cascade lasts at most MAX_CASCADA ms, however many elements there are: the analysis charts send a
+    // fixed stagger (12 ms), and a scatter of 1,800 points took ~20 s to appear.
+    const MAX_CASCADA = 1400;
 
     option.series.forEach((s, si) => {
       const base = si * seriesOffset;
       const n = Array.isArray(s.data) ? s.data.length : 0;
+      const stagger = n > 1 ? Math.min(anim.stagger, MAX_CASCADA / n) : anim.stagger;
 
       if ((type === "bar" || type === "histogram") && anim.stacked) {
         // Apiladas: la columna entera crece como UNA sola barra. Cada tramo

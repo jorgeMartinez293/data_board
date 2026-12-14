@@ -26,6 +26,7 @@ import numpy as np
 import polars as pl
 from scipy import stats
 
+from ..avance import informar
 from ..stats import formato as F
 from ..stats.errores import NoAplica
 from ..stats.resultado import AMARILLO, ROJO, VERDE, Supuesto
@@ -216,6 +217,7 @@ def ajustar_serie(df: pl.DataFrame, d: dict, fh: str, ids, base_id: str | None =
         xfut, av3 = _futuro_regresores(s, nombres_x, xreg, h, pr.get("fijar") or {})
         avisos += av3
     t0 = time.perf_counter()
+    informar(_que_ajusta(spec["modelo"], mod.nombre, nombres_x, n))
     try:
         a = S.ajustar(y, m, spec, h, niveles, xreg, xfut, motor=motor)
     except S.ErrorSerie as e:
@@ -385,6 +387,15 @@ def _futuro_regresores(s, nombres, xreg, h, fijar) -> tuple[np.ndarray, list[str
         avisos.append("Para predecir hacen falta los valores futuros de " + ", ".join(ultimo)
                       + f"; se repite el último valor observado en {faltan} periodos.")
     return np.vstack([filas, np.column_stack(relleno)]) if len(filas) else np.column_stack(relleno), avisos
+
+
+def _que_ajusta(modelo: str, nombre: str, predictores: list[str], n: int) -> str:
+    """Text for the window while fitting (the automatic search is the slowest part)."""
+    if modelo == "auto_arima":
+        return f"Buscando el mejor ARIMA ({n} puntos)"
+    if modelo == "regresion_dinamica":
+        return "Buscando la regresión dinámica" + (f" con {', '.join(predictores[:3])}" if predictores else "")
+    return f"Ajustando {nombre}"
 
 
 def ajustar_auto(df: pl.DataFrame, d: dict, fh: str, ids) -> ResultadoModelo:
