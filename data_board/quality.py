@@ -26,6 +26,6 @@ def quality_issues(ds: Dataset) -> list[str]:
 def quality_text(ds: Dataset, limit: int = MAX_ISSUES) -> str:
     issues = quality_issues(ds)
     if not issues:
-        return "calidad del CSV: no se han encontrado problemas (tipos, nulos, duplicados, erratas, atípicos)"
-    more = f"\n… y {len(issues) - limit} más" if len(issues) > limit else ""
-    return "calidad del CSV (revisión automática)\n" + "\n".join(f"- {i}" for i in issues[:limit]) + more
+        return "data quality: no problems found (types, nulls, duplicates, typos, outliers)"
+    more = f"\n... and {len(issues) - limit} more" if len(issues) > limit else ""
+    return "data quality (automatic review)\n" + "\n".join(f"- {i}" for i in issues[:limit]) + more

@@ -39,10 +39,10 @@ def client(f):
 
 def test_schema_offers_tests_with_real_columns():
     ds = load_dataset(EX / "ventas.csv")
-    t = response_schema(ds)["properties"]["tests"]
-    assert t["maxItems"] == 2
+    t = response_schema(ds)["properties"]["stats"]
+    assert t["maxItems"] == 4
     assert "shapiro" in t["items"]["properties"]["test"]["enum"]
-    assert "importe" in t["items"]["properties"]["col"]["enum"]
+    assert "importe" in t["items"]["properties"]["cols"]["items"]["enum"]
     assert "pregunta" not in t["items"]["properties"]
 
 
@@ -54,7 +54,7 @@ def test_model_requested_test_becomes_board_charts(fake):
     assert [s.analisis.grafico for s, _ in reply.charts] == ["histograma_normal", "qq"]
     spec, payload = reply.charts[0]
     assert spec.type == "analisis" and payload["tarjeta"]["titulo"]
-    assert any(t.startswith("## RESULTADO Shapiro-Wilk") and "conclusión:" in t for t in reply.tables)
+    assert any(t.startswith("## TEST Shapiro-Wilk") and "verdict:" in t for t in reply.tables)
     assert reply.results[0].estado == "ok"
 
 
@@ -66,7 +66,7 @@ def test_safety_net_runs_normality_and_replaces_plain_histogram(fake):
     tipos = [(s.type, s.analisis.grafico if s.analisis else s.encoding.x) for s, _ in reply.charts]
     assert tipos == [("analisis", "histograma_normal"), ("analisis", "qq")]
     assert reply.tests == [{"test": "shapiro", "col": "altura_cm"}]
-    assert len(reply.tables) == 1 and reply.tables[0].startswith("## RESULTADO")
+    assert len(reply.tables) == 1 and reply.tables[0].startswith("## TEST")
 
 
 def test_not_applicable_test_reaches_analysis_without_charts(fake):
@@ -74,7 +74,7 @@ def test_not_applicable_test_reaches_analysis_without_charts(fake):
     ds = load_dataset(EX / "ventas.csv")       # region tiene más de 2 grupos
     reply = ChartAgent(client(f)).ask("¿Difiere el importe por región?", ds)
     assert not reply.charts
-    assert "NO APLICA" in reply.tables[0]
+    assert "NOT APPLICABLE" in reply.tables[0]
 
 
 def test_familia_accumulates_and_reset_clears(fake):
@@ -95,11 +95,11 @@ def test_analysis_spec_survives_board_roundtrip(fake):
     b = Board()
     for spec, payload in reply.charts:
         b.add(spec, payload)
-    assert any("[test shapiro]" in line for line in b.summary())
+    assert any("[Shapiro-Wilk normality test]" in line for line in b.summary())
     b2, lost = Board.from_dict(b.to_dict(), lambda s: build_payload(s, prepare(s, ds.df), ds.df))
     assert not lost and [c.spec.analisis.grafico for c in b2.charts] == ["histograma_normal", "qq"]
     assert b2.charts[1].payload["option"]
-    assert table_digest(b2.charts[0].spec, ds.df).startswith("## RESULTADO")
+    assert table_digest(b2.charts[0].spec, ds.df).startswith("## TEST")
 
 
 def test_chart_key_ignores_question_text():
@@ -110,3 +110,11 @@ def test_chart_key_ignores_question_text():
     assert chart_key(a) == chart_key(b)
     with pytest.raises(ValueError):
         ChartSpec(type="bar", source=src, analisis={"peticion": {"test": "shapiro"}, "grafico": "qq"})
+
+
+def test_an_answer_that_is_json_is_asked_again(fake):
+    f = fake([{"stats": [{"goal": "normality", "cols": ["importe"]}], "answer": True}, '{"answer":true}', "No es normal."])
+    ds = load_dataset(EX / "ventas.csv")
+    agent = ChartAgent(client(f))
+    plan = agent.ask("¿El importe es normal?", ds)
+    assert agent.analyze("¿El importe es normal?", ds, plan).message == "No es normal."

@@ -196,9 +196,11 @@ def muestra_grupos(g: Grupos, tam: int, seed: int) -> tuple[Grupos, bool]:
 
 
 def pares(df: pl.DataFrame, a: str, b: str) -> tuple[np.ndarray, np.ndarray, int]:
-    """Dos columnas numéricas sin nulos en ninguna de las dos."""
+    """Dos columnas numéricas sin nulos en ninguna de las dos. Una fecha vale como número: el año con decimales."""
     for c in (a, b):
-        if not es_numerica(df, _col(df, c).name):
+        if es_fecha(df, _col(df, c).name):
+            df = df.with_columns(pl.col(c).dt.year() + (pl.col(c).dt.ordinal_day() - 1) / 365.25)
+        elif not es_numerica(df, c):
             raise NoAplica(f"«{c}» no es numérica.")
     sub = df.select(pl.col(a).cast(pl.Float64).alias("a"), pl.col(b).cast(pl.Float64).alias("b"))
     x, y = sub["a"].to_numpy(), sub["b"].to_numpy()

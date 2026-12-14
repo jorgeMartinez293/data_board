@@ -181,7 +181,7 @@ def test_asking_about_a_chart_sends_its_data_to_the_analysis(tmp_path):
     r = api.send("¿qué destaca aquí?", chart["id"])
     assert r["ok"] and r["analyze"] and r["user"]["chart"] == {"id": chart["id"], "title": chart["title"]}
     ws, text, plan = api._pending
-    assert text == "¿qué destaca aquí?" and plan.tables[0].startswith(f"## {chart['title']}")
+    assert text == "¿qué destaca aquí?" and plan.tables[0].startswith(f"## CHART {chart['title']}")
     assert chart["id"] in ws.agent._history[-2]["content"]  # el modelo supo de qué gráfico se hablaba
     assert api.answer()["ok"]
     assert api.send("hola", "c99")["error"]["title"] == "No encontrado"

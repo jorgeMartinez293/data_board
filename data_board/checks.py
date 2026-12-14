@@ -71,9 +71,10 @@ UNIT_FAMILIES = {
     "longitud": {"mm": 0.001, "cm": 0.01, "m": 1.0, "km": 1000.0},
     "volumen": {"ml": 0.001, "cl": 0.01, "l": 1.0},
     "tiempo": {"s": 1.0, "seg": 1.0, "min": 60.0, "h": 3600.0},
+    "energia": {"wh": 1.0, "kwh": 1e3, "mwh": 1e6, "gwh": 1e9},
 }
 _UNIT_OF = {u: fam for fam, us in UNIT_FAMILIES.items() for u in us}
-_OTHER_UNITS = {"ud", "uds", "u", "pcs", "pts", "km/h", "m2", "m²", "m3", "m³", "kwh", "w", "kw", "°c", "ºc", "ºf", "°f",
+_OTHER_UNITS = {"ud", "uds", "u", "pcs", "pts", "km/h", "m2", "m²", "m3", "m³", "w", "kw", "°c", "ºc", "ºf", "°f",
                 "años", "anos", "dias", "días", "x"}
 _NUM_CORE = re.compile(r"^[-+]?\d[\d.,]*$|^[-+]?[.,]\d+$")
 _OCR = re.compile(r"^[\dOolI|]+$")
@@ -253,6 +254,51 @@ def parse_number(v: str | None, style: str, factors: dict | None = None) -> floa
     elif factors and meta.unit and meta.unit.lower() in factors:
         x *= factors[meta.unit.lower()]
     return x
+
+
+_HOURS_MIN = re.compile(r"^(\d{1,3})\s*h(?:\s*(\d{1,2})\s*(?:m|min)?)?$", re.I)
+
+
+_MIN_SEC = re.compile(r"^(\d{1,3})\s*(?:m|min|')\s*([0-5]?\d)\s*(?:s|seg|\"|'')$", re.I)
+_TWO_PARTS = re.compile(r"^(\d{1,3}):([0-5]\d)$")
+
+
+def figures(values: list[str]) -> dict[str, float | None]:
+    """Distinct texts of one column -> their number, or None ("NP", "Exempt"). Durations ("3:51:51", "1h 49m") in minutes.
+    With several units of one kind (kWh and MWh) all go to the most frequent; of different kinds (€ and $), none is read."""
+    split = {v: sp for v in values if (sp := split_number(v))}
+    style = number_style([core for core, _ in split.values()])
+    units = Counter(m.unit.lower() for _, m in split.values() if m.unit and m.unit not in _MULT)
+    kinds, factors = {unit_info(u) for u in units}, {}
+    if len(units) > 1 and None not in kinds and len({k for k, _ in kinds}) == 1 and kinds != {("tiempo", 60.0)}:
+        kind, main = unit_info(units.most_common(1)[0][0])
+        main = 60.0 if kind == "tiempo" else main                        # like the durations, in minutes
+        factors = {u: unit_info(u)[1] / main for u in units}
+    mixed = len({m.currency for _, m in split.values() if m.currency}) > 1 or (
+        len({_canon_unit(u) for u in units}) > 1 and not factors)
+    long = [parse_duration(v) for v in values if parse_duration(v)]
+    two = [m for v in values if (m := _TWO_PARTS.match(clean_ws(v)))]
+    minutes_first = any(int(m[1]) > 23 for m in two) or bool(long) and sum(x.startswith("0:") for x in long) > len(long) / 2
+    timed = len(long) + len(two) + sum(bool(_HOURS_MIN.match(clean_ws(v)) or _MIN_SEC.match(clean_ws(v))) for v in values) > len(values) / 4
+    out: dict[str, float | None] = {}
+    for v in values:
+        if (m := _MIN_SEC.match(clean_ws(v))) or timed and minutes_first and (m := _TWO_PARTS.match(clean_ws(v))):
+            out[v] = round(int(m[1]) + int(m[2]) / 60, 4)
+            continue
+        if timed and (m := _TWO_PARTS.match(clean_ws(v))):
+            out[v] = int(m[1]) * 60.0 + int(m[2])
+            continue
+        if mixed or timed and minutes_first and clean_ws(v).isdigit():      # among "0:11:57" and "13:09", what is 1002?
+            out[v] = None
+            continue
+        if hms := parse_duration(v):
+            h, m, s = map(int, hms.split(":"))
+            out[v] = round(h * 60 + m + s / 60, 4)
+        elif hm := _HOURS_MIN.match(clean_ws(v)):
+            out[v] = int(hm[1]) * 60.0 + int(hm[2] or 0)
+        else:
+            out[v] = parse_number(v, style, factors)
+    return out
 
 
 # ================================================================== fechas

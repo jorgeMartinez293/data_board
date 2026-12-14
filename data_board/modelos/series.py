@@ -116,10 +116,22 @@ def _sf_ets(y, m, spec, h, niveles) -> AjusteSerie:
     codigo = (spec.get("ets") or "ZZZ").upper()
     if m <= 1 and len(codigo) == 3 and codigo[2] in "AMZ":
         codigo = codigo[:2] + "N"          # sin estacionalidad posible
-    est = AutoETS(season_length=max(m, 1), model=codigo, damped=spec.get("amortiguada"))
+    y = np.asarray(y, float)
+
+    def fitted(model, values):
+        return AutoETS(season_length=max(m, 1), model=model, damped=spec.get("amortiguada")).fit(values)
+
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        fit = est.fit(np.asarray(y, float))
+        fit = fitted(codigo, y)
+        last = max(m, 4)
+        if codigo[1:2] == "Z" and str(fit.model_.get("components") or "")[1:2] == "N" and len(y) >= 3 * last + 4:
+            # The optimiser often stops early with a trend and AICc then prefers no trend on series that clearly grow:
+            # the last season, left out, decides.
+            error = {c: np.abs(fitted(c, y[:-last]).predict(last)["mean"] - y[-last:]).mean()
+                     for c in (codigo, f"{codigo[0]}A{codigo[2:]}")}
+            best = min(error, key=error.get)
+            fit = fit if best == codigo else fitted(best, y)
         pred = fit.predict(h, level=niveles)
     md = fit.model_
     ajust = np.asarray(md["fitted"], float)

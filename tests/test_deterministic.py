@@ -9,7 +9,7 @@ import pytest
 from data_board.agent import ChartAgent, auto_queries, mentioned_columns, merge_queries, table_digest
 from data_board.data import prepare
 from data_board.facts import chart_facts
-from data_board.stats.formato import num
+from data_board.protocol.numbers import num
 from data_board.llm import LLMClient
 from data_board.profile import load_dataset
 from data_board.quality import quality_issues, quality_text
@@ -90,7 +90,7 @@ def test_agent_repairs_without_a_second_llm_call(fake, ventas):
 
 
 def test_agent_still_retries_what_cannot_be_repaired(fake, ventas):
-    bad = {"type": "bar", "title": "Mala", "x": "regionn", "y": "importe"}
+    bad = {"type": "bar", "title": "Mala", "x": "comarca", "y": "importe"}
     good = {"type": "bar", "title": "Buena", "x": "region", "y": "importe", "agg": "sum"}
     f = fake([{"charts": [bad], "analyze": False}, {"charts": [good], "analyze": False}])
     reply = ChartAgent(_client(f)).ask("x", ventas, [])
@@ -131,13 +131,13 @@ def test_quality_finds_the_usual_csv_problems(tmp_path):
 
 def test_quality_on_clean_data_says_so(tmp_path):
     ds = _ds_from(tmp_path, "a,b\nx,1\ny,2\nz,3\nw,4\nv,5\n")
-    assert "no se han encontrado problemas" in quality_text(ds)
+    assert "no problems found" in quality_text(ds)
 
 
 def test_quality_is_a_query_the_model_can_ask_for(ventas):
     assert "quality" in OPS
     out = run_queries(ventas, [{"op": "quality"}])
-    assert out and out[0].startswith("## consulta calidad del CSV")
+    assert out and out[0].startswith("## QUERY data quality")
 
 
 def test_quality_mixed_numbers_and_text(tmp_path):
@@ -158,18 +158,18 @@ def test_facts_for_categories_are_exact(ventas):
     facts = chart_facts(spec, df)
     top = df.row(0, named=True)
     total = df["importe"].sum()
-    assert facts.startswith("Cifras clave")
-    assert f"máximo {top['region']}" in facts
-    assert f"{num(top['importe'] / total * 100, 3)} %" in facts
-    assert f"{df.height} categorías" in facts
+    assert facts.startswith("Key figures")
+    assert f"highest {top['region']}" in facts
+    assert f"{num(top['importe'] / total * 100, 3)}%" in facts
+    assert f"{df.height} categories" in facts
 
 
 def test_facts_for_time_series(ventas):
     spec, df = _spec_df({"type": "line", "title": "t", "x": "fecha", "y": "importe", "agg": "sum", "bucket": "month"}, ventas)
     facts = chart_facts(spec, df)
-    assert "primero" in facts and "último" in facts and "pico" in facts and "valle" in facts
+    assert "first" in facts and "last" in facts and "peak" in facts and "low" in facts
     first, last = df["importe"][0], df["importe"][-1]
-    assert f"{num((last - first) / abs(first) * 100, 3)} %" in facts
+    assert f"{num((last - first) / abs(first) * 100, 3)}%" in facts
 
 
 def test_facts_scatter_and_histogram():
@@ -178,17 +178,17 @@ def test_facts_scatter_and_histogram():
     r = ds.df.select(pl.corr("altura_cm", "peso_kg")).item()
     assert f"r={num(r, 3)}" in chart_facts(spec, df)
     spec, df = _spec_df({"type": "histogram", "title": "t", "x": "altura_cm"}, ds)
-    assert "intervalo más frecuente" in chart_facts(spec, df)
+    assert "most frequent interval" in chart_facts(spec, df)
 
 
 def test_facts_with_group(ventas):
     spec, df = _spec_df({"type": "bar", "title": "t", "x": "region", "y": "importe", "agg": "sum", "group": "producto"}, ventas)
-    assert "grupos de producto" in chart_facts(spec, df)
+    assert "groups of producto" in chart_facts(spec, df)
 
 
 def test_table_digest_carries_the_facts(ventas):
     spec, df = _spec_df({"type": "pie", "title": "t", "x": "producto", "y": "importe", "agg": "sum"}, ventas)
-    assert "Cifras clave" in table_digest(spec, df)
+    assert "Key figures" in table_digest(spec, df)
 
 
 def test_facts_never_raise(ventas):
@@ -209,7 +209,7 @@ def test_mentioned_columns(ventas):
     ("revisa la calidad de los datos", [("quality", None)]),
     ("¿Cuántos nulos hay?", [("missing", None)]),
     ("¿Qué percentil 90 tiene el importe?", [("quantiles", "importe")]),
-    ("¿Hay correlación entre unidades e importe?", [("corr", None)]),
+    ("dame la matriz de correlaciones", [("corr", None)]),
 ])
 def test_auto_queries_for_explicit_asks(ventas, text, ops):
     got = [(q["op"], q.get("col")) for q in auto_queries(text, ventas)]
@@ -293,7 +293,7 @@ def test_model_review_decides_what_is_applied(fake, tmp_path):
     approved, msg, _ = ChartAgent(_client(f)).review_fixes(ds, fixes)
     assert approved == keep and msg.startswith("He quitado")
     req = f.requests[0]
-    assert "[LIMPIEZA]" in req["messages"][-1]["content"]
+    assert "[CLEAN]" in req["messages"][-1]["content"]
     assert req["response_format"]["json_schema"]["schema"]["properties"]["approve"]["items"]["enum"] == [x.id for x in fixes]
 
 

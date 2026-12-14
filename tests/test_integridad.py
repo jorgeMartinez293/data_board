@@ -95,7 +95,7 @@ def test_respuesta_correcta_se_da_por_comprobada(fake):
 def test_cifra_inventada_se_pide_corregir_una_vez(fake):
     f, _, out = _plan_and_analyze(fake, ["Centro, con 999.999 €.", "Centro, con 507.991 €."])
     assert len(f.requests) == 3 and "999.999" in f.requests[2]["messages"][-1]["content"]
-    assert out.message == "Centro, con 507.991 €." and out.verificacion["modo"] == "corregida"
+    assert out.message == "Centro, con 507.991." and out.verificacion["modo"] == "corregida"
 
 
 def test_si_sigue_sin_cuadrar_se_marca_y_no_se_sustituye(fake):
@@ -108,7 +108,7 @@ def test_si_sigue_sin_cuadrar_se_marca_y_no_se_sustituye(fake):
 def test_medias_no_dan_total_ni_porcentajes(ventas):
     spec = _spec({"type": "bar", "title": "t", "x": "region", "y": "importe", "agg": "mean"}, ventas)
     facts = chart_facts(spec, prepare(spec, ventas.df))
-    assert "total mostrado" not in facts and "%" not in facts and "no se suman" in facts
+    assert "total shown" not in facts and "%" not in facts and "do not add up" in facts
 
 
 def test_medias_por_grupo_no_se_suman_entre_grupos(ventas):
@@ -116,7 +116,7 @@ def test_medias_por_grupo_no_se_suman_entre_grupos(ventas):
     df = prepare(spec, ventas.df)
     facts = chart_facts(spec, df)
     top = df.sort("importe", descending=True).row(0, named=True)
-    assert f"máximo {top['region']} · {top['producto']}" in facts and "del total" not in facts
+    assert f"highest {top['region']} · {top['producto']}" in facts and "of the total" not in facts
 
 
 # -------------------------------------------------- F4: cifras sobre la tabla completa
@@ -128,7 +128,7 @@ def test_cifras_clave_no_salen_de_la_muestra(tmp_path):
     assert prepare(spec, ds.df).height < n                       # el dibujo va recortado
     agent_df = ChartAgent._build({"type": "line", "title": "t", "x": "x", "y": "y"}, ds)[2]
     assert agent_df.height == n                                  # las cifras, no
-    assert "pico 65\u202f554 en 7777" in table_digest(spec, agent_df)
+    assert "peak 65554 at 7777" in table_digest(spec, agent_df)
 
 
 # ---------------------------------------------------------- F5 + B2: formato de cifras
@@ -136,7 +136,7 @@ def test_tabla_no_redondea_valores_pequenos(tmp_path):
     ds = _ds_from(tmp_path, "grupo,tasa\nA,0.0034\nB,0.0012\n")
     spec = _spec({"type": "bar", "title": "t", "x": "grupo", "y": "tasa"}, ds)
     text = table_digest(spec, prepare(spec, ds.df, sample=False))
-    assert "A | 0,0034" in text and "0.00" not in text
+    assert "A | 0.0034" in text and "A | 0.00 " not in text
 
 
 # ------------------------------------------------------------- B3: filtros anclados
@@ -164,9 +164,9 @@ def test_aviso_de_ultimo_periodo_incompleto(ventas):
     tpl = {"type": "line", "title": "t", "x": "fecha", "y": "importe", "agg": "sum", "bucket": "month"}
     spec = _spec(tpl, ds)
     facts = chart_facts(spec, prepare(spec, df), df)
-    assert "último mes (2025-12-01) está INCOMPLETO" in facts and "primer mes" not in facts
+    assert "last month (2025-12-01) is INCOMPLETE" in facts and "first month" not in facts
     full = chart_facts(spec, prepare(spec, ventas.df), ventas.df)
-    assert "INCOMPLETO" not in full
+    assert "INCOMPLETE" not in full
 
 
 def test_reply_merge_no_pierde_nada_que_use_answer():
@@ -174,3 +174,13 @@ def test_reply_merge_no_pierde_nada_que_use_answer():
     b.verificacion = {"ok": False}
     a.merge(b)
     assert a.verificacion is None   # por eso dashboard.answer() lee out.verificacion
+
+
+def test_the_model_never_reads_rows_of_the_file(tmp_path):
+    ds = _ds_from(tmp_path, "x,y,name\n" + "\n".join(f"{i},{i * 3 % 17},person{i}" for i in range(80)))
+    spec = _spec({"type": "scatter", "title": "t", "x": "x", "y": "y"}, ds)
+    text = table_digest(spec, prepare(spec, ds.df, sample=False))
+    assert "person" not in text and "Pearson" in text and "x goes from 0 to 79" in text
+    spec = _spec({"type": "line", "title": "t", "x": "x", "y": "y"}, ds)
+    text = table_digest(spec, prepare(spec, ds.df, sample=False))
+    assert "12 evenly spaced points of 80" in text and "79 | " in text

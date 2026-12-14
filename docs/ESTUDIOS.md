@@ -64,6 +64,15 @@ tokens al sistema (~4,6k). Medido en el CSV de prueba: la peor llamada ~6,4k tok
 
 Tests: `uv run pytest tests/test_estudio_qwen.py` (18).
 
+## En el chat (hecha, provisional hasta E3)
+
+`data_board/estudio/chat.py`: cuando el [PLAN] marca `study`, `agent.py` entiende el objetivo, aprueba el plan del código tal
+cual, lo ejecuta entero y pone hasta 4 gráficos en el tablero; `analyze()` escribe las conclusiones. Solo dos llamadas al
+modelo (objetivo e informe): los pasos no se redactan uno a uno. Si el objetivo no vale, la respuesta dice qué columnas se
+pueden estudiar. Cuando exista la tarjeta del plan (E3), será el punto donde enseñarlo antes de ejecutar.
+
+Tests: `uv run pytest tests/test_study_chat.py`.
+
 ## Siguiente
 
 E3 (interfaz: tarjeta del plan en el chat + vista Estudio), E4 (banco de objetivos con Qwen real), E5 (informe

@@ -17,7 +17,7 @@ columnas numéricas). Con salida estructurada el modelo no PUEDE escribir una
 columna inexistente, así que casi no hacen falta reintentos.
 
 Si hay pocos tokens que generar y ninguna columna que adivinar, el tiempo se
-va en leer el prompt: por eso ``GUIDE`` (agent.py) también es corto.
+va en leer el prompt: por eso la guía (protocol/guide.py) también es corta.
 """
 
 from __future__ import annotations
@@ -28,11 +28,12 @@ from typing import Any
 
 import polars as pl
 
+from . import subset
 from .board import ACTION_SIZES
 from .profile import Dataset
 from .repair import norm
-from .queries import query_schema
-from .stats.catalogo import esquema as stats_schema
+from .queries import filters_schema, query_schema
+from .protocol import vocabulary as V
 from .stats.enlace import MAX_TESTS
 
 TYPES = ["bar", "line", "area", "scatter", "pie", "histogram"]
@@ -102,51 +103,74 @@ def actions_schema(board_ids: list[str] | None) -> dict:
 
 
 def response_schema(ds: Dataset, board_ids: list[str] | None = None, model_ids: list[str] | None = None) -> dict:
-    # Orden = orden de generación. Sin "message": cada token de salida cuesta ~60 ms en Strata, así que
-    # el aviso "Listo: ..." lo compone el programa con los títulos (agent._local_message).
-    # "actions" (gestionar el tablero) y "queries" (pedir resúmenes) son opcionales: casi siempre se omiten.
+    """Esquema del [PLAN] para servidores con gramática (llama.cpp, LM Studio...); Strata no lo recibe (ver llm.py).
+
+    shortcut: no incluye `columns`: las columnas nuevas no pueden estar en los `enum` que se fijan antes de responder.
+    Para ofrecerlas con gramática habría que pedirlas en una llamada previa."""
     return {
         "type": "object",
         "properties": {
-            # Opcional: lo que la pregunta necesita y el dataset no tiene (una columna o magnitud que no está).
             "missing": {"type": "string", "maxLength": 160},
             "charts": {"type": "array", "maxItems": MAX_CHARTS, "items": chart_template_schema(ds)},
-            "actions": actions_schema(board_ids),
+            "stats": stats_schema(ds),
+            "model": model_schema(ds, model_ids),
             "queries": query_schema(ds),
-            "tests": tests_schema(ds),
-            "modelo": modelo_schema(ds, model_ids),
-            "estudio": {"type": "boolean"},
-            "analyze": {"type": "boolean"},
+            "actions": actions_schema(board_ids),
+            "study": {"type": "boolean"},
+            "answer": {"type": "boolean"},
         },
-        "required": ["charts", "analyze"],
+        "required": ["answer"],
         "additionalProperties": False,
     }
 
 
-def tests_schema(ds: Dataset) -> dict:
-    """Bloque [STATS]: tests del catálogo con columnas reales como enum (sin «pregunta»: la pone el programa)."""
-    item = stats_schema([c.name for c in ds.columns])
-    item["properties"].pop("pregunta", None)
-    return {"type": "array", "maxItems": MAX_TESTS, "items": item}
+def stats_schema(ds: Dataset) -> dict:
+    """`stats`: qué quiere saber el usuario y de qué columnas. El test lo elige protocol/plan.py."""
+    cols = _enum([c.name for c in ds.columns])
+    some = {"type": "array", "maxItems": 8, "items": cols}
+    only = filters_schema([c.name for c in ds.columns])
+    return {"type": "array", "maxItems": MAX_TESTS, "items": {"type": "object", "properties": {
+        "goal": {"type": "string", "enum": list(V.GOALS)}, "test": {"type": "string", "enum": list(V.TESTS)},
+        "cols": some, "by": cols, "control": some, "date": cols, "value": {"type": "number"},
+        "of": {"type": "string", "enum": ["mean", "variance", "proportion"]}, "effect": {"type": "number"},
+        "alt": {"type": "string", "enum": ["greater", "less"]}, "event": {"type": "string"},
+        "dist": {"type": "string", "enum": list(V.DISTRIBUTIONS)}, "filters": only,
+    }, "required": ["cols"], "additionalProperties": False}}
 
 
-def modelo_schema(ds: Dataset, model_ids: list[str] | None = None) -> dict:
-    """Bloque [MODELO]: un modelo predictivo, columnas reales como enum. `base` solo puede ser un modelo ya ajustado
-    en esta conversación (sin ninguno, no se ofrece)."""
-    from .modelos.spec import esquema as modelo_esquema
-
-    fechas = [c.name for c in ds.columns if c.kind == "date"]
-    item = modelo_esquema([c.name for c in ds.columns], fases=("M", "S") if fechas else ("M",))
-    props = item["properties"]
+def model_schema(ds: Dataset, model_ids: list[str] | None = None) -> dict:
+    """`model`: solo las claves que enseña la guía; `base` solo puede ser un modelo ya ajustado en este chat."""
+    cols = _enum([c.name for c in ds.columns])
+    dates = [c.name for c in ds.columns if c.kind == "date" or subset.year_as_date(ds.df, c.name) is not ds.df]
+    series = ("auto_arima", "arima", "ets", "dynamic_regression", "time_regression")   # sin fechas no se ofrecen
+    kind = {"type": "string", "enum": [m for m in V.MODELS if dates or m not in series]}
+    values = {"type": "object", "additionalProperties": {"type": ["number", "string"]}}
+    order = {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "integer", "minimum": 0}}
+    predictor = {"anyOf": [cols, {"type": "object", "properties": {
+        "col": cols, "transform": {"type": "string", "enum": list(V.TRANSFORMS)}}, "required": ["col"],
+        "additionalProperties": False}]}
+    props = {
+        "action": {"type": "string", "enum": ["fit", "compare", "predict", "explain"]}, "type": kind, "target": cols,
+        "predictors": {"type": "array", "maxItems": 12, "items": predictor},
+        "interactions": {"type": "array", "maxItems": 3, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": cols}},
+        "filters": filters_schema([c.name for c in ds.columns]),
+        "event": {"type": "string"}, "date": _enum(dates), "aggregate": {"type": "string", "enum": ["sum", "mean"]},
+        "order": order, "seasonal": order, "ets": {"type": "string", "maxLength": 4},
+        "predict": {"type": "object", "properties": {
+            "at": {"type": "array", "maxItems": 6, "items": values}, "vary": cols, "from": {"type": "number"},
+            "to": {"type": "number"}, "fix": values, "horizon": {"type": "integer", "minimum": 1, "maximum": 500},
+            "unit": {"type": "string", "enum": BUCKETS}},
+            "additionalProperties": False},
+        "candidates": {"type": "array", "maxItems": 4, "items": {"type": "object", "properties": {
+            "type": kind, "predictors": {"type": "array", "maxItems": 12, "items": predictor}, "order": order,
+            "seasonal": order, "ets": {"type": "string"}}, "additionalProperties": False}},
+    }
+    if not dates:
+        for k in ("date", "aggregate", "order", "seasonal", "ets"):
+            props.pop(k)
     if model_ids:
         props["base"] = {"type": "string", "enum": list(model_ids)}
-    else:
-        props.pop("base", None)
-    if fechas:   # series: solo columnas de fecha
-        props["fecha"] = {"type": "string", "enum": fechas}
-    for k in ("valor", "pregunta") + (() if fechas else ("fecha",)):   # lo que pone el programa
-        props.pop(k, None)
-    return item
+    return {"type": "object", "properties": props, "additionalProperties": False}
 
 
 def suggestions_schema() -> dict:
@@ -237,6 +261,10 @@ def to_draft(t: dict, ds: Dataset) -> dict:
     if not agg and typ in ("bar", "line", "area", "pie") and x in ds.df.columns:
         if ds.df[x].n_unique() < ds.n_rows or t.get("bucket"):
             agg = "sum" if y else "count"
+    if agg == "count" and isinstance(y, str) and not t.get("group") and typ == "bar" and y in ds.df.columns \
+            and ds.df[y].dtype in (pl.Utf8, pl.Boolean) and ds.df[y].n_unique() <= 3:
+        enc.pop("y")                     # counting a yes/no column: one colour for each value, not all the rows together
+        enc["group"] = y
     if agg:
         tr["aggregate"] = agg
     if t.get("bucket"):
@@ -253,8 +281,7 @@ def to_draft(t: dict, ds: Dataset) -> dict:
         if t.get(k):
             tr[k] = t[k]
     if t.get("filters"):
-        tr["filters"] = [{"column": f["col"], "op": f.get("op", "=="), "value": _coerce(ds, f["col"], f.get("value"), f.get("op", "=="))}
-                         for f in t["filters"] if isinstance(f, dict) and "col" in f]
+        tr["filters"] = subset.resolve(ds, t["filters"])
 
     style: dict[str, Any] = {}
     if t.get("horizontal"):

@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Callable
 
-from . import t_descriptivo, t_grupos, t_normalidad, t_pareados, t_potencia, t_relaciones, t_series
+from . import t_association, t_descriptivo, t_grupos, t_normalidad, t_pareados, t_potencia, t_relaciones, t_series
 
 FAMILIAS = {
     "descripcion": "Descripción",
@@ -111,6 +111,18 @@ TESTS: dict[str, Test] = {t.id: t for t in [
     _T("spearman", "Correlación de Spearman", "asociacion", "¿Van juntas (relación monótona)?",
        t_relaciones.spearman, ("col", "col2"), _ALT, ("dispersion_recta", "dispersion_rangos"),
        alternativa_unilateral=True, minimo="n ≥ 10 pares"),
+    _T("kendall", "Correlación de Kendall (τ-b)", "asociacion", "¿Van juntas? (muchos empates o pocos datos)",
+       t_association.kendall, ("col", "col2"), _ALT, ("dispersion_recta", "dispersion_rangos"),
+       alternativa_unilateral=True, minimo="n ≥ 10 pares"),
+    _T("parcial", "Correlación parcial", "asociacion", "¿Van juntas descontando el efecto de otras?",
+       t_association.partial, ("col", "col2", "cols"), _ALT, ("dispersion_recta",), alternativa_unilateral=True,
+       minimo="n ≥ 10 + nº de controles; cols = columnas de control"),
+    _T("mantel_haenszel", "Mantel-Haenszel (OR común por estratos)", "asociacion",
+       "¿Siguen asociadas dos variables de 2 valores dentro de cada nivel de una tercera?",
+       t_association.mantel_haenszel, ("col", "col2", "grupo"), ("alfa",), ("or_rr",),
+       minimo="dos variables de 2 valores y de 1 a 30 estratos"),
+    _T("ks2", "Kolmogorov-Smirnov de dos muestras", "grupos", "¿Tienen la misma distribución?",
+       t_association.ks_two_samples, ("col", "grupo"), ("alfa",), ("ecdf", "cajas"), minimo="2 grupos, n ≥ 3 por grupo"),
     _T("matriz_correlacion", "Matriz de correlaciones (Benjamini-Hochberg)", "asociacion",
        "¿Qué variables van juntas?", t_relaciones.matriz_correlacion, ("cols",), ("distribucion", "alfa"),
        ("matriz_correlacion",), minimo="3 a 20 columnas numéricas"),
@@ -214,7 +226,7 @@ def esquema(columnas: list[str] | None = None) -> dict:
             "alternativa": {"type": "string", "enum": ["bilateral", "mayor", "menor"]},
             "alfa": {"type": "number", "minimum": 0.001, "maximum": 0.2},
             "distribucion": {"type": "string", "enum": ["normal", "lognormal", "gamma", "weibull", "exponencial",
-                                                        "t", "spearman"]},
+                                                        "t", "uniforme", "spearman"]},
             "exito": {"type": "string"},
             "periodo": {"type": "integer", "minimum": 2},
             "retardos": {"type": "integer", "minimum": 1, "maximum": 200},

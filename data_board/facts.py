@@ -16,35 +16,36 @@ Reglas de integridad:
 - Las cifras se calculan sobre la tabla COMPLETA del gráfico (sin el recorte de puntos del dibujo).
 - Total, «% del total» y sumar series de varios grupos solo tienen sentido si el agregado es aditivo (sum/count):
   con medias, medianas, mínimos o máximos no se dan.
-- Formato de cifras en español (coma decimal), el mismo que usa stats/: Qwen las copia sin reformatear.
-  (Idioma fijo por ahora: si el proyecto pasa a varios idiomas, esto debe depender del idioma.)
+- En inglés y con punto decimal, como todo lo que lee el modelo (protocol/): el formato del chat lo pone
+  protocol/language.py al mostrar la respuesta.
 - Si el primer o el último periodo de una serie agrupada por fecha está incompleto, se avisa.
 """
 
 from __future__ import annotations
 
+from calendar import month_name
+
 import polars as pl
 
 from .data import _filter_expr, y_columns
 from .spec import ChartSpec
-from .stats.formato import num
+from .protocol.numbers import num
 
 _BUCKET = {"day": "1d", "week": "1w", "month": "1mo", "quarter": "1q", "year": "1y"}
-_BUCKET_ES = {"day": "día", "week": "semana", "month": "mes", "quarter": "trimestre", "year": "año"}
 ADDITIVE = ("sum", "count")
 
 
 def _n(v) -> str:
-    """Cifra para Qwen: 4 cifras significativas, coma decimal (stats.formato.num). Texto/fechas tal cual."""
+    """Cifra para el modelo: 4 cifras significativas. Texto/fechas tal cual."""
     if v is None:
-        return "—"
+        return "-"
     if isinstance(v, (int, float)) and not isinstance(v, bool):
         return num(v, 4)
     return str(v)[:40]
 
 
 def _pct(a: float, b: float) -> str:
-    return f"{num(a / b * 100, 3)} %" if b else "—"
+    return f"{num(a / b * 100, 3)}%" if b else "-"
 
 
 def additive(spec: ChartSpec) -> bool:
@@ -55,13 +56,19 @@ def additive(spec: ChartSpec) -> bool:
 
 
 def chart_facts(spec: ChartSpec, df: pl.DataFrame, raw: pl.DataFrame | None = None) -> str:
-    """Una línea 'Cifras clave: ...' (vacía si no hay nada fiable que decir). ``df`` es la tabla del gráfico SIN
+    """Una línea 'Key figures: ...' (vacía si no hay nada fiable que decir). ``df`` es la tabla del gráfico SIN
     recortar; ``raw`` (opcional) los datos originales, para saber si el primer/último periodo está incompleto."""
     try:
         parts = _facts(spec, df, raw)
     except Exception:  # noqa: BLE001 - las cifras son un extra: nunca rompen el turno
         return ""
-    return ("Cifras clave (calculadas, exactas): " + "; ".join(parts)) if parts else ""
+    if raw is not None and spec.transform.limit and not df.is_empty() and spec.encoding.x in raw.columns:
+        for f in spec.transform.filters:
+            raw = raw.filter(_filter_expr(f, raw.schema.get(f.column)))
+        shown, every = df[spec.encoding.x].n_unique(), raw[spec.encoding.x].drop_nulls().n_unique()
+        if shown < every and not spec.transform.time_bucket:
+            parts.append(f"only {shown} of the {every} values of {spec.encoding.x} are shown; the rest exist in the data")
+    return ("Key figures (exact): " + "; ".join(parts)) if parts else ""
 
 
 def incomplete_periods(spec: ChartSpec, raw: pl.DataFrame | None) -> list[str]:
@@ -82,11 +89,11 @@ def incomplete_periods(spec: ChartSpec, raw: pl.DataFrame | None) -> list[str]:
     if not usual or usual < 2:                 # datos de un punto por periodo: no se puede saber
         return []
     out = []
-    for i, label in ((0, "primer"), (d.height - 1, "último")):
+    for i, label in ((0, "first"), (d.height - 1, "last")):
         n = d["_n"][i]
         if n < 0.6 * usual:
-            out.append(f"el {label} {_BUCKET_ES[t.time_bucket]} ({_n(d['_p'][i])}) está INCOMPLETO: {n} fechas "
-                       f"distintas frente a ~{_n(usual)} habituales, su valor no es comparable con el resto")
+            out.append(f"the {label} {t.time_bucket} ({_n(d['_p'][i])}) is INCOMPLETE: {n} distinct dates against the usual "
+                       f"{_n(usual)}, its value is not comparable with the rest")
     return out
 
 
@@ -101,7 +108,7 @@ def _facts(spec: ChartSpec, df: pl.DataFrame, raw: pl.DataFrame | None = None) -
         y = "count"
         top = df.sort(y, descending=True).row(0, named=True)
         total = df[y].sum()
-        return [f"n={_n(total)}", f"intervalo más frecuente {top[x]} ({_n(top[y])} valores, {_pct(top[y], total)})"]
+        return [f"n={_n(total)}", f"most frequent interval {top[x]} ({_n(top[y])} values, {_pct(top[y], total)})"]
 
     if t == "scatter":
         y = ys[0]
@@ -109,32 +116,38 @@ def _facts(spec: ChartSpec, df: pl.DataFrame, raw: pl.DataFrame | None = None) -
         if d.height < 3:
             return []
         r = d.select(pl.corr(x, y)).item()
-        return [f"n={_n(d.height)}", f"correlación de Pearson entre {x} y {y}: r={num(r, 3)}"]
+        return [f"n={_n(d.height)}", f"Pearson correlation between {x} and {y}: r={num(r, 3)}",
+                *(f"{c} goes from {num(d[c].min())} to {num(d[c].max())}" for c in (x, y))]
 
     y = ys[0]
     add = additive(spec)
     agg = spec.transform.aggregate
     out: list[str] = []
     if not add:
-        out.append(f"valores = {agg or 'valor por fila'} de {y}: no se suman (sin total ni porcentajes)")
+        out.append(f"values are the {agg or 'row value'} of {y}: they do not add up (no total, no shares)")
     if e.group:
         if add:  # varias series: quién pesa más en total
             g = df.group_by(e.group).agg(pl.col(y).sum()).sort(y, descending=True)
             total = g[y].sum()
             top = g.row(0, named=True)
-            out.append(f"{g.height} grupos de {e.group}; el mayor es {top[e.group]} con {_n(top[y])} "
-                       f"({_pct(top[y], total)} del total)")
+            out.append(f"{g.height} groups of {e.group}; the largest is {top[e.group]} with {_n(top[y])} "
+                       f"({_pct(top[y], total)} of the total)")
             df = df.group_by(x, maintain_order=True).agg(pl.col(y).sum())
         else:   # medias/medianas por grupo: nunca se suman entre grupos; máximo y mínimo por celda
             vals = df[y]
             if vals.drop_nulls().is_empty():
                 return out
             hi, lo = df.row(vals.arg_max(), named=True), df.row(vals.arg_min(), named=True)
-            out.append(f"{df[e.group].n_unique()} grupos de {e.group}")
-            out.append(f"máximo {_n(hi[x])} · {hi[e.group]} = {_n(hi[y])}")
-            out.append(f"mínimo {_n(lo[x])} · {lo[e.group]} = {_n(lo[y])}")
+            out.append(f"{df[e.group].n_unique()} groups of {e.group}")
+            out.append(f"highest {_n(hi[x])} · {hi[e.group]} = {_n(hi[y])}")
+            out.append(f"lowest {_n(lo[x])} · {lo[e.group]} = {_n(lo[y])}")
             return out + incomplete_periods(spec, raw)
 
+    partial = incomplete_periods(spec, raw)
+    if add and partial and df[x].dtype.is_temporal() and df.height > 3:   # a half year is not a drop: out of the comparison
+        df = df.sort(x)
+        df = df[1 if "the first" in partial[0] else 0: df.height - (1 if "the last" in partial[-1] else 0)]
+        out.append("first, last, peak and low only use complete periods")
     vals = df[y]
     if vals.drop_nulls().is_empty():
         return out
@@ -149,20 +162,26 @@ def _facts(spec: ChartSpec, df: pl.DataFrame, raw: pl.DataFrame | None = None) -
         a, b = first[y], last[y]
         change = (b - a) if a is not None and b is not None else None
         rel = f" ({'+' if change >= 0 else ''}{_pct(change, abs(a))})" if change is not None and a else ""
-        out.append(f"{df.height} puntos de {_n(first[x])} a {_n(last[x])}")
-        out.append(f"primero {_n(a)} → último {_n(b)}: cambio {'+' if (change or 0) >= 0 else ''}{_n(change)}{rel}")
-        out.append(f"pico {_n(vals[imax])} en {_n(xmax)}; valle {_n(vals[imin])} en {_n(xmin)}")
-        out.append(f"media de los puntos {_n(vals.mean())}")
-        return out + incomplete_periods(spec, raw)
+        out.append(f"{df.height} points from {_n(first[x])} to {_n(last[x])}")
+        out.append(f"first {_n(a)}, last {_n(b)}: change {'+' if (change or 0) >= 0 else ''}{_n(change)}{rel}")
+        out.append(f"peak {_n(vals[imax])} at {_n(xmax)}; low {_n(vals[imin])} at {_n(xmin)}")
+        out.append(f"mean of the points {_n(vals.mean())}")
+        if spec.transform.time_bucket == "month" and df.height >= 24:      # "which month is the busiest?" may mean every July
+            m = df.group_by(pl.col(x).dt.month().alias("_m")).agg(pl.col(y).mean()).drop_nulls().sort(y)
+            lo, hi = m.row(0), m.row(m.height - 1)
+            out.append(f"by month of the year, over all the years: highest {month_name[hi[0]]} (mean {_n(hi[1])}), "
+                       f"lowest {month_name[lo[0]]} (mean {_n(lo[1])})")
+        return out + partial
 
-    out.append(f"{df.height} categorías de {x}")
-    share = f" ({_pct(vals[imax], total)} de lo mostrado)" if add and nonneg and total else ""
-    out.append(f"máximo {_n(xmax)} = {_n(vals[imax])}{share}")
-    out.append(f"mínimo {_n(xmin)} = {_n(vals[imin])}")
+    out.append(f"{df.height} categories of {x}")
+    share = f" ({_pct(vals[imax], total)} of what is shown)" if add and nonneg and total else ""
+    out.append(f"highest {_n(xmax)} = {_n(vals[imax])}{share}")
+    out.append(f"lowest {_n(xmin)} = {_n(vals[imin])}")
     if add and nonneg:
-        out.append(f"total mostrado {_n(total)}")
+        out.append(f"total shown {_n(total)}")
     if df.height >= 2:
         second = vals.sort(descending=True)[1]
         if second and second > 0 and vals[imax] > 0:
-            out.append(f"el 1.º es {num(vals[imax] / second, 3)} veces el 2.º")
+            last = f" and {num(vals[imax] / vals[imin], 3)} times the last" if df.height > 2 and vals[imin] > 0 else ""
+            out.append(f"the 1st is {num(vals[imax] / second, 3)} times the 2nd{last}")
     return out

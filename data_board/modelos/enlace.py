@@ -14,6 +14,7 @@ from typing import Any
 import polars as pl
 
 from ..stats.multiplicidad import Familia
+from ..subset import rows_of
 from .graficos import construir
 from .motor import Almacen, ejecutar_modelo
 from .resultado import ResultadoModelo
@@ -35,7 +36,17 @@ def ejecutar_cacheado(df: pl.DataFrame, pet: dict, familia: Familia | None = Non
     if familia is None and clave in _CACHE and not pet.get("base"):
         _CACHE.move_to_end(clave)
         return _CACHE[clave]
-    r = ejecutar_modelo(df, pet, familia=familia, almacen=almacen)
+    filtros = pet.get("filtros")
+    filas, pet, nota = rows_of(df, pet)
+    r = ejecutar_modelo(filas, pet, familia=familia, almacen=almacen)
+    if filtros:
+        for x in [r, *getattr(r, "candidatos", [])]:            # cada modelo recuerda de qué filas salió
+            x.avisos.insert(0, nota)
+            if isinstance(x, ResultadoModelo) and x.estado == "ok":
+                x.spec["filtros"] = filtros
+                x.extra["peticion"] = {**(x.extra.get("peticion") or pet), "filtros": filtros}
+                if almacen is not None and x.id in almacen.modelos:
+                    almacen.guardar(x)
     if r.estado == "ok" and isinstance(r, ResultadoModelo):
         d = r.to_dict()
         _CACHE[_clave(df, r.extra.get("peticion") or pet)] = d
@@ -109,6 +120,11 @@ def limpiar(pet: dict, columnas: list[str], ids: list[str]) -> dict:
             p = {"col": p} if isinstance(p, str) else p
             if isinstance(p, dict) and p.get("col") in columnas:
                 preds.append({k: v for k, v in p.items() if v not in (None, "")})
+        pred = out.get("prediccion") if isinstance(out.get("prediccion"), dict) else {}
+        asked = [c for fila in [*(pred.get("filas") or []), pred.get("fijar") or {}] if isinstance(fila, dict) for c in fila]
+        given = {p["col"] for p in preds}
+        preds += [{"col": c} for c in dict.fromkeys(asked)       # el caso que se pide describe también los predictores
+                  if preds and not out.get("base") and c in columnas and c not in given and c != out.get("respuesta")]
         out["predictores"] = preds
         if not preds:
             out.pop("predictores")

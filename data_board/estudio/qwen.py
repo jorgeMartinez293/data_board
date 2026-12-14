@@ -1,17 +1,15 @@
-"""Qwen dentro del estudio (fase E2): extrae el objetivo, redacta el plan, aplica ediciones con palabras y explica
-cada paso. El código calcula y valida todo lo que Qwen devuelve.
+"""El modelo dentro del estudio: extrae el objetivo, redacta el plan, aplica ediciones con palabras y explica cada paso.
+El código calcula y valida todo lo que devuelve.
 
-Cada llamada lleva el MISMO mensaje de sistema que el [PLAN] (GUIDE + perfil: así se reutiliza la caché de Strata)
-y un único mensaje de usuario construido por el código, sin el historial del chat. La memoria del estudio son las
-líneas de hallazgo (código), nunca textos de Qwen.
+Cada llamada lleva el MISMO mensaje de sistema que el [PLAN] (guía + perfil: el servidor lo reutiliza) y un único mensaje
+de usuario con las instrucciones de la tarea (protocol.guide.STUDY_TASKS) y sus datos, en inglés. La memoria del estudio
+son las líneas de hallazgo (código), nunca textos del modelo. El JSON llega con claves en inglés y se traduce aquí.
 
-Tareas (sus instrucciones van al final del GUIDE, en `GUIA_ESTUDIO`):
-
-  [OBJETIVO]        frase -> {"tipo", "respuesta", "grupo", "otra", "factores", "horizonte"}     (JSON forzado)
-  [ESTUDIO]         plan del código -> títulos y motivos + ≤ 2 pasos sugeridos              (JSON forzado)
-  [ESTUDIO-EDITAR]  plan + frase -> operaciones cerradas que aplica el código              (JSON forzado)
-  [PASO]            objetivo + hallazgos previos + cifras del paso -> 1-4 frases            (texto, verificado)
-  [INFORME]         objetivo + hallazgos + ficha -> conclusiones                           (texto, verificado)
+  goal    frase -> {"kind", "target", "by", "other", "factors", "horizon"}
+  plan    plan del código -> títulos y motivos + hasta 2 pasos sugeridos
+  edit    plan + frase -> operaciones cerradas que aplica el código
+  step    objetivo + hallazgos previos + cifras del paso -> 1-4 frases (verificadas)
+  report  objetivo + hallazgos + ficha -> conclusiones (verificadas)
 """
 
 from __future__ import annotations
@@ -21,8 +19,11 @@ import unicodedata
 from typing import Any
 
 from ..llm import LLMError, extract_json
-from ..modelos import enlace as modelos_link
-from ..stats import enlace as stats_link
+from ..protocol import vocabulary as V
+from ..protocol.digest import brief, result_digest
+from ..protocol.guide import STUDY_TASKS, system_prompt
+from ..protocol.language import DEFAULT, Language, detect, english_values, localize
+from ..protocol.plan import anchor
 from ..stats import verificar
 from . import hallazgos as H
 from .informe import ficha, informe_codigo, lineas_hallazgo
@@ -35,29 +36,14 @@ from .plantillas import (
     validar_objetivo,
 )
 
-GUIA_ESTUDIO = """[OBJETIVO] El usuario pide un ESTUDIO COMPLETO. Responde SOLO con JSON {"tipo","respuesta",...}: tipo \
-describir (entender el CSV) | explicar (qué mueve una variable) | comparar (si una variable difiere entre grupos: \
-"grupo") | relacionar (una variable frente a otra: "otra") | predecir (valores nuevos o futuros; "horizonte" si dice \
-cuántos periodos). respuesta: la variable que se estudia (null en describir si no nombra ninguna). "factores" solo si \
-el usuario los nombra. Nombres de columna exactos.
-[ESTUDIO] Recibes el plan que ha hecho el programa (id, tipo de paso, qué calcula). Responde SOLO con JSON \
-{"titulo":"...","pasos":[{"id","titulo","por_que"}],"sugerencias":[tipo,...]}: un título corto para el estudio y, \
-para CADA paso, un título (máx. 8 palabras) y por qué hace falta para ESTE objetivo (una frase, máx. 20 palabras, \
-sin cifras). sugerencias: 0-2 pasos de la lista OPCIONALES que aportarían algo; no repitas los que ya están.
-[ESTUDIO-EDITAR] Recibes el plan y lo que el usuario quiere cambiar. Responde SOLO con JSON {"ops":[...]} con \
-operaciones: {"op":"quitar","paso":id}, {"op":"recuperar","paso":id}, {"op":"mover","paso":id,"a":posición}, \
-{"op":"anadir","tipo":tipo}, {"op":"cambiar_respuesta","columna":col}, {"op":"cambiar_factores","columnas":[...]}, \
-{"op":"cambiar_grupo","columna":col}. Solo lo que pide; si no se puede, "ops":[].
-[PASO] Recibes el objetivo, lo hallado en los pasos anteriores y los resultados YA CALCULADOS de un paso. Escribe \
-en español, texto normal (NO JSON), 1-4 frases: qué dice este paso para el objetivo. Copia las cifras tal cual \
-(no redondees ni calcules), la p ajustada si la hay, y los avisos importantes. No hables de otros pasos ni inventes \
-causas: relación no es causa.
-[INFORME] Recibes el objetivo, una línea por paso con sus cifras y la ficha del estudio. Escribe las conclusiones \
-en español, texto normal (NO JSON), 4-8 frases: la respuesta al objetivo primero, luego qué lo respalda (cifras \
-copiadas tal cual), qué no influye y las limitaciones. Solo nombra como influyentes los factores de la línea \
-INFLUYEN. Relación no es causa.
-"""
-
+STEPS = {  # tipo de paso -> qué hace, para el modelo
+    "calidad": "data quality review", "limpieza": "cleaning", "respuesta": "what the target looks like",
+    "distribuciones": "distributions", "cribado": "screening of every factor against the target",
+    "matriz": "correlation matrix", "grupos": "target by group", "serie": "evolution over time",
+    "supuestos": "test assumptions", "contraste": "hypothesis test", "potencia": "power and sample size",
+    "relacion": "relation between two columns", "modelo": "predictive model", "diagnostico": "model diagnostics",
+    "prediccion": "predictions", "conclusiones": "conclusions",
+}
 # pasos que Qwen explica (en los demás basta el texto del código y una llamada cuesta ~15-30 s)
 PASOS_REDACTADOS = frozenset({"respuesta", "distribuciones", "cribado", "matriz", "grupos", "serie", "contraste",
                               "potencia", "relacion", "modelo", "diagnostico", "prediccion", "conclusiones"})
@@ -75,46 +61,50 @@ def _plano(s: str) -> str:
 
 
 # ------------------------------------------------------------------------------------------- esquemas
-def _col(cols: list[str]) -> dict:
-    return {"anyOf": [{"type": "string", "enum": cols}, {"type": "null"}]}
-
-
 def esquema_objetivo(cols: list[str]) -> dict:
-    return {"type": "object", "additionalProperties": False, "required": ["tipo"],
-            "properties": {"tipo": {"type": "string", "enum": list(TIPOS_OBJETIVO)},
-                           "respuesta": _col(cols), "grupo": _col(cols), "otra": _col(cols),
-                           "factores": {"type": "array", "maxItems": MAX_FACTORES,
-                                        "items": {"type": "string", "enum": cols}},
-                           "horizonte": {"type": "integer", "minimum": 1, "maximum": 500}}}
+    col = {"type": "string", "enum": cols}
+    return {"type": "object", "additionalProperties": False, "required": ["kind"],
+            "properties": {"kind": {"type": "string", "enum": list(V.STUDY_KINDS)}, "target": col, "by": col, "other": col,
+                           "factors": {"type": "array", "maxItems": MAX_FACTORES, "items": col},
+                           "horizon": {"type": "integer", "minimum": 1, "maximum": 500}}}
 
 
 def esquema_plan(ids: list[str], opcionales: list[str]) -> dict:
-    paso = {"type": "object", "additionalProperties": False, "required": ["id", "titulo", "por_que"],
-            "properties": {"id": {"type": "string", "enum": ids},
-                           "titulo": {"type": "string", "maxLength": 70},
-                           "por_que": {"type": "string", "maxLength": 160}}}
-    props: dict[str, Any] = {"titulo": {"type": "string", "maxLength": 70},
-                             "pasos": {"type": "array", "maxItems": len(ids), "items": paso}}
+    paso = {"type": "object", "additionalProperties": False, "required": ["id", "title", "why"],
+            "properties": {"id": {"type": "string", "enum": ids}, "title": {"type": "string", "maxLength": 70},
+                           "why": {"type": "string", "maxLength": 160}}}
+    props: dict[str, Any] = {"title": {"type": "string", "maxLength": 70},
+                             "steps": {"type": "array", "maxItems": len(ids), "items": paso}}
     if opcionales:
-        props["sugerencias"] = {"type": "array", "maxItems": 2, "items": {"type": "string", "enum": opcionales}}
-    return {"type": "object", "additionalProperties": False, "required": ["pasos"], "properties": props}
+        props["suggestions"] = {"type": "array", "maxItems": 2, "items": {"type": "string", "enum": opcionales}}
+    return {"type": "object", "additionalProperties": False, "required": ["steps"], "properties": props}
 
 
 def esquema_editar(ids: list[str], cols: list[str], opcionales: list[str]) -> dict:
-    def op(nombre: str, **props) -> dict:
-        return {"type": "object", "additionalProperties": False, "required": ["op", *props],
-                "properties": {"op": {"const": nombre}, **props}}
-
-    paso = {"type": "string", "enum": ids}
     col = {"type": "string", "enum": cols}
-    variantes = [op("quitar", paso=paso), op("recuperar", paso=paso),
-                 op("mover", paso=paso, a={"type": "integer", "minimum": 1, "maximum": max(1, len(ids))}),
-                 op("cambiar_respuesta", columna=col), op("cambiar_grupo", columna=col),
-                 op("cambiar_factores", columnas={"type": "array", "maxItems": MAX_FACTORES, "items": col})]
-    if opcionales:
-        variantes.append(op("anadir", tipo={"type": "string", "enum": opcionales}))
-    return {"type": "object", "additionalProperties": False, "required": ["ops"],
-            "properties": {"ops": {"type": "array", "maxItems": 6, "items": {"anyOf": variantes}}}}
+    return {"type": "object", "additionalProperties": False, "required": ["ops"], "properties": {
+        "ops": {"type": "array", "maxItems": 6, "items": {
+            "type": "object", "additionalProperties": False, "required": ["op"], "properties": {
+                "op": {"type": "string", "enum": list(V.STUDY_OPS)}, "step": {"type": "string", "enum": ids},
+                "to": {"type": "integer", "minimum": 1, "maximum": max(1, len(ids))}, "column": col,
+                "columns": {"type": "array", "maxItems": MAX_FACTORES, "items": col},
+                **({"type": {"type": "string", "enum": opcionales}} if opcionales else {})}}}}}
+
+
+def traducir(x: dict, cols: list[str] | None = None) -> dict:
+    """Claves del JSON del estudio (inglés) -> las del código; los nombres de columna, anclados a los reales."""
+    out = {V.STUDY_KEYS.get(k, k): v for k, v in x.items() if v not in (None, "", [])}
+    if "kind" in x:
+        out["tipo"] = V.STUDY_KINDS.get(x["kind"], x["kind"])
+    if "op" in x:
+        out["op"] = V.STUDY_OPS.get(x["op"], x["op"])
+    for k in ("respuesta", "grupo", "otra", "columna"):
+        if cols and k in out:
+            out[k] = anchor(out[k], cols) or out[k]
+    for k in ("factores", "columnas"):
+        if cols and isinstance(out.get(k), list):
+            out[k] = [anchor(c, cols) or c for c in out[k]]
+    return out
 
 
 # ------------------------------------------------------------------------------------------- pasos opcionales
@@ -177,6 +167,10 @@ def _frases(texto: str) -> list[str]:
     return [f for f in re.split(r"(?<=[.;!?])\s+|\n+", texto) if f.strip()]
 
 
+# "repwt has 17 missing values, which reduces the sample" is about the data, not about the effect of repwt
+_DATOS = re.compile(r"\b(nulos?|faltan\w*|ausentes?|muestras?|missing|sample size|nulls?)\b")
+
+
 def comprobar_sentido(texto: str, sig: dict[str, int]) -> list[str]:
     """Frases que dicen que un factor sube la variable cuando su efecto es negativo (o al revés). Solo se juzga una
     frase con palabras de un único sentido: «a más temperatura, menos consumo» no se marca por ambigua."""
@@ -184,7 +178,7 @@ def comprobar_sentido(texto: str, sig: dict[str, int]) -> list[str]:
     for f in _frases(texto):
         fp = _plano(f)
         sube, baja = bool(_SUBE.search(fp)), bool(_BAJA.search(fp))
-        if sube == baja:
+        if sube == baja or _DATOS.search(fp):
             continue
         for factor, s in sig.items():
             contrario = (sube and s < 0) or (baja and s > 0)
@@ -237,19 +231,39 @@ def comprobar_respaldo(texto: str, no_influyen: list[str]) -> list[str]:
 
 # ------------------------------------------------------------------------------------------- redactor
 class RedactorQwen:
-    """Todas las llamadas del estudio a Qwen. Si una falla, se devuelve lo del código: el estudio nunca se para."""
+    """Todas las llamadas del estudio al modelo. Si una falla, se devuelve lo del código: el estudio nunca se para."""
 
     def __init__(self, llm, dataset, reintentos: int = 1, progress=None):
         self.llm, self.ds, self.reintentos = llm, dataset, reintentos
         self.progress = progress or (lambda _p: None)
         self.vivos: dict = {}            # lo rellena el ejecutor (Contexto.vivos) para comprobar el informe
+        self.idioma: Language = DEFAULT
         self.llamadas: list[dict] = []   # tokens y tiempos de cada llamada (para el banco y la interfaz)
 
     # ---- llamada común
     def _system(self) -> str:
-        from ..agent import system_prompt
-
         return system_prompt(self.ds)
+
+    def _usuario(self, tarea: str, cuerpo: str, texto: str = "") -> str:
+        if texto:
+            self.idioma = detect(texto, self.idioma)
+        return f"[STUDY] {STUDY_TASKS[tarea]}\n\nLANGUAGE: {self.idioma.name}\n{cuerpo}"
+
+    def _hallazgos(self, e: Estudio, menos: str = "") -> list[str]:
+        """Una línea por paso hecho: sus resultados en inglés (o la línea del código si no tiene resultados)."""
+        out = []
+        for p in e.pasos:
+            if p.estado != "hecho" or p.tipo == "conclusiones" or p.id == menos:
+                continue
+            res = [self.vivos[c] for c in p.claves if c in self.vivos]
+            if p.tipo == "cribado" and res:
+                rank = H.ranking_cribado(res, p.extra.get("factores"))
+                lineas = [f"{f}: {brief(d)}" for f, d in rank[:MAX_DIGEST_CRIBADO]]
+            else:
+                lineas = [brief(r) for r in res[:3]]
+            if lineas or p.hallazgo:
+                out.append(f"{p.id} {STEPS.get(p.tipo, p.tipo)}: " + (" | ".join(lineas) or p.hallazgo))
+        return out
 
     def _chat(self, tarea: str, usuario: str, esquema: dict | None, **ctx) -> str:
         msgs = [{"role": "system", "content": self._system()}, {"role": "user", "content": usuario}]
@@ -266,31 +280,30 @@ class RedactorQwen:
         variable válida: la interfaz enseña entonces la elección cerrada."""
         cols = list(self.ds.df.columns)
         try:
-            obj = extract_json(self._chat("objetivo", f"[OBJETIVO] {texto}", esquema_objetivo(cols), texto=texto))
+            obj = extract_json(self._chat("objetivo", self._usuario("goal", f"REQUEST: {texto}", texto),
+                                          esquema_objetivo(cols), texto=texto))
         except LLMError as exc:
             raise ObjetivoInvalido("No he entendido qué quieres estudiar.", [], "respuesta") from exc
-        d = {k: v for k, v in obj.items() if v not in (None, "", [])}
+        d = traducir(obj, cols)
         d["texto"] = texto
         return validar_objetivo(d, self.ds.df)
 
     # ---- [ESTUDIO]
     def redactar_plan(self, e: Estudio) -> Estudio:
         """Títulos y motivos de Qwen para cada paso (si los da) y hasta 2 sugerencias del catálogo."""
-        from .plantillas import motor_texto
-
         opc = pasos_opcionales(e, self.ds.df)
-        lineas = [f"{p.id} [{p.tipo}] {p.titulo} — {motor_texto(p)}" for p in e.pasos if not p.quitado]
-        extra = ("\nOPCIONALES: " + ", ".join(f"{t} ({CATALOGO[t].titulo})" for t in opc)) if opc else ""
-        usuario = f"[ESTUDIO] OBJETIVO: {e.objetivo.texto or e.objetivo.describe()} ({e.objetivo.describe()})\n" \
-                  f"PLAN:\n" + "\n".join(lineas) + extra
+        lineas = [f"{p.id} [{STEPS.get(p.tipo, p.tipo)}] {_peticiones(p)}" for p in e.pasos if not p.quitado]
+        extra = ("\nOPTIONAL: " + ", ".join(f"{t} ({STEPS.get(t, t)})" for t in opc)) if opc else ""
+        usuario = self._usuario("plan", f"GOAL: {self._meta(e)}\nPLAN:\n" + "\n".join(lineas) + extra, e.objetivo.texto)
         try:
             obj = extract_json(self._chat("plan", usuario, esquema_plan(e.ids(), list(opc)), estudio=e))
         except LLMError:
             return e
+        obj = traducir(obj)
         for x in obj.get("pasos") or []:
             if not isinstance(x, dict) or x.get("id") not in e.ids():
                 continue
-            p = e.paso(x["id"])
+            x, p = traducir(x), e.paso(x["id"])
             if x.get("titulo"):
                 p.titulo = str(x["titulo"]).strip()[:70]
             if x.get("por_que"):
@@ -304,20 +317,19 @@ class RedactorQwen:
     # ---- [ESTUDIO-EDITAR]
     def editar(self, e: Estudio, texto: str) -> list[str]:
         """Aplica lo que pide el usuario con palabras. Devuelve una línea por operación (hecha o por qué no)."""
-        from .plantillas import motor_texto
-
         opc = pasos_opcionales(e, self.ds.df)
         cols = list(self.ds.df.columns)
-        lineas = [f"{i}. {p.id} [{p.tipo}] {p.titulo}" + (" (quitado)" if p.quitado else "") + f" — {motor_texto(p)}"
+        lineas = [f"{i}. {p.id} [{STEPS.get(p.tipo, p.tipo)}] {p.titulo}" + (" (removed)" if p.quitado else "")
                   for i, p in enumerate(e.pasos, 1)]
-        usuario = (f"[ESTUDIO-EDITAR] OBJETIVO: {e.objetivo.describe()}\nPLAN:\n" + "\n".join(lineas) +
-                   (f"\nOPCIONALES: {', '.join(opc)}" if opc else "") + f"\nCAMBIO: {texto}")
+        usuario = self._usuario("edit", f"GOAL: {self._meta(e)}\nPLAN:\n" + "\n".join(lineas) +
+                                ("\nOPTIONAL: " + ", ".join(f"{t} ({STEPS.get(t, t)})" for t in opc) if opc else "")
+                                + f"\nCHANGE: {texto}", texto)
         try:
             obj = extract_json(self._chat("editar", usuario, esquema_editar(e.ids(), cols, list(opc)), estudio=e,
                                           texto=texto))
         except LLMError:
             return ["No he entendido el cambio; puedes hacerlo con los botones del plan."]
-        ops = obj.get("ops") or []
+        ops = [traducir(o, cols) for o in obj.get("ops") or [] if isinstance(o, dict)]
         if not ops:
             return ["Ese cambio no se puede hacer en este plan."]
         return aplicar_ops(e, ops, self.ds.df)
@@ -328,11 +340,12 @@ class RedactorQwen:
             return self.informe(e)
         if p.tipo not in PASOS_REDACTADOS or not resultados:
             return "", "", {}
-        previos = [ln for ln in lineas_hallazgo(e) if not ln.startswith(p.id + " ")]
-        usuario = (f"[PASO] OBJETIVO: {e.objetivo.texto or e.objetivo.describe()}\n"
-                   + ("HALLAZGOS ANTERIORES:\n" + "\n".join(previos) + "\n" if previos else "")
-                   + f"PASO: {p.titulo}\nRESULTADOS:\n{digest_paso(p, resultados)}")
-        extra = [e.objetivo.texto, p.titulo, *previos]
+        previos = self._hallazgos(e, menos=p.id)
+        cifras = digest_paso(p, resultados)
+        usuario = self._usuario("step", f"GOAL: {self._meta(e)}\n"
+                                + ("EARLIER FINDINGS:\n" + "\n".join(previos) + "\n" if previos else "")
+                                + f"STEP: {STEPS.get(p.tipo, p.tipo)} ({p.titulo})\nRESULTS:\n{cifras}", e.objetivo.texto)
+        extra = [e.objetivo.texto, p.titulo, cifras, *previos]
         return self._redactar("paso", usuario, resultados, extra, signos(resultados), [], estudio=e, paso=p)
 
     # ---- [INFORME]
@@ -340,11 +353,12 @@ class RedactorQwen:
         todos = list(self.vivos.values())
         si, no = influyen(e, self.vivos)
         f = ficha(e)
-        lineas = lineas_hallazgo(e)
-        usuario = (f"[INFORME] OBJETIVO: {e.objetivo.texto or e.objetivo.describe()}\nHALLAZGOS:\n" + "\n".join(lineas)
-                   + (f"\nINFLUYEN: {', '.join(si)}" if si else "") + (f"\nNO INFLUYEN: {', '.join(no)}" if no else "")
-                   + f"\nFICHA: {f['hechos']} pasos hechos, {f['contrastes']} contrastes (p corregidas por BH), "
-                   f"{f['modelos']} modelos" + (f"; no aplicaron: {', '.join(f['no_aplica'])}" if f["no_aplica"] else ""))
+        lineas = self._hallazgos(e) or lineas_hallazgo(e)
+        usuario = self._usuario(
+            "report", f"GOAL: {self._meta(e)}\nFINDINGS:\n" + "\n".join(lineas)
+            + (f"\nINFLUENTIAL: {', '.join(si)}" if si else "") + (f"\nNOT INFLUENTIAL: {', '.join(no)}" if no else "")
+            + f"\nSHEET: {f['hechos']} steps done, {f['contrastes']} tests (p corrected with BH), {f['modelos']} models"
+            + (f"; not applicable: {', '.join(f['no_aplica'])}" if f["no_aplica"] else ""), e.objetivo.texto)
         texto, origen, verif = self._redactar("informe", usuario, todos, [e.objetivo.texto, *lineas],
                                               signos(todos), no, estudio=e)
         if origen == "codigo" or not texto:
@@ -353,6 +367,14 @@ class RedactorQwen:
         cola = ("\n\n## Ficha técnica" + ficha_md[1]) if len(ficha_md) == 2 else ""
         e.informe, e.informe_origen = texto, origen
         return f"# {e.titulo}\n\n{texto}{cola}", origen, verif
+
+    @staticmethod
+    def _meta(e: Estudio) -> str:
+        """El objetivo con las palabras del usuario y cómo lo ha entendido el código."""
+        o, tipos = e.objetivo, V.inverse(V.STUDY_KINDS)
+        partes = [tipos.get(o.tipo, o.tipo)] + [f"{en}={v}" for en, v in (("target", o.respuesta), ("by", o.grupo),
+                                                                          ("other", o.otra)) if v]
+        return (f"{o.texto} " if o.texto else "") + f"({', '.join(partes)})"
 
     # ---- redactar + verificar + reintento
     def _redactar(self, tarea: str, usuario: str, resultados: list, extra: list[str], sig: dict[str, int],
@@ -365,23 +387,23 @@ class RedactorQwen:
             try:
                 texto = _limpio(self._chat(tarea, mensaje, None, **ctx))
             except LLMError:
-                return "", "codigo", {"ok": False, "error": "sin respuesta de Qwen"}
+                return "", "codigo", {"ok": False, "error": "sin respuesta del modelo"}
             ok, raras = verificar(texto, resultados, extra=extra)
             sentido = comprobar_sentido(texto, sig)
             respaldo = comprobar_respaldo(texto, no_influyen)
             verif = {"ok": ok and not sentido and not respaldo, "extrañas": raras, "sentido": sentido,
                      "respaldo": respaldo, "intentos": intentos}
             if verif["ok"] and texto:
-                return texto, "qwen", verif
+                return localize(texto, self.idioma, english_values([usuario])), "qwen", verif
             if intentos > self.reintentos:
                 verif["modo"] = "sustituida"
                 return "", "codigo", verif          # el ejecutor deja el texto del código
             fallos = []
             if raras:
-                fallos.append("estas cifras no están en los resultados: " + ", ".join(raras[:8]))
+                fallos.append("these figures are not in the results: " + ", ".join(raras[:8]))
             fallos += sentido[:3] + respaldo[:3]
-            mensaje = usuario + "\n\nTu respuesta anterior tenía errores (" + "; ".join(fallos) + \
-                ").\nRepite la respuesta copiando las cifras tal cual y con el sentido correcto."
+            mensaje = usuario + "\n\nYour previous answer had errors (" + "; ".join(fallos) + \
+                ").\nWrite it again, copying the figures exactly and with the right direction."
 
 
 def _limpio(texto: str) -> str:
@@ -395,24 +417,23 @@ def _limpio(texto: str) -> str:
     return t
 
 
-def digest_paso(p: Paso, resultados: list) -> str:
-    """Las cifras del paso para Qwen. El cribado se resume en un ranking y solo los primeros llevan su resultado."""
-    def un(r) -> str:
-        d = r.to_dict() if hasattr(r, "to_dict") else r
-        return modelos_link.digest(d) if d.get("test") in ("modelo", "comparar_modelos") else stats_link.digest(d)
+def _peticiones(p: Paso) -> str:
+    """Qué calcula un paso, para el modelo: nombres de los tests o modelos y sus columnas."""
+    out = []
+    for q in (p.params.get("peticiones") or [])[:4]:
+        cols = [str(q[k]) for k in ("respuesta", "col", "col2", "grupo", "fecha") if q.get(k)]
+        out.append(f"{V.TEST_NAMES.get(q.get('test'), 'model')} ({', '.join(cols)})")
+    return "; ".join(out)
 
+
+def digest_paso(p: Paso, resultados: list) -> str:
+    """Las cifras del paso para el modelo. El cribado se resume en un ranking y solo los primeros llevan su resultado."""
     if p.tipo == "cribado":
         rank = H.ranking_cribado(resultados, p.extra.get("factores"))
-        filas = [f"{i}. {f}: {H.resumen_test(d)}" + ("" if H.significativo(d) else " (sin relación clara)")
+        filas = [f"{i}. {f}: {brief(d)}" + ("" if H.significativo(d) else " (no clear relation)")
                  for i, (f, d) in enumerate(rank, 1)]
-        return "RANKING:\n" + "\n".join(filas) + "\n\n" + "\n\n".join(un(d) for _, d in rank[:MAX_DIGEST_CRIBADO])
-    if p.tipo in ("diagnostico", "prediccion"):
-        d = resultados[0].to_dict() if hasattr(resultados[0], "to_dict") else resultados[0]
-        t = d.get("texto") or {}
-        claves = ("supuestos", "validacion", "residuos") if p.tipo == "diagnostico" else ("prediccion",)
-        lineas = [t[k] for k in claves if t.get(k)] + [f"aviso: {a}" for a in (d.get("avisos") or [])[:3]]
-        return "\n".join(lineas) or un(d)
-    return "\n\n".join(un(r) for r in resultados)
+        return "RANKING:\n" + "\n".join(filas) + "\n\n" + "\n\n".join(result_digest(d) for _, d in rank[:MAX_DIGEST_CRIBADO])
+    return "\n\n".join(result_digest(r) for r in resultados)
 
 
 # ------------------------------------------------------------------------------------------- operaciones

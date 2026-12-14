@@ -61,6 +61,14 @@ def _valores_texto(texto: str, out: set[float]) -> None:
         out.update(v for v, _ in interpretaciones(c))
 
 
+def valores(textos: list[str]) -> set[float]:
+    """Todos los valores que se pueden leer en unos textos."""
+    out: set[float] = set()
+    for t in textos:
+        _valores_texto(t, out)
+    return out
+
+
 def _todas(x: Any, out: set[float]) -> None:
     if isinstance(x, dict):
         for v in x.values():
@@ -113,9 +121,72 @@ def verificar(texto: str, resultados: list[ResultadoTest], extra: list[str] | No
         ok |= permitidas(r)
     for t in extra or []:
         _valores_texto(t, ok)
-    extrañas = []
+    sueltas, escritas = [], set()        # escritas: valores comprobados que el propio texto menciona
     for m in _NUM.finditer(texto):
-        token = m.group(0)[: m.start("pct") - m.start()] if m.group("pct") else m.group(0)
-        if not _cuadra(token, bool(m.group("pct")), ok):
-            extrañas.append(token.strip())
+        pct = bool(m.group("pct"))
+        token = m.group(0)[: m.start("pct") - m.start()] if pct else m.group(0)
+        if _cuadra(token, pct, ok) or (_APROX.search(texto[max(0, m.start() - 14): m.start()]) and _a_ojo(token, ok)):
+            escritas |= {v for v, _ in interpretaciones(token)}
+        else:
+            sueltas.append((token, pct))
+    extrañas = [t.strip() for t, pct in sueltas if not _cuenta(t, pct, escritas)] + _multiplos(texto)
+    extrañas += _sin_contraste(texto, resultados, extra or [])
+    if not any(_OTRO_ALFABETO.search(t) for t in extra or []):
+        extrañas += _OTRO_ALFABETO.findall(texto)
     return not extrañas, extrañas
+
+
+# el modelo, de vez en cuando, acaba una frase en chino: se trata como una cifra que no sale de los resultados
+_OTRO_ALFABETO = re.compile(r"[\u0400-\u04ff\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]+")
+_MULTIPLOS = ((re.compile(r"\b(?:el doble|twice|double)\b", re.I), 1.75, 2.3), (re.compile(r"\b(?:el triple|triple|three times)\b", re.I), 2.6, 3.4))
+
+
+def _multiplos(texto: str) -> list[str]:
+    """«casi el doble» escrito junto a 8,9 y 3,4: un múltiplo dicho con palabras que no da ningún par de cifras de una
+    misma frase. Sin dos cifras con que compararlo no se opina."""
+    frases = [valores([f]) for f in re.split(r"(?<=[.;!?])\s+", texto)]
+    sueltos = set().union(*frases) if frases else set()
+    pares = [x / y for f in frases for x in f for y in f if x > y > 0]
+    return [m.group(0) for rx, lo, hi in _MULTIPLOS if pares and (m := rx.search(texto))
+            and not any(lo <= v <= hi for v in [*pares, *sueltos])]
+
+
+_SIGNIFICA = re.compile(r"\b(?:estad[ií]sticamente|statistically|significativ\w*|significant\w*|contraste estad[ií]stico)\b", re.I)
+_CONTRASTE = re.compile(r"\bp\s*[=<>≈]\s*[0-9]", re.I)
+_AFIRMA = re.compile(r"\b(?:es|son|fue|resulta|is|are|was|were)\s+(?:estad[ií]sticamente\s+|statistically\s+)?signific\w*", re.I)
+_NIEGA = re.compile(r"\b(?:no|not|ni|sin|tampoco|ning[uú]n\w*|neither|nor|none|without|if|si)\b|n't\b", re.I)
+
+
+def _sin_contraste(texto: str, resultados: list[ResultadoTest], extra: list[str]) -> list[str]:
+    """«La diferencia es significativa» sin que se haya calculado ningún contraste, o cuando ninguno rechaza H0."""
+    if not resultados and not any(_CONTRASTE.search(t) for t in extra):
+        return [m.group(0)] if (m := _SIGNIFICA.search(texto)) else []
+    hechos = [r.conclusion.get("rechaza_h0") for r in resultados if r.estado == "ok"]
+    if not hechos or any(h is not False for h in hechos):
+        return []
+    return [m.group(0) for f in re.split(r"(?<=[.;!?])\s+", texto) if (m := _AFIRMA.search(f)) and not _NIEGA.search(f[: m.start()])]
+
+
+_APROX = re.compile(r"(?:[~≈±]|\b(?:unos|unas|casi|cerca de|alrededor de|menos de|más de|en torno a|about|around|nearly|almost|"
+                    r"roughly|less than|more than|over|under))\s*[~≈±]?\s*$", re.I)
+
+
+def _a_ojo(token: str, ok: set[float]) -> bool:
+    """«unos 50», «SD ≈ 4000»: dicho como aproximación, vale una cifra redonda a menos del 5 % de una comprobada."""
+    return any(len(str(int(a)).rstrip("0")) <= 2 and any(v and abs(a - v) <= 0.05 * v for v in ok)
+               for a, dec in interpretaciones(token) if dec == 0 and a >= 10)
+
+
+def _cuenta(token: str, pct: bool, escritas: set[float]) -> bool:
+    """¿Es una cuenta directa entre dos cifras comprobadas del mismo texto? Diferencia («8,36 frente a 8,02: 0,34
+    más»), cociente («1,3 veces»), porcentaje («430 de 601, el 71,5 %») o lo que falta hasta el 100 %."""
+    for a, dec in interpretaciones(token):
+        if pct and any(_redondeo(a, dec, 100 - v) for v in escritas):
+            return True
+        for x in escritas:
+            for y in escritas:
+                if x > y and (_redondeo(a, dec, x - y) or (y and dec and _redondeo(a, dec, x / y))
+                              or (pct and x and _redondeo(a, dec, 100 * y / x))
+                              or (pct and y and _redondeo(a, dec, 100 * (x - y) / y))):
+                    return True
+    return False

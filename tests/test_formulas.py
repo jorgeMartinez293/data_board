@@ -78,9 +78,14 @@ def test_unknown_column_suggests(df):
 
 
 def test_unknown_column_accent_and_case(df):
-    with pytest.raises(FormulaError) as e:
-        compile_formula("si(region = \"Norte\", 1, 0)", df.schema)
-    assert "¿Quisiste decir «región»?" in str(e.value)
+    """Only case or accents differ and there is a single match: the real column is used."""
+    assert compile_formula("si(region = \"Norte\", 1, 0)", df.schema).columns == ["región"]
+
+
+def test_english_spelling_is_the_same_language(df):
+    en = compile_formula('if(region = "Norte" and not is_empty(ventas), round(ventas / sum(ventas), 2), null)', df.schema)
+    es = compile_formula('si(region = "Norte" y no vacio(ventas), redondear(ventas / suma(ventas), 2), nulo)', df.schema)
+    assert en.canonical == es.canonical
 
 
 def test_collects_all_problems(df):

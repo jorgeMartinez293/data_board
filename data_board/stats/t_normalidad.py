@@ -27,6 +27,7 @@ DISTRIBUCIONES = {
     "weibull": (stats.weibull_min, "Weibull", True, {"floc": 0}),
     "exponencial": (stats.expon, "exponencial", True, {"floc": 0}),
     "t": (stats.t, "t de Student", False, {}),
+    "uniforme": (stats.uniform, "uniforme", False, {}),
 }
 
 

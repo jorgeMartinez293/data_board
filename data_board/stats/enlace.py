@@ -15,6 +15,7 @@ from typing import Any
 
 import polars as pl
 
+from ..subset import rows_of
 from .catalogo import TESTS
 from .graficos import construir
 from .motor import ejecutar
@@ -22,7 +23,7 @@ from .multiplicidad import Familia
 from .resultado import ResultadoTest
 
 GRAFICOS_POR_TEST = 2  # el principal y el siguiente del catálogo; el resto se puede pedir aparte
-MAX_TESTS = 2
+MAX_TESTS = 4
 NORMALIDAD = ("shapiro", "anderson", "qq", "ajuste", "bondad_ajuste")
 
 _CACHE: OrderedDict[tuple, dict] = OrderedDict()
@@ -54,7 +55,10 @@ def ejecutar_cacheado(df: pl.DataFrame, pet: dict, familia: Familia | None = Non
     if familia is None and clave in _CACHE:
         _CACHE.move_to_end(clave)
         return _CACHE[clave]
-    r = ejecutar(df, pet, familia=familia)
+    filas, pet, nota = rows_of(df, pet)
+    r = ejecutar(filas, pet, familia=familia)
+    if nota:
+        r.avisos.insert(0, nota)
     if r.estado == "ok":
         _CACHE[clave] = r.to_dict()
         while len(_CACHE) > _CACHE_MAX:

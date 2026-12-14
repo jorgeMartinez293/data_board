@@ -28,6 +28,7 @@ import threading
 
 import httpx
 
+from .protocol.guide import DATASET_MARK, GUIDE
 from .settings import Settings
 
 
@@ -103,6 +104,7 @@ class LLMClient:
         self.s = settings
         self._mode = 0  # primer modo de salida estructurada que probar
         self._resolved_model: str | None = None
+        self._guide_kept = False  # the guide is already in the server's cache (Strata)
         self._strata: bool | None = None  # None = not asked yet
 
     # -------------------------------------------------------------- utilidades
@@ -144,7 +146,10 @@ class LLMClient:
         p: dict = {"model": self.model(), "messages": messages, "temperature": self.s.temperature,
                    "max_tokens": self.s.max_tokens, "stream": True,
                    "stream_options": {"include_usage": True}}
-        if schema is not None and mode <= 1:
+        if schema is not None and self._is_strata():
+            pass   # Strata has no grammar: it would paste the whole schema into the prompt (~1,900 tokens) and break
+            # the shared prefix. The guide already describes the JSON and the agent validates it.
+        elif schema is not None and mode <= 1:
             p["response_format"] = {"type": "json_schema",
                                     "json_schema": {"name": "chart_reply", "strict": True, "schema": schema}}
         elif schema is not None and mode == 2:
@@ -155,8 +160,28 @@ class LLMClient:
         if self._is_strata():
             # Strata only reuses a prompt prefix it was told to keep. Marking the system message (guide + dataset
             # profile) turns a ~14-18 s prompt read into ~0.5 s from the second call on.
-            p["strata_prefix"] = {"messages": 1}
+            p["strata_prefix"] = self._shared_prefix(messages)
         return p
+
+    def _shared_prefix(self, messages: list[dict]) -> dict:
+        """The first request marks only the guide, so that opening another file reads its profile (~2 s) and not
+        everything again (~9 s). From then on, the whole system message."""
+        guide = messages[0]["content"].find(DATASET_MARK)
+        if guide > 0 and not self._guide_kept:
+            self._guide_kept = True
+            return {"message": 0, "chars": guide}
+        return {"messages": 1}
+
+    def warm(self) -> None:
+        """Makes the server read the guide while the user is still choosing a file. Only Strata; errors do not matter."""
+        try:
+            if self._is_strata():
+                messages = [{"role": "system", "content": GUIDE + DATASET_MARK}, {"role": "user", "content": "[SAY]"}]
+                payload = {**self._payload(messages, None, 0), "max_tokens": 1, "stream": False}
+                payload.pop("stream_options")
+                httpx.post(f"{self.s.base_url}/chat/completions", headers=self._headers(), timeout=60, json=payload)
+        except (httpx.HTTPError, LLMError):
+            self._guide_kept = False
 
     def _is_strata(self) -> bool:
         """Other servers may reject unknown fields, so the prefix mark is only sent to Strata (it says so in /health)."""
@@ -181,11 +206,12 @@ class LLMClient:
             if degradada and mode < 2:   # tras una respuesta en blanco, directamente sin esquema
                 continue
             t0 = time.perf_counter()
+            payload = self._payload(messages, schema, mode, kwargs_ok=degradada and self._mode == 0)
             if self.cancel_event.is_set():
                 raise LLMCancelled()
             try:
                 with httpx.stream("POST", f"{self.s.base_url}/chat/completions", headers=self._headers(),
-                                  json=self._payload(messages, schema, mode, kwargs_ok=degradada and self._mode == 0),
+                                  json=payload,
                                   timeout=httpx.Timeout(self.s.timeout_s, connect=10)) as r:
                     self._resp = r
                     if self.cancel_event.is_set():
@@ -196,6 +222,8 @@ class LLMClient:
                     if r.status_code != 200:
                         raise LLMError("Error del servidor", f"HTTP {r.status_code}: {r.read().decode(errors='replace')[:400]}")
                     res = self._consume(r, t0, mode, on_text, on_first, self.cancel_event, partial)
+                    if (res.prompt_s or 0) > 6 and payload.get("strata_prefix") == {"messages": 1}:
+                        self._guide_kept = False      # it read everything: the server was restarted or dropped the mark
             except _Degenerada:
                 partial.clear()
                 if schema is not None and mode < 2:

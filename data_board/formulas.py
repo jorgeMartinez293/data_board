@@ -25,6 +25,7 @@ Funciones (pocas a propósito):
     suma(x)              total de la columna/expresión x (el mismo valor en todas las filas)
     suma(a, b, ...)      suma por fila de varias columnas (ignora vacíos, como una hoja de cálculo)
     minimo(x) / maximo(x)  mínimo / máximo de la columna; con varios argumentos, el menor / mayor de la fila
+    numero(t)            cifra guardada como texto ("7,9", "48 min"); las duraciones, en minutos
     minutos(h)           minutos desde medianoche de una hora "HH:MM";  hora_texto(m) minutos -> "HH:MM" (mód. 24 h)
     media(x)             media de la columna x (el mismo valor en todas las filas)
     media(a, b, ...)     media por fila de varias columnas (ignora vacíos)
@@ -45,7 +46,9 @@ Funciones (pocas a propósito):
     si(cond, a, b)       a si se cumple la condición, b si no; vacío si la condición es vacía
     vacio(x)             sí/no: x está vacío (o da error)
     si_vacio(x, v)       x, o v donde x está vacío
-    dia_semana(f)        "lunes".."domingo";  nombre_mes(f) "enero".."diciembre"
+    dia_semana(f)        "lunes".."domingo" (weekday(f): "Monday".."Sunday");  nombre_mes(f) "enero".."diciembre"
+
+Cada función y palabra clave tiene también su nombre en inglés (sum, mean_if, if, and...; ver _FN_ALIAS).
 
 Errores por fila: dividir entre 0 da vacío y cuenta como ERROR (no como nulo) en la previsualización.
 
@@ -63,7 +66,7 @@ import re
 import difflib
 import unicodedata
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, time
 from typing import Any
 
 import polars as pl
@@ -90,14 +93,23 @@ _OPS2 = ("<=", ">=", "!=", "<>", "==")
 _OPS1 = "+-*/()<>=,;×·÷−≠≤≥^"
 _KEYWORDS = {"y", "o", "no", "nulo", "verdadero", "falso"}
 FUNCTIONS = {"suma", "media", "redondear", "año", "mes", "dia", "trimestre", "año_mes", "dias_entre", "años_entre", "si",
-             "dia_semana", "nombre_mes", "vacio", "si_vacio",
+             "dia_semana", "weekday", "nombre_mes", "vacio", "si_vacio",
              "minimo", "maximo", "minutos", "hora_texto", "meses_entre", "sumar_dias", "entero",
              "unir", "abs", "contiene", "acumulado", "anterior", "mm_ss",
-             "contar", "contar_si", "suma_si", "media_si", "minutos_entre", "horas_entre", "h_mm"}
+             "numero", "hora", "contar", "contar_si", "suma_si", "media_si", "minutos_entre", "horas_entre", "h_mm"}
 _FN_ALIAS = {"anio": "año", "día": "dia", "anio_mes": "año_mes", "añomes": "año_mes", "días_entre": "dias_entre",
              "anios_entre": "años_entre", "día_semana": "dia_semana", "diasemana": "dia_semana",
              "vacío": "vacio", "si_vacío": "si_vacio",
              "min": "minimo", "sumar_días": "sumar_dias", "truncar": "entero", "concatenar": "unir", "absoluto": "abs", "valor_absoluto": "abs", "max": "maximo", "mínimo": "minimo", "máximo": "maximo"}
+# English spelling of the same language: it is the one the agent writes
+_FN_ALIAS |= {"sum": "suma", "mean": "media", "avg": "media", "average": "media", "round": "redondear", "year": "año",
+              "month": "mes", "hour": "hora", "day": "dia", "quarter": "trimestre", "year_month": "año_mes", "month_name": "nombre_mes",
+              "days_between": "dias_entre", "months_between": "meses_entre", "years_between": "años_entre",
+              "minutes_between": "minutos_entre", "hours_between": "horas_entre", "add_days": "sumar_dias",
+              "minutes": "minutos", "time_text": "hora_texto", "if": "si", "is_empty": "vacio", "if_empty": "si_vacio",
+              "number": "numero", "floor": "entero", "concat": "unir", "contains": "contiene", "cumsum": "acumulado", "previous": "anterior",
+              "count": "contar", "count_if": "contar_si", "sum_if": "suma_si", "mean_if": "media_si"}
+_KW_ALIAS = {"and": "y", "or": "o", "not": "no", "null": "nulo", "true": "verdadero", "false": "falso"}
 _FN_METHOD = {"año": "anio", "año_mes": "anio_mes", "años_entre": "anios_entre"}
 
 
@@ -143,6 +155,7 @@ def _tokenize(src: str) -> list[Tok]:
             while j < n and (src[j].isalnum() or src[j] == "_"):
                 j += 1
             word = src[i:j]
+            word = _KW_ALIAS.get(word.lower(), word)
             kind = "kw" if word.lower() in _KEYWORDS else "name"
             out.append(Tok(kind, word.lower() if kind == "kw" else word, i))
             i = j
@@ -434,6 +447,7 @@ class _Typed:
 
 _FALSE = pl.lit(False)
 _DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+_WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 _MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
           "noviembre", "diciembre"]
 
@@ -457,6 +471,8 @@ class _Compiler:
         if name not in self.schema:
             folded = {_fold(c): c for c in self.schema}
             same = folded.get(_fold(name))
+            if same and len(folded) == len(self.schema):     # only case, accents or spaces differ
+                return self.column(same)
             close = [same] if same else difflib.get_close_matches(name, list(self.schema), n=3, cutoff=0.6)
             hint = f" ¿Quisiste decir {', '.join(f'«{c}»' for c in close)}?" if close else ""
             return self.fail(f"la columna «{name}» no existe.{hint}")
@@ -565,6 +581,15 @@ class _Compiler:
                 return self.fail(f"«{lit_side.const}» no es una fecha; escríbela como \"AAAA-MM-DD\"")
             lit_side = _lit(d, DATE)
             a, b = (lit_side, b) if a.kind == TEXT else (a, lit_side)
+        if {a.kind, b.kind} == {TIME, TEXT}:
+            lit_side = a if a.kind == TEXT else b
+            try:
+                moment = _lit(time.fromisoformat(str(lit_side.const).zfill(5)), TIME) if lit_side.is_literal else None
+            except ValueError:
+                moment = None
+            if moment is None:
+                return self.fail("una hora solo se compara con otra hora, escrita \"HH:MM\"")
+            a, b = (moment, b) if a.kind == TEXT else (a, moment)
         if {a.kind, b.kind} == {BOOL, NUM}:
             lit_side = a if a.kind == NUM else b
             if lit_side.is_literal and lit_side.const in (0, 1):
@@ -768,6 +793,8 @@ class _Compiler:
             return _Typed(TEXT, d.strftime("%Y-%m"), x.error)
         if part == "weekday":
             return _Typed(TEXT, d.weekday().replace_strict(dict(enumerate(_DIAS, 1)), return_dtype=pl.String), x.error)
+        if part == "weekday_en":
+            return _Typed(TEXT, d.weekday().replace_strict(dict(enumerate(_WEEKDAYS, 1)), return_dtype=pl.String), x.error)
         if part == "month_name":
             return _Typed(TEXT, d.month().replace_strict(dict(enumerate(_MESES, 1)), return_dtype=pl.String), x.error)
         v = {"year": d.year(), "month": d.month(), "day": d.day(), "quarter": d.quarter()}[part]
@@ -779,6 +806,11 @@ class _Compiler:
     def fn_mes(self, n: Node) -> _Typed:
         return self._date_part(n, "month")
 
+    def fn_hora(self, n: Node) -> _Typed:
+        """Hora del día (0-23) de una hora, de un texto "HH:MM" o de una fecha con hora."""
+        m = self.fn_minutos(n)
+        return m if m.kind == NULL else _Typed(NUM, (m.value // 60).cast(pl.Int32), m.error)
+
     def fn_dia(self, n: Node) -> _Typed:
         return self._date_part(n, "day")
 
@@ -787,6 +819,9 @@ class _Compiler:
 
     def fn_dia_semana(self, n: Node) -> _Typed:
         return self._date_part(n, "weekday")
+
+    def fn_weekday(self, n: Node) -> _Typed:
+        return self._date_part(n, "weekday_en")
 
     def fn_nombre_mes(self, n: Node) -> _Typed:
         return self._date_part(n, "month_name")
@@ -928,6 +963,24 @@ class _Compiler:
             return self.fail_quiet()
         return _Typed(x.kind, x.value.shift(1), x.error.shift(1).fill_null(False))
 
+    def fn_numero(self, n: Node) -> _Typed:
+        """Cifra guardada como texto ("7,9", "48 min"; las duraciones, en minutos). Lo que no es una cifra ("NP"), vacío."""
+        if not self._nargs(n, 1, 1):
+            return self.fail_quiet()
+        x = self.compile(n.args[0])
+        if x.kind == NUM:
+            return x
+        if not self.need(x, (TEXT,), "numero()"):
+            return self.fail_quiet()
+
+        from .checks import figures      # checks needs profile, and profile needs this module
+
+        def convert(s: pl.Series) -> pl.Series:
+            known = figures(s.drop_nulls().unique().to_list())
+            return s.replace_strict(known, default=None, return_dtype=pl.Float64)
+
+        return _Typed(NUM, x.value.map_batches(convert, return_dtype=pl.Float64), x.error)
+
     def fn_entero(self, n: Node) -> _Typed:
         """Parte entera hacia abajo (3.9 -> 3)."""
         if not self._nargs(n, 1, 1):
@@ -994,14 +1047,18 @@ class Compiled:
 _PLAIN = re.compile(r"[^\W\d]\w*\Z")
 
 
+_MOMENT = re.compile(r"(?<![\w.:-])(?:\d{4}-\d{2}-\d{2}|\d{1,2}:\d{2}(?::\d{2})?)(?![\w.:-])")
+
+
 def bracket_columns(formula: str, columns) -> str:
     """Pone corchetes a los nombres de columna con espacios o símbolos escritos sin ellos («Horas MO» -> [Horas MO]).
 
     Solo toca el texto fuera de comillas y corchetes, y solo nombres EXACTOS del CSV, del más largo al más corto.
+    De paso pone comillas a las fechas y horas sueltas (2026-06-01 sería una resta) y lee como columna el nombre de
+    una columna escrito entre comillas como primer dato de una función: months_between("Fecha", ...).
     """
-    names = sorted((c for c in columns if not _PLAIN.match(c)), key=len, reverse=True)
-    if not names:
-        return formula
+    columns = list(columns)
+    names = sorted((c for c in columns if c.strip() and not _PLAIN.match(c)), key=len, reverse=True) or ["\0"]
     pat = re.compile("|".join(r"(?<![\w\[])" + re.escape(c) + (r"(?!\w)" if c[-1].isalnum() or c[-1] == "_" else "")
                               for c in names))
     out, i, n = [], 0, len(formula)
@@ -1010,13 +1067,15 @@ def bracket_columns(formula: str, columns) -> str:
         if c in "\"'[":
             j = formula.find("]" if c == "[" else c, i + 1)
             j = n - 1 if j < 0 else j
-            out.append(formula[i:j + 1])
+            before = "".join(out).rstrip()
+            quoted_column = c != "[" and formula[i + 1:j] in columns and re.search(r"(?<!concat)(?<!unir)\($", before)
+            out.append(f"[{formula[i + 1:j]}]" if quoted_column else formula[i:j + 1])
             i = j + 1
             continue
         j = i
         while j < n and formula[j] not in "\"'[":
             j += 1
-        out.append(pat.sub(lambda m: f"[{m.group(0)}]", formula[i:j]))
+        out.append(pat.sub(lambda m: f"[{m.group(0)}]", _MOMENT.sub(r'"\g<0>"', formula[i:j])))
         i = j
     return "".join(out)
 

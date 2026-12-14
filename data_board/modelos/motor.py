@@ -35,7 +35,7 @@ from . import extras
 from . import motor_series as MS
 from .ajuste import Ajuste, ajustar, contraste_global
 from .diagnostico import supuestos, tablas
-from .diseno import Diseno, candidatos_predictores, filas_completas, tipo_respuesta
+from .diseno import Diseno, candidatos_predictores, define_la_respuesta, parece_id, filas_completas, tipo_respuesta
 from .resultado import ResultadoComparacion, ResultadoModelo
 from .seleccion import hacia_atras
 from .spec import Predictor, SpecInvalida, SpecModelo, desde_dict, mezclar, validar_datos, validar_forma
@@ -209,6 +209,9 @@ def resolver(df: pl.DataFrame, d: dict[str, Any]) -> tuple[SpecModelo, str, dict
             s.predictores = candidatos_predictores(df, s.respuesta, maximo)
             if not s.predictores:
                 raise NoAplica("No encuentro columnas útiles para predecir «" + s.respuesta + "».")
+            fuera = [c for c in df.columns if c != s.respuesta and not parece_id(df, c) and define_la_respuesta(df, c, s.respuesta)]
+            if fuera:
+                s.avisos.append(f"No se usa {', '.join(fuera)}: determina por completo «{s.respuesta}».")
             eleccion["predictores"] = (f"Predictores elegidos automáticamente ({len(s.predictores)}): "
                                        + ", ".join(p.col for p in s.predictores) + ".")
         if "seleccion" not in d:
@@ -238,6 +241,8 @@ def _elegir_modelo(df: pl.DataFrame, s: SpecModelo, tipo: str) -> tuple[str, str
         return "logistica", f"Logística porque «{s.respuesta}» toma dos valores."
     if tipo != C.RECUENTO:
         return "lineal", f"Lineal porque «{s.respuesta}» es numérica continua."
+    if df[s.respuesta].min() >= 5:   # consumo, notas, edades...: medidas enteras lejos de 0, donde log-Poisson no aporta
+        return "lineal", f"Lineal porque «{s.respuesta}» es una medida entera lejos de 0, no un recuento de sucesos."
     # recuentos: Poisson salvo sobredispersión
     s2 = copy.deepcopy(s)
     sub, _ = filas_completas(df, s2)
@@ -305,6 +310,7 @@ def _ajustar(df: pl.DataFrame, d: dict[str, Any], fh: str, base_id: str | None =
                "excluidas_transformacion": int((~ok).sum())}
     if tipo == C.BINARIA:
         r.datos["exito"], r.datos["no_exito"] = dis.exito, dis.nivel_0
+    r.datos["referencias"] = {c: niv[0] for c, niv in dis.niveles.items() if niv}
     r.coeficientes = _coeficientes(a, dis, s.nivel, modelo.efecto)
     r.ajuste = _cifras_ajuste(a, tipo)
     g = contraste_global(a)

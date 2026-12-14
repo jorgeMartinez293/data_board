@@ -220,6 +220,7 @@
     if (!res.ok) { stopPoll(); status.stop(); showLlmError(res.error, res.can_configure); setBusy(false); return; }
 
     // Los gráficos se muestran YA, en cola, mientras el modelo sigue analizando.
+    if (res.dataset) setDataset(res.dataset);   // hay columnas calculadas nuevas
     board = res.board;
     res.new.forEach((c) => {
       payloads[c.id] = c.payload;

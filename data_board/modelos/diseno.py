@@ -25,7 +25,8 @@ from .spec import Predictor, SpecModelo
 
 MAX_NIVELES = 30
 _SI = {"1", "1.0", "true", "verdadero", "si", "sí", "s", "yes", "y", "t", "x", "positivo", "alta", "baja_si"}
-_ID = re.compile(r"(^id$|^id_|_id$|^codigo|^cod_|^uuid|^dni|^nif|^ref$|^referencia$|^n[ºo°]?_?(pedido|factura)?$)",
+_ID = re.compile(r"(^id$|^id_|_id$|^codigo|^cod_|^uuid|^dni|^nif|^ref$|^referencia$|^n[ºo°]?_?(pedido|factura)?$"
+                 r"|^row_?names?$|^row_?(id|num|number)?$|^index$|^unnamed.*$|^fila$)",
                  re.I)
 
 
@@ -278,6 +279,26 @@ def filas_completas(df: pl.DataFrame, spec: SpecModelo) -> tuple[pl.DataFrame, i
     return limpio, df.height - limpio.height
 
 
+def define_la_respuesta(df: pl.DataFrame, col: str, respuesta: str) -> bool:
+    """The answer is computed from this column (low = weight < 2500), or is the same figure in another unit: it would
+    win over every other predictor and explain nothing. Also a category whose every value has one answer (state = denied,
+    from state). Only checked with enough rows."""
+    if df.schema[col] == pl.Utf8 and not (es_numerica(df, respuesta) and df[respuesta].n_unique() > 2):
+        g = df.select(pl.col(col), pl.col(respuesta).alias("_y")).drop_nulls().group_by(col).agg(pl.len(), pl.col("_y").n_unique())
+        return bool(g.height >= 2 and g["len"].sum() >= 30 and g["len"].mean() >= 5 and g["_y"].max() == 1)
+    if not (es_numerica(df, col) and es_numerica(df, respuesta)) or df.schema[col] == pl.Boolean:
+        return False
+    d = df.select(pl.col(col).cast(pl.Float64).alias("a"), pl.col(respuesta).cast(pl.Float64).alias("y")).drop_nulls()
+    a, y = d["a"].to_numpy(), d["y"].to_numpy()
+    if len(a) < 30 or len(np.unique(a)) < 3:
+        return False
+    values = np.unique(y)
+    if len(values) == 2:
+        one, other = a[y == values[0]], a[y == values[1]]
+        return bool(min(len(one), len(other)) >= 5 and (one.max() < other.min() or other.max() < one.min()))
+    return bool(len(values) > 2 and a.std() > 0 and abs(np.corrcoef(a, y)[0, 1]) > 0.9999)
+
+
 def candidatos_predictores(df: pl.DataFrame, respuesta: str, maximo: int) -> list[Predictor]:
     """Predictores para el modo automático cuando no se dan: columnas útiles, ordenadas por relación con la
     respuesta (|Spearman| en numéricas, η² en categóricas), como mucho `maximo`."""
@@ -293,7 +314,8 @@ def candidatos_predictores(df: pl.DataFrame, respuesta: str, maximo: int) -> lis
         y = np.array([np.nan if v is None else float(v == primero) for v in vals])
     puntos: list[tuple[float, Predictor]] = []
     for c in df.columns:
-        if c == respuesta or c in pesos or c.startswith("__") or es_fecha(df, c) or parece_id(df, c):
+        if c == respuesta or c in pesos or c.startswith("__") or es_fecha(df, c) or parece_id(df, c) \
+                or define_la_respuesta(df, c, respuesta):
             continue
         s = df[c].drop_nulls()
         if s.n_unique() < 2 or s.len() < 0.5 * df.height:

@@ -242,3 +242,15 @@ def test_resultado_serializable_y_esquema():
     e = esquema(DF.columns)
     assert e["properties"]["modo"]["enum"] == ["auto", "manual"]
     assert "auto_arima" not in e["properties"]["modelo"]["enum"]
+
+
+def test_automatic_predictors_leave_out_row_numbers_and_the_column_that_defines_the_answer():
+    rng = np.random.default_rng(8)
+    weight, age = rng.normal(3000, 500, 120), rng.normal(30, 5, 120)
+    df = pl.DataFrame({"rownames": range(120), "weight": weight, "low": (weight < 2700).astype(int), "age": age,
+                       "grams": weight * 1000, "smoke": rng.integers(0, 2, 120)}).sort("low")
+    df = df.with_columns(rownames=pl.Series(range(120)))
+    r = ejecutar_modelo(df, {"respuesta": "low"})
+    used = {p["col"] for p in r.spec["predictores"]} | set(r.spec["predictores_iniciales"])
+    assert not used & {"rownames", "weight", "grams"} and any("determina por completo" in a for a in r.avisos)
+    assert "grams" not in ejecutar_modelo(df, {"respuesta": "weight"}).spec["predictores_iniciales"]

@@ -42,6 +42,7 @@ import polars as pl
 from .agent import AgentReply, ChartAgent, table_digest
 from .board import LAYOUTS, MAX_ON_BOARD, SIZES, Board
 from .builder import build_payload
+from .formulas import FormulaError, FormulaOp
 from .cleaning import apply_fixes, is_copy, propose_fixes, write_copy
 from .data import DataError, prepare
 from .historial import Historial
@@ -67,6 +68,9 @@ PHASES: dict[str, dict[str, Any]] = {
     "prefill": {"label": "Leyendo la petición", "orb": {"state": "idle"}},
     "plan": {"label": "Creando el gráfico", "orb": {"state": "working"}},
     "fix": {"label": "Corrigiendo el gráfico", "orb": {"state": "retrying"}},
+    "estudio_objetivo": {"label": "Preparando el estudio", "orb": {"state": "idle"}},
+    "estudio_pasos": {"label": "Calculando los pasos del estudio", "orb": {"state": "compacting", "variant": "squeeze"}},
+    "estudio_informe": {"label": "Escribiendo las conclusiones", "orb": {"state": "compacting", "variant": "squeeze"}},
     "analyze": {"label": "Analizando los datos", "orb": {"state": "compacting", "variant": "squeeze"}},
     "write": {"label": "Redactando la respuesta", "orb": {"state": "reasoning"}},
     "think": {"label": "Pensando", "orb": {"state": "reasoning", "variant": "twins"}},
@@ -209,6 +213,11 @@ class DashboardApi:
             return _err("No se pudo abrir el fichero", str(exc))
         except Exception as exc:  # noqa: BLE001
             return _err(type(exc).__name__, str(exc))
+        for op in self._store.load_part(ws.id, "formulas", []):
+            try:
+                ws.dataset = ws.dataset.with_formulas([op])
+            except (FormulaError, KeyError, ValueError):   # el fichero cambió y ya no tiene esas columnas
+                continue
         ds = ws.dataset
         ws.board, ws.lost = Board.from_dict(self._store.load_part(ws.id, "board", {}),
                                             lambda spec: build_payload(spec, prepare(spec, ds.df), ds.df))
@@ -222,7 +231,7 @@ class DashboardApi:
         return None
 
     def _save(self, ws: _Workspace | None,
-              parts: tuple[str, ...] = ("board", "chat", "history", "familia", "modelos", "historial", "meta")) -> None:
+              parts: tuple[str, ...] = ("board", "chat", "history", "familia", "modelos", "historial", "formulas", "meta")) -> None:
         if ws is None or not ws.loaded:
             return
         with self._io_lock:
@@ -233,6 +242,8 @@ class DashboardApi:
                 self._store.save_part(ws.id, "chat", ws.chat)
             if "history" in parts:
                 self._store.save_part(ws.id, "history", _get_history(ws.agent))
+            if "formulas" in parts:
+                self._store.save_part(ws.id, "formulas", ws.dataset.formulas)
             if "familia" in parts:
                 self._store.save_part(ws.id, "familia", ws.agent.export_familia())
             if "modelos" in parts:
@@ -760,7 +771,11 @@ class DashboardApi:
                 except Exception:  # noqa: BLE001
                     pass
                 reply.analyze = True
-            notes = board.apply_actions(reply.actions)  # primero lo que ya había en pantalla
+            if reply.dataset is not None:
+                ws.dataset = ds = reply.dataset
+                ws.meta.columns = len(ds.columns)
+            notes = [FormulaOp.from_dict(c).summary() + "." for c in reply.columns]
+            notes += board.apply_actions(reply.actions)  # primero lo que ya había en pantalla
             existing = {} if hist_mode else {chart_key(c.spec): c for c in board.charts}
             candidates, shown_now = [], []
             for i, (spec, payload) in enumerate(reply.charts):
@@ -831,7 +846,8 @@ class DashboardApi:
             return {"ok": True, "message": reply.message, "new": new, "errors": reply.errors, "notes": notes,
                     "analyze": needs_text, "stats": reply.stats(), "board": board.state(), "workspace": ws.id,
                     "historial": self._vista_historial(ws, stacked) if stacked else [],
-                    "user": user, "entry": entry}
+                    "user": user, "entry": entry,
+                    **({"dataset": self._dataset_info()} if reply.dataset is not None and ws is self._ws else {})}
         finally:
             if not keep_busy:
                 self._sending = False
@@ -1005,6 +1021,8 @@ def run_dashboard(settings: Settings, mock: bool = False, dataset: str | None = 
         width=1500, height=900, min_size=(900, 560), background_color="#141414",
     )
     api._window.events.loaded += api._bind_drop
+    if not mock and api._dataset is None:
+        threading.Thread(target=api._llm.warm, daemon=True).start()
     from webview.menu import Menu, MenuAction
 
     menu = [Menu("Archivo", [MenuAction("Abrir…", lambda: api._menu("open")),

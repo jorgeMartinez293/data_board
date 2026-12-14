@@ -130,12 +130,12 @@ def test_tablero_por_defecto_y_columnas(res):
 
 # ───────────────────────────────────────────────────────────────── Qwen
 def test_esquema_ofrece_series_solo_con_columna_de_fecha(csv):
-    m = response_schema(load_dataset(csv))["properties"]["modelo"]["properties"]
-    assert m["fecha"]["enum"] == ["mes"]
-    assert {"auto_arima", "ets", "arima"} <= set(m["modelo"]["enum"])
-    assert "orden" in m and "horizonte" in m["prediccion"]["properties"]
-    sin = response_schema(load_dataset(EX / "liga.csv"))["properties"]["modelo"]["properties"]
-    assert "fecha" not in sin and "auto_arima" not in sin["modelo"]["enum"] and "orden" not in sin
+    m = response_schema(load_dataset(csv))["properties"]["model"]["properties"]
+    assert m["date"]["enum"] == ["mes"]
+    assert {"auto_arima", "ets", "arima"} <= set(m["type"]["enum"])
+    assert "order" in m and "horizon" in m["predict"]["properties"]
+    sin = response_schema(load_dataset(EX / "liga.csv"))["properties"]["model"]["properties"]
+    assert "date" not in sin and "auto_arima" not in sin["type"]["enum"] and "order" not in sin
 
 
 def test_qwen_pide_serie_automatica_y_luego_un_cambio(fake, csv):
@@ -146,7 +146,7 @@ def test_qwen_pide_serie_automatica_y_luego_un_cambio(fake, csv):
     r = reply.modelo_resultado
     assert r["estado"] == "ok" and r["modo"] == "auto" and r["spec"]["elegido_por"] == "auto_arima"
     assert [s.modelo.grafico for s, _ in reply.charts] == ["prediccion_serie", "checkresiduals"]
-    assert any("MASE" in t for t in reply.tables if t.startswith("## MODELO"))
+    assert any("MASE" in t for t in reply.tables if t.startswith("## MODEL"))
     f2 = fake([{"charts": [], "modelo": {"accion": "ajustar", "modo": "manual", "base": r["id"], "modelo": "ets"},
                 "analyze": True}])
     agent.llm = client(f2)

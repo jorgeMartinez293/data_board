@@ -13,18 +13,34 @@ import itertools
 import time
 import traceback
 import warnings
+from dataclasses import replace
 from typing import Any
 
 import polars as pl
 
 from .catalogo import TESTS
 from .comun import Peticion
-from .datos import Contexto, contexto
+from .datos import Contexto, contexto, es_numerica
 from .errores import NoAplica
 from .multiplicidad import Familia
 from .resultado import ResultadoTest, no_aplica
 
 _ids = itertools.count(1)
+
+# Tests of `col` by `grupo` that also accept two numeric columns side by side (wide format).
+ANCHO = ("levene", "fligner", "t_welch", "permutacion", "mann_whitney", "ks2", "anova", "kruskal")
+
+
+def _a_largo(df: pl.DataFrame, pet: Peticion) -> tuple[pl.DataFrame, Peticion]:
+    """Two or more numeric columns -> one value column and one column saying which it came from."""
+    cols = list(dict.fromkeys(c for c in (pet.col, pet.col2, *pet.cols) if c))
+    if pet.test not in ANCHO or pet.grupo or len(cols) < 2:
+        return df, pet
+    for c in cols:
+        if c not in df.columns or not es_numerica(df, c):
+            raise NoAplica(f"«{c}» no existe o no es numérica.")
+    largo = df.select([pl.col(c).cast(pl.Float64) for c in cols]).unpivot(variable_name="variable", value_name="valor")
+    return largo, replace(pet, col="valor", grupo="variable", col2=None, cols=[])
 
 
 def ejecutar(df: pl.DataFrame, peticion: dict[str, Any] | Peticion, *, ctx: Contexto | None = None,
@@ -33,19 +49,25 @@ def ejecutar(df: pl.DataFrame, peticion: dict[str, Any] | Peticion, *, ctx: Cont
     test = TESTS.get(pet.test)
     if test is None:
         return no_aplica(pet.test, f"Test desconocido «{pet.test}».")
-    faltan = [c for c in test.requeridos if not getattr(pet, c)]
+    ctx = ctx or contexto(df, fichero_hash)
+    try:
+        datos, pet = _a_largo(df, pet)
+    except NoAplica as e:
+        return no_aplica(pet.test, e.motivo, e.alternativa, pregunta=pet.pregunta)
+    if datos is not df:
+        ctx = replace(ctx, n_filas=datos.height)
+    faltan = [c for c in test.requeridos if getattr(pet, c) in (None, [])]
     if faltan:
         return no_aplica(pet.test, "Faltan parámetros: " + ", ".join(faltan) + ".")
     if pet.alternativa != "bilateral" and not test.alternativa_unilateral:
         pet.alternativa = "bilateral"
-    ctx = ctx or contexto(df, fichero_hash)
     t0 = time.perf_counter()
     try:
         if test.motor != "python":
             raise NoAplica(f"El motor «{test.motor}» todavía no está disponible.")
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            r = test.funcion(df, pet, ctx)
+            r = test.funcion(datos, pet, ctx)
     except NoAplica as e:
         r = no_aplica(pet.test, e.motivo, e.alternativa, pregunta=pet.pregunta)
         r.datos = {"fichero_hash": ctx.fichero_hash, "n_total": ctx.n_filas}

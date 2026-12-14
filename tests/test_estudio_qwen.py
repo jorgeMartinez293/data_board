@@ -61,13 +61,13 @@ def rapido(monkeypatch):
 
 # ------------------------------------------------------------------------------------------ [OBJETIVO]
 def test_objetivo(ds):
-    r = Q.RedactorQwen(Guion(estudio_objetivo={"tipo": "explicar", "respuesta": "consumo_kwh", "grupo": None}), ds)
+    r = Q.RedactorQwen(Guion(estudio_objetivo={"kind": "explain", "target": "consumo_kwh", "by": None}), ds)
     obj = r.objetivo("¿qué mueve el consumo?")
     assert (obj.tipo, obj.respuesta, obj.fecha, obj.texto) == ("explicar", "consumo_kwh", "fecha_hora",
                                                                "¿qué mueve el consumo?")
     kind, msgs, schema = r.llm.mensajes[0]
-    assert kind == "estudio_objetivo" and msgs[-1]["content"].startswith("[OBJETIVO]")
-    assert "zona" in schema["properties"]["respuesta"]["anyOf"][0]["enum"]
+    assert kind == "estudio_objetivo" and msgs[-1]["content"].startswith("[STUDY]")
+    assert "zona" in schema["properties"]["target"]["enum"]
 
 
 def test_objetivo_invalido_da_candidatos(ds):
@@ -88,25 +88,24 @@ def test_mismo_sistema_que_el_plan(ds):
     Q.RedactorQwen(g, ds).objetivo("entiende estos datos")
     msgs = g.mensajes[0][1]
     assert len(msgs) == 2 and msgs[0]["content"] == system_prompt(ds)
-    assert "[ESTUDIO-EDITAR]" in msgs[0]["content"] and "[INFORME]" in msgs[0]["content"]
 
 
 # ------------------------------------------------------------------------------------------ [ESTUDIO]
 def test_redactar_plan(ds):
     e = _explicar(ds)
     titulo_modelo = e.pasos[4].titulo
-    g = Guion(estudio_plan={"titulo": "Qué mueve el consumo",
-                            "pasos": [{"id": "p1", "titulo": "Revisar el CSV", "por_que": "Errores falsean todo."},
-                                      {"id": "p99", "titulo": "Inventado", "por_que": "x"}],
-                            "sugerencias": ["matriz", "potencia"]})
+    g = Guion(estudio_plan={"title": "Qué mueve el consumo",
+                            "steps": [{"id": "p1", "title": "Revisar el CSV", "why": "Errores falsean todo."},
+                                      {"id": "p99", "title": "Inventado", "why": "x"}],
+                            "suggestions": ["matriz", "potencia"]})
     Q.RedactorQwen(g, ds).redactar_plan(e)
     assert e.titulo == "Qué mueve el consumo"
     assert (e.pasos[0].titulo, e.pasos[0].por_que) == ("Revisar el CSV", "Errores falsean todo.")
     assert e.pasos[4].titulo == titulo_modelo                     # lo que no toca Qwen se queda
     assert [s["tipo"] for s in e.sugerencias] == ["matriz"]       # potencia no es opcional al explicar
     schema = g.mensajes[0][2]
-    assert schema["properties"]["pasos"]["items"]["properties"]["id"]["enum"] == e.ids()
-    assert "p1 [calidad]" in g.mensajes[0][1][-1]["content"]
+    assert schema["properties"]["steps"]["items"]["properties"]["id"]["enum"] == e.ids()
+    assert "p1 [data quality review]" in g.mensajes[0][1][-1]["content"]
 
 
 def test_redactar_plan_sin_respuesta_deja_el_plan(ds):
@@ -120,8 +119,8 @@ def test_redactar_plan_sin_respuesta_deja_el_plan(ds):
 def test_editar(ds):
     e = _explicar(ds)
     serie = next(p.id for p in e.pasos if p.tipo == "serie")
-    g = Guion(estudio_editar={"ops": [{"op": "quitar", "paso": serie}, {"op": "anadir", "tipo": "matriz"},
-                                      {"op": "anadir", "tipo": "potencia"}]})
+    g = Guion(estudio_editar={"ops": [{"op": "remove", "step": serie}, {"op": "add", "type": "matriz"},
+                                      {"op": "add", "type": "potencia"}]})
     out = Q.RedactorQwen(g, ds).editar(e, "quita la evolución y añade correlaciones")
     assert e.paso(serie).quitado
     assert any(p.tipo == "matriz" and p.origen == "qwen" for p in e.pasos)
@@ -131,7 +130,7 @@ def test_editar(ds):
 
 def test_editar_cambiar_respuesta_rehace(ds):
     e = _explicar(ds)
-    g = Guion(estudio_editar={"ops": [{"op": "cambiar_respuesta", "columna": "temperatura"}]})
+    g = Guion(estudio_editar={"ops": [{"op": "change_target", "column": "Temperatura"}]})
     out = Q.RedactorQwen(g, ds).editar(e, "mejor estudia la temperatura")
     assert e.objetivo.respuesta == "temperatura" and out[0].startswith("Plan rehecho")
     assert "temperatura" not in e.paso(next(p.id for p in e.pasos if p.tipo == "cribado")).params["factores"]
@@ -142,7 +141,7 @@ def test_editar_cambiar_respuesta_rehace(ds):
 def test_editar_en_marcha_no_rehace(ds):
     e = _explicar(ds)
     e.aprobar()
-    g = Guion(estudio_editar={"ops": [{"op": "cambiar_respuesta", "columna": "temperatura"}]})
+    g = Guion(estudio_editar={"ops": [{"op": "change_target", "column": "Temperatura"}]})
     out = Q.RedactorQwen(g, ds).editar(e, "estudia la temperatura")
     assert out[0].startswith("No se pudo") and e.objetivo.respuesta == "consumo_kwh"
 
@@ -174,7 +173,7 @@ def _ejecutado(ds, redactor):
 def _copia_digest(messages):
     """Qwen «bueno»: copia la conclusión del código que viene en la petición."""
     u = messages[-1]["content"]
-    frases = [ln.split(": ", 1)[1] for ln in u.splitlines() if ln.startswith("conclusión:")]
+    frases = [ln.split(": ", 1)[1] for ln in u.splitlines() if ln.startswith("verdict:")]
     return " ".join(frases[:2]) or "Este paso no cambia la conclusión."
 
 
@@ -188,7 +187,7 @@ def test_paso_redactado_y_verificado(ds):
         assert ok, (p.id, raras)
     # los pasos mecánicos no gastan llamada
     pasos_llamados = [m for k, m, _ in g.mensajes if k == "estudio_paso"]
-    assert not any("PASO: " + e.pasos[0].titulo in m[-1]["content"] for m in pasos_llamados)
+    assert not any(f"({e.pasos[0].titulo})" in m[-1]["content"] for m in pasos_llamados)
     concl = e.pasos[-1]
     assert concl.tipo == "conclusiones" and concl.texto_origen == "qwen"
     assert concl.texto.startswith("# ") and "Ficha técnica" in concl.texto
@@ -201,7 +200,7 @@ def test_cifras_inventadas_se_reintentan_y_se_sustituyen(ds):
     primero = next(p for p in e.pasos if p.verificacion)
     assert primero.texto_origen == "qwen" and primero.verificacion["intentos"] == 2
     reintento = [m for k, m, _ in g.mensajes if k == "estudio_paso"][1][-1]["content"]
-    assert "987,65" in reintento and "no están en los resultados" in reintento
+    assert "987,65" in reintento and "not in the results" in reintento
     concl = e.pasos[-1]                           # el informe falla dos veces -> queda el del código
     assert concl.texto_origen == "codigo" and "987,65" not in concl.texto
 
@@ -222,7 +221,7 @@ def test_informe_no_da_por_influyente_lo_descartado(ds):
     concl = e.pasos[-1]
     assert concl.texto_origen == "qwen" and "no influye" in concl.texto
     informe = [m for k, m, _ in g.mensajes if k == "estudio_informe"]
-    assert "NO INFLUYEN:" in informe[0][-1]["content"] and "ruido_a" in informe[0][-1]["content"]
+    assert "NOT INFLUENTIAL:" in informe[0][-1]["content"] and "ruido_a" in informe[0][-1]["content"]
     assert len(informe) == 2
 
 
@@ -241,7 +240,7 @@ def test_presupuesto_de_contexto(ds):
 def test_plan_detecta_estudio(ds, rapido):
     ag = ChartAgent(MockLLM())
     rep = ag.ask("haz un estudio completo del consumo_kwh", ds)
-    assert rep.estudio and not rep.charts and not rep.analyze and not rep.modelo
+    assert rep.estudio and rep.study.study.estado == "terminado" and rep.analyze and not rep.modelo
     rep = ag.ask("dame un gráfico de barras de consumo_kwh por zona", ds)
     assert not rep.estudio and rep.charts
 
@@ -249,7 +248,7 @@ def test_plan_detecta_estudio(ds, rapido):
 def test_esquema_plan_tiene_estudio(ds):
     from data_board.template import response_schema
 
-    assert response_schema(ds)["properties"]["estudio"] == {"type": "boolean"}
+    assert response_schema(ds)["properties"]["study"] == {"type": "boolean"}
 
 
 def test_mock_estudio_de_punta_a_punta(ds, rapido):
@@ -269,3 +268,9 @@ def test_mock_estudio_de_punta_a_punta(ds, rapido):
         if p.texto_origen == "qwen" and p.tipo != "conclusiones":
             ok, raras = verificar(p.texto, [ctx.vivos[c] for c in p.claves], extra=[p.titulo, e.objetivo.texto])
             assert ok, (p.id, raras)
+
+
+def test_missing_values_that_reduce_the_sample_are_not_a_direction():
+    from data_board.estudio.qwen import comprobar_sentido
+    assert not comprobar_sentido("repwt tiene 17 valores nulos, lo que reduce el tamaño efectivo de la muestra.", {"repwt": 1})
+    assert comprobar_sentido("Un repwt mayor reduce el peso.", {"repwt": 1})

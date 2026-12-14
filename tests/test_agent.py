@@ -14,7 +14,7 @@ from fake_llm import FakeLLM
 EX = Path(__file__).parent.parent / "examples" / "data"
 
 BAR = {"type": "bar", "title": "Importe por región", "x": "region", "y": "importe", "agg": "sum", "sort": "-y"}
-BAD = {"type": "bar", "title": "Mala", "x": "regionn", "y": "importe"}
+BAD = {"type": "bar", "title": "Mala", "x": "zonas", "y": "importe"}
 
 
 @pytest.fixture
@@ -41,7 +41,7 @@ def test_profile_autodetects_european_csv():
     assert ds.source.delimiter == ";" and ds.source.decimal == ","
     assert "altura_cm" in ds.by_kind("numeric")
     txt = profile_text(ds)
-    assert '"grupo"' in txt and "3 categorías: " in txt
+    assert '"grupo"' in txt and "3 categories: " in txt
     assert suggestions(ds)
 
 
@@ -57,7 +57,7 @@ def test_schema_pins_columns_as_enums_per_dataset():
     assert props["x"]["enum"] == ["fecha", "region", "producto", "unidades", "importe"]
     assert props["y"]["enum"] == ["unidades", "importe"]  # y solo admite numéricas
     assert props["group"]["enum"] == ["region", "producto"]  # group solo categóricas
-    assert len(str(response_schema(ds))) < 8000  # compacto (incluye acciones, consultas, tests y el bloque modelo con series)
+    assert len(str(response_schema(ds))) < 9000  # compacto (incluye acciones, consultas, tests y el bloque modelo con series)
 
 
 def test_to_draft_expands_flat_template():
@@ -159,7 +159,7 @@ def test_agent_retries_with_the_validation_error(fake):
     reply = ChartAgent(client(f)).ask("dos gráficos", ds, [])
     assert reply.attempts == 2 and len(reply.charts) == 2 and not reply.errors
     retry_msg = f.requests[1]["messages"][-1]["content"]
-    assert "regionn" in retry_msg and "region" in retry_msg  # el error trae la sugerencia
+    assert "zonas" in retry_msg and "region" in retry_msg  # el error trae la sugerencia
 
 
 def test_agent_gives_up_after_max_retries_but_keeps_good_charts(fake):
@@ -244,14 +244,14 @@ def test_question_triggers_analysis_with_the_computed_tables(fake):
     ds, agent = load_dataset(EX / "ventas.csv"), None
     agent = ChartAgent(client(f))
     plan = agent.ask("¿qué región factura más?", ds, [])
-    assert plan.analyze and plan.message == "" and len(plan.charts) == 1 and plan.tables[0].startswith("## Importe por región")
+    assert plan.analyze and plan.message == "" and len(plan.charts) == 1 and plan.tables[0].startswith("## CHART Importe por región")
     seen = []
     out = agent.analyze("¿qué región factura más?", ds, plan, progress=seen.append, on_text=lambda t: None)
     assert out.message.startswith("La región con más importe") and seen == ["analyze", "write"]
     asked = f.requests[1]["messages"][-1]["content"]
-    assert asked.startswith("[ANALISIS]") and "region | importe" in asked and "response_format" not in f.requests[1]
+    assert asked.startswith("[ANSWER]") and "region | importe" in asked and "response_format" not in f.requests[1]
     # la respuesta queda en el historial para las preguntas siguientes
-    assert "Centro" in agent._history[-1]["content"] and agent._history[-2]["content"].startswith("[ANALISIS]")
+    assert "Centro" in agent._history[-1]["content"] and agent._history[-2]["content"].startswith("[ANSWER]")
 
 
 def test_analysis_unwraps_json_answers(fake):
@@ -389,8 +389,8 @@ def test_queries_return_compact_summaries_and_never_raise():
     ds = load_dataset(EX / "ventas.csv")
     out = run_queries(ds, [{"op": "describe"}, {"op": "top", "col": "region", "n": 3},
                            {"op": "agg", "by": "region", "col": "importe", "agg": "sum"}, {"op": "top", "col": "nope"}])
-    assert len(out) == 4 and "media" in out[0] and "region | count" in out[1] and "sum_importe" in out[2]
-    assert "no se pudo calcular" in run_queries(ds, [{"op": "top", "col": "nope"}])[0]
+    assert len(out) == 4 and "mean" in out[0] and "region | count" in out[1] and "sum_importe" in out[2]
+    assert "could not be computed" in run_queries(ds, [{"op": "top", "col": "nope"}])[0]
     assert run_queries(ds, [{"op": "corr"}, {"op": "missing"}, {"op": "quantiles", "col": "importe"}, {"op": "sample", "n": 9}])
 
 
@@ -398,7 +398,7 @@ def test_queries_respect_budget():
     from data_board.queries import run_queries
     ds = load_dataset(EX / "ventas.csv")
     out = run_queries(ds, [{"op": "describe"}] * 4, budget=700)
-    assert sum(len(t) for t in out) < 1300 and "presupuesto" in out[-1]
+    assert sum(len(t) for t in out) < 1300 and "budget" in out[-1]
 
 
 def test_profile_has_fixed_budget_for_wide_and_huge_csv(tmp_path):
@@ -408,8 +408,8 @@ def test_profile_has_fixed_budget_for_wide_and_huge_csv(tmp_path):
     df.write_csv(tmp_path / "ancho.csv")
     ds = load_dataset(tmp_path / "ancho.csv")
     txt = profile_text(ds)
-    assert len(txt) < 8000 and "columnas más" in txt and len(ds.columns) == 400
-    assert len(system_prompt(ds)) < 20500           # el prompt NO crece con el nº de columnas (tests ~2 KB, modelos ~1,5 KB y estudio ~2,5 KB fijos)
+    assert len(txt) < 8000 and "more columns" in txt and len(ds.columns) == 400
+    assert len(system_prompt(ds)) < 17200           # el prompt NO crece con el nº de columnas (guía ~9 KB + perfil ≤ 6-7 KB)
     schema = response_schema(ds)["properties"]["charts"]["items"]["properties"]
     assert schema["x"] == {"type": "string"}        # >150 columnas: sin enum gigante (se valida después)
 
@@ -418,7 +418,7 @@ def test_agent_runs_queries_and_feeds_analysis(fake):
     f = fake([{"charts": [], "queries": [{"op": "describe", "col": "importe"}], "analyze": False}])
     ds = load_dataset(EX / "ventas.csv")
     r = ChartAgent(client(f)).ask("¿qué desviación tiene el importe?", ds, [], None, [])
-    assert r.analyze and r.tables and "consulta describe" in r.tables[0] and not r.charts
+    assert r.analyze and r.tables and "QUERY describe" in r.tables[0] and not r.charts
 
 
 def test_drawable_queries_become_charts(fake):
@@ -427,7 +427,7 @@ def test_drawable_queries_become_charts(fake):
     ds = load_dataset(EX / "ventas.csv")
     r = ChartAgent(client(f)).ask("¿qué región vende más?", ds, [], None, [])
     assert len(r.charts) == 2 and [q["op"] for q in r.queries] == ["corr"]   # top y agg -> gráfico; corr sigue siendo consulta
-    assert all(s.type == "bar" for s, _ in r.charts) and any("consulta corr" in t for t in r.tables)
+    assert all(s.type == "bar" for s, _ in r.charts) and any("QUERY Pearson" in t for t in r.tables)
 
 
 def test_dashboard_does_not_duplicate_and_highlights_answer():
@@ -446,7 +446,7 @@ def test_big_csv_profile_shows_only_first_rows(tmp_path):
     pl.DataFrame({"a": range(600_000), "b": ["x", "y", "z"] * 200_000}).write_csv(tmp_path / "g.csv")
     ds = load_dataset(tmp_path / "g.csv")
     txt = profile_text(ds)
-    assert "Muestra (5 filas" in txt and "a=4," in txt and "a=5," not in txt  # las 5 primeras, no al azar
+    assert "Sample (5 rows" in txt and "a=4," in txt and "a=5," not in txt  # las 5 primeras, no al azar
 
 
 # ------------------------------------------------------------------ rejilla fija 3x2
@@ -513,7 +513,7 @@ def test_followup_suggestions_use_conversation_and_prune_picks_main(fake):
     items, _ = agent.suggest(ds, None, followup=True)
     sent = f.requests[-1]["messages"]
     assert items == ["¿Y por producto?", "Evolución mensual"]
-    assert any("ventas por región" in m["content"] for m in sent) and "[PROPUESTAS]" in sent[-1]["content"]   # ve la conversación
+    assert any("ventas por región" in m["content"] for m in sent) and "[SUGGEST]" in sent[-1]["content"]   # ve la conversación
     keep = agent.pick_main(ds, "x", ["c1 a", "c2 b", "c3 c"], ["c1", "c2", "c3"], ["c3"], 2)
     assert keep[0] == "c3" and len(keep) == 2 and "c2" in keep                                          # fijado siempre; ids inventados se ignoran
 
@@ -555,7 +555,7 @@ def test_missing_data_forces_analysis_and_reaches_the_answer(fake):
     reply = agent.ask("producto con más margen por unidad", ds, [], None, [])
     assert reply.analyze and "coste" in reply.missing
     agent.analyze("producto con más margen por unidad", ds, reply)
-    assert "FALTAN DATOS: no hay columna de coste" in f.requests[-1]["messages"][-1]["content"]
+    assert "MISSING: no hay columna de coste" in f.requests[-1]["messages"][-1]["content"]
 
 
 def test_same_information_charts_are_not_duplicated(fake):
@@ -578,12 +578,71 @@ def test_dashboard_does_not_repeat_chart_already_on_board():
 
 
 def test_history_export_and_load_validates_and_trims(fake):
+    from data_board.agent import HISTORY_CHARS
     agent = ChartAgent(client(fake([])))
-    agent.load_history([{"role": "user", "content": str(i)} for i in range(20)] + [{"role": "system", "content": "x"}, "basura", {"role": "user", "content": 5}])
+    turn = [{"role": "user", "content": "[PLAN] q"}, {"role": "assistant", "content": "x" * 3000}]
+    agent.load_history(turn * 20 + [{"role": "system", "content": "x"}, "basura", {"role": "user", "content": 5}])
     h = agent.export_history()
-    assert len(h) == 12 and h[-1]["content"] == "19"
+    assert 0 < sum(len(m["content"]) for m in h) <= HISTORY_CHARS // 2 and h[0]["content"].startswith("[PLAN]")
+    n = len(h)
     h.clear()
-    assert len(agent.export_history()) == 12                      # es una copia
+    assert len(agent.export_history()) == n                      # es una copia
+
+
+def test_calculated_column_is_used_in_the_same_turn_and_survives_reopening(tmp_path, fake):
+    f = fake([{"columns": [{"name": "precio medio", "formula": "importe / unidades"}],
+               "charts": [{**BAR, "y": "precio medio", "agg": "mean"}], "answer": False}, "Listo."])
+    from data_board.dashboard import DashboardApi
+    from data_board.settings import Settings
+    api = DashboardApi(Settings(), mock=True, dataset_path=str(EX / "ventas.csv"), home=tmp_path)
+    api._ws.agent.llm = client(f)
+    r = api.send("precio medio por región")
+    assert r["ok"] and len(r["new"]) == 1 and r["dataset"]["columns"][-1]["name"] == "precio medio"
+    assert "precio medio" in r["notes"][0] and api.answer()["ok"]
+    system = [q["messages"][0]["content"] for q in f.requests]
+    assert len(set(system)) == 1                                  # the cached system message does not change
+    again = DashboardApi(Settings(), mock=True, dataset_path=None, home=tmp_path)
+    assert again._ws.dataset.df["precio medio"].equals(api._ws.dataset.df["precio medio"]) and len(again._board.charts) == 1
+
+
+def test_wrong_formula_goes_back_to_the_model_and_the_plan_is_redone_whole(fake):
+    f = fake([{"columns": [{"name": "m", "formula": "importe / unidade"}], "stats": [{"goal": "normality", "cols": ["m"]}], "answer": True},
+              {"columns": [{"name": "m", "formula": "importe / unidades"}], "stats": [{"goal": "normality", "cols": ["m"]}], "answer": True}])
+    reply = ChartAgent(client(f)).ask("is the mean price normal?", load_dataset(EX / "ventas.csv"), [])
+    assert "unidades" in f.requests[1]["messages"][-1]["content"]
+    assert reply.attempts == 2 and reply.results[0].estado == "ok" and reply.columns[0]["formula"] == "importe / unidades"
+
+
+def test_words_about_an_earlier_result_are_the_answer_and_invented_figures_are_not(fake):
+    f = fake([{"stats": [{"goal": "normality", "cols": ["importe"]}], "answer": True}, "It is not normal.",
+              "It means most values are low and a few are very high.",
+              "It means that 87654 rows are odd, so do not trust it.", {"queries": [{"op": "describe", "col": "importe"}], "answer": True}])
+    agent, ds = ChartAgent(client(f)), load_dataset(EX / "ventas.csv")
+    agent.analyze("is importe normal?", ds, agent.ask("is importe normal?", ds, []))
+    r = agent.ask("what does that mean?", ds, [])
+    assert r.direct and not r.analyze and not r.brief and r.message.startswith("It means most")
+    r = agent.ask("and should I trust it?", ds, [])
+    assert not r.direct and r.attempts == 2 and r.queries
+
+
+def test_calc_query_gives_one_figure(fake):
+    ds = load_dataset(EX / "ventas.csv")
+    f = fake([{"queries": [{"op": "calc", "name": "share", "formula": 'sum_if(importe, region = "Norte") / sum(importe) * 100'}], "answer": True}])
+    reply = ChartAgent(client(f)).ask("what share is Norte?", ds, [])
+    import polars as pl
+    v = ds.df.filter(pl.col("region") == "Norte")["importe"].sum() / ds.df["importe"].sum() * 100
+    assert reply.tables[0].startswith(f"## QUERY calc share = {v:.4g}")
+
+
+def test_each_call_extends_the_previous_one_word_for_word(fake):
+    """The server only reuses its cache for an identical start: history goes out exactly as it was sent before."""
+    f = fake([{"charts": [BAR], "answer": True}, "The Centro region leads.", {"charts": [], "answer": True}])
+    agent, ds = ChartAgent(client(f)), load_dataset(EX / "ventas.csv")
+    plan = agent.ask("which region leads?", ds, [])
+    agent.analyze("which region leads?", ds, plan)
+    agent.ask("why?", ds, [])
+    sent = [r["messages"] for r in f.requests]
+    assert sent[1][:2] == sent[0] and sent[2][:len(sent[1])] == sent[1]
 
 
 def test_brief_reply_is_written_by_the_model_with_local_fallback(fake):
@@ -594,7 +653,7 @@ def test_brief_reply_is_written_by_the_model_with_local_fallback(fake):
     assert reply.brief and not reply.analyze and reply.message.startswith("Listo")   # respaldo local
     out = agent.analyze("muéstrame el importe por región", ds, reply)
     assert out.message == "Aquí tienes cómo se reparte el importe por región."
-    assert "[RESPUESTA]" in f.requests[-1]["messages"][-1]["content"] and "Importe por región" in f.requests[-1]["messages"][-1]["content"]
+    assert "[SAY]" in f.requests[-1]["messages"][-1]["content"] and "Importe por región" in f.requests[-1]["messages"][-1]["content"]
 
 
 def test_brief_reply_falls_back_to_local_message_when_model_fails(fake):

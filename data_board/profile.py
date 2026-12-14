@@ -12,12 +12,13 @@ from __future__ import annotations
 
 import io
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import polars as pl
 
 from .data import DataError, load_frame
+from .protocol.numbers import num
 from .spec import Source
 
 _EU_NUMBER = re.compile(r"^-?(\d{1,3}(\.\d{3})+|\d+),\d+$")
@@ -30,6 +31,7 @@ class ColumnInfo:
     n_unique: int
     nulls: int
     summary: str  # descripción de una línea para el prompt
+    figures: bool = False  # texto casi todo de cifras («7,9», «NP», «48 min»): number() las lee
 
 
 @dataclass
@@ -43,6 +45,22 @@ class Dataset:
     load_notes: dict[str, str] = field(default_factory=dict)  # columna -> qué hizo la carga (p. ej. códigos con ceros)
     load_issues: list[str] = field(default_factory=list)  # problemas de estructura resueltos al leer (filas rotas, pies...)
     broken_rows: list[int] = field(default_factory=list)  # filas (desde 1) que no se pudieron reparar: van vacías
+    formulas: list[dict] = field(default_factory=list)  # columnas calculadas, en orden (FormulaOp.to_dict)
+
+    @property
+    def file_columns(self) -> list[ColumnInfo]:
+        """Las del fichero, sin las calculadas (que el modelo ve aparte, para no cambiar el mensaje de sistema)."""
+        new = {f["column"] for f in self.formulas}
+        return [c for c in self.columns if c.name not in new]
+
+    def with_formulas(self, ops: list[dict]) -> "Dataset":
+        """Otro dataset con estas columnas calculadas añadidas. Este no cambia."""
+        from .formulas import replay
+
+        df = replay(self.df, ops)
+        sample = df.sample(STAT_SAMPLE, seed=0) if df.height > BIG_ROWS else None
+        columns = [*self.columns, *(_column_info(df, f["column"], sample) for f in ops)]
+        return replace(self, df=df, columns=columns, formulas=[*self.formulas, *ops])
 
 
     @property
@@ -237,14 +255,18 @@ def load_dataset(path: str | Path) -> Dataset:
         except Exception as exc:  # noqa: BLE001 - polars lanza varios tipos según el fallo
             last = exc
     text_file = p.suffix.lower() in (".csv", ".txt", ".tsv")
+    tolerant = None
     if text_file and (df is None or df.width == 1):
         # Polars no puede: título encima de la cabecera, pies, filas rotas... -> lectura tolerante
         try:
-            df, src, pre_n, pre_txt, issues, raw_df, broken = _robust_read(p)
+            tolerant = _robust_read(p)
         except DataError:
-            raise
+            if df is None:
+                raise                                # con una tabla ya leída, es un fichero de una sola columna
         except Exception as exc:  # noqa: BLE001
             raise DataError(f"No se pudo leer {p.name}: {last if df is None else exc}") from exc
+    if tolerant:
+        df, src, pre_n, pre_txt, issues, raw_df, broken = tolerant
         df, notes = _zeros_from_raw(df, raw_df)
         ds = Dataset(name=p.name, source=src, df=df, load_notes=notes, load_issues=issues, broken_rows=broken)
         ds.preamble_rows, ds.preamble_text = pre_n, pre_txt
@@ -269,7 +291,7 @@ def load_dataset(path: str | Path) -> Dataset:
 
 # ------------------------------------------------------------------ perfil
 def _fmt(v: float) -> str:
-    return f"{v:.4g}" if isinstance(v, float) else str(v)
+    return num(v) if isinstance(v, float) else str(v)
 
 
 BIG_ROWS = 500_000      # por encima, categorías y n_unique se estiman sobre una muestra (min/max/media/nulos, exactos)
@@ -284,36 +306,55 @@ def _column_info(df: pl.DataFrame, name: str, sample: pl.DataFrame | None = None
     approx = sample is not None and not dtype.is_numeric() and not dtype.is_temporal()
     ss = sample[name] if approx else s
     nun = ss.n_unique()
-    tail = f", nulos {nulls}" if nulls else ""
+    tail = f", {nulls} nulls" if nulls else ""
     if dtype == pl.Boolean:
-        return ColumnInfo(name, "bool", nun, nulls, f"booleano{tail}")
+        return ColumnInfo(name, "bool", nun, nulls, f"yes/no{tail}")
     if dtype.is_numeric():
-        kind = "entero" if dtype.is_integer() else "decimal"
+        kind = "whole number" if dtype.is_integer() else "number"
         return ColumnInfo(name, "numeric", nun, nulls,
-                          f"número {kind}: min {_fmt(s.min())}, max {_fmt(s.max())}, media {_fmt(s.mean())}{tail}")
+                          f"{kind}, {nun} distinct: min {_fmt(s.min())}, max {_fmt(s.max())}, mean {_fmt(s.mean())}{tail}")
     if dtype.is_temporal():
-        return ColumnInfo(name, "date", nun, nulls, f"fecha: de {s.min()} a {s.max()}, {nun} distintas{tail}")
+        return ColumnInfo(name, "date", nun, nulls, f"date: from {s.min()} to {s.max()}, {nun} distinct{tail}")
     top = [t[:30] for t in ss.drop_nulls().cast(pl.Utf8).value_counts(sort=True).head(8)[name].to_list()]
     est = "≈" if approx else ""
     if nun <= 12:
-        cats = f"{est}{nun} categorías: " + ", ".join(top)
+        cats = f"{est}{nun} categories: " + ", ".join(top)
     else:
-        cats = f"{est}{nun} valores distintos, los más frecuentes: " + ", ".join(top[:6]) + ", …"
-    return ColumnInfo(name, "text", nun, nulls, f"texto, {cats}{tail}")
+        cats = f"{est}{nun} distinct values, most frequent: " + ", ".join(top[:6]) + ", ..."
+    figures = _figures_in_text(ss)
+    note = f"text with figures (a numeric column from it: number([{name}]), durations in minutes), " if figures else "text, "
+    return ColumnInfo(name, "text", nun, nulls, f"{note}{cats}{tail}", figures)
+
+
+def _figures_in_text(s: pl.Series) -> bool:
+    """A column that stayed as text although most of its values are figures (marks with "NP", "48 min", race times).
+    Codes do not count: the loader already left the ones that are only digits as they are."""
+    if s.dtype != pl.Utf8:
+        return False
+    values = s.drop_nulls().head(500)
+    distinct = values.unique().to_list()
+    if len(distinct) < 8 or any(re.fullmatch(r"0\d+", v) for v in distinct) or all(v.isdigit() for v in distinct):
+        return False
+    from .checks import figures          # checks needs this module
+
+    known = figures(distinct)
+    return (sum(known[v] is not None for v in values) >= 0.7 * len(values)
+            and not any(re.search(r"\d[-/]\d|\d{10}", v) for v in distinct))      # dates, phone numbers, barcodes
 
 
 def profile_text(ds: Dataset, sample_rows: int | None = None, budget: int = PROFILE_CHARS) -> str:
     """Perfil que viaja en CADA petición. Tiene presupuesto fijo: con 20 o con 2.000 columnas ocupa lo mismo.
     Lo que no cabe se resume por tipo (los nombres siguen disponibles para el modelo vía el esquema JSON) y el
     detalle se pide con consultas (queries.py)."""
-    n_cols = len(ds.columns)
+    columns = ds.file_columns
+    n_cols = len(columns)
     if sample_rows is None:  # CSV grande: solo las primeras filas (formato real de los valores); el resto, por cálculo
         sample_rows = 5 if ds.n_rows > BIG_ROWS else 2
-    head = [f"Fichero: {ds.name} — {ds.n_rows:,} filas × {n_cols} columnas".replace(",", "."),
-            "Columnas (nombres EXACTOS):"]
+    head = [f"File: {ds.name}, {ds.n_rows} rows x {n_cols} columns",
+            "Columns (EXACT names):"]
     used = sum(len(h) for h in head)
     lines, rest = [], []
-    for c in ds.columns:
+    for c in columns:
         line = f'- "{c.name}": {c.summary}'[:LINE_CHARS]
         if used + len(line) + 1 > budget * 0.8 and lines:
             rest.append(c)
@@ -322,15 +363,15 @@ def profile_text(ds: Dataset, sample_rows: int | None = None, budget: int = PROF
             used += len(line) + 1
     out = head + lines
     if rest:
-        kinds = {"numeric": "numéricas", "text": "de texto", "date": "de fecha", "bool": "booleanas"}
-        out.append(f"(+{len(rest)} columnas más, sin detalle; pide `describe`/`top` si hace falta)")
+        kinds = {"numeric": "numeric", "text": "text", "date": "date", "bool": "yes/no"}
+        out.append(f"(+{len(rest)} more columns without detail; ask for `describe` if needed)")
         for k, label in kinds.items():
             names = [f'"{c.name}"' for c in rest if c.kind == k]
             if names:
                 text = ", ".join(names)
-                out.append(f"  {label}: " + (text if len(text) < 700 else text[:700].rsplit(",", 1)[0] + ", …"))
-    cols = ds.df.columns[:10]
-    out.append(f"Muestra ({sample_rows} filas" + (f", primeras 10 de {n_cols} columnas" if n_cols > 10 else "") + "):")
+                out.append(f"  {label}: " + (text if len(text) < 700 else text[:700].rsplit(",", 1)[0] + ", ..."))
+    cols = [c.name for c in columns[:10]]
+    out.append(f"Sample ({sample_rows} rows" + (f", first 10 of {n_cols} columns" if n_cols > 10 else "") + "):")
     for row in ds.df.select(cols).head(sample_rows).iter_rows(named=True):
         out.append("  " + ", ".join(f"{k}={str(v)[:20]}" for k, v in row.items()))
     return "\n".join(out)

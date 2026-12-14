@@ -13,6 +13,7 @@ import time
 
 from .llm import LLMCancelled, LLMResult
 from .profile import Dataset
+from .protocol import vocabulary as V
 
 
 def _cols(ds: Dataset):
@@ -85,12 +86,12 @@ class MockLLM:
         if not tables:
             return "(modo demo) No tengo gráficos con los que responder."
         for t in tables:   # resultado de un test: su conclusión ya redactada por el motor
-            if t.startswith("## RESULTADO"):
-                frase = next((ln.split(": ", 1)[1] for ln in t.splitlines() if ln.startswith(("conclusión:", "NO APLICA:"))), "")
+            if t.startswith("## TEST"):
+                frase = next((ln.split(": ", 1)[1] for ln in t.splitlines() if ln.startswith(("verdict:", "NOT APPLICABLE:"))), "")
                 return f"(modo demo) {frase or t.splitlines()[0][3:]}"
         for t in tables:   # modelo: la primera frase del motor (qué modelo y por qué)
-            if t.startswith(("## MODELO", "## COMPARACIÓN")):
-                ls = [ln for ln in t.splitlines()[1:] if not ln.startswith("modo:")]
+            if t.startswith("## MODEL"):
+                ls = [ln for ln in t.splitlines()[1:] if not ln.startswith("chosen:")]
                 return f"(modo demo) {ls[0] if ls else t.splitlines()[0][3:]}"
         lines = tables[0].splitlines()
         title, header, first = lines[0].lstrip("# "), lines[1].split(" | "), lines[2].split(" | ") if len(lines) > 2 else []
@@ -110,32 +111,30 @@ class MockLLM:
                     "explicar" if any(w in q for w in ("explica", "influye", "mueve", "depende", "qué afecta")) else
                     "describir")
             num_menc = [c for c in menc if c in num]
-            out: dict = {"tipo": tipo}
+            out: dict = {"kind": V.inverse(V.STUDY_KINDS)[tipo]}
             if tipo != "describir" or num_menc:
-                out["respuesta"] = (num_menc or num or [None])[0]
-            otros = [c for c in menc if c != out.get("respuesta")]
+                out["target"] = (num_menc or num or [None])[0]
+            otros = [c for c in menc if c != out.get("target")]
             if tipo == "comparar" and otros:
-                out["grupo"] = otros[0]
+                out["by"] = otros[0]
             if tipo == "relacionar" and otros:
-                out["otra"] = otros[0]
+                out["other"] = otros[0]
             return json.dumps(out, ensure_ascii=False)
         if tarea == "plan":
-            opc = (((schema or {}).get("properties") or {}).get("sugerencias") or {}).get("items", {}).get("enum", [])
-            return json.dumps({"titulo": "Estudio (modo demo)", "pasos": [], "sugerencias": opc[:1]}, ensure_ascii=False)
+            opc = (((schema or {}).get("properties") or {}).get("suggestions") or {}).get("items", {}).get("enum", [])
+            return json.dumps({"title": "Estudio (modo demo)", "steps": [], "suggestions": opc[:1]}, ensure_ascii=False)
         if tarea == "editar":
-            import re as _re
-            q = usuario.rsplit("CAMBIO:", 1)[-1].lower()
+            q = usuario.rsplit("CHANGE:", 1)[-1].lower()
             ops = []
             if any(w in q for w in ("quita", "sin ", "elimina")):
-                for linea in usuario.splitlines():   # «3. e3 [tipo] título — ...»
-                    m = _re.match(r"\d+\. (\w+) \[(\w+)\] ([^—]+)", linea)
-                    if m and (m.group(2) in q or m.group(3).strip().lower() in q):
-                        ops.append({"op": "quitar", "paso": m.group(1)})
+                for p in ctx["estudio"].pasos:
+                    if p.tipo in q or p.titulo.lower() in q:
+                        ops.append({"op": "remove", "step": p.id})
                         break
             return json.dumps({"ops": ops}, ensure_ascii=False)
         # [PASO] / [INFORME]: frases del propio código (pasan la verificación)
-        cuerpo = usuario.split("RESULTADOS:", 1)[-1] if tarea == "paso" else usuario.split("HALLAZGOS:", 1)[-1]
-        frases = [ln.split(": ", 1)[1] for ln in cuerpo.splitlines() if ln.startswith(("conclusión:", "NO APLICA:"))]
+        cuerpo = usuario.split("RESULTS:", 1)[-1] if tarea == "paso" else usuario.split("FINDINGS:", 1)[-1]
+        frases = [ln.split(": ", 1)[1] for ln in cuerpo.splitlines() if ln.startswith(("verdict:", "NOT APPLICABLE:"))]
         if not frases:
             frases = [ln.split(" ", 1)[-1] for ln in cuerpo.splitlines() if _re_hallazgo(ln)][:4]
         return "(modo demo) " + (" ".join(frases[:3]) or "Paso completado.")
@@ -172,7 +171,7 @@ class MockLLM:
         if want("estad", "describe", "cuantiles"):
             queries.append({"op": "describe"})
         if want("estudio completo", "estudia a fondo", "análisis completo", "analisis completo", "haz un estudio"):
-            return json.dumps({"charts": [], "estudio": True, "analyze": False})
+            return json.dumps({"charts": [], "study": True, "answer": False})
         modelo: dict = {}
         if want("predic", "predice", "modelo", "influye", "estima") and num:
             modelo = {"accion": "ajustar", "respuesta": num[0]}
@@ -208,7 +207,7 @@ class MockLLM:
             if not question:
                 charts.append({"type": "histogram", "title": f"Distribución de {num[0]}", "x": num[0]})
         # Si es un reintento por error, el "modelo" corrige quitando lo que falló.
-        if "fallaron" in ctx["messages"][-1]["content"]:
+        if "are not valid" in ctx["messages"][-1]["content"]:
             charts = [c for c in charts if not c.get("filters")]
         out: dict = {"charts": charts}
         if actions:
@@ -216,8 +215,8 @@ class MockLLM:
         if queries:
             out["queries"] = queries
         if modelo:
-            out["modelo"] = modelo
-        out["analyze"] = question or bool(modelo)
+            out["model"] = modelo
+        out["answer"] = question or bool(modelo)
         return json.dumps(out, ensure_ascii=False)
 
     def model(self) -> str:

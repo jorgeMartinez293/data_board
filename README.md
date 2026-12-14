@@ -16,7 +16,6 @@ respalda sus conclusiones con gráficos calculados a partir del CSV.
 [Análisis del muestreo](#análisis-del-muestreo-fase-4) · [Predicciones](#predicciones-fase-5) ·
 [Instalación y uso](#instalación-y-uso) · [Estructura](#estructura)
 
-Leyenda de estado: ✅ implementado · 🚧 parcial · 📝 diseñado, **sin implementar** · ⬜ reservado, sin diseño.
 
 ---
 
@@ -26,12 +25,13 @@ Leyenda de estado: ✅ implementado · 🚧 parcial · 📝 diseñado, **sin imp
 |---|---|---|
 | 1 | Interpretar un fichero de datos, conversar sobre él con datos extraídos del CSV, crear y gestionar gráficos y el tablero | ✅ Funciona |
 | 2 | Edición y limpieza del CSV (columnas redundantes, separadores mezclados, tipos, codificaciones, duplicados…), siempre sobre una copia | ✅ Funciona |
-| 3 | Cálculos directos y columnas calculadas con un mini lenguaje de fórmulas propio | 🚧 Motor y agente funcionan y están medidos; falta conectarlo a la ventana del tablero |
-| 4 | Inferencia estadística sobre la muestra: normalidad, varianzas, medias, correlaciones, distribuciones… | 🚧 Motor implementado (29 tests); pendiente enganche al agente, gráficos y tarjeta |
-| 5 | Diseño automático de modelos predictivos sobre series temporales | ⬜ Reservado |
-| 6 | Análisis multi-paso de principio a fin, con respuestas fundamentadas y comprobables | ⬜ Pendiente |
+| 3 | Cálculos directos y columnas calculadas con un mini lenguaje de fórmulas propio | ✅ Funciona desde el chat |
+| 4 | Inferencia estadística sobre la muestra: normalidad, varianzas, medias, correlaciones, distribuciones… | ✅ Funciona desde el chat, con sus gráficos |
+| 5 | Modelos predictivos, automáticos o elegidos por el usuario: regresión, GLM y series temporales | ✅ Funciona desde el chat |
+| 6 | Análisis multi-paso de principio a fin, con respuestas fundamentadas y comprobables | ✅ Funciona desde el chat; falta la tarjeta para editar el plan antes de ejecutarlo (`docs/ESTUDIOS.md`) |
 
-`docs/ROADMAP.md` tiene el detalle histórico (allí las fases 4 y 5 se llaman «etapa 7» y «etapa 8»).
+**Cómo funciona el agente por dentro** (qué herramienta sirve para qué, dónde se cambia cada cosa y con qué banco se
+comprueba): `docs/AGENT.md`, en inglés. `docs/ROADMAP.md` tiene el detalle histórico (allí las fases 4 y 5 se llaman «etapa 7» y «etapa 8»).
 
 ---
 
@@ -47,7 +47,7 @@ Leyenda de estado: ✅ implementado · 🚧 parcial · 📝 diseñado, **sin imp
 | Motor de inferencia | Strata 0.2.29, API compatible con OpenAI en `http://127.0.0.1:8080/v1` |
 | Contexto / razonamiento | 32K tokens, visión desactivada, razonamiento desactivado (`enable_thinking: false`) |
 | Máquina | MacBook Pro, Apple M4 Pro, 24 GB de memoria unificada |
-| Tiempo por petición | mediana de 9,2 a 12,1 s por banco de fórmulas (prompt + respuesta + validación) |
+| Tiempo por petición | unos 2-3 s hasta decidir qué calcular y unos 5 s más para redactar la respuesta |
 
 ### Cómo se mide
 
@@ -77,16 +77,21 @@ valor calculado coincide con el esperado, o si la decisión «no hace falta» / 
 | Mixto 2 | 60 | 58/60 (96,7 %) | — |
 | Mixto 3 | 60 | 58/60 (96,7 %) | — |
 | Mixto 4 | 60 | 56/60 (93,3 %) | 58/60 con autocomprobación (re-medido, ya no ciego) |
-| **Total a ciegas** | **781** | **736/781 (94,2 %)** | |
+| Mixto 5 | 60 | 54/60 (90 %) | 56/60 con autocomprobación |
+| Mixto 6 | 60 | 58/60 (96,7 %) | 56/60 con autocomprobación |
+| Mixto 7 | 60 | 56/60 (93,3 %) | 57/60 con autocomprobación |
+| Mixto 8 | 60 | 56/60 (93,3 %) | 57/60 con autocomprobación |
+| **Total a ciegas** | **1021** | **960/1021 (94,0 %)** | |
 
-- Sin el lote 1 (primer prototipo): **705/741 (95,1 %)**. Las rondas con columnas y cálculos mezclados están en
-  93,3–97 %: la cifra se ha estabilizado en torno al **95 %**.
+- Sin el lote 1 (primer prototipo): **929/981 (94,7 %)**. Las rondas con columnas y cálculos mezclados están en
+  90–97 %: la cifra se ha estabilizado en torno al **95 %**.
 - Lotes 1-3 tras ajustar: 147/150 (98 %), pero ya no son ciegos.
 - La autocomprobación (el modelo ve 5 filas o el valor y confirma o corrige) sube el mixto 4 de 56 a 58 de 60, pero
   casi duplica el tiempo (mediana de 12 a 20 s).
 - Los fallos son de comprensión de la petición, no de cálculo: «largo **por** nº de intentos» leído como división,
   `daily_riders` tomado por conductores, una resta escrita al revés.
-- Los lotes `mix5` y `mix6` están generados y **sin medir**.
+- Esta tabla es del agente de fórmulas anterior (`formula_agent.py`, dos llamadas). El chat actual calcula en su propia
+  llamada; sus cifras están más abajo.
 
 **Fase 2, limpieza** (aquí se mide el motor determinista aprobando todos sus arreglos, sin Qwen; el criterio del
 modelo al aprobar o descartar aún no está medido por separado). ✔ bien, ◐ parcial o solo aviso, ✘ no detectado,
@@ -108,13 +113,30 @@ modelo al aprobar o descartar aún no está medido por separado). ✔ bien, ◐ 
 - Coste: mediana de 0,08 s de código por fichero; Qwen hace una sola llamada (~135 tokens de entrada) y ninguna si
   no hay nada que arreglar.
 
-**Fases 1, 4, 5 y 6**: sin medición a ciegas todavía (la fase 1 solo tiene tests automáticos; las demás no existen).
+**El agente entero en el chat** (14-dic-2026, fases 1, 3, 4, 5 y 6; cómo se mide cada cosa, en `docs/AGENT.md`):
+
+| Banco | Medida | Resultado | Tiempo |
+|---|---|---|---|
+| Elegir test y columnas, StatQA `test` (600 preguntas en inglés) | **a ciegas** | **88,2 %** | 1,8 s por decisión |
+| Lo mismo, StatQA `dev` (300) | ajustado | 96,0 % (antes del cambio, 43,7 %) | 1,8 s (antes, 5,2 s) |
+| Fórmulas, cálculos e imposibles: mixto 6, 7 y 8 (180) | **a ciegas** | **153/180 (85,0 %)** | 3,9 s por decisión |
+| Lo mismo, mixto 5 y cálculos 2 (126) | ajustado | 117/126 (92,9 %) | 3,2 s |
+| Preguntas de todo tipo en español (120) | ajustado | 118/120 (98,3 %) | 3,1 s por decisión, 7,3 s por respuesta |
+| Conversaciones encadenadas (32 turnos) | ajustado | 32/32 | 7,8 s por turno |
+| Conclusiones de 28 estudios, contra una referencia escrita | ajustado | 61 % de los puntos (antes, 49 %) | 13 s (antes, 49 s) |
+
+- En fórmulas a ciegas el chat acierta menos que el agente anterior de dos llamadas (170/180 en esos mismos bancos), que
+  tardaba unos 20 s por caso y no estaba conectado al chat. Lo que más falla: fecha y hora en columnas separadas,
+  acumulados y restar dos medias en un solo cálculo.
+- Fallo conocido en StatQA: para comparar la distribución de dos columnas de números con pocos valores distintos elige
+  chi-cuadrado en vez de Kolmogorov-Smirnov.
+- Las conclusiones se mueven entre 60 y 66 % de una pasada a otra con el mismo agente.
 
 ### Tests automáticos
 
-`uv run pytest`: **347 tests** (11-dic-2026; 346 pasan en una comprobación hecha sin `pywebview` instalado, y el que
-falla solo necesita esa librería). Incluyen fórmulas, limpieza de los tres bancos ciegos, el agente con un servidor
-simulado, el tablero y las specs. No llaman al modelo real.
+`uv run pytest`: **702 tests** (14-dic-2026). Incluyen fórmulas, limpieza de los tres bancos ciegos, los motores de
+tests y modelos contra valores de referencia, el agente con un servidor simulado, el tablero y las specs. No llaman al
+modelo real.
 
 ---
 
@@ -132,7 +154,7 @@ se reintenta lo fallido.
 | `charts` (`template.py`) | Crea de 0 a 4 gráficos nuevos por turno | ver [Herramientas de gráficos](#herramientas-de-gráficos) | ✅ |
 | `queries` (`queries.py`) | Resúmenes calculados sobre **todos** los datos; nunca devuelven filas | tabla siguiente | ✅ |
 | `actions` (`board.py`) | Gestiona lo que ya está en pantalla | tabla siguiente | ✅ |
-| `analyze` | Si es `true`, el modelo redacta una respuesta con las tablas ya calculadas (1-3 frases, sin inventar cifras) | `analyze: bool` | ✅ |
+| `answer` | Si es `true`, el modelo redacta una respuesta con los resultados ya calculados (1-4 frases; el código comprueba cada cifra) | `answer: bool` | ✅ |
 | `missing` | Declara qué columna o magnitud pide la pregunta y no existe; el agente lo dice en vez de sustituirlo | texto ≤160 car. | ✅ |
 | Propuestas | Dos peticiones de ejemplo pensadas para el CSV cargado | — | ✅ |
 
@@ -143,10 +165,11 @@ se reintenta lo fallido.
 | `describe` | n, nulos, media, desv., mín., cuartiles, mediana, máx., asimetría (numéricas); distintos y top 3 (texto) | `col` (opcional: sin ella, hasta 12 numéricas) |
 | `top` | Valores más frecuentes con su % (se convierte en gráfico) | `col`, `n` (1-15) |
 | `agg` | Agregación por grupo, mayores primero (se convierte en gráfico) | `by`, `col`, `agg`, `n` |
-| `corr` | Matriz de correlación de Pearson | `cols` (hasta 8 numéricas) |
+| `corr` | Matriz de Pearson, o todas las columnas ordenadas por su relación con una | `cols` (hasta 8 numéricas) o `col` |
 | `missing` | Nulos por columna (el programa dibuja el gráfico) | — |
 | `unique` | Valores distintos por columna (el programa dibuja el gráfico) | — |
 | `quantiles` | p1, p5, p10, p25, p50, p75, p90, p95, p99 | `col` |
+| `calc` | Una cifra con una fórmula | `name`, `formula` |
 | `sample` | Hasta 5 filas de muestra | `n` |
 | `quality` | Revisión de calidad del CSV en texto (tipos, erratas, duplicados, atípicos) | — |
 
@@ -208,23 +231,23 @@ no hay nada que arreglar, no se llama al modelo.
 
 ### Fase 3: fórmulas y cálculos
 
-| Acción del agente | Cuándo | Resultado | Estado |
+| Clave del plan | Cuándo | Resultado | Estado |
 |---|---|---|---|
-| `crear` | La petición necesita un valor por fila que no existe pero se calcula con otras columnas | Vista previa (5 filas de ejemplo, errores, vacíos, mín/máx/media) y, si es correcta, columna nueva con historial | ✅ motor · 🚧 ventana |
-| `calcular` | La respuesta es uno o pocos números sueltos («¿qué % de envíos llegó tarde?») | Hasta 4 cálculos `{nombre, fórmula}`; muestra «Cálculo: … → valor» | ✅ motor · 🚧 ventana |
-| `no_hace_falta` | La columna que se pide ya existe | Mensaje explicativo | ✅ |
-| `faltan_datos` | Falta un dato que el usuario no ha dado (no se inventan supuestos) | Mensaje explicativo | ✅ |
+| `columns` | La petición necesita un valor por fila que no existe pero se calcula con otras columnas | Columna nueva con historial, usable en el mismo mensaje por gráficos, tests y modelos | ✅ |
+| `queries` con `op: calc` | La respuesta es uno o pocos números sueltos («¿qué % de envíos llegó tarde?») | Una cifra por consulta `{name, formula}` | ✅ |
+| `missing` | Falta un dato que el usuario no ha dado (no se inventan supuestos) | Mensaje explicativo | ✅ |
 
-Funciones auxiliares: `preview(df, op)`, `replay(df, ops)` (rehacer / deshacer sobre el CSV limpio) y autocomprobación
-opcional (`plan(verify=True)`). Detalle del lenguaje en la sección siguiente.
+El código rechaza una fórmula con una constante que nadie ha dado. Funciones auxiliares: `preview(df, op)` y `replay(df, ops)`
+(rehacer / deshacer sobre el CSV limpio). Detalle del lenguaje en la sección siguiente.
 
 ### Fase 4: análisis del muestreo
 
-Ver [su sección](#análisis-del-muestreo-fase-4): 29 tests en el motor ✅, enganche al agente (`[STATS]`) 📝.
+Ver [su sección](#análisis-del-muestreo-fase-4). El modelo escribe en `stats` el objetivo (comparar, relacionar,
+normalidad…) y las columnas; `protocol/plan.py` elige el test con los datos delante. Si el usuario nombra un test, se usa ese.
 
 ### Fase 5: predicciones
 
-Ver [su sección](#predicciones-fase-5). Reservada.
+Ver [su sección](#predicciones-fase-5).
 
 ---
 
@@ -252,7 +275,7 @@ modelo): gráfico de barras con nulos o valores distintos por columna (`view: nu
 | Parámetro | Valores | Notas |
 |---|---|---|
 | `type` | `bar line area scatter pie histogram` | obligatorio |
-| `title` | texto ≤ 40 car., en español | obligatorio |
+| `title` | texto ≤ 40 car., en el idioma del chat | obligatorio |
 | `x` | columna | obligatorio |
 | `y` | columna numérica | |
 | `group` | columna categórica | una serie por valor; no se mezcla con varias `y` |
@@ -384,12 +407,9 @@ replay(df_limpio, ops)      # deshacer = replay sin la última operación
 
 ## Análisis del muestreo (fase 4)
 
-> **Estado (11-dic-2026):** ✅ **motor estadístico implementado** (paquete `data_board/stats/`: 29 tests en 9 familias,
-> con pruebas contra R y de calibración). 📝 **Pendiente**: el **enganche al agente** (el bloque `[STATS]` aún no está
-> conectado a `agent.py`, así que Qwen todavía no puede pedir estos tests desde el chat), los gráficos del catálogo,
-> la tarjeta de cifras, guardar los resultados y el histórico en pestañas.
+> ✅ Motor en `data_board/stats/`, con pruebas contra R y de calibración, conectado al chat, al tablero y al histórico.
 
-Qwen pide un test con el bloque `[STATS]` (JSON, esquema cerrado en `stats.esquema()`); el código lo calcula con
+El agente traduce el objetivo que pide el modelo a una petición del motor (`protocol/plan.py`); el código la calcula con
 `stats.ejecutar(df, petición)` y devuelve un `ResultadoTest`. Motor: Python (scipy, statsmodels); el campo `motor` de
 cada test permite pasarlo a R en la fase 5.
 
@@ -414,14 +434,10 @@ Principios acordados:
   interpreta imágenes: las conclusiones salen de números.
 - Cada resultado lleva `n`, nombre del test, estadístico, p-valor, tamaño del efecto, IC y comprobación de supuestos.
 - Bootstrap y permutación como método transversal; contrastes con `valor_h0` y `alternativa`; sin «potencia observada».
-- **Tarjeta de cifras** (📝): leyenda en la esquina de cualquier gráfico con cifras relevantes.
-- **Gráficos asociados** (📝): catálogo cerrado por test, ordenado por importancia (en la columna «Gráficos», 1 =
-  principal); si no caben en el tablero se descartan primero los menos importantes. `r.tablas` trae ya los datos de la
-  mayoría; faltan la ECDF frente a la normal, los residuos del QQ, las barras al 100 % y el histograma de los
-  contrastes de una muestra.
-- **Histórico en pestañas** (📝): pila de gráficos que el agente no organiza, guardada con el chat de cada CSV.
-
-En las tablas siguientes, el test está ✅ en el motor y los **gráficos** de la última columna están 📝 sin implementar.
+- **Tarjeta de cifras**: leyenda en la esquina de cualquier gráfico con cifras relevantes.
+- **Gráficos asociados**: catálogo cerrado por test, ordenado por importancia (en la columna «Gráficos», 1 =
+  principal); si no caben en el tablero se descartan primero los menos importantes.
+- **Histórico en pestañas**: pila de gráficos que el agente no organiza, guardada con el chat de cada CSV.
 
 ### Descripción
 
@@ -454,6 +470,7 @@ En las tablas siguientes, el test está ✅ en el motor y los **gráficos** de l
 | `anova` · ANOVA de un factor (Welch si Levene falla) + post hoc | ¿Difieren varias medias? | `col`, `grupo` | `alfa` | 3 a 30 grupos, n ≥ 3 por grupo | 1. Medias por grupo con IC · 2. Cajas por grupo · 3. Matriz de pares post hoc (p ajustado) · 4. Residuos frente a ajustados |
 | `mann_whitney` · Mann-Whitney U | ¿Una distribución tiende a ser mayor? | `col`, `grupo` | `alternativa`, `alfa` | 2 grupos, n ≥ 3 por grupo | 1. Cajas por grupo · 2. Medianas con IC · 3. ECDF por grupo |
 | `kruskal` · Kruskal-Wallis + Dunn (Holm) | ¿Difieren 3 o más grupos (sin normalidad)? | `col`, `grupo` | `alfa` | 3 a 30 grupos, n ≥ 3 por grupo | 1. Cajas por grupo · 2. Medianas con IC · 3. Matriz de pares post hoc (p ajustado) · 4. ECDF por grupo |
+| `ks2` · Kolmogorov-Smirnov de dos muestras | ¿Tienen la misma distribución? | `col`, `grupo` | `alfa` | 2 grupos, n ≥ 3 por grupo | 1. ECDF por grupo · 2. Cajas por grupo |
 | `permutacion` · Permutación (diferencia de medias) | ¿Difieren dos medias? (sin supuestos) | `col`, `grupo` | `alternativa`, `alfa` | 2 grupos, n ≥ 2 por grupo | 1. Medias por grupo con IC · 2. Cajas por grupo |
 
 ### Datos pareados y medidas repetidas
@@ -479,8 +496,11 @@ En las tablas siguientes, el test está ✅ en el motor y los **gráficos** de l
 | --- | --- | --- | --- | --- | --- |
 | `proporciones` · Dos proporciones (z / Fisher, diferencia, OR, RR) | ¿Difiere una proporción entre dos grupos? | `col`, `grupo` | `exito`, `alternativa`, `alfa` | resultado de 2 valores y 2 grupos; Fisher si algún esperado < 5 | 1. Proporción por grupo con IC · 2. Odds ratio y riesgo relativo con IC (escala log) · 3. Barras apiladas al 100 % |
 | `chi2` · χ² de independencia + V de Cramér | ¿Dos categorías están asociadas? | `col`, `col2` | `alfa` | esperados ≥ 5 en el 80 % de celdas; como mucho 30 × 30 | 1. Mapa de calor de residuos estandarizados · 2. Barras apiladas al 100 % · 3. Tabla de contingencia |
+| `mantel_haenszel` · Mantel-Haenszel (OR común por estratos) | ¿Siguen asociadas dos variables de 2 valores dentro de cada nivel de una tercera? | `col`, `col2`, `grupo` | `alfa` | dos variables de 2 valores y de 1 a 30 estratos | 1. Odds ratio y riesgo relativo con IC (escala log) |
 | `pearson` · Correlación de Pearson | ¿Van juntas linealmente? | `col`, `col2` | `alternativa`, `alfa` | n ≥ 10 pares | 1. Dispersión con recta y banda de IC |
 | `spearman` · Correlación de Spearman | ¿Van juntas (relación monótona)? | `col`, `col2` | `alternativa`, `alfa` | n ≥ 10 pares | 1. Dispersión con recta y banda de IC · 2. Dispersión de rangos |
+| `kendall` · Correlación de Kendall (τ-b) | ¿Van juntas? (muchos empates o pocos datos) | `col`, `col2` | `alternativa`, `alfa` | n ≥ 10 pares | 1. Dispersión con recta y banda de IC · 2. Dispersión de rangos |
+| `parcial` · Correlación parcial | ¿Van juntas descontando el efecto de otras? | `col`, `col2`, `cols` | `alternativa`, `alfa` | n ≥ 10 + nº de controles; cols = columnas de control | 1. Dispersión con recta y banda de IC |
 | `matriz_correlacion` · Matriz de correlaciones (Benjamini-Hochberg) | ¿Qué variables van juntas? | `cols` | `distribucion`, `alfa` | 3 a 20 columnas numéricas | 1. Matriz de correlación |
 
 ### Potencia y tamaño muestral
@@ -497,7 +517,7 @@ En las tablas siguientes, el test está ✅ en el motor y los **gráficos** de l
 | `estacionariedad` · ADF + KPSS | ¿Es estacionaria? | `fecha`, `col` | `alfa` | n ≥ 20 | 1. Serie con media y desviación móviles · 2. Serie diferenciada |
 | `autocorrelacion` · ACF / PACF + Ljung-Box | ¿Hay autocorrelación? | `fecha`, `col` | `retardos`, `alfa` | n ≥ 20 | 1. ACF con bandas de significación · 2. PACF con bandas · 3. p-valores de Ljung-Box por retardo |
 
-### Parámetros del bloque `[STATS]`
+### Parámetros de una petición al motor
 
 | Parámetro | Qué es |
 | --- | --- |
@@ -521,20 +541,25 @@ En las tablas siguientes, el test está ✅ en el motor y los **gráficos** de l
 | `grupos_k` | potencia en ANOVA: número de grupos |
 | `varianzas_iguales` | t de Student clásica en lugar de Welch |
 | `pregunta` | la pregunta del usuario, para el histórico |
+| `filtros` | solo una parte de las filas (lo resuelve `subset.py` antes de llamar al motor) |
 
-Fuera de esta fase (pasa a la fase 5): regresión y GLM con diagnóstico, ANOVA de medidas repetidas y modelos mixtos,
-ARIMA/ETS, cambios estructurales y validación rolling. El muestreo complejo (encuestas con diseño) queda para más
-adelante, como candidato a R.
+La regresión, los GLM y ARIMA/ETS están en la fase 5. Fuera de ambas: modelos mixtos y muestreo complejo (encuestas con
+diseño), candidatos a R.
 
 ---
 
 ## Predicciones (fase 5)
 
-> **Zona reservada: sin diseño ni código todavía.** Se rellenará cuando se defina la fase.
+El modelo escribe qué columna predecir y el código elige el tipo, los predictores y lo valida con datos que no ha visto.
+Todo se puede fijar a mano desde el chat. Detalle en `docs/MODELOS.md`.
 
-| Herramienta | Qué hace | Parámetros | Estado |
-|---|---|---|---|
-| _(vacío)_ | | | ⬜ |
+| El usuario pide | Qué ocurre |
+|---|---|
+| «predice el precio», «¿qué influye en el precio?» | Tipo y predictores automáticos, validación, predicción e importancia |
+| «¿cuánto costaría una casa de 120 m² de 1990?» | Predicción de ese caso, con su intervalo |
+| «predice las ventas de Houston, 12 meses» | Serie temporal solo con esas filas (ARIMA, ETS o regresión dinámica) |
+| «usa un ARIMA(1,1,1)», «quita la edad», «usa el logaritmo de hp» | Cambia solo eso del modelo ya ajustado |
+| «compáralo con una gamma» | De 2 a 4 modelos con las mismas filas y la misma validación |
 
 ---
 
@@ -567,7 +592,7 @@ Arrancar y parar el servidor Strata:
 ```bash
 uv run pytest                                                  # tests automáticos, sin modelo
 uv run python tests/banco_limpieza.py                          # banco de limpieza examples/sucios
-uv run python tests/eval_formulas.py examples/formulas/lote7   # banco de fórmulas con Qwen real (servidor arrancado)
+uv run python tests/banco_agente/run_formulas.py --name x --bank mix5   # el agente entero con el modelo real
 ```
 
 ### Visor de un gráfico suelto
@@ -593,7 +618,7 @@ data_board/
   repair.py         Arreglos mecánicos de plantillas antes de reintentar con el modelo.
   facts.py          Línea «Cifras clave» por tabla, calculada por código.
   formulas.py       Mini lenguaje de fórmulas: parser, validador, evaluador, vista previa e historial.
-  formula_agent.py  Petición -> decisión y fórmula (crear / calcular / no hace falta / faltan datos).
+  formula_agent.py  Versión anterior de las columnas calculadas; solo la usa tests/eval_formulas.py.
   agent.py          Petición -> gráficos validados y respuesta con datos.
   template.py       Plantillas de gráfico y acciones del tablero que puede pedir el modelo.
   board.py          Estado del tablero (gráficos, tamaños, orden, rejilla/pestañas).
@@ -603,14 +628,19 @@ data_board/
   data.py, builder.py, pipeline.py   spec + datos -> opción ECharts animada.
   dashboard.py, app.py, web/          Ventana (pywebview) y frontend; ECharts local (Apache-2.0).
   mock.py           Modelo falso para probar la interfaz sin servidor.
-  stats/            Motor estadístico de la fase 4 (29 tests, scipy/statsmodels); aún sin enganchar al agente.
+  subset.py         Filtros compartidos por gráficos, tests, modelos y consultas.
+  protocol/         Lo que se dice al modelo y cómo se traduce lo que contesta (ver docs/AGENT.md).
+  stats/            Motor estadístico (scipy/statsmodels).
+  modelos/          Motor de modelos predictivos.
+  estudio/          Estudios de varios pasos e informe.
+  historial.py      Histórico de resultados de cada CSV.
 examples/
   ciegos/           3 bancos ciegos de limpieza (60 CSV, 269 casos) con manifest y puntuación.
   sucios/           Banco inicial de limpieza (12 CSV, 31 errores).
   formulas/         Bancos de fórmulas y cálculos (casos.json, CSV, resultados.json).
   data/, *.json     CSV y specs de ejemplo.
 tests/              pytest y scripts de evaluación.
-docs/ROADMAP.md     Detalle de las fases siguientes.
+docs/               AGENT.md (el agente), MODELOS.md, ESTUDIOS.md y ROADMAP.md.
 ```
 
 ## Licencia

@@ -12,6 +12,7 @@ import itertools
 from dataclasses import dataclass
 from typing import Any, Callable, Literal
 
+from .protocol import vocabulary as V
 from .spec import ChartSpec
 
 # "tabs": el histórico (pila de gráficos, el más nuevo primero; ver historial.py), no el tablero; "data": la tabla del CSV
@@ -341,16 +342,16 @@ class Board:
         """Lo que ya está en pantalla, para el prompt. El id es ESTABLE (no cambia si se borran otros)."""
         out = []
         for c in self.charts:
-            flags = ", ".join(f for f in (f"tamaño {c.size}" if c.size else "", "fijado" if c.pinned else "", "ampliado" if c.id == self.focus else "") if f)
+            flags = ", ".join(f for f in (f"size {c.size}" if c.size else "", "pinned" if c.pinned else "", "focused" if c.id == self.focus else "") if f)
             if c.spec.modelo is not None:
                 pet = c.spec.modelo.peticion
-                out.append(f"{c.id} [modelo {pet.get('modelo') or 'auto'} de {pet.get('respuesta')}] {c.title} "
+                out.append(f"{c.id} [model of {pet.get('respuesta')}] {c.title} "
                            f"({c.spec.modelo.grafico}" + (f"; {flags}" if flags else "") + ")")
                 continue
             if c.spec.analisis is not None:
                 pet = c.spec.analisis.peticion
                 cols = ",".join(str(pet[k]) for k in ("col", "col2", "grupo") if pet.get(k)) or "-"
-                out.append(f"{c.id} [test {pet.get('test')}] {c.title} ({cols}" + (f"; {flags}" if flags else "") + ")")
+                out.append(f"{c.id} [{V.TEST_NAMES.get(pet.get('test'), 'test')}] {c.title} ({cols}" + (f"; {flags}" if flags else "") + ")")
                 continue
             out.append(f"{c.id} [{c.spec.type}] {c.title} (x={c.spec.encoding.x}, y={','.join(c.spec.encoding.y) or '-'}"
                        + (f"; {flags}" if flags else "") + ")")

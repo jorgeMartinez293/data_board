@@ -1,6 +1,7 @@
 """Fase M3 de la etapa 8: Qwen pide modelos (bloque `modelo` del [PLAN]); automático por defecto, manual con `base`
 cuando el usuario pide un cambio. Sus gráficos llegan al tablero y la vista completa al histórico."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -42,10 +43,10 @@ def client(f):
 
 def test_schema_offers_model_block_with_real_columns_and_known_bases():
     ds = load_dataset(EX / "ventas.csv")
-    m = response_schema(ds)["properties"]["modelo"]
-    assert "importe" in m["properties"]["respuesta"]["enum"]
+    m = response_schema(ds)["properties"]["model"]
+    assert "importe" in m["properties"]["target"]["enum"]
     assert "base" not in m["properties"] and "pregunta" not in m["properties"]
-    m2 = response_schema(ds, None, ["m1", "m2"])["properties"]["modelo"]
+    m2 = response_schema(ds, None, ["m1", "m2"])["properties"]["model"]
     assert m2["properties"]["base"]["enum"] == ["m1", "m2"]
 
 
@@ -67,7 +68,7 @@ def test_auto_model_reaches_board_analysis_and_store(fake):
     assert reply.modelo_resultado["modo"] == "auto"
     assert [s.modelo.grafico for s, _ in reply.charts] == ["prediccion", "residuos_ajustados"]
     assert all(s.type == "modelo" and "base" not in s.modelo.peticion for s, _ in reply.charts)
-    assert any(t.startswith("## MODELO") for t in reply.tables)
+    assert any(t.startswith("## MODEL") for t in reply.tables)
     assert list(agent.almacen.modelos) == [reply.modelo_resultado["id"]]
     # el contraste global entra en la familia BH de la conversación
     assert reply.results[0].p_ajustado
@@ -85,10 +86,10 @@ def test_change_request_goes_manual_from_base_and_prompt_lists_models(fake):
     r = reply.modelo_resultado
     assert r["modo"] == "manual" and r["modelo"] == "lineal_robusta" and r["base"] == first
     sent = f2.requests[0]["messages"][-1]["content"]
-    assert "MODELOS:" in sent and f"{first}:" in sent
-    assert f2.requests[0]["response_format"]["json_schema"]["schema"]["properties"]["modelo"]["properties"]["base"]["enum"] == [first]
+    assert "MODELS:" in sent and f"{first}:" in sent
+    assert f2.requests[0]["response_format"]["json_schema"]["schema"]["properties"]["model"]["properties"]["base"]["enum"] == [first]
     # el historial que ve el modelo recuerda el bloque pedido
-    assert '"modelo"' in agent._history[-1]["content"]
+    assert first in agent._history[-1]["content"]
 
 
 def test_explicar_does_not_refit_or_add_charts(fake):
@@ -100,7 +101,7 @@ def test_explicar_does_not_refit_or_add_charts(fake):
     reply = agent.ask("¿Qué significa el coeficiente de unidades?", ds)
     assert reply.modelo == {"accion": "explicar", "base": mid}
     assert not reply.charts and reply.modelo_resultado is None
-    assert reply.tables[0].startswith(f"## MODELO {mid}")
+    assert reply.tables[0].startswith(f"## MODEL {mid}")
 
 
 def test_comparison_puts_best_candidate_on_board(fake):
@@ -111,7 +112,7 @@ def test_comparison_puts_best_candidate_on_board(fake):
     d = reply.modelo_resultado
     assert d["test"] == "comparar_modelos" and d["mejor"]
     assert reply.charts and reply.charts[0][0].modelo.grafico == "prediccion"
-    assert reply.tables[0].startswith("## COMPARACIÓN DE MODELOS")
+    assert reply.tables[0].startswith("## MODEL COMPARISON")
 
 
 def test_model_chart_survives_board_roundtrip(fake):
@@ -123,7 +124,7 @@ def test_model_chart_survives_board_roundtrip(fake):
         b.add(spec, payload)
     b2, lost = Board.from_dict(b.to_dict(), lambda s: build_payload(s, prepare(s, ds.df), ds.df))
     assert not lost and b2.charts[0].payload["option"]
-    assert table_digest(b2.charts[0].spec, ds.df).startswith("## MODELO")
+    assert table_digest(b2.charts[0].spec, ds.df).startswith("## MODEL")
 
 
 def test_store_roundtrip_keeps_ids_unique():
@@ -149,3 +150,28 @@ def test_dashboard_stacks_model_view_and_persists_store(tmp_path):
     assert list(api2._ws.agent.almacen.modelos) == ids
     assert any(c["type"] == "modelo" for c in api2.get_state()["board"]["charts"])
     assert api2.new_conversation()["ok"] and not api2._ws.agent.almacen.modelos
+
+
+@pytest.mark.parametrize("stats, predictors", [
+    ([{"goal": "compare", "cols": ["importe"], "by": "region"}, {"goal": "association", "cols": ["importe", "unidades"]}],
+     ["region", "unidades"]),
+    ([], ["region", "unidades"])])
+def test_an_automatic_model_uses_the_factors_the_question_names(fake, stats, predictors):
+    f = fake([json.dumps({"stats": stats, "model": {"target": "importe"}, "answer": True})])
+    plan = ChartAgent(client(f)).ask("¿cambia el importe con la región, y lo explican las unidades?", load_dataset(EX / "ventas.csv"), [])
+    assert (plan.modelo.get("predictores") and [p["col"] for p in plan.modelo["predictores"]]) == predictors
+
+
+@pytest.mark.parametrize("text, named", [("¿cómo influyen region y unidades en importe?", True),
+                                         ("¿qué influye en importe, aparte de region y unidades?", False)])
+def test_columns_named_in_the_question_are_the_predictors(fake, text, named):
+    f = fake([json.dumps({"model": {"target": "importe"}, "answer": True})])
+    plan = ChartAgent(client(f)).ask(text, load_dataset(EX / "ventas.csv"), [])
+    assert ([p["col"] for p in plan.modelo.get("predictores") or []] == ["region", "unidades"]) is named
+
+
+def test_a_predictor_left_with_one_value_by_the_filter_is_dropped(fake):
+    f = fake([json.dumps({"model": {"target": "importe", "predictors": ["unidades", "region"], "filters": [
+        {"col": "region", "op": "==", "value": "Norte"}]}, "answer": True})])
+    plan = ChartAgent(client(f)).ask("¿cuánto influyen las unidades en el importe en el Norte?", load_dataset(EX / "ventas.csv"), [])
+    assert [p["col"] for p in plan.modelo["predictores"]] == ["unidades"]
