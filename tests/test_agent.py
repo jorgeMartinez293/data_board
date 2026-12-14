@@ -409,7 +409,7 @@ def test_profile_has_fixed_budget_for_wide_and_huge_csv(tmp_path):
     ds = load_dataset(tmp_path / "ancho.csv")
     txt = profile_text(ds)
     assert len(txt) < 8000 and "more columns" in txt and len(ds.columns) == 400
-    assert len(system_prompt(ds)) < 18600           # el prompt NO crece con el nº de columnas (guía ~9 KB + perfil ≤ 6-7 KB)
+    assert len(system_prompt(ds)) < 19200           # el prompt NO crece con el nº de columnas (guía ~9 KB + perfil ≤ 6-7 KB)
     schema = response_schema(ds)["properties"]["charts"]["items"]["properties"]
     assert schema["x"] == {"type": "string"}        # >150 columnas: sin enum gigante (se valida después)
 

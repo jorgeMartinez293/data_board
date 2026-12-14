@@ -839,6 +839,7 @@ class DashboardApi:
             for i, (spec, payload) in enumerate(reply.charts):
                 dup = existing.get(chart_key(spec))
                 if dup is not None:  # ya está en pantalla: no se repite, se destaca ese
+                    dup.request = text   # now it answers this question too
                     shown_now.append(dup)
                     notes.append(f"«{dup.title}» ya estaba en pantalla.")
                 else:
@@ -865,7 +866,7 @@ class DashboardApi:
                     notes.append(f"Añadido al histórico «{spec.title or spec.type}»." if entry_h else
                                  f"«{spec.title or spec.type}» ya estaba arriba del histórico.")
                     continue
-                item = board.add(spec, payload)
+                item = board.add(spec, payload, text)
                 panel = reply.panels[i] if i < len(reply.panels) else None
                 if panel in SIZES or panel == "xl":
                     board.set_size(item.id, panel)
@@ -895,7 +896,9 @@ class DashboardApi:
                 board.set_size(pred.id, "w" if pred.spec.modelo.grafico == "prediccion_serie" else "l")
                 board.move(pred.id, 1)
             # Red de seguridad: en una pregunta, si el modelo no tocó el tablero, destacamos lo que responde.
-            elif reply.analyze and shown_now and not reply.actions and not any(reply.panels):
+            # (quitar los de la pregunta anterior no es organizar la respuesta)
+            elif (reply.analyze and shown_now and not any(reply.panels)
+                  and all(a.get("op") == "remove" for a in reply.actions)):
                 top = shown_now[0]
                 if top.size not in ("l", "w"):
                     board.set_size(top.id, "l")

@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from data_board.dashboard import DashboardApi
+from data_board.llm import LLMResult
 from data_board.settings import Settings
 
 EX = Path(__file__).resolve().parent.parent / "examples" / "data"
@@ -213,6 +214,50 @@ def test_new_conversation_keeps_pinned_charts(tmp_path):
     assert [c["id"] for c in r["board"]["charts"]] == [ids[0]] and r["kept"] == 1
 
 
+# ------------------------------------------------------------------ gráficos de preguntas anteriores
+def _plans(api, *plans):
+    """The model answers these plans, one per request, and keeps the BOARD it was given each time."""
+    boards, plans = [], list(plans)
+
+    def chat(messages, schema=None, context=None, on_text=None, on_first=None):
+        if (context or {}).get("kind") != "plan":
+            return LLMResult("Listo.", 0, 0, 0, 0, 0, 0, 0)
+        boards.append(messages[-1]["content"])
+        return LLMResult(json.dumps(plans.pop(0)), 0, 0, 0, 0, 0, 0, 0)
+
+    api._ws.agent.llm.chat = chat
+    return boards
+
+
+PIE = {"type": "pie", "title": "Reparto", "x": "region", "y": "importe", "agg": "sum"}
+HIST = {"type": "histogram", "title": "Precios", "x": "importe"}
+BARS = {"type": "bar", "title": "Unidades por región", "x": "region", "y": "unidades", "agg": "sum"}
+
+
+def test_board_says_which_request_each_chart_was_drawn_for(tmp_path):
+    api = _api(tmp_path, EX / "ventas.csv")
+    boards = _plans(api, {"charts": [PIE], "answer": False}, {"charts": [PIE], "answer": False}, {"charts": [HIST], "answer": False})
+    _turn(api, "reparto por\n región " + "muy largo " * 30)
+    _turn(api, "¿quién vende más?")                               # the chart on screen answers this one too
+    hint = "These charts are from earlier requests"
+    assert hint not in boards[0] and hint in boards[1]            # only when there is something on the board
+    assert 'drawn for "reparto por región muy largo' in boards[1] and boards[1].count("muy largo") < 12
+    _turn(api, "añade un histograma del importe")
+    assert hint not in boards[2]                                  # asked to add: no reminder to remove
+    again = _api(tmp_path)                                        # and it is kept after reopening
+    assert again._board.summary() == api._board.summary() and 'drawn for "¿quién vende más?"' in again._board.summary()[0]
+
+
+def test_model_removes_charts_of_the_previous_question_but_never_a_pinned_one(tmp_path):
+    api = _api(tmp_path, EX / "ventas.csv")
+    gone = [{"op": "remove", "id": "c1"}, {"op": "remove", "id": "c2"}]
+    _plans(api, {"charts": [PIE, HIST], "answer": False}, {"charts": [BARS], "actions": gone, "answer": True})
+    _turn(api, "reparto y precios")
+    api.set_pinned("c1", True)
+    r = _turn(api, "¿qué región vende más unidades?")
+    assert [c["id"] for c in r["board"]["charts"]] == ["c1", "c3"]
+    assert "«Precios»: quitado." in r["notes"] and any("«Reparto» está fijado" in n for n in r["notes"])
+    assert r["board"]["charts"][1]["size"] == "l"                 # the answer still stands out, removing is not arranging
 
 
 # ------------------------------------------------------------------ arrastrar

@@ -13,7 +13,7 @@ from data_board.data import prepare
 from data_board.facts import chart_facts
 from data_board.modelos.diseno import define_la_respuesta
 from data_board.profile import load_dataset
-from data_board.protocol.language import ENGLISH, SPANISH, detect, drop_invented_units, english_values, is_question, localize, other_language, promise
+from data_board.protocol.language import ENGLISH, SPANISH, detect, drop_invented_units, english_values, is_question, localize, other_language, plain, promise
 from data_board.protocol.digest import result_digest, stand_outs
 from data_board.protocol.plan import (anchor, complete_comparison, joint_model, keep_the_rest, normalize, peaks, periods_ahead, repeated_rows, resolve_model,
                                       resolve_stats, unexplained, columns_of)
@@ -649,3 +649,10 @@ def test_a_chart_by_a_part_of_the_date_gets_its_column(tmp_path, kind, bucket, c
 def test_kelvin_to_celsius_is_a_known_conversion(ds):
     from data_board.protocol.computed import invented
     assert not invented(ds, "Price - 273.15", ["to celsius"]) and invented(ds, "Price - 271", ["to celsius"])
+
+
+def test_requests_that_add_to_the_board_are_recognised():
+    for lang, yes, no in ((SPANISH, ["añade un histograma", "y también la temperatura", "ponlo al lado", "y otro por mes"],
+                           ["¿cuál es el consumo medio por mes?", "valores agregados por región"]),
+                          (ENGLISH, ["add a pie chart", "show the price too"], ["average price by address", "top tools"])):
+        assert all(lang.adds.search(plain(t)) for t in yes) and not any(lang.adds.search(plain(t)) for t in no)

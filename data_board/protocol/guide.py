@@ -87,6 +87,8 @@ sum(x * w) / sum(w) (weighted mean); growth in % between two months: (sum_if(x, 
 actions: change what is on the BOARD (3x2 grid, 6 charts at most): {{"op":"size","id","size":s|m|w|l|xl}}, \
 {{"op":"move","id","to"}}, {{"op":remove|pin|unpin|focus|unfocus,"id"}}, {{"op":"layout","layout":grid|tabs}}, \
 {{"op":reset|clear}}. If a chart on the BOARD already answers, do not repeat it: size it "l" and move it to 1.
+- Each BOARD chart tells the request it was drawn for. If this request adds to them (add, also, too, compare with it), \
+remove nothing. Any other request, with charts, stats or model: also remove every unpinned chart that does not help to answer it.
 
 study: true when the user asks to study, analyse or compare something in depth or completely, or gives a broad goal \
 that takes several steps; then use no other key. Not for one question or chart.
@@ -99,6 +101,8 @@ Examples:
 "which factors are associated with churn?" -> {{"model":{{"target":"churn"}},"answer":true}}
 "which shop sells more than its size suggests?" -> {{"model":{{"target":"sales","predictors":["size"]}},"answer":true}}
 "profit by product" -> {{"columns":[{{"name":"profit","formula":"sales - cost"}}],"charts":[{{"type":"bar","title":"Profit by product","x":"product","y":"profit","agg":"sum","sort":"-y"}}],"answer":false}}
+"are price and size related?", BOARD: c1, c2 drawn for "forecast the sales" -> {{"stats":[{{"goal":"association","cols":["price","size"]}}],"actions":[{{"op":"remove","id":"c1"}},{{"op":"remove","id":"c2"}}],"answer":true}}
+"add a histogram of sales", BOARD: c1 drawn for "sales by day" -> {{"charts":[{{"type":"histogram","title":"Sales","x":"sales"}}],"answer":false}}
 "what % of orders arrived late?" -> {{"queries":[{{"op":"calc","name":"% late","formula":"count_if(late = \"yes\") / count() * 100"}}],"answer":true}}
 
 [ANSWER] You get the question and the RESULTS already computed. Reply in plain text (no JSON, headings or lists), every \

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import itertools
 from dataclasses import dataclass
+from textwrap import shorten
 from typing import Any, Callable, Literal
 
 from .protocol import vocabulary as V
@@ -53,6 +54,7 @@ class BoardChart:
     pinned: bool = False  # fijado: va el primero y ni "quitar" ni "limpiar" lo borran
     sized_at: int = 0  # cuándo se pidió su tamaño (0 = nunca): si no cabe todo, cede primero lo más antiguo
     anchor: tuple[int, int] | None = None  # (columna, fila) donde lo dejó el usuario al arrastrar un borde
+    request: str = ""  # what the user asked when it was drawn: tells the model which charts belong to an earlier question
 
     @property
     def title(self) -> str:
@@ -74,9 +76,9 @@ class Board:
         self._size_seq = 0
         self._prev: dict[str, tuple[int, int]] = {}  # dónde estaba cada uno en el último reparto (para no barajar)
 
-    def add(self, spec: ChartSpec, payload: dict) -> BoardChart:
+    def add(self, spec: ChartSpec, payload: dict, request: str = "") -> BoardChart:
         self._seq += 1
-        item = BoardChart(f"c{self._seq}", spec, payload)
+        item = BoardChart(f"c{self._seq}", spec, payload, request=request)
         self.charts.append(item)
         self._sort()
         if self.active is None:
@@ -304,7 +306,8 @@ class Board:
         return {"layout": self.layout, "chart_layout": self.chart_layout, "active": self.active, "focus": self.focus,
                 "seq": self._seq, "size_seq": self._size_seq,
                 "charts": [{"id": c.id, "spec": c.spec.model_dump(mode="json", exclude_none=True), "size": c.size,
-                            "pinned": c.pinned, "sized_at": c.sized_at, **({"payload": c.payload} if c.spec.modelo else {})}
+                            "pinned": c.pinned, "sized_at": c.sized_at, "request": c.request,
+                            **({"payload": c.payload} if c.spec.modelo else {})}
                            for c in self.charts]}
 
     @classmethod
@@ -321,7 +324,8 @@ class Board:
                 lost.append(str((c.get("spec") or {}).get("title") or c.get("id")))
                 continue
             size = c.get("size") if c.get("size") in SIZES else None
-            b.charts.append(BoardChart(c["id"], spec, payload, size, bool(c.get("pinned")), int(c.get("sized_at", 0))))
+            b.charts.append(BoardChart(c["id"], spec, payload, size, bool(c.get("pinned")), int(c.get("sized_at", 0)),
+                                       request=str(c.get("request") or "")))
         b._sort()
         ids = b.ids()
         b.layout = data.get("layout") if data.get("layout") in LAYOUTS else "grid"
@@ -343,6 +347,10 @@ class Board:
 
     def summary(self) -> list[str]:
         """Lo que ya está en pantalla, para el prompt. El id es ESTABLE (no cambia si se borran otros)."""
+        return [line + (f' drawn for "{shorten(c.request, 90, placeholder="…")}"' if c.request else "")
+                for c, line in zip(self.charts, self._lines())]
+
+    def _lines(self) -> list[str]:
         out = []
         for c in self.charts:
             flags = ", ".join(f for f in (f"size {c.size}" if c.size else "", "pinned" if c.pinned else "", "focused" if c.id == self.focus else "") if f)

@@ -34,6 +34,7 @@ class Language:
     topics: dict[str, re.Pattern] = field(default_factory=dict)  # query op -> words that request it explicitly
     normality: re.Pattern = re.compile(r"(?!)")
     texts: dict[str, str] = field(default_factory=dict)
+    adds: re.Pattern = re.compile(r"(?!)")   # words of "add it to what is on screen" (plain text)
 
 
 SPANISH = Language(
@@ -59,6 +60,7 @@ SPANISH = Language(
      "quote": "«{}»", "nulls_chart": "Nulos por columna", "unique_chart": "Valores distintos por columna",
      "top_chart": "{col}: más frecuentes", "agg_chart": "{agg} de {col} por {by}", "count_chart": "Registros por {by}",
      "sum": "Suma", "mean": "Media", "median": "Mediana", "count": "Recuento", "min": "Mínimo", "max": "Máximo"},
+    adds=_rx(r"anad\w*|agreg(a|ar|ame|anos|alo|ala)|incorpora\w*|tambien|ademas|junto (a|al|con)|al lado|y otr[oa]s?"),
 )
 
 ENGLISH = Language(
@@ -81,6 +83,7 @@ ENGLISH = Language(
      "nulls_chart": "Nulls per column", "unique_chart": "Distinct values per column", "top_chart": "{col}: most frequent",
      "agg_chart": "{agg} of {col} by {by}", "count_chart": "Rows by {by}", "sum": "Sum", "mean": "Mean", "median": "Median",
      "count": "Count", "min": "Minimum", "max": "Maximum"},
+    adds=_rx(r"add|also|too|as well|alongside|besides|in addition|next to"),
 )
 
 LANGUAGES = {x.code: x for x in (SPANISH, ENGLISH)}

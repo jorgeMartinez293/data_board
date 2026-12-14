@@ -484,6 +484,9 @@ class ChartAgent:
         progress = progress or (lambda _p: None)
         lang = self._lang(text)
         board = "\n" + "\n".join(board_summary) if board_summary else " empty"
+        if board_ids and not lang.adds.search(_plain(text)):
+            # next to the request: from the guide alone the model forgets it as the conversation grows
+            board += "\n(These charts are from earlier requests: if this plan brings its own, remove them, also those on the same column.)"
         modelos = fitted_models(self.almacen, dataset.df)
         extra = ("MODELS:\n" + "\n".join(modelos) + "\n") if modelos else ""
         if dataset.formulas:
