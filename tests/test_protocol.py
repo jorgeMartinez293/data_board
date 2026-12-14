@@ -622,3 +622,30 @@ def test_the_decimals_asked_for_are_applied_to_the_last_column(tmp_path):
     assert add_columns(data, items, ["el porcentaje"])[0].df["p"][0] == pytest.approx(100 / 3)
     name = [{"name": "t", "formula": 'if(a > 1, "x", "y")'}]
     assert add_columns(data, name, ["con 1 decimal"])[0].df["t"].to_list() == ["y", "x"]
+
+
+def test_a_new_column_written_among_the_charts_is_moved_to_columns(ds):
+    from data_board.protocol.complete import complete
+    bar = {"type": "bar", "x": "Day", "y": "Price", "agg": "mean"}
+    plan = complete({"charts": [{"type": "columns", "name": "Day", "formula": "weekday(date)"}, bar]}, ds, "price by day of the week")
+    assert plan["columns"] == [{"name": "Day", "formula": "weekday(date)"}] and [c["x"] for c in plan["charts"]] == ["Day"]
+
+
+@pytest.mark.parametrize("kind, bucket, columns, x, formula", [
+    ("bar", "hour", [], "when_hour", "hour([when])"),
+    ("bar", "day_of_week", [], "when_weekday", "weekday([when])"),
+    ("bar", "day", [{"name": "Day", "formula": "weekday(when)"}], "Day", "weekday(when)"),
+    ("line", "hour", [], "when", None), ("line", "day", [], "when", None)])
+def test_a_chart_by_a_part_of_the_date_gets_its_column(tmp_path, kind, bucket, columns, x, formula):
+    from data_board.protocol.complete import complete
+    pl.DataFrame({"when": [f"2026-01-0{d} {h:02d}:00" for d in (1, 2, 3) for h in range(24)], "kwh": range(72)}).write_csv(tmp_path / "t.csv")
+    data = load_dataset(tmp_path / "t.csv")
+    chart = {"type": kind, "x": "when", "y": "kwh", "agg": "mean", "bucket": bucket}
+    plan = complete({"charts": [chart], "columns": columns}, data, "use")
+    assert plan["charts"][0]["x"] == x and [c["formula"] for c in plan.get("columns") or []] == ([formula] if formula else [])
+    assert plan["charts"][0].get("bucket") == ("day" if (kind, bucket) == ("line", "day") else None)
+
+
+def test_kelvin_to_celsius_is_a_known_conversion(ds):
+    from data_board.protocol.computed import invented
+    assert not invented(ds, "Price - 273.15", ["to celsius"]) and invented(ds, "Price - 271", ["to celsius"])

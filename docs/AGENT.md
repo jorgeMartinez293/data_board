@@ -102,6 +102,8 @@ model of one city is still about that city.
 | A filter `!= null` | becomes a condition that only the filled rows meet | `complete._not_empty` |
 | Rows without a figure in a custom calculation | the value with only the complete rows is given too | `computed._complete_rows` |
 | A formula with unescaped quotes breaks the JSON | the quotes are mended before asking again | `llm.extract_json` |
+| "By hour of the day" or "which weekday?" drawn by calendar date | the chart uses a column with that part of the date | `complete._parts_of_the_date` |
+| A new column written among the charts or the queries | it is moved to `columns` | `complete._columns_in_their_place` |
 | A calculated column with a few values on another scale | a warning reaches the answer | `computed.describe` |
 
 ### What the data do not have
@@ -159,6 +161,7 @@ Measured on an M4 Pro with 24 GB. The question counts are small, so differences 
 
 - Formulas: "total X per total Y" is sometimes answered with the mean of the ratio of each row, and a running total or a
   change from the previous row is sometimes left at its intermediate column.
+- Percentages are accepted on either base: "34 % less" was written for a value that is 25 % lower (34 % is the increase the other way).
 - The figures of an answer are checked, but not comparisons in words ("more than half of" was written for a 44 %).
 - "Is the mean 100?" is at times answered with the mean alone, without the one-sample test.
 - "Are the variations of A and B indistinguishable?" is at times read as a comparison of distributions or of means.

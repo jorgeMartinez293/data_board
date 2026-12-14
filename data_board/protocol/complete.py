@@ -21,10 +21,57 @@ _NUMBER_CALL = re.compile(r"^(?:number|numero)\(\s*\[?([^\[\]()]+?)\]?\s*\)$", r
 
 def complete(plan: dict, ds: Dataset, text: str) -> dict:
     """What the plan left half done with its columns; each step says which case it mends."""
+    _columns_in_their_place(plan)
+    plan = _parts_of_the_date(plan, ds)
     _not_empty(plan, ds)
     plan = count_by_condition(read_figures(plan, ds), [c.name for c in ds.columns])
     _draw_the_new_column(plan, text)
     return _one_against_the_rest(_named_against_the_rest(_pairs(plan, ds), ds, text), ds)
+
+
+def _columns_in_their_place(plan: dict) -> None:
+    """A new column written among the charts or the queries ({"type":"columns","name":"Hour","formula":"hour(date)"})."""
+    for key in ("charts", "queries"):
+        if not isinstance(items := plan.get(key), list):
+            continue
+        moved = [x for x in items if isinstance(x, dict) and x.get("formula") and x.get("name")
+                 and str(x.get("type") or x.get("op")).lower() in ("column", "columns")]
+        if moved:
+            plan[key] = [x for x in items if x not in moved]
+            plan["columns"] = [*(plan.get("columns") or []), *({"name": x["name"], "formula": x["formula"]} for x in moved)]
+
+
+_PART = re.compile(r"\s*(hour|weekday|month|month_name|day|quarter)\(\s*\[?([^()\[\]]+?)\]?\s*\)\s*$", re.I)
+_CYCLES = {"hour": "hour", "hour_of_day": "hour", "weekday": "weekday", "day_of_week": "weekday", "dayofweek": "weekday"}
+
+
+def _parts_of_the_date(plan: dict, ds: Dataset) -> dict:
+    """"Mean use by hour of the day" or "which weekday is the highest?": a chart that groups by date does not answer.
+    `bucket` only cuts the calendar, so a bar by hour or by weekday needs a column with that part of the date, and when
+    the plan computes that column its chart is drawn with it."""
+    plan = anchor_columns(plan, [c.name for c in ds.columns])
+    charts = [c for c in plan.get("charts") or [] if isinstance(c, dict)] if isinstance(plan.get("charts"), list) else []
+    dates = {c for c, t in ds.df.schema.items() if t.is_temporal()}
+    parts = {m[2]: c["name"] for c in plan.get("columns") or [] if isinstance(c, dict) and c.get("name")
+             and (m := _PART.match(str(c.get("formula") or ""))) and m[2] in dates}
+    used = {c.get("x") for c in charts}
+    for c in charts:
+        x = c.get("x")
+        if c.get("type") not in ("bar", "line") or not isinstance(x, str) or x not in dates:
+            continue
+        part = _CYCLES.get(str(c.get("bucket")).lower())
+        if x in parts and parts[x] not in used and (part or c.get("type") == "bar"):
+            c["x"] = parts[x]
+        elif part == "hour" and c["type"] == "line":          # an hourly series over time: the rows as they are
+            c.pop("bucket")
+            continue
+        elif part:
+            c["x"] = f"{x}_{part}"
+            plan = _added(plan, ds, c["x"], f"{part}([{x}])")
+        else:
+            continue
+        c.pop("bucket", None)
+    return plan
 
 
 def _not_empty(plan: dict, ds: Dataset) -> None:
