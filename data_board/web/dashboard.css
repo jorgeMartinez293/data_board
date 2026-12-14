@@ -93,6 +93,10 @@ kbd { font: var(--fs-meta) var(--mono); color: var(--faint); margin-left: auto; 
 .card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); display: flex; flex-direction: column;
   min-height: 0; min-width: 0; }
 #stage[hidden], .card[hidden] { display: none; }
+/* Cambio de vista: la que se va sigue visible (absoluta, donde estaba) mientras sale deslizándose. */
+#stage.slide-out[hidden] { display: grid; }
+#histv.slide-out[hidden], #datav.slide-out[hidden] { display: flex; }
+#main > .slide-out { position: absolute; pointer-events: none; z-index: 2; }
 .card.max { position: absolute; inset: 0; z-index: 5; }
 /* cabecera: título y subtítulo apilados; leyenda (la pinta la tarjeta, no ECharts) y controles a la derecha */
 .card-h { display: flex; align-items: flex-start; gap: 10px; padding: 10px 8px 0 16px; min-height: 48px; }
@@ -356,6 +360,9 @@ body.rz-drag, body.rz-drag * { user-select: none; }
 #histv { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 #histv[hidden] { display: none; }
 .hv-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 2px; }
+/* they scroll with the wheel, trackpad or keyboard, but show no bar: the history and the tables inside its cards */
+.hv-scroll, #histv .stats-tabla { scrollbar-width: none; }
+.hv-scroll::-webkit-scrollbar, #histv .stats-tabla::-webkit-scrollbar { display: none; }
 #hv-list { display: flex; flex-direction: column; gap: 10px; }
 .hv-card { position: relative; flex: none; height: 340px; }
 .hv-time { margin-left: auto; align-self: flex-start; font-size: var(--fs-small); color: var(--faint); white-space: nowrap; }

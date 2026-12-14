@@ -503,18 +503,22 @@
     // "de cortesía" llega a los ~50 ms y CORTA la animación de entrada (los gráficos aparecían ya llenos).
     // Solo redimensionamos si el tamaño cambia de verdad.
     let lw = el.clientWidth, lh = el.clientHeight;
-    const ro = new ResizeObserver(() => {
+    function fit() {
       const w = el.clientWidth, h = el.clientHeight;
-      if (w === lw && h === lh) return;
+      if (!w || !h || (w === lw && h === lh)) return false;   // 0: hidden with its view, it keeps its size
       lw = w; lh = h;
       chart.resize();
+      return true;
+    }
+    const ro = new ResizeObserver(() => {
+      if (!fit()) return;
       card.hide();
       card.schedule();                 // la tarjeta se recoloca al acabar de redimensionar, no en cada fotograma
     });
     ro.observe(el);
     return {
       draw,
-      replay() { if (last) draw(last); },
+      replay() { if (last) { fit(); draw(last); } },   // fit first: a resize after drawing would cut the animation
       image(conCifras) {
         const bg = (last && last.theme && last.theme.bg) || "#191919";
         if (table || (conCifras && card.node())) {

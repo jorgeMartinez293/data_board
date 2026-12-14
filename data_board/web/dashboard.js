@@ -678,6 +678,7 @@
       else if (!c.el.classList.contains("entering")) ensureRenderer(m.id);   // (si está entrando, se dibuja al terminar)
     });
     const dataView = board.layout === "data";
+    const back = stage.hidden && !dataView && !hist;
     stage.hidden = dataView || hist;
     // Con 1 gráfico (ocupa todo) o 6 (todos pequeños) no hay otro reparto posible: sin asas de tamaño.
     stage.classList.toggle("no-rz", !Object.values(board.fits || {}).some((f) => f.length > 1));
@@ -685,6 +686,10 @@
     if (dataView) dv.show(); else dv.hide();
     $("#histv").hidden = !hist;
     if (hist) hv.show(); else hv.hide();
+    // Back from another view: the charts fill in again (once the other view is hidden and the sizes are final).
+    if (back) cards.forEach((c) => {
+      if (c.renderer && !c.el.hidden && !c.el.classList.contains("moving")) c.renderer.replay();
+    });
     $("#empty").classList.toggle("show", board.charts.length === 0 && !dataView && !hist);
     document.querySelectorAll("#layout-seg button").forEach((b) => b.classList.toggle("on", b.dataset.layout === board.layout));
     moveSegPill();
@@ -719,9 +724,40 @@
     renderBoard();
   }
 
+  // Changing view slides the page sideways (the old one leaves, the new one comes in from the other side),
+  // in the order of the buttons: going right (next view) the page moves to the left.
+  const VIEW_EL = { grid: "#stage", tabs: "#histv", data: "#datav" };
+  const SLIDE_MS = 380, SLIDE_EASE = "cubic-bezier(.22,.8,.24,1)";
+  let slideDone = null;                                      // ends the slide in progress (a new change cuts it short)
   async function setLayout(layout) {
-    board = (await api().set_layout(layout)).board;
+    const from = board.layout;
+    const res = await api().set_layout(layout);
+    board = res.board;
+    if (slideDone) slideDone();
+    const order = [...document.querySelectorAll("#layout-seg button")].map((b) => b.dataset.layout);
+    const dir = Math.sign(order.indexOf(board.layout) - order.indexOf(from));
+    const out = $(VIEW_EL[from] || "#stage"), inc = $(VIEW_EL[board.layout] || "#stage");
+    const main = $("#main"), mr = main.getBoundingClientRect(), r = out.getBoundingClientRect();
     renderBoard();
+    if (!dir || out === inc || !r.width || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // The old view stays on screen (absolute, where it was) only while it leaves.
+    out.classList.add("slide-out");
+    Object.assign(out.style, { left: r.left - mr.left + "px", top: r.top - mr.top + "px", width: r.width + "px", height: r.height + "px" });
+    const shift = (r.width + 24) * dir;
+    const opts = { duration: SLIDE_MS, easing: SLIDE_EASE };
+    const a1 = out.animate([{ transform: "translateX(0)" }, { transform: `translateX(${-shift}px)` }], opts);
+    const a2 = inc.animate([{ transform: `translateX(${shift}px)` }, { transform: "translateX(0)" }], opts);
+    const emptyEl = $("#empty");
+    const a3 = emptyEl.classList.contains("show") ? emptyEl.animate([{ transform: `translateX(${shift}px)` }, { transform: "translateX(0)" }], opts) : null;
+    const done = () => {
+      if (slideDone !== done) return;
+      slideDone = null;
+      [a1, a2, a3].forEach((a) => a && a.cancel());
+      out.classList.remove("slide-out");
+      ["left", "top", "width", "height"].forEach((k) => out.style.removeProperty(k));
+    };
+    slideDone = done;
+    a2.onfinish = done;
   }
 
   // ------------------------------------------------- preguntar sobre un gráfico / imagen / datos
@@ -1012,6 +1048,10 @@
 
     function draw(id) {   // el gráfico se dibuja al acercarse a la vista (el histórico puede tener cientos)
       const it = items.get(id);
+      if (it && it.again) {   // already drawn, and the view was opened again: it repeats its animation
+        it.again = false;
+        return [it.renderer, ...(it.renderers || [])].forEach((r) => r && r.replay());
+      }
       if (it && it.vista) return drawVista(it, id);
       if (!it || it.renderer || !it.payload) return;
       const wsId = (workspaces.find((w) => w.active) || {}).id || "";
@@ -1127,7 +1167,19 @@
     }
     return {
       count: () => total,
-      show() { shown = true; if (dirty || !loaded) load(); },
+      show() {
+        const back = !shown;
+        shown = true;
+        if (dirty || !loaded) return load();
+        if (!back) return;
+        // The ones on screen repeat their animation now; the rest, when scrolling brings them near (io).
+        const view = scroller.getBoundingClientRect();
+        items.forEach((it, id) => {
+          it.again = !!(it.renderer || it.renderers);
+          const r = it.el.getBoundingClientRect();
+          if (it.again && r.bottom > view.top && r.top < view.bottom) draw(id);
+        });
+      },
       hide() { shown = false; },
       reset() { seq++; loaded = false; dirty = true; clear(); },
       // gráficos nuevos de un turno (del más viejo al más nuevo en la lista del turno): se apilan arriba
