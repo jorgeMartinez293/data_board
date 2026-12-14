@@ -141,7 +141,7 @@ Measured on an M4 Pro with 24 GB. The question counts are small, so differences 
 | Letting code choose the test | right far more often, and faster | a new goal needs a resolver | code; a test the user names always wins |
 | Checking automatic smoothing against one with trend | forecasts of growing series stop being flat | a few tenths of a second per model | check it |
 | A second call when a figure cannot be traced | no invented figure reaches the user | one more answer (about 4 s) in those cases | keep it |
-| Speculative decoding (MTP) in the server | faster writing | about 1 GB more memory | not measured here; left as the user had it |
+| Speculative decoding (MTP) in the server | drafts several tokens per step | no gain here: 30.6 and 30.3 tokens/s with it, 31.2 and 31.8 without; answers 7.0-7.2 s against 6.6-6.7 s; same memory (12 GB) and same 48/48 | keep it off on a 24 GB Mac, where most experts are read from the SSD |
 | Fine-tuning | could shorten the guide | training needs the memory of the server, a new model to maintain, and the failures seen were missing tools or rules, not wrong language | not done |
 
 ## Known limits
