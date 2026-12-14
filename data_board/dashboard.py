@@ -37,6 +37,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import polars as pl
 
 from . import avance
@@ -44,6 +45,7 @@ from .agent import AgentReply, ChartAgent, table_digest
 from .board import LAYOUTS, MAX_ON_BOARD, SIZES, Board
 from .builder import build_payload
 from .formulas import FormulaError, FormulaOp
+from .cambios import ROW as ROW_COL, Cambios, Registro, page_marks
 from .cleaning import apply_fixes, is_copy, propose_fixes, write_copy
 from .data import DataError, prepare
 from .historial import Historial
@@ -142,6 +144,8 @@ class _Workspace:
     lost: list[str] = field(default_factory=list)  # gráficos guardados que ya no se pudieron reconstruir
     historial: Historial = field(default_factory=Historial)  # pila de gráficos del modo «pestañas»
     loaded: bool = False
+    cambios: Cambios | None = None   # qué cambió la limpieza (vista «Datos»); se lee al pedirlo
+    cambios_leidos: bool = False
 
     @property
     def id(self) -> str:
@@ -485,10 +489,13 @@ class DashboardApi:
 
     # -- vista «Datos»
     def get_rows(self, offset: int = 0, limit: int = 200, sort: str | None = None, desc: bool = False,
-                 search: str | None = None, original: bool = False) -> dict:
+                 search: str | None = None, original: bool = False, quitadas: bool = False) -> dict:
         """Una página de la tabla del CSV activo. ``original``: el fichero tal cual llegó (sin la limpieza).
         ``search``: texto que aparezca en cualquier columna (sin distinguir mayúsculas). ``row_numbers``: fila del
-        fichero (desde 1), para que coincida con lo que dicen los avisos de limpieza."""
+        fichero (desde 1), para que coincida con lo que dicen los avisos de limpieza.
+        Sobre la copia limpia, ``cambios`` dice qué tocó la limpieza: columnas editadas/nuevas/quitadas, celdas de la
+        página con su valor de antes y, con ``quitadas`` (solo sin orden ni búsqueda), las filas quitadas intercaladas
+        en su sitio."""
         ws = self._ws
         if ws is None or ws.dataset is None:
             return _err("Falta el dataset", "Abre primero un CSV.")
@@ -500,21 +507,85 @@ class DashboardApi:
                 except Exception as exc:  # noqa: BLE001
                     return _err("No se pudo leer el original", str(exc))
             ds = ws.original
-        df = ds.df.with_row_index("__fila", offset=1)
+        is_orig = ds is not ws.dataset
+        ch = None if is_orig else self._cambios(ws)
         cols = [{"name": c.name, "kind": c.kind} for c in ds.columns]
-        if search and search.strip():
-            q = search.strip().lower()
-            df = df.filter(pl.any_horizontal([
-                pl.col(c).cast(pl.Utf8, strict=False).str.to_lowercase().str.contains(q, literal=True).fill_null(False)
-                for c in ds.df.columns]))
-        if sort and sort in ds.df.columns:
-            df = df.sort(sort, descending=bool(desc), nulls_last=True)
+        names = ds.df.columns
         offset, limit = max(0, int(offset)), max(1, min(MAX_ROWS_PAGE, int(limit)))
-        page = df.slice(offset, limit)
-        t = _table(page.drop("__fila"))
-        return {"ok": True, "columns": cols, "rows": t["rows"], "row_numbers": page["__fila"].to_list(),
-                "offset": offset, "total": df.height, "n_rows": ds.n_rows, "original": ds is not ws.dataset,
-                "cleaned": ws.meta.cleaned, "sort": sort, "desc": bool(desc), "search": search or ""}
+        plain = not (search and search.strip()) and not (sort and sort in names)
+        mix = bool(quitadas and ch is not None and len(ch.gone) and plain)
+        gone_page: dict[int, dict] = {}   # fila de la página -> texto original de la fila quitada (+ __motivo)
+        if mix:   # posición en la tabla = fila del fichero: las quitadas van en su sitio
+            total = ds.df.height + len(ch.gone)
+            origs = list(range(offset, min(total, offset + limit)))
+            is_gone = np.isin(origs, ch.gone)
+            kept = [o for o, g in zip(origs, is_gone) if not g]
+            page = ds.df[ch.to_clean(kept).tolist()] if kept else ds.df.clear()
+            kept_rows = iter(_table(page)["rows"])
+            gone_df = ch.gone_rows([o for o, g in zip(origs, is_gone) if g])
+            by_row = {r[ROW_COL]: r for r in gone_df.iter_rows(named=True)}
+            rows = []
+            for i, (o, g) in enumerate(zip(origs, is_gone)):
+                if g:
+                    r = by_row.get(o, {})
+                    rows.append([r.get(ch.original_name(c)) for c in names])
+                    gone_page[i] = r
+                else:
+                    rows.append(next(kept_rows))
+            row_numbers = [o + 1 for o in origs]
+            orig_rows: list[int | None] = [None if g else o for o, g in zip(origs, is_gone)]
+        else:
+            df = ds.df.with_row_index("__fila")
+            if search and search.strip():
+                q = search.strip().lower()
+                df = df.filter(pl.any_horizontal([
+                    pl.col(c).cast(pl.Utf8, strict=False).str.to_lowercase().str.contains(q, literal=True).fill_null(False)
+                    for c in names]))
+            if sort and sort in names:
+                df = df.sort(sort, descending=bool(desc), nulls_last=True)
+            total = df.height
+            page = df.slice(offset, limit)
+            rows = _table(page.drop("__fila"))["rows"]
+            idx = page["__fila"].to_list()
+            orig_rows = ch.to_original(idx).tolist() if ch is not None else idx
+            row_numbers = [o + 1 for o in orig_rows]
+        out = {"ok": True, "columns": cols, "rows": rows, "row_numbers": row_numbers,
+               "offset": offset, "total": total, "n_rows": ds.n_rows, "original": is_orig,
+               "cleaned": ws.meta.cleaned, "sort": sort, "desc": bool(desc), "search": search or ""}
+        if ch is not None or (not is_orig and ds.formulas):
+            out["cambios"] = self._page_changes(ch, ds, names, orig_rows, gone_page, mix)
+        return out
+
+    def _cambios(self, ws: _Workspace) -> Cambios | None:
+        if not ws.cambios_leidos:
+            ws.cambios = Cambios.load(self._store.dir(ws.id)) if ws.meta.cleaned else None
+            ws.cambios_leidos = True
+        return ws.cambios
+
+    @staticmethod
+    def _page_changes(ch: Cambios | None, ds: Dataset, names: list[str], orig_rows: list,
+                      gone_page: dict[int, dict], mix: bool) -> dict:
+        """Las marcas de una página: columnas (siempre todas), celdas cambiadas, filas quitadas, columnas quitadas."""
+        formulas = list(ds.formulas or [])
+        out: dict = {"columnas": (ch.columns(names, formulas) if ch is not None
+                                  else Cambios.formula_columns(names, formulas)),
+                     "eliminadas": [], "celdas": [], "intercaladas": mix,
+                     "filas": [{"i": i, "motivo": r.get("__motivo") or "Quitada"} for i, r in gone_page.items()],
+                     "n_quitadas": int(len(ch.gone)) if ch is not None else 0}
+        if ch is None:
+            return out
+        marked = {j for j, c in enumerate(names) if out["columnas"].get(c, {}).get("celdas")}
+        out["celdas"] = [m for m in page_marks(ch, orig_rows, names) if m[1] in marked]
+        gone_cols = ch.dropped()
+        if gone_cols:   # columnas quitadas: su valor en cada fila de la página (las filas quitadas, de su texto)
+            want = [o for o in orig_rows if o is not None]
+            vals = {r[ROW_COL]: r for r in ch.dropped_values(want).iter_rows(named=True)} if want else {}
+            for col in gone_cols:
+                c, src = col["name"], ch.original_name(col["name"])
+                col["values"] = [vals.get(o, {}).get(c) if o is not None else gone_page.get(i, {}).get(src)
+                                 for i, o in enumerate(orig_rows)]
+            out["eliminadas"] = gone_cols
+        return out
 
     # -- menú ⋯ de la tarjeta
     def get_chart_data(self, chart_id: str) -> dict:
@@ -720,11 +791,17 @@ class DashboardApi:
         chosen = [f for f in fixes if f.id in approved]
         if not chosen:
             return {"ok": True, "changed": False}
+        reg = Registro(ds.df)
         try:
-            path = write_copy(ds.source.path, apply_fixes(ds.df, chosen))
+            path = write_copy(ds.source.path, apply_fixes(ds.df, chosen, reg))
             clean = load_dataset(path)
         except Exception as exc:  # noqa: BLE001 - si la copia falla, se sigue con el original
             return {"ok": True, "changed": False, "error": str(exc)}
+        try:   # para marcar en la vista «Datos» qué cambió; si falla, la tabla sale sin marcas
+            reg.save(self._store.dir(ws.id))
+        except Exception:  # noqa: BLE001
+            pass
+        ws.cambios, ws.cambios_leidos = None, False
         if ws.dataset is not ds:  # mientras tanto se recargó
             return {"ok": True, "changed": False}
         # Sin recargar el espacio: no se borra el historial ni un análisis pendiente si el usuario ya escribió algo.

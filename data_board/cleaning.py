@@ -42,6 +42,7 @@ from pathlib import Path
 import polars as pl
 
 from .checks import BOOL_FALSE, BOOL_TRUE, clean_ws, fix_mojibake, inspect, parse_date, parse_duration, parse_number
+from .cambios import ROW, Registro
 from .profile import Dataset
 
 MAX_FIXES = 20
@@ -82,11 +83,18 @@ def _map_unique(df: pl.DataFrame, c: str, fn, dtype) -> pl.DataFrame:
     return df.with_columns(pl.col(c).replace_strict(mapping, default=None, return_dtype=dtype).alias(c))
 
 
-def apply_fixes(df: pl.DataFrame, fixes: list[Fix]) -> pl.DataFrame:
+def apply_fixes(df: pl.DataFrame, fixes: list[Fix], log: "Registro | None" = None) -> pl.DataFrame:
+    """Aplica los arreglos. Con ``log`` (cambios.Registro) anota qué cambió para la vista «Datos»."""
     rank = {k: i for i, k in enumerate(_ORDER)}
+    if log is not None:
+        df = log.start(df)
     # las filas se numeran sobre el fichero original: se quitan todas a la vez, antes que nada
     drop = {r - 1 for f in fixes if f.kind == "drop_rows" for r in f.params.get("rows", [])}
     if drop:
+        if log is not None:
+            for f in fixes:
+                if f.kind == "drop_rows":
+                    log.drop_rows(f, df)
         df = df.with_row_index("_i").filter(~pl.col("_i").is_in(list(drop))).drop("_i")
     renamed: dict[str, str] = {}
     for f in sorted(fixes, key=lambda x: rank.get(x.kind, len(rank))):
@@ -94,51 +102,70 @@ def apply_fixes(df: pl.DataFrame, fixes: list[Fix]) -> pl.DataFrame:
         k = f.kind
         if c is not None and c not in df.columns:
             continue
+        before = df
+        df = _apply_one(df, f, c, renamed)
+        if log is None:
+            continue
         if k == "rename":
-            mapping = {a: b for a, b in f.mapping.items() if a in df.columns}
-            df = df.rename(mapping)
-            renamed.update(mapping)
-        elif k == "encoding":
-            df = df.with_columns(pl.col(c).map_elements(fix_mojibake, return_dtype=pl.Utf8))
-        elif k == "strip":
-            df = _map_unique(df, c, clean_ws, pl.Utf8)
-        elif k == "nulls":
-            low = [v.lower() for v in f.params["values"]]
-            df = df.with_columns(pl.when(pl.col(c).str.strip_chars().str.to_lowercase().is_in(low)).then(None)
-                                 .otherwise(pl.col(c)).alias(c))
-        elif k in ("unify", "typo"):
-            df = _map_unique(df, c, lambda v: f.mapping.get(clean_ws(v), clean_ws(v)), pl.Utf8)
-        elif k == "bool":
-            df = _map_unique(df, c, lambda v: True if clean_ws(v).lower() in BOOL_TRUE
-                             else (False if clean_ws(v).lower() in BOOL_FALSE else None), pl.Boolean)
-        elif k == "number":
-            style, factors = f.params["style"], f.params.get("factors") or {}
-            df = _map_unique(df, c, lambda v: parse_number(v, style, factors), pl.Float64)
-            vals = df[c].drop_nulls().head(10000).to_list()
-            if vals and all(float(v).is_integer() and abs(v) < 2 ** 53 for v in vals):
-                df = df.with_columns(pl.col(c).cast(pl.Int64, strict=False))
-        elif k == "date":
-            fmts, excel = f.params["formats"], f.params.get("excel", False)
-            df = _map_unique(df, c, lambda v: parse_date(v, fmts, excel), pl.Date)
-        elif k == "duration":
-            df = _map_unique(df, c, lambda v: parse_duration(v) or clean_ws(v), pl.Utf8)
-        elif k == "pad":
-            df = df.with_columns(pl.col(c).cast(pl.Utf8).str.zfill(f.params["width"]))
-        elif k == "sentinel":
-            vals = pl.Series(f.params["values"]).cast(df[c].dtype)
-            df = df.with_columns(pl.when(pl.col(c).is_in(vals.to_list())).then(None).otherwise(pl.col(c)).alias(c))
-        elif k == "scale":
-            fac, below, above = f.params["factor"], f.params.get("below"), f.params.get("above")
-            cond = pl.col(c) < below if below is not None else pl.col(c) > above
-            df = df.with_columns(pl.when(cond & (pl.col(c) > 0)).then(pl.col(c).cast(pl.Float64) * fac)
-                                 .otherwise(pl.col(c).cast(pl.Float64)).alias(c))
-        elif k == "thousands":  # «74.123» leído como 74,123 entre enteros: era 74123
-            col = pl.col(c).cast(pl.Float64)
-            df = df.with_columns(pl.when(col != col.round(0)).then((col * 1000).round(0)).otherwise(col).alias(c))
+            log.rename({a: b for a, b in f.mapping.items() if a in before.columns})
         elif k == "dedupe":
-            df = df.unique(maintain_order=True)
+            log.dedupe(f, before, df)
         elif k == "drop":
-            df = df.drop(c)
+            log.drop_column(f, c, before)
+        elif c is not None and k != "drop_rows":
+            log.column(f, c, before, df)
+    if log is not None:
+        df = df.drop(ROW)
+    return df
+
+
+def _apply_one(df: pl.DataFrame, f: Fix, c: str | None, renamed: dict[str, str]) -> pl.DataFrame:
+    k = f.kind
+    if k == "rename":
+        mapping = {a: b for a, b in f.mapping.items() if a in df.columns}
+        df = df.rename(mapping)
+        renamed.update(mapping)
+    elif k == "encoding":
+        df = df.with_columns(pl.col(c).map_elements(fix_mojibake, return_dtype=pl.Utf8))
+    elif k == "strip":
+        df = _map_unique(df, c, clean_ws, pl.Utf8)
+    elif k == "nulls":
+        low = [v.lower() for v in f.params["values"]]
+        df = df.with_columns(pl.when(pl.col(c).str.strip_chars().str.to_lowercase().is_in(low)).then(None)
+                             .otherwise(pl.col(c)).alias(c))
+    elif k in ("unify", "typo"):
+        df = _map_unique(df, c, lambda v: f.mapping.get(clean_ws(v), clean_ws(v)), pl.Utf8)
+    elif k == "bool":
+        df = _map_unique(df, c, lambda v: True if clean_ws(v).lower() in BOOL_TRUE
+                         else (False if clean_ws(v).lower() in BOOL_FALSE else None), pl.Boolean)
+    elif k == "number":
+        style, factors = f.params["style"], f.params.get("factors") or {}
+        df = _map_unique(df, c, lambda v: parse_number(v, style, factors), pl.Float64)
+        vals = df[c].drop_nulls().head(10000).to_list()
+        if vals and all(float(v).is_integer() and abs(v) < 2 ** 53 for v in vals):
+            df = df.with_columns(pl.col(c).cast(pl.Int64, strict=False))
+    elif k == "date":
+        fmts, excel = f.params["formats"], f.params.get("excel", False)
+        df = _map_unique(df, c, lambda v: parse_date(v, fmts, excel), pl.Date)
+    elif k == "duration":
+        df = _map_unique(df, c, lambda v: parse_duration(v) or clean_ws(v), pl.Utf8)
+    elif k == "pad":
+        df = df.with_columns(pl.col(c).cast(pl.Utf8).str.zfill(f.params["width"]))
+    elif k == "sentinel":
+        vals = pl.Series(f.params["values"]).cast(df[c].dtype)
+        df = df.with_columns(pl.when(pl.col(c).is_in(vals.to_list())).then(None).otherwise(pl.col(c)).alias(c))
+    elif k == "scale":
+        fac, below, above = f.params["factor"], f.params.get("below"), f.params.get("above")
+        cond = pl.col(c) < below if below is not None else pl.col(c) > above
+        df = df.with_columns(pl.when(cond & (pl.col(c) > 0)).then(pl.col(c).cast(pl.Float64) * fac)
+                             .otherwise(pl.col(c).cast(pl.Float64)).alias(c))
+    elif k == "thousands":  # «74.123» leído como 74,123 entre enteros: era 74123
+        col = pl.col(c).cast(pl.Float64)
+        df = df.with_columns(pl.when(col != col.round(0)).then((col * 1000).round(0)).otherwise(col).alias(c))
+    elif k == "dedupe":   # la columna de fila (si se está anotando) no cuenta para decidir si se repite
+        df = df.unique(subset=[x for x in df.columns if x != ROW], keep="first", maintain_order=True)
+    elif k == "drop":
+        df = df.drop(c)
     return df
 
 
