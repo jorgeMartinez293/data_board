@@ -144,7 +144,8 @@ Measured on an M4 Pro with 24 GB. The question counts are small, so differences 
 
 | Choice | For | Against | Decision |
 |---|---|---|---|
-| Reasoning before answering | nothing measurable: 62 % of the points in the 28 studies, against 60-66 % without it | 38 % slower, 73 % more tokens | off |
+| Reasoning before answering, low | nothing measurable: 62 % of the points in the 28 studies, against 60-66 % without it | 38 % slower, 73 % more tokens | off |
+| The same, high (Qwen4 has no medium level) | hard formulas: 50 of 60 against 42, in a set where half the requests had failed before; 10 won, 2 lost | 19 s per request against 7, some over a minute | off by default; a candidate for an option the user switches on for one question |
 | Short answers (1-4 sentences) | 13 s per study instead of 49 | less detail; the figures stay in the result card | short |
 | A guide of about 10,000 characters | the model knows every tool; read once and cached | about 22 s the first time the server starts | keep it, pin it, and move rules to code |
 | Letting code choose the test | right far more often, and faster | a new goal needs a resolver | code; a test the user names always wins |
