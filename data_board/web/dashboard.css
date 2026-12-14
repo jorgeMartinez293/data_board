@@ -355,7 +355,8 @@ body.rz-drag, body.rz-drag * { user-select: none; }
 /* Histórico (layout «tabs»): pila de gráficos, el más nuevo arriba */
 #histv { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 #histv[hidden] { display: none; }
-.hv-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 2px; }
+.hv-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 2px; scrollbar-width: none; }   /* se desplaza con rueda/trackpad, sin barra */
+.hv-scroll::-webkit-scrollbar { display: none; }
 #hv-list { display: flex; flex-direction: column; gap: 10px; }
 .hv-card { position: relative; flex: none; height: 340px; }
 .hv-time { margin-left: auto; align-self: flex-start; font-size: var(--fs-small); color: var(--faint); white-space: nowrap; }
