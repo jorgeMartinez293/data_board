@@ -27,6 +27,7 @@ from typing import Callable
 import polars as pl
 from pydantic import ValidationError
 
+from .avance import informar
 from .builder import build_payload
 from .data import DataError, downsample, prepare
 from .llm import LLMCancelled, LLMError, extract_json
@@ -420,7 +421,8 @@ class ChartAgent:
                 reply.panels.append(None)
                 reply.tables.append(table_digest(spec, df, dataset.df))
 
-    def _run_tests(self, reply: "AgentReply", dataset: Dataset, text: str) -> None:
+    def _run_tests(self, reply: "AgentReply", dataset: Dataset, text: str,
+                   progress: Callable[[str], None] = lambda _p: None) -> None:
         """Ejecuta los tests pedidos (más los automáticos de la red de seguridad), pone sus gráficos DELANTE de los
         del modelo (el principal es el que se destaca) y su resultado en las tablas del [ANALISIS]. Un histograma
         simple de una columna que ya tiene test de normalidad sobra: lo sustituye el del test."""
@@ -433,11 +435,14 @@ class ChartAgent:
             return
         reply.tests = pets[:stats_link.MAX_TESTS]
         reply.analyze = True
+        progress("tests")
         t0 = time.perf_counter()
         new: list[tuple[ChartSpec, dict]] = []
         normal_cols: set[str] = set()
         seen = {chart_key(s) for s, _ in reply.charts}
-        for pet in reply.tests:
+        for i, pet in enumerate(reply.tests):
+            informar(" · ".join(str(x) for x in (pet.get("test"), pet.get("col")) if x),
+                     i, len(reply.tests))
             r = stats_link.ejecutar_cacheado(dataset.df, {**pet, "pregunta": text}, familia=self.familia)
             reply.results.append(r)
             reply.tables.append(stats_link.digest(r))
@@ -467,7 +472,8 @@ class ChartAgent:
         reply.panels[:0] = [None] * len(new)
         reply.build_s += time.perf_counter() - t0
 
-    def _run_modelo(self, reply: "AgentReply", dataset: Dataset, text: str) -> None:
+    def _run_modelo(self, reply: "AgentReply", dataset: Dataset, text: str,
+                    progress: Callable[[str], None] = lambda _p: None) -> None:
         """Ajusta (o compara, predice, explica) el modelo pedido. Su resultado va al [ANALISIS] y al histórico (vista
         con todos los gráficos); al tablero, la predicción y el diagnóstico principal, delante de todo."""
         cols = [c.name for c in dataset.columns]
@@ -476,6 +482,7 @@ class ChartAgent:
         if not pet:
             return
         reply.analyze = True
+        progress("model")
         t0 = time.perf_counter()
         r = modelos_link.ejecutar_cacheado(dataset.df, {**pet, "pregunta": text}, familia=self.familia,
                                            almacen=self.almacen)
@@ -598,8 +605,8 @@ class ChartAgent:
             return reply
         reply.queries = merge_queries(auto_queries(text, dataset), reply.queries)
         self._profile_charts(reply, dataset)
-        self._run_tests(reply, dataset, text)
-        self._run_modelo(reply, dataset, text)
+        self._run_tests(reply, dataset, text, progress)
+        self._run_modelo(reply, dataset, text, progress)
         if reply.queries:  # resúmenes sobre todos los datos -> al [ANALISIS] (de ahí que se fuerce el análisis)
             reply.tables += run_queries(dataset, reply.queries)
             reply.analyze = True

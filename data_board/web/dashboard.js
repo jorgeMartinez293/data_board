@@ -11,6 +11,8 @@
   const nfS = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const nfI = new Intl.NumberFormat("es-ES");
   const secs = (x) => nfS.format(x) + " s";
+  // Duraciones largas en minutos: «2 min 47 s» se lee mejor que «166,7 s».
+  const dur = (x) => (x < 60 ? secs(x) : Math.floor(x / 60) + " min " + String(Math.floor(x % 60)).padStart(2, "0") + " s");
 
   let board = { layout: "grid", active: null, charts: [] };
   const payloads = {};         // id -> payload (se reciben una sola vez)
@@ -34,6 +36,20 @@
     el.className = "status" + (opts.small ? " small" : "");
     el.innerHTML = '<svg class="orb" viewBox="0 0 20 20"></svg><span class="phrase"></span><span class="dots">.</span><span class="elapsed"></span>';
     const svg = $(".orb", el), phrase = $(".phrase", el), dots = $(".dots", el), elapsed = $(".elapsed", el);
+    // Con `trace`: encima, los pasos ya hechos (✓ y cuánto tardaron); debajo, qué hace ahora el paso en curso
+    // (p. ej. «Validando con datos no vistos · 3/12») con una barra si se sabe cuánto falta.
+    let box = el, done = null, detail = null, bar = null, nDone = -1;
+    if (opts.trace) {
+      box = document.createElement("div");
+      box.className = "trace";
+      done = document.createElement("ol");
+      done.className = "steps";
+      detail = document.createElement("div");
+      detail.className = "detail";
+      detail.innerHTML = '<span class="dtext"></span><span class="bar"><i></i></span>';
+      bar = $(".bar", detail);
+      box.append(done, el, detail);
+    }
     const t0 = performance.now();
     let orb = null, current = null, n = 1;
 
@@ -53,12 +69,40 @@
       orb = T.mountOrb(svg, { state: p.orb.state, variant: p.orb.variant, size: opts.small ? 16 : 20, speed, label: p.label });
     }
     const dotTimer = setInterval(() => { n = (n % 3) + 1; dots.textContent = ".".repeat(n); }, 420);
-    const clock = setInterval(() => { elapsed.textContent = secs((performance.now() - t0) / 1000); }, 100);
+    const clock = setInterval(() => { elapsed.textContent = dur((performance.now() - t0) / 1000); }, 100);
     elapsed.textContent = secs(0);
     setPhase(phase);
+    function setPasos(pasos) {
+      if (!done || !pasos) return;
+      const hechos = pasos.filter((p) => p.done);
+      if (hechos.length !== nDone) {
+        nDone = hechos.length;
+        done.textContent = "";
+        hechos.forEach((p) => {
+          const li = document.createElement("li");
+          li.innerHTML = ic("check") + '<span class="l"></span><span class="s"></span>';
+          $(".l", li).textContent = p.label;
+          $(".s", li).textContent = dur(p.s);
+          done.appendChild(li);
+        });
+      }
+      const cur = pasos.length && !pasos[pasos.length - 1].done ? pasos[pasos.length - 1] : null;
+      let txt = "";
+      if (cur && cur.detalle) {
+        const cuenta = cur.total ? (cur.detalle === cur.label  // leyendo el prompt: «3.200 de 12.400 tokens»
+          ? nfI.format(cur.hecho) + " de " + nfI.format(cur.total) + " tokens"
+          : cur.hecho + 1 + "/" + cur.total) : "";
+        txt = cur.detalle === cur.label ? cuenta : cur.detalle + (cuenta ? " · " + cuenta : "");
+      }
+      $(".dtext", detail).textContent = txt;
+      detail.classList.toggle("on", !!txt);
+      const frac = cur && cur.total ? Math.min(1, Math.max(0, cur.hecho / cur.total)) : null;
+      bar.hidden = frac == null;
+      if (frac != null) bar.firstChild.style.width = (frac * 100).toFixed(1) + "%";
+    }
     return {
-      el, setPhase,
-      stop() { clearInterval(dotTimer); clearInterval(clock); if (orb) orb.destroy(); el.remove(); },
+      el: box, setPhase, setPasos,
+      stop() { clearInterval(dotTimer); clearInterval(clock); if (orb) orb.destroy(); box.remove(); },
     };
   }
 
@@ -112,12 +156,20 @@
   }
 
   // A primera vista: tiempo total · tokens generados. (Las velocidades del modelo quedan para el desarrollador.)
+  // Los tokens escritos son pocos (la respuesta es corta); lo que cuesta es leer el prompt y calcular: eso
+  // está en los pasos, al desplegar.
   function statsLine(st) {
     const parts = [];
-    if (st.total_s != null) parts.push(secs(st.total_s));
+    const total = st.pasos && st.pasos.length ? st.pasos.reduce((a, p) => a + p.s, 0) : st.total_s;
+    if (total != null) parts.push(dur(total));
     const tok = st.completion_tokens || st.reasoning_tokens || 0;
-    if (tok) parts.push(nfI.format(tok) + (tok === 1 ? " token" : " tokens"));
+    if (tok) parts.push(nfI.format(tok) + (tok === 1 ? " token escrito" : " tokens escritos"));
     return parts.join(" · ");
+  }
+  function pasosText(st) {
+    const lines = (st.pasos || []).map((p) => "• " + p.label + " · " + dur(p.s));
+    if (st.prompt_tokens) lines.push("• Tokens leídos: " + nfI.format(st.prompt_tokens));
+    return lines.join("\n");
   }
 
   // Markdown mínimo y seguro (se construye con DOM, nunca innerHTML): **negrita**, *cursiva*, `código`, listas.
@@ -201,12 +253,13 @@
     $("#input").value = "";
     autosize();
 
-    const status = makeStatus(PHASES.prefill);
+    const status = makeStatus(PHASES.prefill, { trace: true });
     log.appendChild(status.el);
     scrollDown();
     let turn = null, typer = null;   // la burbuja se crea al llegar el primer texto (streaming)
     const stopPoll = poll((p) => {
       if (p.phase) status.setPhase(p);
+      status.setPasos(p.pasos);
       if (p.partial) {
         if (!turn) { turn = addTurn(status.el); typer = makeTyper(turn.bubble); }
         typer.set(p.partial);
@@ -256,17 +309,26 @@
   // Debajo del mensaje, en pequeño: tiempo y tokens; si hubo acciones sobre el tablero, al desplegar se ven SOLO ellas.
   function makeMeta(stats, notes) {
     const acts = notes || [];
-    const meta = document.createElement(acts.length ? "details" : "div");
+    const pasos = stats && stats.pasos && stats.pasos.length ? pasosText(stats) : "";
+    const meta = document.createElement(acts.length || pasos ? "details" : "div");
     meta.className = "meta";
     const line = stats ? statsLine(stats) : "";
-    if (acts.length) {
+    if (acts.length || pasos) {
       const sum = document.createElement("summary");
-      sum.textContent = line || "Acciones";   // la flecha (›) la pone el CSS; al hacer clic se ven las acciones
+      sum.textContent = line || "Acciones";   // la flecha (›) la pone el CSS; al hacer clic: pasos y acciones
       meta.appendChild(sum);
-      const list = document.createElement("div");
-      list.className = "acts";
-      list.textContent = acts.map((x) => "• " + x).join("\n");
-      meta.appendChild(list);
+      if (pasos) {
+        const pl = document.createElement("div");
+        pl.className = "acts pasos";
+        pl.textContent = pasos;
+        meta.appendChild(pl);
+      }
+      if (acts.length) {
+        const list = document.createElement("div");
+        list.className = "acts";
+        list.textContent = acts.map((x) => "• " + x).join("\n");
+        meta.appendChild(list);
+      }
       meta.addEventListener("toggle", scrollDown);
     } else meta.textContent = line;
     return meta;
@@ -1382,7 +1444,9 @@
       if (!res.ok) return showLlmError(res.error, false);
       setCite(null);
       renderChat(res.chat);
-      addMsg("sys", "Conversación nueva. Los gráficos se quedan.");
+      if (res.board) { board = res.board; renderBoard(); }
+      addMsg("sys", res.kept ? "Conversación nueva. Tablero limpio (los gráficos fijados se quedan)."
+                             : "Conversación nueva. Tablero limpio.");
       loadSuggestions(dataset);
     };
     $("#cite-x").onclick = () => setCite(null);

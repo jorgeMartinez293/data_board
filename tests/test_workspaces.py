@@ -188,16 +188,29 @@ def test_asking_about_a_chart_sends_its_data_to_the_analysis(tmp_path):
 
 
 # ------------------------------------------------------------------ nueva conversación
-def test_new_conversation_forgets_but_keeps_charts_and_archives(tmp_path):
+def test_new_conversation_forgets_clears_board_and_archives(tmp_path):
     api = _api(tmp_path, EX / "ventas.csv")
     _turn(api, "una tarta")
     ws_id = api.get_state()["active"]
     r = api.new_conversation()
     assert r["ok"] and r["chat"] == [] and api._ws.agent._history == []
+    assert r["board"]["charts"] == [] and r["kept"] == 0      # tablero limpio: lo viejo no responde a nada nuevo
     st = api.get_state()
-    assert st["chat"] == [] and len(st["board"]["charts"]) == 1
+    assert st["chat"] == [] and st["board"]["charts"] == []
     assert len(list((tmp_path / "workspaces" / ws_id / "chats").glob("*.json"))) == 1
     assert _api(tmp_path).get_state()["chat"] == []
+    assert _api(tmp_path).get_state()["board"]["charts"] == []   # también tras reabrir
+
+
+def test_new_conversation_keeps_pinned_charts(tmp_path):
+    api = _api(tmp_path, EX / "ventas.csv")
+    _turn(api, "una tarta")
+    _turn(api, "un histograma del precio")
+    ids = [c["id"] for c in api.get_state()["board"]["charts"]]
+    assert len(ids) >= 2
+    api.set_pinned(ids[0], True)
+    r = api.new_conversation()
+    assert [c["id"] for c in r["board"]["charts"]] == [ids[0]] and r["kept"] == 1
 
 
 # ------------------------------------------------------------------ arrastrar

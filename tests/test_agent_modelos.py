@@ -149,3 +149,51 @@ def test_dashboard_stacks_model_view_and_persists_store(tmp_path):
     assert list(api2._ws.agent.almacen.modelos) == ids
     assert any(c["type"] == "modelo" for c in api2.get_state()["board"]["charts"])
     assert api2.new_conversation()["ok"] and not api2._ws.agent.almacen.modelos
+
+
+def test_new_model_replaces_previous_model_charts_on_board(tmp_path):
+    """Dos predicciones a la vez confundían y dejaban la nueva pequeña: el modelo nuevo sustituye a los gráficos del
+    anterior en el tablero (siguen en el histórico); los fijados se respetan."""
+    api = DashboardApi(Settings(), mock=True, dataset_path=str(EX / "ventas.csv"), home=tmp_path)
+    r1 = api.send("predice las unidades")
+    assert api.answer()["ok"]
+    viejos = {c["id"] for c in r1["board"]["charts"] if c["type"] == "modelo"}
+    assert viejos
+    otros = [c for c in api._ws.agent.almacen.modelos]
+    r2 = api.send("predice las unidades del próximo mes")   # otro modelo (serie temporal) sobre lo mismo
+    assert r2["ok"]
+    ids = {c["id"] for c in r2["board"]["charts"]}
+    assert not viejos & ids, "los gráficos del modelo anterior siguen en el tablero"
+    assert any(c["type"] == "modelo" for c in r2["board"]["charts"])
+    assert any("modelo anterior" in n for n in r2["notes"])
+    assert len(api._ws.agent.almacen.modelos) > len(otros)
+
+
+def test_turn_reports_steps_with_durations_and_engine_progress(tmp_path):
+    """Mientras responde, get_progress() lleva los pasos del turno; al terminar, las estadísticas los resumen."""
+    api = DashboardApi(Settings(), mock=True, dataset_path=str(EX / "ventas.csv"), home=tmp_path)
+    vistos: list = []
+    orig = api._avance
+
+    def espia(texto, hecho, total):
+        orig(texto, hecho, total)
+        vistos.append((texto, [p["label"] for p in api.get_progress()["pasos"]]))
+
+    from data_board import avance
+    avance.fijar(espia)
+    try:
+        r = api.send("predice las unidades del próximo mes")
+        assert r["ok"]
+        a = api.answer()
+    finally:
+        avance.fijar(orig)
+    assert a["ok"]
+    labels = [p["label"] for p in a["stats"]["pasos"]]
+    assert "Ajustando el modelo" in labels and labels[-1] in ("Analizando los datos", "Redactando la respuesta")
+    assert all(p["s"] >= 0 for p in a["stats"]["pasos"])
+    assert api.get_progress()["pasos"] == []          # fuera de un turno no hay pasos
+    assert api._ws.chat[-1]["stats"]["pasos"] == a["stats"]["pasos"]   # se guardan con el mensaje
+    # el motor contó qué hacía dentro del paso «Ajustando el modelo» (búsqueda y validación con su cuenta)
+    textos = [t for t, labels in vistos if labels and labels[-1] == "Ajustando el modelo"]
+    assert any(t.startswith("Buscando") for t in textos)
+    assert any(t.startswith("Validando con datos no vistos") for t in textos)

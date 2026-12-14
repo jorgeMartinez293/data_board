@@ -30,6 +30,8 @@ from typing import Any
 
 import numpy as np
 
+from ..avance import informar
+
 R_SCRIPT = Path(__file__).parent / "r" / "series.R"
 NIVELES = (80, 95)
 ORIGENES = 12
@@ -435,6 +437,7 @@ def rolling(y, m, spec, h, k: int = ORIGENES, xreg=None, motor: str = "python", 
     preds: list[np.ndarray | None] = []
     fallos, descs = [], []
     if motor == "r":
+        informar("Validando con datos no vistos (R)")
         out = _llamar_r({"y": y, "m": int(m), "spec": _spec_r(spec), "h": int(h), "niveles": [80],
                          "xreg": None if xreg is None else np.asarray(xreg, float), "origenes": os_})
         for o, p in zip(os_, out["rolling"]):
@@ -451,6 +454,7 @@ def rolling(y, m, spec, h, k: int = ORIGENES, xreg=None, motor: str = "python", 
             if limite_s is not None and i >= 3 and time.perf_counter() - t0 > limite_s:
                 os_ = os_[:i]
                 break
+            informar("Validando con datos no vistos", i, len(os_))
             try:
                 xr = None if xreg is None else np.asarray(xreg)[:o]
                 xf = None if xreg is None else np.asarray(xreg)[o:o + h]
