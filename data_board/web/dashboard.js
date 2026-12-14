@@ -102,7 +102,7 @@
     }
     return {
       el: box, setPhase, setPasos,
-      stop() { clearInterval(dotTimer); clearInterval(clock); if (orb) orb.destroy(); box.remove(); },
+      stop() { clearInterval(dotTimer); clearInterval(clock); if (orb) orb.destroy(); box.remove(); if (this.onstop) this.onstop(); },
     };
   }
 
@@ -121,6 +121,11 @@
   // ------------------------------------------------------------------ chat
   const log = $("#log");
   const scrollDown = () => { log.scrollTop = log.scrollHeight; };
+  // While the agent works the chat follows what it writes (answer AND progress steps), unless the user has
+  // scrolled up to read: then it stays put until they come back down to the end.
+  let follow = true;
+  log.addEventListener("scroll", () => { follow = log.scrollHeight - log.scrollTop - log.clientHeight < 24; }, { passive: true });
+  const followDown = () => { if (follow) scrollDown(); };
   function addMsg(kind, text) {
     const el = document.createElement("div");
     el.className = "msg " + kind;
@@ -213,7 +218,7 @@
         const speed = Math.max(60, backlog * 6);            // car/s: se acelera si va retrasado
         shown = Math.min(target.length, shown + Math.max(1, Math.round(speed * dt / 1000)));
         renderMd(el, target.slice(0, shown));
-        scrollDown();
+        followDown();
       }
       if (shown < target.length) raf = requestAnimationFrame(step);
       else if (done) { done(); done = null; }
@@ -257,9 +262,14 @@
     log.appendChild(status.el);
     scrollDown();
     let turn = null, typer = null;   // la burbuja se crea al llegar el primer texto (streaming)
+    // Each new step (✓ line, detail, bar) makes the box taller: keep following it like the typed answer.
+    const followRO = new ResizeObserver(followDown);
+    followRO.observe(status.el);
+    status.onstop = () => followRO.disconnect();
     const stopPoll = poll((p) => {
       if (p.phase) status.setPhase(p);
       status.setPasos(p.pasos);
+      followDown();
       if (p.partial) {
         if (!turn) { turn = addTurn(status.el); typer = makeTyper(turn.bubble); }
         typer.set(p.partial);
@@ -273,13 +283,14 @@
     if (!res.ok) { stopPoll(); status.stop(); showLlmError(res.error, res.can_configure); setBusy(false); return; }
 
     // Los gráficos se muestran YA, en cola, mientras el modelo sigue analizando.
-    if (res.dataset) setDataset(res.dataset);   // hay columnas calculadas nuevas
+    if (res.dataset) { setDataset(res.dataset); dv.refresh(); }   // hay columnas calculadas nuevas: la tabla también
     board = res.board;
     res.new.forEach((c) => {
       payloads[c.id] = c.payload;
     });
     hv.add(res.historial);               // el histórico recibe también los nuevos (si se está viendo, se apilan arriba)
     renderBoard();                       // un único reparto: los nuevos entran uno tras otro y el resto se recoloca
+    if (res.new.length && board.layout !== "grid") $("#layout-seg [data-layout=grid]").classList.add("nuevo");   // aviso: punto azul
     const queue = sleep(res.new.length * 140 + DUR);
 
     let message = res.message, stats = res.stats, verif = null;
@@ -692,6 +703,7 @@
     });
     $("#empty").classList.toggle("show", board.charts.length === 0 && !dataView && !hist);
     document.querySelectorAll("#layout-seg button").forEach((b) => b.classList.toggle("on", b.dataset.layout === board.layout));
+    if (board.layout === "grid") $("#layout-seg [data-layout=grid]").classList.remove("nuevo");   // abrir el tablero quita el aviso
     moveSegPill();
   }
 
@@ -919,6 +931,7 @@
     if (dataset !== info || !res.ok || !res.changed) return info;
     if (res.message) addMsg("bot", res.message);
     setDataset(res.dataset);
+    dv.refresh();   // si la vista «Datos» ya estaba abierta, enseñaba el fichero sin limpiar
     return res.dataset;
   }
 
@@ -1193,44 +1206,103 @@
     };
   })();
   // ------------------------------------------------- vista «Datos»: la tabla del CSV, a páginas de 200 filas
+  // Sobre la copia limpia marca qué cambió: cabecera azul = columna editada, verde = nueva (fórmula), naranja =
+  // columna quitada (al final, con sus valores); celdas azules = valor cambiado (el de antes al pasar el ratón);
+  // «Filas quitadas» las intercala en naranja en su sitio (solo sin orden ni búsqueda).
   const dv = (() => {
     const PAGE = 200;
-    let st = { sort: null, desc: false, search: "", original: false }, loaded = 0, total = 0, loading = false, seq = 0, cols = null, active = false;
+    const fresh = () => ({ sort: null, desc: false, search: "", original: false, quitadas: false });
+    let st = fresh(), loaded = 0, total = 0, loading = false, seq = 0, cols = null, chg = null, active = false;
     const tbl = $("#dv-table"), scroller = $("#dv-scroll");
     const nf = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 6 });
     const isNum = (k) => /^(int|float|num|number|decimal|integer)/i.test(k || "");
     const KIND = { int: "entero", integer: "entero", float: "decimal", number: "número", numeric: "número", date: "fecha", datetime: "fecha y hora",
                    bool: "sí/no", boolean: "sí/no", text: "texto", str: "texto", string: "texto", category: "categoría", categorical: "categoría" };
+    const TIPO = { editada: "Columna editada", nueva: "Columna nueva" };
+    const fmt = (v) => typeof v === "number" ? nf.format(v) : String(v);
+    function th(name, kindText, cls, tip) {
+      const h = document.createElement("th");
+      if (cls) h.className = cls;
+      const nm = document.createElement("span"); nm.textContent = name;
+      h.appendChild(nm);
+      h.title = tip;
+      return [h, () => { const k = document.createElement("span"); k.className = "k"; k.textContent = kindText; h.appendChild(k); }];
+    }
     function head() {
       const h = tbl.createTHead();
       h.textContent = "";
       const tr = h.insertRow();
       const rn = document.createElement("th"); rn.className = "rn"; tr.appendChild(rn);
+      const mk = (chg && chg.columnas) || {};
       cols.forEach((c) => {
-        const th = document.createElement("th");
-        if (isNum(c.kind)) th.className = "n";
-        th.dataset.col = c.name;
-        th.title = "Ordenar por «" + c.name + "»";
-        const nm = document.createElement("span"); nm.textContent = c.name;
-        th.appendChild(nm);
-        if (st.sort === c.name) th.insertAdjacentHTML("beforeend", ic(st.desc ? "chevd" : "chevu", "so"));
-        const k = document.createElement("span"); k.className = "k"; k.textContent = KIND[(c.kind || "").toLowerCase()] || c.kind || "";
-        th.appendChild(k);
-        tr.appendChild(th);
+        const m = mk[c.name];
+        const cls = [isNum(c.kind) ? "n" : "", m ? "ch-" + m.tipo : ""].filter(Boolean).join(" ");
+        const tip = (m ? TIPO[m.tipo] + ":\n· " + m.detalle.join("\n· ") + "\n\n" : "") + "Ordenar por «" + c.name + "»";
+        const [cell, kind] = th(c.name, "", cls, tip);
+        cell.dataset.col = c.name;
+        if (st.sort === c.name) cell.insertAdjacentHTML("beforeend", ic(st.desc ? "chevd" : "chevu", "so"));
+        kind();
+        cell.lastChild.textContent = (m && m.formato ? "→ " : "") + (KIND[(c.kind || "").toLowerCase()] || c.kind || "");
+        tr.appendChild(cell);
       });
+      ((chg && chg.eliminadas) || []).forEach((g) => {
+        const [cell, kind] = th(g.name, "", "ch-quitada", "Columna quitada:\n· " + g.detalle.join("\n· "));
+        kind();
+        cell.lastChild.textContent = "quitada";
+        tr.appendChild(cell);
+      });
+      legend();
+    }
+    function legend() {
+      const lg = $("#dv-legend");
+      const kinds = new Set(Object.values((chg && chg.columnas) || {}).map((m) => m.tipo));
+      if ((chg && chg.celdas && chg.celdas.length) || Object.values((chg && chg.columnas) || {}).some((m) => m.celdas)) kinds.add("editada");
+      if (chg && chg.eliminadas && chg.eliminadas.length) kinds.add("quitada");
+      if (chg && chg.n_quitadas) kinds.add("quitada");
+      const LBL = { editada: "Editada", quitada: "Quitada" };
+      lg.textContent = "";
+      ["editada", "quitada"].filter((k) => kinds.has(k)).forEach((k) => {
+        const s = document.createElement("span"); s.className = "lg ch-" + k; s.textContent = LBL[k]; lg.appendChild(s);
+      });
+      lg.hidden = !kinds.size || st.original;
+      const b = $("#dv-gone");
+      const n = (chg && chg.n_quitadas) || 0;
+      b.hidden = !n || st.original;
+      b.classList.toggle("on", st.quitadas);
+      b.textContent = "Filas quitadas · " + nfI.format(n);
+      const blocked = !!(st.sort || st.search);
+      b.disabled = blocked;
+      b.title = blocked ? "Quita el orden y la búsqueda para ver las filas quitadas en su sitio"
+                        : (st.quitadas ? "Ocultar" : "Mostrar") + " las filas que quitó la limpieza, en su sitio del fichero";
     }
     function rows(res) {
       const tb = tbl.tBodies[0] || tbl.createTBody();
       const num = cols.map((c) => isNum(c.kind));
+      const ch = res.cambios || {};
+      const fresh = cols.map((c) => ((ch.columnas || {})[c.name] || {}).tipo === "nueva");   // columna nueva: entera en verde
+      const marks = new Map((ch.celdas || []).map(([i, j, a]) => [i + ":" + j, a]));
+      const gone = new Map((ch.filas || []).map((f) => [f.i, f.motivo]));
+      const ghosts = ch.eliminadas || [];
       const frag = document.createDocumentFragment();
       res.rows.forEach((r, i) => {
         const tr = document.createElement("tr");
+        const why = gone.get(i);
+        if (why) { tr.className = "ch-quitada"; tr.title = "Fila quitada: " + why; }
         const rn = tr.insertCell(); rn.className = "rn"; rn.textContent = nfI.format(res.row_numbers[i]);
         r.forEach((v, j) => {
           const td = tr.insertCell();
-          if (v == null || v === "") { td.className = "nul" + (num[j] ? " n" : ""); td.textContent = "—"; return; }
-          if (num[j] || typeof v === "number") td.className = "n";
-          td.textContent = typeof v === "number" ? nf.format(v) : String(v);
+          const before = marks.get(i + ":" + j);
+          const cls = [];
+          if (v == null || v === "") { cls.push("nul"); td.textContent = "—"; } else td.textContent = fmt(v);
+          if (num[j] || typeof v === "number") cls.push("n");
+          if (fresh[j]) cls.push("ch-nueva");
+          if (before !== undefined) { cls.push("ch-cel"); td.title = "Antes: " + (before == null || before === "" ? "(vacío)" : "«" + before + "»"); }
+          td.className = cls.join(" ");
+        });
+        ghosts.forEach((g) => {
+          const td = tr.insertCell(); const v = (g.values || [])[i];
+          td.className = "ch-quitada" + (v == null || v === "" ? " nul" : "");
+          td.textContent = v == null || v === "" ? "—" : String(v);
         });
         frag.appendChild(tr);
       });
@@ -1240,7 +1312,8 @@
       const shown = Math.min(loaded, total);
       $("#dv-foot").textContent = (st.search ? `${nfI.format(total)} de ${nfI.format(res.n_rows)} filas coinciden` : `${nfI.format(total)} filas`) +
         ` · ${cols.length} columnas` + (shown < total ? ` · ${nfI.format(shown)} cargadas` : "") +
-        (res.original ? " · fichero original" : res.cleaned ? " · copia limpia" : "");
+        (res.original ? " · fichero original" : res.cleaned ? " · copia limpia" : "") +
+        (res.cambios && res.cambios.intercaladas ? ` · ${nfI.format(res.cambios.n_quitadas)} quitadas a la vista` : "");
     }
     async function load(reset) {
       if (loading && !reset) return;
@@ -1248,12 +1321,12 @@
       loading = true;
       const off = reset ? 0 : loaded;
       let res;
-      try { res = await api().get_rows(off, PAGE, st.sort, st.desc, st.search || null, st.original); }
+      try { res = await api().get_rows(off, PAGE, st.sort, st.desc, st.search || null, st.original, st.quitadas); }
       catch (e) { res = { ok: false, error: { title: "Error interno", detail: String(e) } }; }
       if (my !== seq) return;
       loading = false;
       if (!res.ok) { $("#dv-foot").textContent = res.error.title + ": " + res.error.detail; return; }
-      if (reset) { tbl.textContent = ""; cols = res.columns; head(); loaded = 0; scroller.scrollTop = 0; }
+      if (reset) { tbl.textContent = ""; cols = res.columns; chg = res.cambios || null; head(); loaded = 0; scroller.scrollTop = 0; }
       $("#dv-src").hidden = !res.cleaned;
       document.querySelectorAll("#dv-src button").forEach((b) => b.classList.toggle("on", (b.dataset.src === "orig") === !!res.original));
       total = res.total;
@@ -1281,12 +1354,22 @@
       const orig = b.dataset.src === "orig";
       if (orig !== st.original) { st.original = orig; load(true); }
     });
+    $("#dv-gone").addEventListener("click", () => { st.quitadas = !st.quitadas; load(true); });
+    function reset() {
+      st = fresh(); cols = chg = null; loaded = total = 0; seq++; loading = false;
+      tbl.textContent = ""; $("#dv-q").value = ""; $("#dv-foot").textContent = "";
+      $("#dv-legend").hidden = $("#dv-gone").hidden = true;
+    }
     return {
       show() { if (!active) { active = true; if (!cols) load(true); } },
       hide() { active = false; },
-      reset() {
-        st = { sort: null, desc: false, search: "", original: false }; cols = null; loaded = total = 0; seq++; loading = false; active = false;
-        tbl.textContent = ""; $("#dv-q").value = ""; $("#dv-foot").textContent = "";
+      reset() { reset(); active = false; },
+      // El dataset cambió (limpieza terminada, columnas nuevas): se vuelve a pedir, conservando orden y búsqueda.
+      refresh() {
+        const keep = { sort: st.sort, desc: st.desc, search: st.search, quitadas: st.quitadas };
+        cols = null; seq++; loading = false;
+        st = Object.assign(fresh(), keep, { sort: null });   // la columna del orden puede haber cambiado de nombre
+        if (active) load(true);
       },
     };
   })();

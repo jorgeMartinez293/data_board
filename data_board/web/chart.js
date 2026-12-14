@@ -90,7 +90,10 @@
       option.legend = Object.assign({}, option.legend, { show: false });
     } else if (option.legend) option.legend = Object.assign({}, option.legend, { top: 6, right: 12 });
     const top = option.legend && option.legend.show !== false ? 40 : 30;   // 30: sitio para el nombre del eje vertical
-    if (option.grid && !Array.isArray(option.grid)) option.grid = Object.assign({}, option.grid, { top, left: 16, right: 20, bottom: 12 });
+    // Barras horizontales: el nombre del eje de valores va debajo de sus etiquetas, a la derecha (builder.py); con 12 px se cortaba.
+    const xa = option.xAxis && !Array.isArray(option.xAxis) ? option.xAxis : null;
+    const bottom = xa && xa.name && xa.nameLocation === "end" && xa.type === "value" ? 30 : 12;
+    if (option.grid && !Array.isArray(option.grid)) option.grid = Object.assign({}, option.grid, { top, left: 16, right: 20, bottom });
     if (onLegend) onLegend(items);
   }
 
@@ -469,9 +472,56 @@
       if (placePending && m && m.getSeriesCount() > 0) { placePending = false; card.place(); }
     });
 
+    // Muchas categorías (decisión de jorge, 2026-12-14): Python manda las 30 mayores y, en payload.todas, el resto.
+    // Un botón abajo a la izquierda dice cuántas se ven («30 de 52 · Ver todas») y las muestra TODAS en el mismo
+    // hueco, sin scroll: barras finas y sin nombres en el eje (se leen al pasar el cursor, en el tooltip).
+    let expanded = false, moreBtn = null;
+    function expandOption(option, todas) {
+      const isCat = (a) => a && !Array.isArray(a) && a.type === "category";
+      const k = isCat(option.yAxis) ? "yAxis" : isCat(option.xAxis) ? "xAxis" : null;
+      if (!k) return;
+      option[k] = Object.assign({}, option[k], { data: todas.cats, axisTick: { show: false }, name: "",   // sin etiquetas, el nombre quedaría cortado
+        axisLabel: Object.assign({}, option[k].axisLabel, { show: false }) });
+      option.series.forEach((s, i) => {
+        if (todas.series[i]) s.data = todas.series[i];
+        delete s.barMaxWidth;
+        s.barCategoryGap = "18%";
+        if (s.label) s.label = Object.assign({}, s.label, { show: false });
+        if (s.itemStyle && s.itemStyle.borderRadius) s.itemStyle = Object.assign({}, s.itemStyle, { borderRadius: 1 });
+      });
+      option.tooltip = Object.assign({}, option.tooltip, { confine: true });
+    }
+    function moreButton(payload) {
+      const t = payload && !payload.error && !payload.tabla && payload.todas;
+      const host = el.parentElement;
+      if (!t || !host || !opts.embedded) {
+        if (moreBtn) { moreBtn.remove(); moreBtn = null; }
+        expanded = false;
+        return;
+      }
+      if (!moreBtn) {
+        moreBtn = document.createElement("button");
+        moreBtn.type = "button";
+        moreBtn.className = "mas-cats";
+        const th = payload.theme || {};
+        Object.assign(moreBtn.style, { position: "absolute", left: "12px", bottom: "6px", zIndex: 3, font: "11px -apple-system, 'Segoe UI', Inter, sans-serif",
+          color: th.muted || "#9c9c9c", background: "transparent", border: `1px solid ${th.axis || "#4a4a4a"}`, borderRadius: "10px",
+          padding: "2px 9px", cursor: "pointer", lineHeight: "16px" });
+        moreBtn.addEventListener("mouseenter", () => { moreBtn.style.color = th.text || "#efefef"; });
+        moreBtn.addEventListener("mouseleave", () => { moreBtn.style.color = th.muted || "#9c9c9c"; });
+        moreBtn.addEventListener("click", (ev) => { ev.stopPropagation(); expanded = !expanded; if (last) draw(last); });
+        moreBtn.addEventListener("dblclick", (ev) => ev.stopPropagation());   // doble clic en la tarjeta = pantalla completa
+        host.appendChild(moreBtn);
+      }
+      moreBtn.textContent = expanded ? t.menos : t.mas;
+      el.dataset.todas = expanded ? "1" : "0";   // para los tests
+    }
+
     function draw(payload) {
+      if (payload !== last) expanded = false;   // gráfico nuevo: vuelve a las 30
       last = payload;
       try {
+        moreButton(payload);
         if (table) { table.remove(); table = null; }
         if (payload.error) { chart.clear(); card.set(null); return opts.onError && opts.onError(payload.error, payload.theme); }
         opts.onOk && opts.onOk(payload.theme);
@@ -488,6 +538,8 @@
         applyRenderers(option);
         applyFormatting(option);
         if (opts.embedded) applyEmbedded(option, opts.onLegend);
+        if (moreBtn && option.grid && !Array.isArray(option.grid)) option.grid.bottom = (option.grid.bottom || 0) + 26;   // hueco del botón
+        if (expanded && payload.todas) expandOption(option, payload.todas);
         applyAnimation(option, payload.anim);
         placePending = false;
         chart.clear();                 // clear() => la animación de entrada se reproduce SIEMPRE
@@ -533,7 +585,7 @@
       placeCard() { card.place(); },
       debugCard() { return card.debug(); },
       toggleSeries(name) { chart.dispatchAction({ type: "legendToggleSelect", name }); },
-      dispose() { ro.disconnect(); card.set(null); if (table) table.remove(); chart.dispose(); },
+      dispose() { if (moreBtn) moreBtn.remove(); ro.disconnect(); card.set(null); if (table) table.remove(); chart.dispose(); },
     };
   }
   window.makeRenderer = makeRenderer;

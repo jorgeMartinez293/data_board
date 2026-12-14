@@ -149,13 +149,13 @@ def test_data_view_can_show_the_original_before_cleaning(tmp_path):
     assert orig["n_rows"] == 4 and clean["n_rows"] < orig["n_rows"]  # el duplicado ya no está en la limpia
 
 
-def test_data_layout_returns_to_charts_when_a_new_chart_arrives(tmp_path):
+def test_data_layout_stays_when_a_new_chart_arrives(tmp_path):
+    # jorge: viendo la tabla no se salta a los gráficos; el nuevo va al tablero y la app avisa con un punto azul
     api = _api(tmp_path, EX / "ventas.csv")
-    api.set_layout("tabs")
     assert api.set_layout("data")["board"]["layout"] == "data"
     r = _turn(api, "una tarta")
-    assert r["board"]["layout"] == "tabs"
-    assert api.set_layout("nada")["board"]["layout"] == "tabs"  # se ignora
+    assert r["board"]["layout"] == "data" and len(r["new"]) == 1
+    assert api.set_layout("nada")["board"]["layout"] == "data"  # se ignora
 
 
 # ------------------------------------------------------------------ menú de la tarjeta
