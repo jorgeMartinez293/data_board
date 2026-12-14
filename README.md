@@ -118,6 +118,7 @@ modelo al aprobar o descartar aún no está medido por separado). ✔ bien, ◐ 
 | Banco | Medida | Resultado | Tiempo |
 |---|---|---|---|
 | Elegir test y columnas, StatQA `test` (600 preguntas en inglés) | **a ciegas** | **88,2 %** | 1,8 s por decisión |
+| Las 300 primeras de esas, contra el agente de antes | **a ciegas** | 89,3 % (antes, 52,3 %) | 2,0 s (antes, 6,2 s) |
 | Lo mismo, StatQA `dev` (300) | ajustado | 96,0 % (antes del cambio, 43,7 %) | 1,8 s (antes, 5,2 s) |
 | Fórmulas, cálculos e imposibles: mixto 6, 7 y 8 (180) | **a ciegas** | **153/180 (85,0 %)** | 3,9 s por decisión |
 | Lo mismo, mixto 5 y cálculos 2 (126) | ajustado | 117/126 (92,9 %) | 3,2 s |
